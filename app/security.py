@@ -1,0 +1,129 @@
+"""CSRF protection, rate limiting, admin sessions and security headers."""
+
+import hmac
+import secrets
+from datetime import timedelta
+from functools import wraps
+
+from flask import abort, current_app, g, redirect, request, session, url_for
+
+from .db import execute, query
+from .utils import iso_utc, utcnow
+
+# ---------------------------------------------------------------- CSRF
+
+def csrf_token():
+    token = session.get("_csrf")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session["_csrf"] = token
+    return token
+
+
+def check_csrf():
+    if request.method != "POST":
+        return
+    sent = request.form.get("_csrf", "") or request.headers.get("X-CSRF-Token", "")
+    expected = session.get("_csrf", "")
+    if not expected or not hmac.compare_digest(sent, expected):
+        abort(400, description="Your form session expired. Please reload the page and try again.")
+
+
+# ---------------------------------------------------------------- rate limiting
+
+def client_ip():
+    # Behind a trusted proxy (Render, Railway, Nginx) ProxyFix sets remote_addr.
+    return request.remote_addr or "unknown"
+
+
+def rate_limited(bucket, limit, window_minutes, record=True):
+    """True when this IP has used up `limit` actions in the window."""
+    ip = client_ip()
+    since = iso_utc(utcnow() - timedelta(minutes=window_minutes))
+    row = query(
+        "SELECT COUNT(*) AS n FROM rate_events WHERE bucket = ? AND ip = ? AND at >= ?",
+        (bucket, ip, since), one=True,
+    )
+    if row["n"] >= limit:
+        return True
+    if record:
+        execute("INSERT INTO rate_events (bucket, ip, at) VALUES (?, ?, ?)", (bucket, ip, iso_utc()))
+    return False
+
+
+def prune_rate_events():
+    execute("DELETE FROM rate_events WHERE at < ?", (iso_utc(utcnow() - timedelta(days=2)),))
+
+
+# ---------------------------------------------------------------- admin auth
+
+def current_admin():
+    if "admin" in g:
+        return g.admin
+    admin_id = session.get("admin_id")
+    g.admin = query("SELECT id, email FROM admin_users WHERE id = ?", (admin_id,), one=True) if admin_id else None
+    return g.admin
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if not current_admin():
+            return redirect(url_for("admin.login", next=request.path))
+        return view(*args, **kwargs)
+    return wrapped
+
+
+def audit(action, entity, entity_id=None, detail=""):
+    admin = current_admin()
+    execute(
+        "INSERT INTO audit_log (admin_id, action, entity, entity_id, detail, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+        (admin["id"] if admin else None, action, entity, entity_id, detail[:500], iso_utc()),
+    )
+
+
+# ---------------------------------------------------------------- headers
+
+def content_security_policy(settings):
+    script = ["'self'"]
+    connect = ["'self'"]
+    img = ["'self'", "data:"]
+    frame = ["'none'"]
+    style = ["'self'", "https://fonts.googleapis.com"]
+    if settings.get("ga_measurement_id"):
+        script += ["https://www.googletagmanager.com"]
+        connect += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"]
+        img += ["https://*.google-analytics.com", "https://www.googletagmanager.com"]
+    if settings.get("adsense_publisher_id"):
+        script += ["https://pagead2.googlesyndication.com", "https://*.googlesyndication.com", "https://*.google.com", "https://*.gstatic.com", "https://*.doubleclick.net", "https://*.adtrafficquality.google"]
+        connect += ["https://*.googlesyndication.com", "https://*.google.com", "https://*.doubleclick.net", "https://*.adtrafficquality.google"]
+        img += ["https:"]
+        style.append("'unsafe-inline'")  # AdSense injects inline styles
+        frame = ["https://*.googlesyndication.com", "https://*.doubleclick.net", "https://*.google.com", "https://*.adtrafficquality.google"]
+    return "; ".join([
+        "default-src 'self'",
+        "script-src " + " ".join(script),
+        "style-src " + " ".join(style),
+        "font-src 'self' https://fonts.gstatic.com",
+        "img-src " + " ".join(img),
+        "connect-src " + " ".join(connect),
+        "frame-src " + " ".join(frame),
+        "frame-ancestors 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "object-src 'none'",
+    ])
+
+
+def apply_security_headers(response, settings):
+    response.headers.setdefault("Content-Security-Policy", content_security_policy(settings))
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
+    if current_app.config.get("ENV_NAME") == "production":
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    if request.path.startswith("/admin"):
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return response

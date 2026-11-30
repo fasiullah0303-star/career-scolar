@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% from "_macros.html" import icon, field_error with context %}
+{% block title %}Guide{% endblock %}
+{% block content %}
+<div class="admin-top"><h1>{{ 'Edit guide' if guide.id else 'New guide' }}</h1>
+  {% if guide.id and guide.status == 'published' %}<a class="btn btn-ghost btn-sm" href="{{ url_for('public.guide', slug=guide.slug) }}" target="_blank" rel="noopener">View live{{ icon('external','icon-sm') }}</a>{% endif %}</div>
+<form method="post" class="panel" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <div class="field full {{ 'has-error' if errors.title }}"><label for="g-title">Title</label><input class="input" id="g-title" name="title" value="{{ guide.title or '' }}" maxlength="200">{{ field_error(errors, 'title') }}</div>
+    <div class="field"><label for="g-cat">Category</label><select class="input" id="g-cat" name="category">{% for c, l in T.GUIDE_CATEGORIES %}<option value="{{ c }}" {{ 'selected' if guide.category == c }}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="g-status">Status</label><select class="input" id="g-status" name="status"><option value="draft" {{ 'selected' if guide.status != 'published' }}>Draft</option><option value="published" {{ 'selected' if guide.status == 'published' }}>Published</option></select></div>
+    <div class="field full"><label for="g-summary">Summary</label><textarea class="input" id="g-summary" name="summary" rows="2">{{ guide.summary or '' }}</textarea></div>
+    <div class="field full {{ 'has-error' if errors.body }}"><label for="g-body">Body</label><textarea class="input" id="g-body" name="body" rows="20">{{ guide.body or '' }}</textarea>
+      <p class="hint">Original writing only. Formatting: "## " heading, "- " list, "1. " steps, **bold**, [text](https://link).</p>{{ field_error(errors, 'body') }}</div>
+    <div class="field"><label for="g-author">Author note</label><input class="input" id="g-author" name="author_note" value="{{ guide.author_note or '' }}" placeholder="Written by the Career Scholar team."></div>
+    <div class="field"><label for="g-meta">SEO description</label><input class="input" id="g-meta" name="meta_description" value="{{ guide.meta_description or '' }}" maxlength="160"></div>
+  </div>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save guide</button><a class="btn btn-ghost" href="{{ url_for('admin.guides') }}">Cancel</a></div>
+</form>
+{% if guide.id %}
+<form method="post" class="panel" action="{{ url_for('admin.guide_delete', guide_id=guide.id) }}">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <h2>Delete guide</h2><div class="field"><label for="gdel">Type delete to confirm</label><input class="input" id="gdel" name="confirm" autocomplete="off"></div>
+  <button class="btn btn-danger" type="submit">Delete</button>
+</form>
+{% endif %}
+{% endblock %}

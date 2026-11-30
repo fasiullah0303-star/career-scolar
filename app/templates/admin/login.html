@@ -1,0 +1,23 @@
+{% from "_macros.html" import icon with context %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Admin sign in · {{ settings.site_name }}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+</head>
+<body class="admin-body">
+{% include "_icons.html" %}
+<main class="login-box">
+  <h1>Admin sign in</h1>
+  <p class="muted">This area is for {{ settings.site_name }} administrators only.</p>
+  {% if error %}<div class="flash flash-error" role="alert">{{ icon('alert') }}<span>{{ error }}</span></div>{% endif %}
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field"><label for="email">Email</label><input class="input" type="email" id="email" name="email" autocomplete="username" required autofocus></div>
+    <div class="field"><label for="password">Password</label><input class="input" type="password" id="password" name="password" autocomplete="current-password" required></div>
+    <button class="btn btn-navy" type="submit">Sign in</button>
+  </form>
+</main>
+</body>
+</html>

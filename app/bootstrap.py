@@ -1,0 +1,126 @@
+"""First-start setup: database migrations, starting content and the first admin.
+
+This runs every time the app starts, under a file lock, so several gunicorn
+workers starting together never set up the database twice. Hosts without a
+console (Railway, Render) need nothing else:
+
+* A brand-new database gets the launch listings and guides from seed/*.json.
+  Set SEED_ON_START=0 to start empty instead.
+* If ADMIN_EMAIL and ADMIN_PASSWORD are set and no admin exists yet, that
+  admin account is created. Remove ADMIN_PASSWORD from the host afterwards.
+"""
+import contextlib
+import json
+import os
+from pathlib import Path
+
+from werkzeug.security import generate_password_hash
+
+from .db import connect, execute, migrate, query
+from .utils import iso_utc, valid_email
+
+try:  # Linux and macOS servers
+    import fcntl
+except ImportError:  # Windows, local development only
+    fcntl = None
+
+SEED_DIR = Path(__file__).resolve().parent.parent / "seed"
+
+
+@contextlib.contextmanager
+def startup_lock(db_path):
+    lock_path = Path(str(db_path) + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(lock_path, "a") as fh:
+        if fcntl:
+            fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            if fcntl:
+                fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+def prepare_database(db_path, countries):
+    """Apply migrations and fill the country table. Returns the migrations applied now."""
+    conn = connect(db_path)
+    try:
+        applied = migrate(conn)
+        if conn.execute("SELECT COUNT(*) FROM countries").fetchone()[0] == 0:
+            conn.executemany(
+                "INSERT INTO countries (code, name, is_priority) VALUES (?, ?, ?)",
+                [(c, n, 1 if c in countries.PRIORITY else 0) for c, n in countries.COUNTRIES],
+            )
+            conn.commit()
+    finally:
+        conn.close()
+    return applied
+
+
+def seed_content():
+    """Load launch listings and guides, skipping ones already present. Needs an app context."""
+    from . import countries as C
+    from . import opportunities as O
+    from . import taxonomy as T
+
+    added = skipped = 0
+    data = json.loads((SEED_DIR / "opportunities.json").read_text(encoding="utf-8"))
+    allowed = {
+        "education_levels": T.codes(T.EDU_LEVELS),
+        "funding_types": T.codes(T.FUNDING_TYPES),
+        "employment_types": T.codes(T.EMPLOYMENT_TYPES),
+        "other_countries": set(C.NAMES),
+    }
+    for item in data:
+        for key, ok in allowed.items():
+            if isinstance(item.get(key), list):
+                item[key] = T.join_multi(item[key], ok)
+        _key, dupes = O.find_duplicates(item)
+        if dupes or query("SELECT 1 FROM opportunities WHERE slug = ?", (item.get("slug", ""),), one=True):
+            skipped += 1
+            continue
+        O.save(item)
+        added += 1
+
+    guides_added = 0
+    for g in json.loads((SEED_DIR / "guides.json").read_text(encoding="utf-8")):
+        if query("SELECT 1 FROM guides WHERE slug = ?", (g["slug"],), one=True):
+            continue
+        now = iso_utc()
+        execute(
+            "INSERT INTO guides (slug, title, category, summary, body, status, author_note, meta_description, published_at, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, 'published', ?, ?, ?, ?)",
+            (g["slug"], g["title"], g["category"], g["summary"], g["body"], g.get("author_note", ""),
+             g.get("meta_description", ""), g.get("published_at", now), now),
+        )
+        guides_added += 1
+    return added, skipped, guides_added
+
+
+def bootstrap_admin(logger):
+    """Create the first admin from ADMIN_EMAIL / ADMIN_PASSWORD when no admin exists. Needs an app context."""
+    email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+    password = os.environ.get("ADMIN_PASSWORD", "")
+    if not email or not password:
+        return False
+    if query("SELECT 1 FROM admin_users LIMIT 1", one=True):
+        return False
+    if not valid_email(email) or len(password) < 12:
+        logger.warning("ADMIN_EMAIL/ADMIN_PASSWORD were ignored: use a valid email and a password of 12+ characters.")
+        return False
+    execute("INSERT INTO admin_users (email, password_hash, created_at) VALUES (?, ?, ?)",
+            (email, generate_password_hash(password), iso_utc()))
+    logger.warning("First admin account created for %s. You can now remove ADMIN_PASSWORD from the host.", email)
+    return True
+
+
+def run(app, countries):
+    db_path = app.config["DATABASE"]
+    with startup_lock(db_path):
+        applied = prepare_database(db_path, countries)
+        with app.app_context():
+            brand_new = "001_initial" in applied
+            if brand_new and not app.config.get("TESTING") and os.environ.get("SEED_ON_START", "1") == "1":
+                added, _skipped, guides = seed_content()
+                app.logger.warning("New database: loaded %s listings and %s guides.", added, guides)
+            bootstrap_admin(app.logger)

@@ -1,0 +1,385 @@
+"""Public pages: home, discovery, details, guides, static pages, SEO files."""
+
+import json
+from datetime import timedelta
+from urllib.parse import urlencode
+
+from flask import (Blueprint, Response, abort, current_app, flash, jsonify, redirect, render_template,
+                   request, url_for)
+from markupsafe import Markup
+
+from . import countries as C
+from . import opportunities as O
+from . import taxonomy as T
+from .db import execute, query
+from .security import rate_limited
+from .utils import clean, iso_utc, plain_text, utcnow, valid_email
+
+bp = Blueprint("public", __name__)
+
+
+def page_meta(title, description, path=None, noindex=False, og_type="website"):
+    site = current_app.config["SITE_URL"]
+    return {
+        "title": title,
+        "description": plain_text(description, 158),
+        "canonical": site + (path if path is not None else request.path),
+        "noindex": noindex,
+        "og_type": og_type,
+    }
+
+
+def json_ld(data):
+    # Escape "<" so the JSON can never close the script element.
+    return Markup(json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"))
+
+
+# ---------------------------------------------------------------- home
+
+@bp.route("/")
+def home():
+    site = current_app.config["SITE_URL"]
+    ld = json_ld({
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "Organization", "name": "Career Scholar", "url": site + "/"},
+            {"@type": "WebSite", "name": "Career Scholar", "url": site + "/",
+             "potentialAction": {"@type": "SearchAction", "target": site + "/scholarships?q={search_term_string}",
+                                 "query-input": "required name=search_term_string"}},
+        ],
+    })
+    return render_template(
+        "home.html",
+        meta=page_meta("Career Scholar: scholarships and university jobs from official sources",
+                       "Search scholarships, university jobs and internships checked against official sources. "
+                       "Filter by country, education level and deadline, then apply on the official site.", "/"),
+        jobs=O.latest("job", 6),
+        scholarships=O.latest("scholarship", 6),
+        closing=O.closing_soon(30, 6),
+        country_counts=O.country_counts(12),
+        level_counts=O.level_counts(),
+        funding_counts=O.funding_counts(),
+        n_scholarships=O.open_count("scholarship"),
+        n_jobs=O.open_count("job"),
+        lc={l["code"]: l["n"] for l in O.level_counts()},
+        guides=query("SELECT * FROM guides WHERE status = 'published' ORDER BY published_at DESC LIMIT 3"),
+        ld=ld,
+    )
+
+
+# ---------------------------------------------------------------- discovery
+
+def _url_without(key=None, value=None, **replace):
+    """Current URL minus one filter (and minus page), optionally replacing values."""
+    items = [(k, v) for k, v in request.args.items(multi=True)
+             if k != "page" and k not in replace and not (k == key and (value is None or v == value))]
+    items += [(k, v) for k, v in replace.items() if v not in (None, "")]
+    return request.path + ("?" + urlencode(items) if items else "")
+
+
+def _discover(kind):
+    page = request.args.get("page", "1")
+    page = int(page) if page.isdigit() else 1
+    items, total, active = O.search(kind, request.args, page)
+    pages = max(1, -(-total // O.PAGE_SIZE))
+    if page > pages and total:
+        abort(404)
+    plural = "Scholarships" if kind == "scholarship" else "University jobs"
+    # Filtered or paginated result pages are not indexed; the clean list is.
+    noindex = bool(active) or page > 1 or request.args.get("sort")
+    country = (request.args.get("country") or "").upper()
+    return render_template(
+        "discover.html",
+        kind=kind,
+        items=items,
+        total=total,
+        page=page,
+        pages=pages,
+        active=active,
+        args=request.args,
+        country_value=country if (C.valid(country) or country == "WW") else "",
+        url_without=_url_without,
+        meta=page_meta(
+            f"{plural} from official sources | Career Scholar",
+            ("Find open scholarships for intermediate, bachelor's, master's and PhD students, with deadlines, "
+             "eligibility and language requirements checked against official sources.")
+            if kind == "scholarship" else
+            ("Find university jobs, postdoctoral posts and research internships with closing dates and "
+             "official application links."),
+            noindex=noindex,
+        ),
+    )
+
+
+@bp.route("/scholarships")
+def scholarships():
+    return _discover("scholarship")
+
+
+@bp.route("/jobs")
+def jobs():
+    return _discover("job")
+
+
+@bp.route("/archive")
+def archive():
+    return redirect(url_for("public.scholarships", state="closed"))
+
+
+def _detail(kind, slug):
+    opp = O.get_by_slug(kind, slug)
+    if not opp:
+        abort(404)
+    O.count_view(opp["id"])
+    site = current_app.config["SITE_URL"]
+    section = "Scholarships" if kind == "scholarship" else "Jobs"
+    section_path = "/scholarships" if kind == "scholarship" else "/jobs"
+    graph = [{
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": site + "/"},
+            {"@type": "ListItem", "position": 2, "name": section, "item": site + section_path},
+            {"@type": "ListItem", "position": 3, "name": opp["title"], "item": site + opp["path"]},
+        ],
+    }]
+    # JobPosting markup only when the required facts are verified (no invented values).
+    if kind == "job" and opp["published_date"] and opp["deadline_utc"] and opp["state"] != "closed" and opp["country_code"]:
+        posting = {
+            "@type": "JobPosting",
+            "title": opp["title"],
+            "description": opp["overview"] or opp["summary"],
+            "datePosted": opp["published_date"],
+            "validThrough": opp["deadline_utc"],
+            "hiringOrganization": {"@type": "Organization", "name": opp["organization"]},
+            "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress",
+                            "addressLocality": opp["city"] or "", "addressCountry": opp["country_code"]}},
+        }
+        types = {"full_time": "FULL_TIME", "part_time": "PART_TIME", "contract": "TEMPORARY", "internship": "INTERN"}
+        emp = [types[t] for t in T.split_multi(opp["employment_types"]) if t in types]
+        if emp:
+            posting["employmentType"] = emp
+        graph.append(posting)
+    ld = json_ld({"@context": "https://schema.org", "@graph": graph})
+    title = opp["meta_title"] or f"{opp['title']} | {opp['organization']}"
+    return render_template(
+        "detail.html",
+        opp=opp,
+        related=O.related(opp),
+        report_reasons=REPORT_REASONS,
+        ld=ld,
+        meta=page_meta(title, opp["meta_description"] or opp["summary"] or opp["overview"],
+                       noindex=opp["state"] == "closed", og_type="article"),
+    )
+
+
+@bp.route("/scholarships/<slug>")
+def scholarship_detail(slug):
+    return _detail("scholarship", slug)
+
+
+@bp.route("/jobs/<slug>")
+def job_detail(slug):
+    return _detail("job", slug)
+
+
+@bp.route("/saved")
+def saved():
+    return render_template("saved.html", meta=page_meta("Saved opportunities | Career Scholar",
+                           "Opportunities you saved on this device, with their deadlines.", noindex=True))
+
+
+@bp.route("/api/opportunities")
+def api_opportunities():
+    ids = (request.args.get("ids") or "").split(",")
+    items = O.by_ids(ids)
+    return jsonify([
+        {k: o[k] for k in ("id", "kind", "title", "organization", "country_name", "country_flag", "path",
+                           "state", "state_label", "deadline_human", "deadline_utc", "days_left")}
+        for o in items
+    ])
+
+
+# ---------------------------------------------------------------- reports, contact, alerts
+
+REPORT_REASONS = [
+    ("deadline", "Deadline or dates are wrong"),
+    ("closed", "The opportunity has closed"),
+    ("link", "A link is broken or wrong"),
+    ("details", "Eligibility or funding details are wrong"),
+    ("scam", "This looks like a scam"),
+    ("other", "Something else"),
+]
+
+
+@bp.post("/report/<int:opp_id>")
+def report(opp_id):
+    opp = query("SELECT id, kind, slug FROM opportunities WHERE id = ? AND status = 'published'", (opp_id,), one=True)
+    if not opp:
+        abort(404)
+    back = f"/{'scholarships' if opp['kind'] == 'scholarship' else 'jobs'}/{opp['slug']}"
+    reason = request.form.get("reason", "")
+    if reason not in {r for r, _ in REPORT_REASONS}:
+        flash("Please choose what is wrong with this listing.", "error")
+        return redirect(back + "#report")
+    email = clean(request.form.get("email"), 254)
+    if email and not valid_email(email):
+        flash("That email address doesn't look right. Leave it empty if you prefer.", "error")
+        return redirect(back + "#report")
+    if rate_limited("report", 5, 60):
+        abort(429)
+    execute("INSERT INTO reports (opportunity_id, reason, details, email, created_at) VALUES (?, ?, ?, ?, ?)",
+            (opp_id, reason, clean(request.form.get("details"), 2000), email, iso_utc()))
+    flash("Thank you. We'll check this listing against the official source.", "success")
+    return redirect(back + "#report")
+
+
+@bp.route("/contact", methods=["GET", "POST"])
+def contact():
+    errors, form = {}, {}
+    if request.method == "POST":
+        form = {k: clean(request.form.get(k), 4000 if k == "body" else 200) for k in ("name", "email", "subject", "body")}
+        if not form["name"]:
+            errors["name"] = "Please tell us your name."
+        if not valid_email(form["email"]):
+            errors["email"] = "Please enter an email address we can reply to, like name@example.com."
+        if not form["subject"]:
+            errors["subject"] = "Please add a short subject."
+        if len(form["body"]) < 10:
+            errors["body"] = "Please write a little more so we can help (at least 10 characters)."
+        if not errors:
+            if rate_limited("contact", 5, 60):
+                abort(429)
+            execute("INSERT INTO messages (name, email, subject, body, created_at) VALUES (?, ?, ?, ?, ?)",
+                    (form["name"], form["email"], form["subject"], form["body"], iso_utc()))
+            flash("Thanks, your message has been received. We usually reply within a few working days.", "success")
+            return redirect(url_for("public.contact"))
+    return render_template("contact.html", errors=errors, form=form,
+                           meta=page_meta("Contact Career Scholar", "Send a question, a correction or a partnership enquiry to Career Scholar."))
+
+
+@bp.post("/alerts")
+def alerts():
+    email = clean(request.form.get("email"), 254)
+    interests = [v for v in request.form.getlist("interest") if v in {"scholarship", "job"}]
+    if not valid_email(email):
+        flash("Please enter a valid email address for alerts.", "error")
+        return redirect(url_for("public.home") + "#alerts")
+    if request.form.get("consent") != "yes":
+        flash("Please tick the box to agree to receive opportunity alerts.", "error")
+        return redirect(url_for("public.home") + "#alerts")
+    if rate_limited("alerts", 5, 60):
+        abort(429)
+    now = iso_utc()
+    execute(
+        "INSERT INTO subscribers (email, interests, consent_at, created_at) VALUES (?, ?, ?, ?) "
+        "ON CONFLICT(email) DO UPDATE SET interests = excluded.interests, consent_at = excluded.consent_at",
+        (email.lower(), ",".join(interests), now, now),
+    )
+    flash("You're on the list. We'll email you when alerts start; you can ask us to remove you at any time.", "success")
+    return redirect(url_for("public.home") + "#alerts")
+
+
+# ---------------------------------------------------------------- guides
+
+@bp.route("/guides")
+def guides():
+    category = request.args.get("category", "")
+    if category in T.codes(T.GUIDE_CATEGORIES):
+        rows = query("SELECT * FROM guides WHERE status = 'published' AND category = ? ORDER BY published_at DESC", (category,))
+    else:
+        category = ""
+        rows = query("SELECT * FROM guides WHERE status = 'published' ORDER BY published_at DESC")
+    title = {"scholarship": "Scholarship guides", "career": "Career guides"}.get(category, "Guides and blog")
+    return render_template("guides.html", guides=rows, category=category, heading=title,
+                           meta=page_meta(f"{title} | Career Scholar",
+                                          "Practical, original guides on finding scholarships, preparing applications and applying for university jobs.",
+                                          noindex=bool(category)))
+
+
+@bp.route("/guides/<slug>")
+def guide(slug):
+    row = query("SELECT * FROM guides WHERE slug = ? AND status = 'published'", (slug,), one=True)
+    if not row:
+        abort(404)
+    others = query("SELECT slug, title, summary FROM guides WHERE status = 'published' AND id != ? ORDER BY published_at DESC LIMIT 3", (row["id"],))
+    site = current_app.config["SITE_URL"]
+    ld = json_ld({"@context": "https://schema.org", "@type": "Article", "headline": row["title"],
+                  "datePublished": (row["published_at"] or "")[:10], "dateModified": row["updated_at"][:10],
+                  "publisher": {"@type": "Organization", "name": "Career Scholar"},
+                  "mainEntityOfPage": site + f"/guides/{row['slug']}"})
+    return render_template("guide.html", guide=row, others=others, ld=ld,
+                           meta=page_meta(f"{row['title']} | Career Scholar", row["meta_description"] or row["summary"], og_type="article"))
+
+
+@bp.route("/blog")
+def blog():
+    return redirect(url_for("public.guides"), 301)
+
+
+@bp.route("/career-guides")
+def career_guides():
+    return redirect(url_for("public.guides", category="career"), 301)
+
+
+# ---------------------------------------------------------------- static pages
+
+STATIC_PAGES = {
+    "about": ("About Career Scholar", "Who runs Career Scholar, how listings are checked, and what the site does and does not do."),
+    "faq": ("Frequently asked questions", "Answers about how Career Scholar checks listings, applying, deadlines and costs."),
+    "privacy": ("Privacy Policy", "What Career Scholar collects, why, how long it is kept and your rights."),
+    "terms": ("Terms and Conditions", "The terms for using Career Scholar."),
+    "disclaimer": ("Disclaimer", "Career Scholar lists opportunities from official sources but does not award scholarships or jobs."),
+    "cookies": ("Cookie Policy", "Which cookies and similar technologies Career Scholar uses."),
+    "copyright": ("Copyright Policy", "How Career Scholar handles copyright, images and takedown requests."),
+}
+
+
+def _static(name):
+    title, desc = STATIC_PAGES[name]
+    return render_template(f"pages/{name}.html", meta=page_meta(f"{title} | Career Scholar", desc), page_title=title)
+
+
+for _name in STATIC_PAGES:
+    bp.add_url_rule(f"/{_name}", _name, (lambda n: lambda: _static(n))(_name))
+
+
+@bp.route("/cv-builder")
+def cv_builder():
+    return render_template("cv_builder.html", meta=page_meta(
+        "Free CV builder | Career Scholar",
+        "Build a clean academic or job CV in your browser and save it as a PDF. Nothing you type is uploaded."))
+
+
+# ---------------------------------------------------------------- SEO files
+
+@bp.route("/robots.txt")
+def robots():
+    site = current_app.config["SITE_URL"]
+    body = "User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /saved\nAllow: /\n\nSitemap: " + site + "/sitemap.xml\n"
+    return Response(body, mimetype="text/plain")
+
+
+@bp.route("/sitemap.xml")
+def sitemap():
+    site = current_app.config["SITE_URL"]
+    urls = [("/", None), ("/scholarships", None), ("/jobs", None), ("/guides", None), ("/cv-builder", None)]
+    urls += [(f"/{n}", None) for n in STATIC_PAGES]
+    rows = query("SELECT kind, slug, updated_at FROM opportunities WHERE status = 'published' "
+                 "AND (deadline_utc IS NULL OR deadline_utc >= ?)", (iso_utc(),))
+    urls += [(f"/{'scholarships' if r['kind'] == 'scholarship' else 'jobs'}/{r['slug']}", r["updated_at"][:10]) for r in rows]
+    urls += [(f"/guides/{r['slug']}", r["updated_at"][:10]) for r in query("SELECT slug, updated_at FROM guides WHERE status = 'published'")]
+    parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for path, mod in urls:
+        parts.append(f"<url><loc>{site}{path}</loc>" + (f"<lastmod>{mod}</lastmod>" if mod else "") + "</url>")
+    parts.append("</urlset>")
+    return Response("\n".join(parts), mimetype="application/xml")
+
+
+@bp.route("/ads.txt")
+def ads_txt():
+    pub = query("SELECT value FROM settings WHERE key = 'adsense_publisher_id'", one=True)
+    pub = (pub["value"] if pub else "").strip()
+    if not pub:
+        abort(404)
+    pub = pub.replace("ca-", "")
+    return Response(f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n", mimetype="text/plain")

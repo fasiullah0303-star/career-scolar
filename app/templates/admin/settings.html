@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% from "_macros.html" import field_error with context %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="admin-top"><h1>Settings, SEO and ads</h1></div>
+<form method="post" class="panel" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% for key, label_text, n in fields %}
+  <div class="field {{ 'has-error' if errors.get(key) }}"><label for="s-{{ key }}">{{ label_text }}</label>
+    <input class="input" id="s-{{ key }}" name="{{ key }}" value="{{ values.get(key, '') }}" maxlength="{{ n }}">{{ field_error(errors, key) }}</div>
+  {% endfor %}
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save settings</button></div>
+</form>
+<div class="panel"><h2>How these are used</h2>
+  <ul class="prose">
+    <li><strong>Owner name, email and address</strong> appear on About, Contact and the legal pages. AdSense reviewers look for clear ownership and contact details.</li>
+    <li><strong>AdSense publisher ID</strong>: add it only after Google approves your site. It turns on clearly labelled ad slots and ads.txt. Ads load only for visitors who accept cookies.</li>
+    <li><strong>Google Analytics ID</strong>: loads analytics only after a visitor accepts cookies.</li>
+    <li><strong>Search Console token</strong>: adds the verification meta tag to every page.</li>
+  </ul>
+</div>
+{% endblock %}

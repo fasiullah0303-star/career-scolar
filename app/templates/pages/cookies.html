@@ -1,0 +1,25 @@
+{% extends "pages/_page.html" %}
+{% block lede %}<p>Last updated: 30 November 2026.</p>{% endblock %}
+{% block body %}
+<h2>Essential</h2>
+<ul>
+  <li><strong>cs_session</strong> (cookie): keeps forms secure (protection against cross-site request forgery) and keeps administrators signed in. It expires when you close your browser or after 8 hours for administrators.</li>
+</ul>
+<h2>Stored in your browser (not cookies, not sent to us)</h2>
+<ul>
+  <li><strong>Saved opportunities</strong>: the list of items you saved.</li>
+  <li><strong>CV builder draft</strong>: what you typed, so you don't lose it.</li>
+  <li><strong>Cookie choice</strong>: whether you accepted analytics or advertising cookies.</li>
+</ul>
+<h2>Optional (only after you accept)</h2>
+{% if settings.ga_measurement_id or settings.adsense_publisher_id %}
+<ul>
+  {% if settings.ga_measurement_id %}<li><strong>Google Analytics</strong>: measures visits so we can improve the site.</li>{% endif %}
+  {% if settings.adsense_publisher_id %}<li><strong>Google AdSense</strong>: shows adverts and measures them. Google's use of data is described in its own policies.</li>{% endif %}
+</ul>
+<p>You can change your choice at any time with the button below.</p>
+<p><button class="btn btn-ghost" type="button" data-reset-consent>Change my cookie choice</button></p>
+{% else %}
+<p>We do not currently use analytics or advertising cookies. If we add them, they will run only after you accept them in a banner.</p>
+{% endif %}
+{% endblock %}

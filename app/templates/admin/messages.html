@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<div class="admin-top"><h1>Messages</h1></div>
+{% for m in rows %}
+<div class="panel">
+  <p><strong>{{ m.subject }}</strong> · {{ m.name }} &lt;{{ m.email }}&gt; · <span class="muted">{{ m.created_at[:16]|replace('T', ' ') }} UTC</span></p>
+  <p>{{ m.body }}</p>
+  {% if not m.handled %}<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ m.id }}"><button class="btn btn-ghost btn-sm" type="submit">Mark as handled</button></form>{% else %}<span class="muted">Handled</span>{% endif %}
+</div>
+{% else %}<p class="muted">No messages yet.</p>{% endfor %}
+{% endblock %}

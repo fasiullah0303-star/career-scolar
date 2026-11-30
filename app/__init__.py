@@ -1,0 +1,146 @@
+import logging
+import os
+import secrets
+from datetime import timedelta
+from pathlib import Path
+
+from flask import Flask, g, render_template, request
+from werkzeug.middleware.proxy_fix import ProxyFix
+
+from . import countries as C
+from . import taxonomy as T
+from .db import close_db, connect, query
+from .security import apply_security_headers, check_csrf, csrf_token, current_admin
+from .utils import human_date, iso_utc, render_text
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+class DBErrorHandler(logging.Handler):
+    """Stores ERROR log records so the admin can see them under System."""
+
+    def __init__(self, path):
+        super().__init__(level=logging.ERROR)
+        self.path = path
+
+    def emit(self, record):
+        try:
+            conn = connect(self.path)
+            path = ""
+            try:
+                path = request.path
+            except RuntimeError:
+                pass
+            conn.execute(
+                "INSERT INTO system_errors (level, message, path, created_at) VALUES (?, ?, ?, ?)",
+                (record.levelname, self.format(record)[:4000], path, iso_utc()),
+            )
+            conn.commit()
+            conn.close()
+        except Exception:  # never let logging break a request
+            pass
+
+
+def load_settings():
+    if "settings" not in g:
+        g.settings = {r["key"]: r["value"] for r in query("SELECT key, value FROM settings")}
+    return g.settings
+
+
+def create_app(test_config=None):
+    app = Flask(__name__, instance_path=str(BASE_DIR / "instance"))
+    env_name = os.environ.get("APP_ENV", "development")
+    secret = os.environ.get("SECRET_KEY")
+    if not secret:
+        if env_name == "production":
+            raise RuntimeError("SECRET_KEY must be set in production.")
+        secret = secrets.token_urlsafe(32)
+    app.config.update(
+        SECRET_KEY=secret,
+        ENV_NAME=env_name,
+        DATABASE=os.environ.get("DATABASE_PATH", str(BASE_DIR / "instance" / "career_scholar.db")),
+        SITE_URL=os.environ.get("SITE_URL", "http://localhost:5000").rstrip("/"),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=env_name == "production",
+        SESSION_COOKIE_NAME="cs_session",
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
+        MAX_CONTENT_LENGTH=512 * 1024,
+        BACKUP_DIR=os.environ.get("BACKUP_DIR", str(BASE_DIR / "backups")),
+    )
+    if test_config:
+        app.config.update(test_config)
+
+    if os.environ.get("TRUST_PROXY", "1") == "1":
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+    logging.basicConfig(level=logging.INFO)
+    handler = DBErrorHandler(app.config["DATABASE"])
+    handler.setFormatter(logging.Formatter("%(message)s"))
+    app.logger.addHandler(handler)
+
+    app.teardown_appcontext(close_db)
+
+    @app.before_request
+    def _before():
+        check_csrf()
+
+    @app.after_request
+    def _after(response):
+        try:
+            settings = load_settings()
+        except Exception:
+            settings = {}
+        return apply_security_headers(response, settings)
+
+    @app.context_processor
+    def _inject():
+        settings = load_settings()
+        return dict(
+            csrf_token=csrf_token,
+            settings=settings,
+            site_url=app.config["SITE_URL"],
+            T=T,
+            C=C,
+            current_admin=current_admin,
+            render_text=render_text,
+            human_date=human_date,
+            now_year=iso_utc()[:4],
+        )
+
+    app.jinja_env.filters["text"] = render_text
+    app.jinja_env.filters["human_date"] = human_date
+
+    from .admin import bp as admin_bp
+    from .public import bp as public_bp
+    app.register_blueprint(public_bp)
+    app.register_blueprint(admin_bp)
+
+    @app.errorhandler(400)
+    def bad_request(e):
+        return render_template("error.html", code=400, title="Something went wrong with that request",
+                               message=getattr(e, "description", "")), 400
+
+    @app.errorhandler(404)
+    def not_found(_e):
+        return render_template("error.html", code=404, title="We couldn't find that page",
+                               message="The link may be old, or the listing may have been removed."), 404
+
+    @app.errorhandler(429)
+    def too_many(_e):
+        return render_template("error.html", code=429, title="Too many attempts",
+                               message="Please wait a few minutes and try again."), 429
+
+    @app.errorhandler(500)
+    def server_error(e):
+        app.logger.error("500 error: %s", e)
+        return render_template("error.html", code=500, title="Something went wrong on our side",
+                               message="The problem has been logged. Please try again shortly."), 500
+
+    from .cli import register
+    register(app)
+
+    # Database setup, first-start content and first admin (safe with several workers).
+    from . import bootstrap
+    bootstrap.run(app, C)
+    return app

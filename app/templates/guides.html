@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head"><div class="wrap">
+  <h1>{{ heading }}</h1>
+  <p>Original, practical guides written by the Career Scholar team. Each one links to official sources where facts matter.</p>
+</div></section>
+<div class="wrap page-body">
+  <nav class="cat-tabs" aria-label="Guide categories">
+    <a href="{{ url_for('public.guides') }}" {{ 'aria-current=page' if not category }}>All guides</a>
+    {% for c, l in T.GUIDE_CATEGORIES %}<a href="{{ url_for('public.guides', category=c) }}" {{ 'aria-current=page' if category == c }}>{{ l }}s</a>{% endfor %}
+  </nav>
+  {% if guides %}
+  <div class="guide-list">
+    {% for g in guides %}
+    <a class="guide-card" href="{{ url_for('public.guide', slug=g.slug) }}">
+      <span class="badge b-kind">{{ T.label(T.GUIDE_CATEGORIES, g.category) }}</span>
+      <h3>{{ g.title }}</h3>
+      <p>{{ g.summary }}</p>
+      <span class="muted">{{ human_date((g.published_at or '')[:10]) }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty"><h2>No guides here yet</h2></div>
+  {% endif %}
+</div>
+{% endblock %}

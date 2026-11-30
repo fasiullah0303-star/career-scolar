@@ -1,0 +1,24 @@
+{% extends "pages/_page.html" %}
+{% block lede %}<p>{{ settings.tagline }}</p>{% endblock %}
+{% block body %}
+<p>Career Scholar is a free discovery platform for scholarships, university jobs and research internships. We started with students and job seekers in Pakistan and India, and we list opportunities from around the world.</p>
+<h2>Who runs Career Scholar</h2>
+<p>{% if settings.owner_name %}Career Scholar is owned and operated by {{ settings.owner_name }}.{% else %}Career Scholar is an independent website.{% endif %}
+{% if settings.contact_email %} You can reach us at {{ settings.contact_email }}{% endif %}{% if settings.postal_address %} or by post at {{ settings.postal_address }}{% endif %}. You can also use our <a href="{{ url_for('public.contact') }}">contact form</a>.</p>
+<h2>How we check listings</h2>
+<ul>
+  <li>We read the official page of the university, government body, foundation or employer that offers the opportunity.</li>
+  <li>We record the publication or opening date, the deadline (with its time zone), eligibility, documents and the official application link.</li>
+  <li>Each listing is labelled <strong>verified</strong>, <strong>partially verified</strong> or <strong>awaiting verification</strong>, with notes on anything we could not confirm.</li>
+  <li>We show "Publication date unavailable" rather than guess a date, and we never mark a language test as not required unless the source says so.</li>
+  <li>Closed opportunities are labelled as closed and removed from search engines.</li>
+</ul>
+<h2>What we don't do</h2>
+<ul>
+  <li>We don't award scholarships or jobs, and we are not an agent for any university or employer.</li>
+  <li>We don't charge you to apply, and we will never ask for payment to "secure" an opportunity.</li>
+  <li>We don't publish testimonials, invented statistics or partnerships we don't have.</li>
+</ul>
+<h2>How the site is funded</h2>
+<p>Career Scholar may show clearly labelled advertising. Adverts are kept away from application buttons and never affect which opportunities we list or how we describe them.</p>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="admin-top"><h1>Reported listings</h1></div>
+<div class="panel table-wrap">
+  <table class="data"><thead><tr><th>When</th><th>Listing</th><th>Reason</th><th>Details</th><th>Email</th><th>Status</th></tr></thead><tbody>
+  {% for r in rows %}
+  <tr><td class="nowrap">{{ r.created_at[:16]|replace('T', ' ') }}</td>
+    <td><a href="{{ url_for('admin.opportunity_edit', opp_id=r.oid) }}">{{ r.title }}</a></td>
+    <td>{{ r.reason }}</td><td>{{ r.details }}</td><td>{{ r.email }}</td>
+    <td>{% if r.status == 'open' %}<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ r.id }}"><button class="btn btn-ghost btn-sm" type="submit">Mark resolved</button></form>{% else %}Resolved{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No reports yet.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}
