@@ -11,6 +11,7 @@
     <span class="badge b-kind">{{ T.label(T.GUIDE_CATEGORIES, guide.category) }}</span>
     <h1>{{ guide.title }}</h1>
     <p class="muted">{{ guide.author_note }} Published {{ human_date((guide.published_at or '')[:10]) }}{% if guide.updated_at[:10] != (guide.published_at or '')[:10] %} · Updated {{ human_date(guide.updated_at[:10]) }}{% endif %}</p>
+    <img class="guide-hero" src="{{ art_url(guide.slug, guide.title) }}" alt="" width="640" height="360">
     <p class="lede"><strong>{{ guide.summary }}</strong></p>
     <div class="prose">{{ guide.body|text }}</div>
     {{ ad_slot('guide-end') }}
@@ -18,7 +19,7 @@
   {% if others %}
   <section class="section" aria-labelledby="more-guides">
     <h2 id="more-guides">More guides</h2>
-    <div class="guide-list">{% for g in others %}<a class="guide-card" href="{{ url_for('public.guide', slug=g.slug) }}"><h3>{{ g.title }}</h3><p>{{ g.summary }}</p></a>{% endfor %}</div>
+    <div class="guide-list">{% for g in others %}<a class="guide-card" href="{{ url_for('public.guide', slug=g.slug) }}"><img class="guide-img" src="{{ art_url(g.slug, g.title) }}" alt="" width="640" height="360" loading="lazy"><h3>{{ g.title }}</h3><p>{{ g.summary }}</p></a>{% endfor %}</div>
   </section>
   {% endif %}
 </div>
