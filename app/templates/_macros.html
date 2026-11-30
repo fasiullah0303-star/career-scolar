@@ -38,6 +38,7 @@
 
 {% macro card(o) -%}
 <article class="card kind-{{ o.kind }}">
+  <img class="card-img" src="{{ art_url(o.slug, o.title + ' ' + (o.category_label or ''), ('globe' if o.other_country_names else 'cap') if o.kind == 'scholarship' else 'briefcase') }}" alt="" width="640" height="360" loading="lazy">
   <div class="card-top">{{ state_badge(o) }} {{ verify_badge(o) }}</div>
   <h3><a href="{{ o.path }}">{{ o.title }}</a></h3>
   <p class="org">{{ icon('building', 'icon-sm') }}{{ o.organization }}</p>

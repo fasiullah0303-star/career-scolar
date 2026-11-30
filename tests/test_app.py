@@ -358,18 +358,40 @@ def test_first_start_loads_content_and_creates_admin(tmp_path, monkeypatch):
     monkeypatch.setenv("ADMIN_PASSWORD", "a-long-password-123")
     create_app()
     opps, guides, admins = _counts(db)
-    assert opps == 23 and guides == 5 and admins == 1
+    assert opps == 23 and guides == 25 and admins == 1
 
     # A restart adds nothing twice and never replaces the existing admin.
     monkeypatch.setenv("ADMIN_EMAIL", "someone-else@example.com")
     monkeypatch.setenv("ADMIN_PASSWORD", "another-long-password")
     app = create_app()
-    assert _counts(db) == (23, 5, 1)
+    assert _counts(db) == (23, 25, 1)
     client = app.test_client()
     page = client.get("/admin/login").get_data(as_text=True)
     resp = client.post("/admin/login", data={"_csrf": csrf_from(page), "email": "owner@example.com",
                                              "password": "a-long-password-123"})
     assert resp.status_code == 302
+
+
+def test_new_guides_are_added_once_to_an_older_database(tmp_path, monkeypatch):
+    import sqlite3
+    db = tmp_path / "older.db"
+    monkeypatch.setenv("SECRET_KEY", "x")
+    monkeypatch.setenv("DATABASE_PATH", str(db))
+    create_app()
+    conn = sqlite3.connect(db)
+    conn.execute("DELETE FROM guides WHERE id > 5")
+    conn.execute("DELETE FROM settings WHERE key = 'seed_guide_pack'")
+    conn.commit()
+    conn.close()
+    create_app()
+    assert _counts(db)[1] == 25
+    # A guide deleted afterwards stays deleted on the next start.
+    conn = sqlite3.connect(db)
+    conn.execute("DELETE FROM guides WHERE id = (SELECT MAX(id) FROM guides)")
+    conn.commit()
+    conn.close()
+    create_app()
+    assert _counts(db)[1] == 24
 
 
 def test_first_start_rules(tmp_path, monkeypatch):
@@ -381,3 +403,11 @@ def test_first_start_rules(tmp_path, monkeypatch):
     monkeypatch.setenv("ADMIN_PASSWORD", "short")
     create_app()
     assert _counts(db) == (0, 0, 0)
+
+
+def test_cover_art_is_served_and_validated(client):
+    r = client.get("/art/doc/some-slug.svg")
+    assert r.status_code == 200 and r.mimetype == "image/svg+xml" and b"<svg" in r.data
+    assert client.get("/art/nope/some-slug.svg").status_code == 200  # unknown motif falls back to the default picture
+    assert client.get("/art/doc/Bad Seed!.svg").status_code == 404
+    assert b'class="guide-img"' in client.get("/guides").data

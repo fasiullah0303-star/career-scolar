@@ -154,6 +154,24 @@
   </div>
 </section>
 
+{% if guides %}
+<section class="section" aria-labelledby="guides-title">
+  <div class="wrap">
+    <div class="section-head reveal"><div><h2 id="guides-title">Guides for applicants</h2><p>Plain-language advice on applications, documents, tests and interviews, written by our team.</p></div><a class="see-all" href="{{ url_for('public.guides') }}">All guides{{ icon('arrow','icon-sm') }}</a></div>
+    <div class="guide-list reveal">
+      {% for g in guides %}
+      <a class="guide-card" href="{{ url_for('public.guide', slug=g.slug) }}">
+      <img class="guide-img" src="{{ art_url(g.slug, g.title) }}" alt="" width="640" height="360" loading="lazy">
+        <span class="badge b-kind">{{ T.label(T.GUIDE_CATEGORIES, g.category) }}</span>
+        <h3>{{ g.title }}</h3>
+        <p>{{ g.summary }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endif %}
 <section class="section alt" aria-labelledby="tools-title">
   <div class="wrap">
     <div class="section-head reveal"><div><h2 id="tools-title">Career and education tools</h2><p>Free tools that work in your browser. Nothing you type in them is uploaded to us.</p></div></div>

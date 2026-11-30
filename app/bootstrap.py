@@ -57,14 +57,14 @@ def prepare_database(db_path, countries):
     return applied
 
 
-def seed_content():
+def seed_content(guides_only=False):
     """Load launch listings and guides, skipping ones already present. Needs an app context."""
     from . import countries as C
     from . import opportunities as O
     from . import taxonomy as T
 
     added = skipped = 0
-    data = json.loads((SEED_DIR / "opportunities.json").read_text(encoding="utf-8"))
+    data = [] if guides_only else json.loads((SEED_DIR / "opportunities.json").read_text(encoding="utf-8"))
     allowed = {
         "education_levels": T.codes(T.EDU_LEVELS),
         "funding_types": T.codes(T.FUNDING_TYPES),
@@ -97,6 +97,25 @@ def seed_content():
     return added, skipped, guides_added
 
 
+GUIDE_PACK = "3"  # raise this when new guides are added to seed/guides.json
+
+
+def top_up_guides(logger):
+    """Add guides that were added to seed/guides.json after this database was first seeded.
+
+    Runs once per GUIDE_PACK value, so a guide you later delete in the admin
+    panel is not brought back. Needs an app context.
+    """
+    done = query("SELECT value FROM settings WHERE key = 'seed_guide_pack'", one=True)
+    if done and done["value"] == GUIDE_PACK:
+        return
+    _added, _skipped, guides = seed_content(guides_only=True)
+    execute("INSERT INTO settings (key, value) VALUES ('seed_guide_pack', ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (GUIDE_PACK,))
+    if guides:
+        logger.warning("Added %s new guides.", guides)
+
+
 def bootstrap_admin(logger):
     """Create the first admin from ADMIN_EMAIL / ADMIN_PASSWORD when no admin exists. Needs an app context."""
     email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
@@ -123,4 +142,6 @@ def run(app, countries):
             if brand_new and not app.config.get("TESTING") and os.environ.get("SEED_ON_START", "1") == "1":
                 added, _skipped, guides = seed_content()
                 app.logger.warning("New database: loaded %s listings and %s guides.", added, guides)
+            if not app.config.get("TESTING") and os.environ.get("SEED_ON_START", "1") == "1":
+                top_up_guides(app.logger)
             bootstrap_admin(app.logger)
