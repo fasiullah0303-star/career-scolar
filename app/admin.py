@@ -1,0 +1,475 @@
+"""Admin dashboard: protected by login, CSRF and rate limiting."""
+
+import csv
+import io
+from urllib.parse import urlparse
+
+from flask import (Blueprint, Response, abort, flash, redirect, render_template, request, session,
+                   url_for)
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from . import countries as C
+from . import opportunities as O
+from . import taxonomy as T
+from .db import execute, query
+from .security import audit, current_admin, login_required, rate_limited
+from .utils import (clean, deadline_to_utc, iso_utc, parse_date, slugify, utcnow, valid_email,
+                    valid_https_url)
+
+bp = Blueprint("admin", __name__, url_prefix="/admin")
+
+FILTERS = [
+    ("all", "All"),
+    ("pending", "Pending approval"),
+    ("published", "Published"),
+    ("rejected", "Rejected"),
+    ("expired", "Expired"),
+    ("needs_verification", "Needs verification"),
+    ("duplicate", "Duplicate detected"),
+]
+
+
+# ---------------------------------------------------------------- auth
+
+@bp.route("/login", methods=["GET", "POST"])
+def login():
+    if current_admin():
+        return redirect(url_for("admin.dashboard"))
+    error = ""
+    if request.method == "POST":
+        if rate_limited("admin_login", 5, 15, record=False):
+            error = "Too many attempts from your network. Please wait 15 minutes and try again."
+        else:
+            email = clean(request.form.get("email"), 254).lower()
+            password = request.form.get("password", "")
+            user = query("SELECT * FROM admin_users WHERE email = ?", (email,), one=True)
+            if user and check_password_hash(user["password_hash"], password):
+                session.clear()
+                session.permanent = True
+                session["admin_id"] = user["id"]
+                execute("UPDATE admin_users SET last_login_at = ? WHERE id = ?", (iso_utc(), user["id"]))
+                audit("login", "admin", user["id"])
+                nxt = request.args.get("next", "")
+                if not nxt.startswith("/admin") or "//" in nxt:
+                    nxt = url_for("admin.dashboard")
+                return redirect(nxt)
+            rate_limited("admin_login", 5, 15)  # record the failed attempt
+            error = "That email and password don't match an admin account."
+    return render_template("admin/login.html", error=error)
+
+
+@bp.post("/logout")
+@login_required
+def logout():
+    audit("logout", "admin", current_admin()["id"])
+    session.clear()
+    return redirect(url_for("admin.login"))
+
+
+@bp.route("/account", methods=["GET", "POST"])
+@login_required
+def account():
+    errors = {}
+    if request.method == "POST":
+        user = query("SELECT * FROM admin_users WHERE id = ?", (current_admin()["id"],), one=True)
+        current = request.form.get("current", "")
+        new = request.form.get("new", "")
+        if not check_password_hash(user["password_hash"], current):
+            errors["current"] = "Your current password is not correct."
+        if len(new) < 12:
+            errors["new"] = "Use at least 12 characters."
+        if new != request.form.get("confirm", ""):
+            errors["confirm"] = "The two new passwords don't match."
+        if not errors:
+            execute("UPDATE admin_users SET password_hash = ? WHERE id = ?", (generate_password_hash(new), user["id"]))
+            audit("password_change", "admin", user["id"])
+            flash("Password changed.", "success")
+            return redirect(url_for("admin.account"))
+    admins = query("SELECT email, created_at, last_login_at FROM admin_users ORDER BY id")
+    return render_template("admin/account.html", errors=errors, admins=admins)
+
+
+# ---------------------------------------------------------------- dashboard
+
+@bp.route("/")
+@login_required
+def dashboard():
+    now = iso_utc()
+    stats = {
+        "published": query("SELECT COUNT(*) n FROM opportunities WHERE status='published' AND (deadline_utc IS NULL OR deadline_utc >= ?)", (now,), one=True)["n"],
+        "pending": query("SELECT COUNT(*) n FROM opportunities WHERE status='pending'", one=True)["n"],
+        "needs": query("SELECT COUNT(*) n FROM opportunities WHERE status='needs_verification' OR verification_status != 'verified'", one=True)["n"],
+        "expired": query("SELECT COUNT(*) n FROM opportunities WHERE status='published' AND deadline_utc < ?", (now,), one=True)["n"],
+        "duplicates": query("SELECT COUNT(*) n FROM opportunities WHERE status='duplicate'", one=True)["n"],
+        "reports": query("SELECT COUNT(*) n FROM reports WHERE status='open'", one=True)["n"],
+        "messages": query("SELECT COUNT(*) n FROM messages WHERE handled=0", one=True)["n"],
+        "subscribers": query("SELECT COUNT(*) n FROM subscribers", one=True)["n"],
+        "errors": query("SELECT COUNT(*) n FROM system_errors WHERE created_at >= ?", (iso_utc(utcnow().replace(hour=0, minute=0, second=0)),), one=True)["n"],
+    }
+    closing = O.closing_soon(14, 8)
+    top = [O.enrich(r) for r in query("SELECT * FROM opportunities WHERE status='published' ORDER BY view_count DESC LIMIT 8")]
+    return render_template("admin/dashboard.html", stats=stats, closing=closing, top=top)
+
+
+# ---------------------------------------------------------------- opportunities
+
+@bp.route("/opportunities")
+@login_required
+def opportunities():
+    kind = request.args.get("kind", "")
+    f = request.args.get("f", "all")
+    q = clean(request.args.get("q"), 100)
+    where, params = ["1=1"], []
+    if kind in ("scholarship", "job"):
+        where.append("kind = ?")
+        params.append(kind)
+    now = iso_utc()
+    if f == "expired":
+        where.append("status = 'published' AND deadline_utc < ?")
+        params.append(now)
+    elif f == "needs_verification":
+        where.append("(status = 'needs_verification' OR verification_status != 'verified')")
+    elif f in ("pending", "published", "rejected", "duplicate"):
+        where.append("status = ?")
+        params.append(f)
+    if q:
+        where.append("(title LIKE ? OR organization LIKE ?)")
+        params += [f"%{q}%", f"%{q}%"]
+    rows = query(f"SELECT * FROM opportunities WHERE {' AND '.join(where)} ORDER BY updated_at DESC LIMIT 500", params)
+    return render_template("admin/opportunities.html", rows=[O.enrich(r) for r in rows], kind=kind, f=f, q=q, filters=FILTERS)
+
+
+def _form_to_data(form, kind):
+    """Validate the opportunity form. Returns (data, errors)."""
+    errors = {}
+    g = lambda k, n=500: clean(form.get(k), n)
+    long = lambda k: clean(form.get(k), 8000)
+    data = {"kind": kind}
+    data["title"] = g("title", 200)
+    data["organization"] = g("organization", 200)
+    if len(data["title"]) < 5:
+        errors["title"] = "Add the full title as the official source writes it."
+    if len(data["organization"]) < 2:
+        errors["organization"] = "Add the university, government body or employer."
+    data["organization_type"] = g("organization_type", 40)
+    cc = g("country_code", 2).upper()
+    data["country_code"] = cc if C.valid(cc) else None
+    if cc and not C.valid(cc):
+        errors["country_code"] = "Choose a country from the list."
+    data["other_countries"] = T.join_multi([c.upper() for c in form.getlist("other_countries")], set(C.NAMES))
+    data["city"] = g("city", 120)
+    data["is_worldwide"] = 1 if form.get("is_worldwide") else 0
+    data["is_remote"] = 1 if form.get("is_remote") else 0
+    if not data["country_code"] and not data["is_worldwide"]:
+        errors["country_code"] = "Choose a country, or tick Worldwide."
+
+    data["education_levels"] = T.join_multi(form.getlist("education_levels"), T.codes(T.EDU_LEVELS))
+    data["funding_types"] = T.join_multi(form.getlist("funding_types"), T.codes(T.FUNDING_TYPES))
+    lang = g("language_req", 40)
+    data["language_req"] = lang if lang in T.codes(T.LANGUAGE_REQS) else "unknown"
+    for k in ("field_of_study", "min_qualification", "min_marks", "duration"):
+        data[k] = g(k, 200)
+    data["funding_coverage"] = long("funding_coverage")
+    intl = g("international_eligible", 10)
+    data["international_eligible"] = intl if intl in T.codes(T.INTL_ELIGIBLE) else "unknown"
+
+    cat = g("job_category", 40)
+    data["job_category"] = cat if cat in T.codes(T.JOB_CATEGORIES) else ""
+    qual = g("qualification", 40)
+    data["qualification"] = qual if qual in T.codes(T.QUALIFICATIONS) else ""
+    exp = g("experience_level", 40)
+    data["experience_level"] = exp if exp in T.codes(T.EXPERIENCE_LEVELS) else ""
+    data["employment_types"] = T.join_multi(form.getlist("employment_types"), T.codes(T.EMPLOYMENT_TYPES))
+    data["fresh_graduate"] = 1 if form.get("fresh_graduate") else 0
+    data["salary_text"] = g("salary_text", 200)
+    data["salary_verified"] = 1 if form.get("salary_verified") and data["salary_text"] else 0
+
+    if kind == "scholarship" and not data["education_levels"]:
+        errors["education_levels"] = "Tick at least one education level."
+    if kind == "job" and not data["job_category"]:
+        errors["job_category"] = "Choose a job category."
+
+    data["summary"] = g("summary", 300)
+    for k in ("overview", "organization_info", "eligibility", "required_documents", "application_procedure",
+              "important_dates", "language_details"):
+        data[k] = long(k)
+    if len(data["summary"]) < 20:
+        errors["summary"] = "Write a one or two sentence summary (at least 20 characters)."
+
+    for k in ("official_source_url", "application_url"):
+        data[k] = g(k, 600)
+        if data[k] and not valid_https_url(data[k]):
+            errors[k] = "Use a full https:// link copied from the official site."
+    if not data["official_source_url"]:
+        errors["official_source_url"] = "Every listing needs its official source."
+
+    for k in ("published_date", "opens_date", "deadline_date"):
+        v = g(k, 10)
+        data[k] = v if parse_date(v) else None
+        if v and not parse_date(v):
+            errors[k] = "Use the date picker (YYYY-MM-DD)."
+    data["published_note"] = g("published_note", 200)
+    t = g("deadline_time", 5)
+    data["deadline_time"] = t if (len(t) == 5 and t[2] == ":") else ""
+    tz = g("deadline_tz", 40)
+    data["deadline_tz"] = tz if tz in T.codes(T.TIMEZONES) else ""
+    if data["deadline_time"] and not data["deadline_tz"]:
+        errors["deadline_tz"] = "Choose the time zone the official source uses for this time."
+    data["deadline_note"] = g("deadline_note", 300)
+    data["rolling"] = 1 if form.get("rolling") else 0
+
+    v = g("verification_status", 30)
+    data["verification_status"] = v if v in T.codes(T.VERIFICATION) else "awaiting"
+    data["verification_notes"] = long("verification_notes")
+    lv = g("last_verified_at", 10)
+    data["last_verified_at"] = (lv + "T00:00:00Z") if parse_date(lv) else None
+    if data["verification_status"] == "verified" and not data["last_verified_at"]:
+        errors["last_verified_at"] = "Add the date you checked the official source."
+    st = g("status", 30)
+    data["status"] = st if st in T.codes(T.STATUSES) else "pending"
+    if data["status"] == "published" and data["verification_status"] == "awaiting":
+        errors["status"] = "Check the official source before publishing (set verification first)."
+    data["source_type"] = "manual"
+    data["confidence"] = None
+    data["meta_title"] = g("meta_title", 70)
+    data["meta_description"] = g("meta_description", 160)
+    return data, errors
+
+
+def _form_defaults(kind):
+    return {"kind": kind, "status": "pending", "verification_status": "awaiting", "language_req": "unknown",
+            "international_eligible": "unknown", "last_verified_at": iso_utc()}
+
+
+@bp.route("/opportunities/new/<kind>", methods=["GET", "POST"])
+@login_required
+def opportunity_new(kind):
+    if kind not in ("scholarship", "job"):
+        abort(404)
+    errors, dupes, opp = {}, [], _form_defaults(kind)
+    if request.method == "POST":
+        data, errors = _form_to_data(request.form, kind)
+        _, dupes = O.find_duplicates(data)
+        if dupes and not request.form.get("confirm_duplicate"):
+            errors["_duplicate"] = "Possible duplicate"
+        if not errors:
+            if dupes:
+                data["status"] = "duplicate"
+            new_id = O.save(data)
+            audit("create", "opportunity", new_id, data["title"])
+            flash("Saved." + (" It was marked as a duplicate for review." if dupes else ""), "success")
+            return redirect(url_for("admin.opportunity_edit", opp_id=new_id))
+        opp = data
+    return render_template("admin/opportunity_form.html", opp=opp, kind=kind, errors=errors, dupes=dupes, is_new=True)
+
+
+@bp.route("/opportunities/<int:opp_id>", methods=["GET", "POST"])
+@login_required
+def opportunity_edit(opp_id):
+    row = query("SELECT * FROM opportunities WHERE id = ?", (opp_id,), one=True)
+    if not row:
+        abort(404)
+    opp, errors, dupes = dict(row), {}, []
+    opp["last_verified_at"] = (opp["last_verified_at"] or "")[:10]
+    if request.method == "POST":
+        data, errors = _form_to_data(request.form, row["kind"])
+        _, dupes = O.find_duplicates(data, opp_id)
+        if dupes and not request.form.get("confirm_duplicate") and data["status"] == "published":
+            errors["_duplicate"] = "Possible duplicate"
+        if not errors:
+            O.save(data, opp_id)
+            audit("update", "opportunity", opp_id, data["title"])
+            flash("Changes saved.", "success")
+            return redirect(url_for("admin.opportunity_edit", opp_id=opp_id))
+        opp = dict(data, id=opp_id, slug=row["slug"], view_count=row["view_count"])
+        opp["last_verified_at"] = (opp["last_verified_at"] or "")[:10]
+    return render_template("admin/opportunity_form.html", opp=opp, kind=row["kind"], errors=errors, dupes=dupes, is_new=False)
+
+
+@bp.post("/opportunities/<int:opp_id>/status")
+@login_required
+def opportunity_status(opp_id):
+    row = query("SELECT id, title, verification_status FROM opportunities WHERE id = ?", (opp_id,), one=True)
+    if not row:
+        abort(404)
+    status = request.form.get("status", "")
+    if status not in T.codes(T.STATUSES):
+        abort(400)
+    if status == "published" and row["verification_status"] == "awaiting":
+        flash("Verify this listing against the official source before publishing it.", "error")
+    else:
+        execute("UPDATE opportunities SET status = ?, updated_at = ? WHERE id = ?", (status, iso_utc(), opp_id))
+        audit("status:" + status, "opportunity", opp_id, row["title"])
+        flash(f"Status set to {T.label(T.STATUSES, status)}.", "success")
+    return redirect(request.form.get("back") if (request.form.get("back") or "").startswith("/admin") else url_for("admin.opportunities"))
+
+
+@bp.post("/opportunities/<int:opp_id>/delete")
+@login_required
+def opportunity_delete(opp_id):
+    row = query("SELECT id, title FROM opportunities WHERE id = ?", (opp_id,), one=True)
+    if not row:
+        abort(404)
+    if request.form.get("confirm") != "delete":
+        flash("Type delete to confirm.", "error")
+        return redirect(url_for("admin.opportunity_edit", opp_id=opp_id))
+    execute("DELETE FROM opportunities WHERE id = ?", (opp_id,))
+    audit("delete", "opportunity", opp_id, row["title"])
+    flash("Listing deleted.", "success")
+    return redirect(url_for("admin.opportunities"))
+
+
+# ---------------------------------------------------------------- guides
+
+@bp.route("/guides")
+@login_required
+def guides():
+    return render_template("admin/guides.html", rows=query("SELECT * FROM guides ORDER BY updated_at DESC"))
+
+
+@bp.route("/guides/new", methods=["GET", "POST"])
+@bp.route("/guides/<int:guide_id>", methods=["GET", "POST"])
+@login_required
+def guide_edit(guide_id=None):
+    row = query("SELECT * FROM guides WHERE id = ?", (guide_id,), one=True) if guide_id else None
+    if guide_id and not row:
+        abort(404)
+    guide = dict(row) if row else {"category": "scholarship", "status": "draft"}
+    errors = {}
+    if request.method == "POST":
+        guide = {
+            "title": clean(request.form.get("title"), 200),
+            "category": request.form.get("category") if request.form.get("category") in T.codes(T.GUIDE_CATEGORIES) else "scholarship",
+            "summary": clean(request.form.get("summary"), 300),
+            "body": clean(request.form.get("body"), 40000),
+            "status": "published" if request.form.get("status") == "published" else "draft",
+            "author_note": clean(request.form.get("author_note"), 300),
+            "meta_description": clean(request.form.get("meta_description"), 160),
+        }
+        if len(guide["title"]) < 5:
+            errors["title"] = "Add a clear title."
+        if len(guide["body"]) < 200:
+            errors["body"] = "A guide should have at least a few paragraphs (200+ characters)."
+        if not errors:
+            now = iso_utc()
+            if row:
+                published_at = row["published_at"] or (now if guide["status"] == "published" else None)
+                execute("UPDATE guides SET title=?, category=?, summary=?, body=?, status=?, author_note=?, meta_description=?, published_at=?, updated_at=? WHERE id=?",
+                        (guide["title"], guide["category"], guide["summary"], guide["body"], guide["status"], guide["author_note"], guide["meta_description"], published_at, now, guide_id))
+                audit("update", "guide", guide_id, guide["title"])
+            else:
+                slug, n = slugify(guide["title"]), 2
+                base = slug
+                while query("SELECT 1 FROM guides WHERE slug = ?", (slug,), one=True):
+                    slug, n = f"{base}-{n}", n + 1
+                guide_id = execute("INSERT INTO guides (slug, title, category, summary, body, status, author_note, meta_description, published_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                                   (slug, guide["title"], guide["category"], guide["summary"], guide["body"], guide["status"], guide["author_note"], guide["meta_description"], now if guide["status"] == "published" else None, now))
+                audit("create", "guide", guide_id, guide["title"])
+            flash("Guide saved.", "success")
+            return redirect(url_for("admin.guide_edit", guide_id=guide_id))
+        if row:
+            guide.update(id=row["id"], slug=row["slug"])
+    return render_template("admin/guide_form.html", guide=guide, errors=errors)
+
+
+@bp.post("/guides/<int:guide_id>/delete")
+@login_required
+def guide_delete(guide_id):
+    if request.form.get("confirm") != "delete":
+        flash("Type delete to confirm.", "error")
+        return redirect(url_for("admin.guide_edit", guide_id=guide_id))
+    execute("DELETE FROM guides WHERE id = ?", (guide_id,))
+    audit("delete", "guide", guide_id)
+    flash("Guide deleted.", "success")
+    return redirect(url_for("admin.guides"))
+
+
+# ---------------------------------------------------------------- inbox
+
+@bp.route("/reports", methods=["GET", "POST"])
+@login_required
+def reports():
+    if request.method == "POST":
+        rid = request.form.get("id", "")
+        if rid.isdigit():
+            execute("UPDATE reports SET status = 'resolved' WHERE id = ?", (int(rid),))
+            audit("resolve", "report", int(rid))
+        return redirect(url_for("admin.reports"))
+    rows = query("SELECT r.*, o.title, o.kind, o.slug, o.id AS oid FROM reports r JOIN opportunities o ON o.id = r.opportunity_id "
+                 "ORDER BY r.status = 'resolved', r.created_at DESC LIMIT 300")
+    return render_template("admin/reports.html", rows=rows)
+
+
+@bp.route("/messages", methods=["GET", "POST"])
+@login_required
+def messages():
+    if request.method == "POST":
+        mid = request.form.get("id", "")
+        if mid.isdigit():
+            execute("UPDATE messages SET handled = 1 WHERE id = ?", (int(mid),))
+        return redirect(url_for("admin.messages"))
+    return render_template("admin/messages.html", rows=query("SELECT * FROM messages ORDER BY handled, created_at DESC LIMIT 300"))
+
+
+@bp.route("/subscribers")
+@login_required
+def subscribers():
+    rows = query("SELECT * FROM subscribers ORDER BY created_at DESC")
+    if request.args.get("format") == "csv":
+        audit("export", "subscribers")
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(["email", "interests", "consent_at"])
+        for r in rows:
+            w.writerow([r["email"], r["interests"], r["consent_at"]])
+        return Response(buf.getvalue(), mimetype="text/csv",
+                        headers={"Content-Disposition": "attachment; filename=career-scholar-subscribers.csv"})
+    return render_template("admin/subscribers.html", rows=rows)
+
+
+# ---------------------------------------------------------------- settings and system
+
+SETTING_FIELDS = [
+    ("site_name", "Site name", 80),
+    ("tagline", "Tagline", 120),
+    ("owner_name", "Owner or company name (shown on About and legal pages)", 120),
+    ("contact_email", "Public contact email", 254),
+    ("postal_address", "Postal address (optional, recommended for AdSense review)", 300),
+    ("adsense_publisher_id", "AdSense publisher ID (ca-pub-…) — leave empty until AdSense approves the site", 40),
+    ("ga_measurement_id", "Google Analytics 4 measurement ID (G-…) — optional", 20),
+    ("search_console_token", "Google Search Console HTML-tag verification token — optional", 100),
+]
+
+
+@bp.route("/settings", methods=["GET", "POST"])
+@login_required
+def settings_page():
+    errors = {}
+    values = {r["key"]: r["value"] for r in query("SELECT key, value FROM settings")}
+    if request.method == "POST":
+        new = {k: clean(request.form.get(k), n) for k, _, n in SETTING_FIELDS}
+        if new["contact_email"] and not valid_email(new["contact_email"]):
+            errors["contact_email"] = "Enter a valid email address."
+        if new["adsense_publisher_id"] and not (new["adsense_publisher_id"].startswith("ca-pub-") and new["adsense_publisher_id"][7:].isdigit()):
+            errors["adsense_publisher_id"] = "The ID looks like ca-pub-1234567890123456."
+        if new["ga_measurement_id"] and not (new["ga_measurement_id"].startswith("G-") and new["ga_measurement_id"][2:].isalnum()):
+            errors["ga_measurement_id"] = "The ID looks like G-XXXXXXXXXX."
+        if new["search_console_token"] and not all(ch.isalnum() or ch in "-_" for ch in new["search_console_token"]):
+            errors["search_console_token"] = "Paste only the content value from the meta tag."
+        if not errors:
+            for k, v in new.items():
+                execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", (k, v))
+            audit("update", "settings")
+            flash("Settings saved.", "success")
+            return redirect(url_for("admin.settings_page"))
+        values.update(new)
+    return render_template("admin/settings.html", fields=SETTING_FIELDS, values=values, errors=errors)
+
+
+@bp.route("/system")
+@login_required
+def system():
+    errors = query("SELECT * FROM system_errors ORDER BY created_at DESC LIMIT 100")
+    log = query("SELECT a.*, u.email FROM audit_log a LEFT JOIN admin_users u ON u.id = a.admin_id ORDER BY a.created_at DESC LIMIT 100")
+    migrations = query("SELECT * FROM schema_migrations ORDER BY version")
+    return render_template("admin/system.html", errors=errors, log=log, migrations=migrations)

@@ -1,0 +1,149 @@
+{% extends "admin/base.html" %}
+{% from "_macros.html" import icon, field_error with context %}
+{% block title %}{{ 'New' if is_new else 'Edit' }} {{ kind }}{% endblock %}
+{% macro inp(name, label_text, type='text', hint='', full=False, maxlength=None) -%}
+<div class="field {{ 'full' if full }} {{ 'has-error' if errors.get(name) }}">
+  <label for="f-{{ name }}">{{ label_text }}</label>
+  <input class="input" type="{{ type }}" id="f-{{ name }}" name="{{ name }}" value="{{ opp.get(name) if opp.get(name) is not none else '' }}" {% if maxlength %}maxlength="{{ maxlength }}"{% endif %} {% if errors.get(name) %}aria-invalid="true" aria-describedby="err-{{ name }}"{% endif %}>
+  {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}{{ field_error(errors, name) }}
+</div>
+{%- endmacro %}
+{% macro area(name, label_text, hint='', rows=5) -%}
+<div class="field full {{ 'has-error' if errors.get(name) }}">
+  <label for="f-{{ name }}">{{ label_text }}</label>
+  <textarea class="input" id="f-{{ name }}" name="{{ name }}" rows="{{ rows }}" {% if errors.get(name) %}aria-invalid="true" aria-describedby="err-{{ name }}"{% endif %}>{{ opp.get(name) or '' }}</textarea>
+  {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}{{ field_error(errors, name) }}
+</div>
+{%- endmacro %}
+{% macro sel(name, label_text, options, blank=None, hint='') -%}
+<div class="field {{ 'has-error' if errors.get(name) }}">
+  <label for="f-{{ name }}">{{ label_text }}</label>
+  <select class="input" id="f-{{ name }}" name="{{ name }}">{% if blank is not none %}<option value="">{{ blank }}</option>{% endif %}
+    {% for c, l in options %}<option value="{{ c }}" {{ 'selected' if opp.get(name) == c }}>{{ l }}</option>{% endfor %}</select>
+  {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}{{ field_error(errors, name) }}
+</div>
+{%- endmacro %}
+{% macro checks(name, label_text, options) -%}
+{% set chosen = T.split_multi(opp.get(name) or '') %}
+<fieldset class="full {{ 'has-error' if errors.get(name) }}"><legend>{{ label_text }}</legend>
+  <div class="checks-grid">{% for c, l in options %}<label class="check"><input type="checkbox" name="{{ name }}" value="{{ c }}" {{ 'checked' if c in chosen }}>{{ l }}</label>{% endfor %}</div>
+  {{ field_error(errors, name) }}
+</fieldset>
+{%- endmacro %}
+
+{% block content %}
+<div class="admin-top">
+  <h1>{{ 'Add' if is_new else 'Edit' }} {{ 'scholarship' if kind == 'scholarship' else 'job' }}</h1>
+  {% if not is_new and opp.status == 'published' %}<a class="btn btn-ghost btn-sm" href="/{{ 'scholarships' if kind == 'scholarship' else 'jobs' }}/{{ opp.slug }}" target="_blank" rel="noopener">View live page{{ icon('external','icon-sm') }}</a>{% endif %}
+</div>
+
+{% if errors %}<div class="flash flash-error" role="alert" tabindex="-1" data-focus>{{ icon('alert') }}<span>Please fix {{ errors|length }} item{{ 's' if errors|length > 1 }} below before saving.</span></div>{% endif %}
+
+<form method="post" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+  {% if dupes %}
+  <div class="dupe-box" role="alert">
+    <strong>This may be a duplicate of:</strong>
+    <ul>{% for d in dupes %}<li><a href="{{ url_for('admin.opportunity_edit', opp_id=d.id) }}">{{ d.title }}</a> ({{ d.organization }}, {{ T.label(T.STATUSES, d.status) }})</li>{% endfor %}</ul>
+    <label class="check"><input type="checkbox" name="confirm_duplicate" value="1">This is a different opportunity. Save anyway (it will be marked for review).</label>
+  </div>
+  {% endif %}
+
+  <div class="panel"><h2>Basics</h2><div class="form-grid">
+    {{ inp('title', 'Title, as the official source writes it', full=True, maxlength=200) }}
+    {{ inp('organization', 'University, government body or employer', maxlength=200) }}
+    {{ sel('organization_type', 'Organisation type', [('university','University'),('government','Government'),('foundation','Foundation or trust'),('employer','Employer or research centre'),('other','Other')], blank='Choose…') }}
+    <div class="field {{ 'has-error' if errors.country_code }}"><label for="f-country_code">Main country</label>
+      <select class="input" id="f-country_code" name="country_code"><option value="">None (worldwide)</option>
+        {% for c, n in C.ordered() %}<option value="{{ c }}" {{ 'selected' if opp.get('country_code') == c }}>{{ C.flag(c) }} {{ n }}</option>{% endfor %}</select>{{ field_error(errors, 'country_code') }}</div>
+    {{ inp('city', 'City', maxlength=120) }}
+    <div class="field full"><label for="f-other">Other countries (hold Ctrl or Cmd to pick several)</label>
+      {% set others = T.split_multi(opp.get('other_countries') or '') %}
+      <select class="input" id="f-other" name="other_countries" multiple size="6">{% for c, n in C.ordered() %}<option value="{{ c }}" {{ 'selected' if c in others }}>{{ n }}</option>{% endfor %}</select></div>
+    <div class="field"><label class="check"><input type="checkbox" name="is_worldwide" value="1" {{ 'checked' if opp.get('is_worldwide') }}>Worldwide / any country</label>
+      <label class="check"><input type="checkbox" name="is_remote" value="1" {{ 'checked' if opp.get('is_remote') }}>Remote</label></div>
+  </div></div>
+
+  {% if kind == 'scholarship' %}
+  <div class="panel"><h2>Scholarship details</h2><div class="form-grid">
+    {{ checks('education_levels', 'Education levels', T.EDU_LEVELS) }}
+    {{ checks('funding_types', 'Scholarship type', T.FUNDING_TYPES) }}
+    {{ sel('language_req', 'Language requirement', T.LANGUAGE_REQS, hint='Choose "IELTS not required" only if the official source says so.') }}
+    {{ sel('international_eligible', 'Open to international applicants?', T.INTL_ELIGIBLE) }}
+    {{ inp('field_of_study', 'Subject or field of study') }}
+    {{ inp('min_qualification', 'Minimum academic qualification') }}
+    {{ inp('min_marks', 'Minimum marks or GPA', hint='Leave empty if the source does not state one.') }}
+    {{ inp('duration', 'Scholarship duration') }}
+    {{ area('funding_coverage', 'Funding coverage', hint='Only amounts stated by the official source.', rows=3) }}
+  </div></div>
+  {% else %}
+  <div class="panel"><h2>Job details</h2><div class="form-grid">
+    {{ sel('job_category', 'Job category', T.JOB_CATEGORIES, blank='Choose…') }}
+    {{ sel('qualification', 'Minimum qualification', T.QUALIFICATIONS, blank='Choose…') }}
+    {{ sel('experience_level', 'Experience level', T.EXPERIENCE_LEVELS, blank='Choose…') }}
+    {{ sel('international_eligible', 'Open to international applicants?', T.INTL_ELIGIBLE) }}
+    {{ checks('employment_types', 'Contract type', T.EMPLOYMENT_TYPES) }}
+    {{ inp('salary_text', 'Salary or stipend', hint='Exactly as the employer states it.') }}
+    <div class="field"><label class="check"><input type="checkbox" name="salary_verified" value="1" {{ 'checked' if opp.get('salary_verified') }}>Salary confirmed on the official page</label>
+      <label class="check"><input type="checkbox" name="fresh_graduate" value="1" {{ 'checked' if opp.get('fresh_graduate') }}>Open to fresh graduates</label></div>
+  </div></div>
+  {% endif %}
+
+  <div class="panel"><h2>Page content</h2>
+    <p class="hint">Write in your own words from the official source. Formatting: blank line for a new paragraph, "- " for a list, "1. " for steps, "## " for a heading, **bold**, [text](https://link).</p>
+    <div class="form-grid">
+      {{ area('summary', 'Summary (one or two sentences, shown on cards)', rows=2) }}
+      {{ area('overview', 'Overview') }}
+      {{ area('organization_info', 'About the university, funder or employer', rows=3) }}
+      {{ area('eligibility', 'Eligibility requirements') }}
+      {{ area('required_documents', 'Required documents', rows=4) }}
+      {{ area('application_procedure', 'Application procedure', rows=4) }}
+      {{ area('important_dates', 'Important dates', rows=4) }}
+      {% if kind == 'scholarship' %}{{ area('language_details', 'Language details', rows=3) }}{% endif %}
+    </div>
+  </div>
+
+  <div class="panel"><h2>Sources and dates</h2><div class="form-grid">
+    {{ inp('official_source_url', 'Official source URL', type='url', full=True, hint='The page where you checked the facts. Must start with https://') }}
+    {{ inp('application_url', 'Official application URL', type='url', full=True) }}
+    {{ inp('published_date', 'Verified publication or opening date', type='date', hint='Leave empty if the source does not show it. The site will say "Publication date unavailable".') }}
+    {{ inp('published_note', 'Publication note', hint='e.g. "Applications opened", "Call published"') }}
+    {{ inp('deadline_date', 'Deadline date', type='date') }}
+    {{ inp('deadline_time', 'Deadline time (24h, optional)', type='time') }}
+    {{ sel('deadline_tz', 'Time zone of that time', T.TIMEZONES, blank='No time given') }}
+    {{ inp('opens_date', 'Opens on (if not open yet)', type='date') }}
+    {{ inp('deadline_note', 'Deadline note', full=True, hint='e.g. "Course-specific: check your course page".') }}
+    <div class="field"><label class="check"><input type="checkbox" name="rolling" value="1" {{ 'checked' if opp.get('rolling') }}>Rolling review / open until filled</label></div>
+  </div></div>
+
+  <div class="panel"><h2>Verification and publishing</h2><div class="form-grid">
+    {{ sel('verification_status', 'Verification status', T.VERIFICATION) }}
+    {{ inp('last_verified_at', 'Date you last checked the source', type='date') }}
+    {{ area('verification_notes', 'Verification notes (shown publicly)', hint='Say what you checked and anything you could not confirm.', rows=3) }}
+    {{ sel('status', 'Status', T.STATUSES, hint='Listings need verification before they can be published.') }}
+  </div></div>
+
+  <div class="panel"><h2>Search engine settings (optional)</h2><div class="form-grid">
+    {{ inp('meta_title', 'SEO title (up to 70 characters)', maxlength=70) }}
+    {{ inp('meta_description', 'SEO description (up to 160 characters)', maxlength=160) }}
+  </div></div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin.opportunities', kind=kind) }}">Cancel</a>
+  </div>
+</form>
+
+{% if not is_new %}
+<div class="panel">
+  <h2>Delete this listing</h2>
+  <p class="muted">This cannot be undone. To hide a listing but keep it, set its status to Rejected instead.</p>
+  <form method="post" action="{{ url_for('admin.opportunity_delete', opp_id=opp.id) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field"><label for="confirm-del">Type delete to confirm</label><input class="input" id="confirm-del" name="confirm" autocomplete="off"></div>
+    <button class="btn btn-danger" type="submit">Delete listing</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

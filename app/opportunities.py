@@ -1,0 +1,389 @@
+"""Opportunity queries: public filtering, status, enrichment and saving."""
+
+from datetime import timedelta
+
+from . import countries as C
+from . import taxonomy as T
+from .db import execute, query
+from .utils import (dedupe_key, deadline_to_utc, days_until, human_date, iso_utc, parse_date,
+                    plain_text, slugify, utcnow)
+
+PAGE_SIZE = 12
+
+# ---------------------------------------------------------------- status
+
+def open_state(row, now_iso=None):
+    """'upcoming', 'open', 'closing', 'closed' or 'unknown' for a listing."""
+    now_iso = now_iso or iso_utc()
+    today = now_iso[:10]
+    if row["opens_date"] and row["opens_date"] > today:
+        return "upcoming"
+    if row["deadline_utc"]:
+        if row["deadline_utc"] < now_iso:
+            return "closed"
+        left = days_until(row["deadline_utc"])
+        return "closing" if left is not None and left <= 14 else "open"
+    if row["rolling"]:
+        return "open"
+    return "unknown"
+
+
+STATE_LABELS = {
+    "upcoming": "Opening soon",
+    "open": "Open",
+    "closing": "Closing soon",
+    "closed": "Closed",
+    "unknown": "Deadline not announced",
+}
+
+
+def enrich(row):
+    """Turn a DB row into a dict with display-ready values."""
+    d = dict(row)
+    d["state"] = open_state(row)
+    d["state_label"] = STATE_LABELS[d["state"]]
+    d["country_name"] = C.name(d["country_code"]) if d["country_code"] else ""
+    d["country_flag"] = C.flag(d["country_code"])
+    d["other_country_names"] = [C.name(c) for c in T.split_multi(d["other_countries"]) if C.name(c)]
+    d["levels"] = [T.label(T.EDU_LEVELS, c) for c in T.split_multi(d["education_levels"])]
+    d["funding"] = [T.label(T.FUNDING_TYPES, c) for c in T.split_multi(d["funding_types"])]
+    d["employment"] = [T.label(T.EMPLOYMENT_TYPES, c) for c in T.split_multi(d["employment_types"])]
+    d["language_label"] = T.label(T.LANGUAGE_REQS, d["language_req"])
+    d["category_label"] = T.label(T.JOB_CATEGORIES, d["job_category"])
+    d["experience_label"] = T.label(T.EXPERIENCE_LEVELS, d["experience_level"])
+    d["qualification_label"] = T.label(T.QUALIFICATIONS, d["qualification"])
+    d["verification_label"] = T.label(T.VERIFICATION, d["verification_status"])
+    d["published_human"] = human_date(d["published_date"])
+    d["deadline_human"] = human_date(d["deadline_date"])
+    d["opens_human"] = human_date(d["opens_date"])
+    d["verified_human"] = human_date((d["last_verified_at"] or "")[:10])
+    d["tz_label"] = T.label(T.TIMEZONES, d["deadline_tz"]) if d["deadline_tz"] else ""
+    left = days_until(d["deadline_utc"])
+    d["days_left"] = int(left) if left is not None and left >= 0 else None
+    d["path"] = f"/{'scholarships' if d['kind'] == 'scholarship' else 'jobs'}/{d['slug']}"
+    d["excerpt"] = d["summary"] or plain_text(d["overview"], 180)
+    return d
+
+
+# ---------------------------------------------------------------- public listing
+
+def _like_code(column, code):
+    return f"{column} LIKE ?", f"%,{code},%"
+
+
+def build_filters(kind, args):
+    """Translate request args into SQL WHERE parts. Unknown values are ignored."""
+    where = ["kind = ?", "status = 'published'"]
+    params = [kind]
+    active = []
+    now = iso_utc()
+    today = now[:10]
+
+    q = (args.get("q") or "").strip()[:100]
+    if q:
+        where.append("(title LIKE ? OR organization LIKE ? OR summary LIKE ? OR field_of_study LIKE ? OR city LIKE ?)")
+        params += [f"%{q}%"] * 5
+        active.append(("q", None, f"“{q}”"))
+
+    country = (args.get("country") or "").upper()
+    if country == "WW":
+        where.append("is_worldwide = 1")
+        active.append(("country", None, "Worldwide"))
+    elif C.valid(country):
+        where.append("(country_code = ? OR other_countries LIKE ? OR is_worldwide = 1)")
+        params += [country, f"%,{country},%"]
+        active.append(("country", None, f"{C.flag(country)} {C.name(country)}"))
+
+    org = (args.get("org") or "").strip()[:100]
+    if org:
+        where.append("organization LIKE ?")
+        params.append(f"%{org}%")
+        active.append(("org", None, org))
+
+    intl = args.get("intl")
+    if intl == "yes":
+        where.append("international_eligible = 'yes'")
+        active.append(("intl", None, "International applicants eligible"))
+
+    state = args.get("state", "open")
+    if state == "open":
+        where.append("(deadline_utc IS NULL OR deadline_utc >= ?)")
+        params.append(now)
+    elif state == "closed":
+        where.append("deadline_utc IS NOT NULL AND deadline_utc < ?")
+        params.append(now)
+        active.append(("state", None, "Closed (archive)"))
+    elif state == "all":
+        active.append(("state", None, "Open and closed"))
+
+    within = args.get("within")
+    if within in {"7", "15", "30", "90"}:
+        since = (parse_date(today) - timedelta(days=int(within))).isoformat()
+        where.append("published_date IS NOT NULL AND published_date >= ?")
+        params.append(since)
+        active.append(("within", None, T.label(T.PUBLISHED_WITHIN, within)))
+    pub_from, pub_to = parse_date(args.get("pub_from")), parse_date(args.get("pub_to"))
+    if pub_from:
+        where.append("published_date IS NOT NULL AND published_date >= ?")
+        params.append(pub_from.isoformat())
+        active.append(("pub_from", None, f"Published from {human_date(pub_from)}"))
+    if pub_to:
+        where.append("published_date IS NOT NULL AND published_date <= ?")
+        params.append(pub_to.isoformat())
+        active.append(("pub_to", None, f"Published until {human_date(pub_to)}"))
+
+    deadline_before = parse_date(args.get("deadline_before"))
+    if deadline_before:
+        where.append("deadline_date IS NOT NULL AND deadline_date <= ?")
+        params.append(deadline_before.isoformat())
+        active.append(("deadline_before", None, f"Deadline by {human_date(deadline_before)}"))
+
+    if kind == "scholarship":
+        for key, options, column in (
+            ("level", T.EDU_LEVELS, "education_levels"),
+            ("funding", T.FUNDING_TYPES, "funding_types"),
+        ):
+            values = [v for v in args.getlist(key) if v in T.codes(options)]
+            if values:
+                parts = []
+                for v in values:
+                    sql, p = _like_code(column, v)
+                    parts.append(sql)
+                    params.append(p)
+                where.append("(" + " OR ".join(parts) + ")")
+                active += [(key, v, T.label(options, v)) for v in values]
+        langs = [v for v in args.getlist("lang") if v in T.codes(T.LANGUAGE_REQS)]
+        if langs:
+            where.append("language_req IN (%s)" % ",".join("?" * len(langs)))
+            params += langs
+            active += [("lang", v, T.label(T.LANGUAGE_REQS, v)) for v in langs]
+        field = (args.get("field") or "").strip()[:80]
+        if field:
+            where.append("field_of_study LIKE ?")
+            params.append(f"%{field}%")
+            active.append(("field", None, f"Field: {field}"))
+    else:
+        cats = [v for v in args.getlist("category") if v in T.codes(T.JOB_CATEGORIES)]
+        if cats:
+            where.append("job_category IN (%s)" % ",".join("?" * len(cats)))
+            params += cats
+            active += [("category", v, T.label(T.JOB_CATEGORIES, v)) for v in cats]
+        types = [v for v in args.getlist("type") if v in T.codes(T.EMPLOYMENT_TYPES)]
+        if types:
+            parts = []
+            for v in types:
+                sql, p = _like_code("employment_types", v)
+                parts.append(sql)
+                params.append(p)
+            where.append("(" + " OR ".join(parts) + ")")
+            active += [("type", v, T.label(T.EMPLOYMENT_TYPES, v)) for v in types]
+        exp = [v for v in args.getlist("experience") if v in T.codes(T.EXPERIENCE_LEVELS)]
+        if exp:
+            where.append("experience_level IN (%s)" % ",".join("?" * len(exp)))
+            params += exp
+            active += [("experience", v, T.label(T.EXPERIENCE_LEVELS, v)) for v in exp]
+        qual = [v for v in args.getlist("qualification") if v in T.codes(T.QUALIFICATIONS)]
+        if qual:
+            where.append("qualification IN (%s)" % ",".join("?" * len(qual)))
+            params += qual
+            active += [("qualification", v, T.label(T.QUALIFICATIONS, v)) for v in qual]
+        if args.get("remote") == "1":
+            where.append("is_remote = 1")
+            active.append(("remote", None, "Remote"))
+        if args.get("fresh") == "1":
+            where.append("fresh_graduate = 1")
+            active.append(("fresh", None, "Fresh graduates"))
+        if args.get("salary") == "1":
+            where.append("salary_verified = 1 AND salary_text != ''")
+            active.append(("salary", None, "Salary stated"))
+    return where, params, active, q
+
+
+def search(kind, args, page=1):
+    where, params, active, q = build_filters(kind, args)
+    sort = args.get("sort", "recent")
+    if sort == "deadline":
+        order = "CASE WHEN deadline_utc IS NULL THEN 1 ELSE 0 END, deadline_utc ASC, id DESC"
+        order_params = []
+    elif sort == "match" and q:
+        order = ("(CASE WHEN title LIKE ? THEN 3 ELSE 0 END + CASE WHEN organization LIKE ? THEN 2 ELSE 0 END "
+                 "+ CASE WHEN summary LIKE ? THEN 1 ELSE 0 END) DESC, published_date DESC")
+        order_params = [f"%{q}%"] * 3
+    else:
+        order = "CASE WHEN published_date IS NULL THEN 1 ELSE 0 END, published_date DESC, id DESC"
+        order_params = []
+    where_sql = " AND ".join(where)
+    total = query(f"SELECT COUNT(*) AS n FROM opportunities WHERE {where_sql}", params, one=True)["n"]
+    page = max(1, page)
+    rows = query(
+        f"SELECT * FROM opportunities WHERE {where_sql} ORDER BY {order} LIMIT ? OFFSET ?",
+        params + order_params + [PAGE_SIZE, (page - 1) * PAGE_SIZE],
+    )
+    return [enrich(r) for r in rows], total, active
+
+
+def latest(kind, limit=6):
+    rows = query(
+        "SELECT * FROM opportunities WHERE kind = ? AND status = 'published' "
+        "AND (deadline_utc IS NULL OR deadline_utc >= ?) "
+        "ORDER BY CASE WHEN published_date IS NULL THEN 1 ELSE 0 END, published_date DESC, id DESC LIMIT ?",
+        (kind, iso_utc(), limit),
+    )
+    return [enrich(r) for r in rows]
+
+
+def closing_soon(days=30, limit=6):
+    now = utcnow()
+    rows = query(
+        "SELECT * FROM opportunities WHERE status = 'published' AND deadline_utc >= ? AND deadline_utc <= ? "
+        "ORDER BY deadline_utc ASC LIMIT ?",
+        (iso_utc(now), iso_utc(now + timedelta(days=days)), limit),
+    )
+    return [enrich(r) for r in rows]
+
+
+def country_counts(limit=12):
+    now = iso_utc()
+    rows = query(
+        "SELECT country_code, SUM(kind = 'scholarship') AS s, SUM(kind = 'job') AS j, COUNT(*) AS n "
+        "FROM opportunities WHERE status = 'published' AND country_code IS NOT NULL "
+        "AND (deadline_utc IS NULL OR deadline_utc >= ?) "
+        "GROUP BY country_code ORDER BY n DESC, country_code LIMIT ?",
+        (now, limit),
+    )
+    return [{"code": r["country_code"], "name": C.name(r["country_code"]), "flag": C.flag(r["country_code"]),
+             "n": r["n"], "kind": "scholarship" if r["s"] >= r["j"] else "job"} for r in rows]
+
+
+def level_counts():
+    now = iso_utc()
+    rows = query(
+        "SELECT education_levels FROM opportunities WHERE kind = 'scholarship' AND status = 'published' "
+        "AND (deadline_utc IS NULL OR deadline_utc >= ?)", (now,),
+    )
+    counts = {c: 0 for c, _ in T.EDU_LEVELS}
+    for r in rows:
+        for c in T.split_multi(r["education_levels"]):
+            if c in counts:
+                counts[c] += 1
+    return [{"code": c, "label": label, "n": counts[c]} for c, label in T.EDU_LEVELS]
+
+
+def funding_counts():
+    now = iso_utc()
+    rows = query(
+        "SELECT funding_types FROM opportunities WHERE kind = 'scholarship' AND status = 'published' "
+        "AND (deadline_utc IS NULL OR deadline_utc >= ?)", (now,),
+    )
+    counts = {c: 0 for c, _ in T.FUNDING_TYPES}
+    for r in rows:
+        for c in T.split_multi(r["funding_types"]):
+            if c in counts:
+                counts[c] += 1
+    return counts
+
+
+def open_count(kind):
+    return query(
+        "SELECT COUNT(*) AS n FROM opportunities WHERE kind = ? AND status = 'published' "
+        "AND (deadline_utc IS NULL OR deadline_utc >= ?)", (kind, iso_utc()), one=True,
+    )["n"]
+
+
+def get_by_slug(kind, slug):
+    row = query("SELECT * FROM opportunities WHERE kind = ? AND slug = ? AND status = 'published'", (kind, slug), one=True)
+    return enrich(row) if row else None
+
+
+def related(opp, limit=3):
+    rows = query(
+        "SELECT * FROM opportunities WHERE kind = ? AND status = 'published' AND id != ? "
+        "AND (deadline_utc IS NULL OR deadline_utc >= ?) "
+        "ORDER BY (country_code = ?) DESC, (job_category = ?) DESC, published_date DESC LIMIT ?",
+        (opp["kind"], opp["id"], iso_utc(), opp["country_code"] or "", opp["job_category"] or "", limit),
+    )
+    return [enrich(r) for r in rows]
+
+
+def by_ids(ids):
+    ids = [int(i) for i in ids if str(i).isdigit()][:50]
+    if not ids:
+        return []
+    rows = query(
+        "SELECT * FROM opportunities WHERE status = 'published' AND id IN (%s)" % ",".join("?" * len(ids)), ids,
+    )
+    return [enrich(r) for r in rows]
+
+
+def count_view(opp_id):
+    execute("UPDATE opportunities SET view_count = view_count + 1 WHERE id = ?", (opp_id,))
+
+
+# ---------------------------------------------------------------- saving (admin + seed)
+
+FIELDS = [
+    "kind", "title", "organization", "organization_type", "country_code", "other_countries", "city",
+    "is_worldwide", "is_remote", "education_levels", "funding_types", "language_req", "field_of_study",
+    "min_qualification", "min_marks", "duration", "funding_coverage", "international_eligible",
+    "job_category", "qualification", "experience_level", "employment_types", "fresh_graduate",
+    "salary_text", "salary_verified", "summary", "overview", "organization_info", "eligibility",
+    "required_documents", "application_procedure", "important_dates", "language_details",
+    "official_source_url", "application_url", "published_date", "published_note", "opens_date",
+    "deadline_date", "deadline_time", "deadline_tz", "deadline_note", "rolling",
+    "verification_status", "verification_notes", "last_verified_at", "status", "source_type",
+    "confidence", "meta_title", "meta_description",
+]
+
+
+def unique_slug(title, kind, exclude_id=None):
+    base = slugify(title)
+    slug, n = base, 2
+    while True:
+        row = query("SELECT id FROM opportunities WHERE slug = ?", (slug,), one=True)
+        if not row or row["id"] == exclude_id:
+            return slug
+        slug = f"{base}-{n}"
+        n += 1
+
+
+def find_duplicates(data, exclude_id=None):
+    key = dedupe_key(data["title"], data["organization"], data.get("country_code"))
+    rows = query(
+        "SELECT id, title, organization, status FROM opportunities WHERE (dedupe_key = ? "
+        "OR (application_url != '' AND application_url = ?)) AND id != ?",
+        (key, data.get("application_url") or "", exclude_id or 0),
+    )
+    return key, rows
+
+
+NULLABLE = {"country_code", "published_date", "opens_date", "deadline_date", "last_verified_at", "confidence"}
+DEFAULTS = {
+    "is_worldwide": 0, "is_remote": 0, "fresh_graduate": 0, "salary_verified": 0, "rolling": 0,
+    "language_req": "unknown", "international_eligible": "unknown", "verification_status": "awaiting",
+    "status": "pending", "source_type": "manual",
+}
+
+
+def save(data, opp_id=None):
+    """Insert or update. Returns the id. `data` must already be validated."""
+    now = iso_utc()
+    data = dict(data)
+    for col in FIELDS:
+        if data.get(col) is None and col not in NULLABLE:
+            data[col] = DEFAULTS.get(col, "")
+    data["deadline_utc"] = deadline_to_utc(data.get("deadline_date"), data.get("deadline_time", ""), data.get("deadline_tz", ""))
+    key, _ = find_duplicates(data, opp_id)
+    data["dedupe_key"] = key
+    cols = FIELDS + ["deadline_utc", "dedupe_key"]
+    if opp_id:
+        sets = ", ".join(f"{c} = ?" for c in cols)
+        execute(f"UPDATE opportunities SET {sets}, updated_at = ? WHERE id = ?",
+                [data.get(c) for c in cols] + [now, opp_id])
+        return opp_id
+    data["slug"] = data.get("slug") or unique_slug(data["title"], data["kind"])
+    cols_all = cols + ["slug", "discovered_at", "created_at", "updated_at"]
+    data.update(discovered_at=data.get("discovered_at") or now, created_at=now, updated_at=now)
+    return execute(
+        f"INSERT INTO opportunities ({', '.join(cols_all)}) VALUES ({', '.join('?' * len(cols_all))})",
+        [data.get(c) for c in cols_all],
+    )

@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block title %}System{% endblock %}
+{% block content %}
+<div class="admin-top"><h1>System and logs</h1></div>
+<div class="panel"><h2>Database migrations</h2><ul>{% for m in migrations %}<li>{{ m.version }} <span class="muted">applied {{ m.applied_at }}</span></li>{% endfor %}</ul>
+  <p class="muted">Scheduled jobs (backup, prune, deadline check) run from your host's cron. See the README.</p></div>
+<div class="panel table-wrap"><h2>Recent errors</h2>
+  <table class="data"><thead><tr><th>When (UTC)</th><th>Path</th><th>Message</th></tr></thead><tbody>
+  {% for e in errors %}<tr><td class="nowrap">{{ e.created_at }}</td><td>{{ e.path }}</td><td>{{ e.message|truncate(300) }}</td></tr>{% else %}<tr><td colspan="3" class="muted">No errors recorded.</td></tr>{% endfor %}
+  </tbody></table></div>
+<div class="panel table-wrap"><h2>Admin activity</h2>
+  <table class="data"><thead><tr><th>When (UTC)</th><th>Admin</th><th>Action</th><th>Item</th></tr></thead><tbody>
+  {% for a in log %}<tr><td class="nowrap">{{ a.created_at }}</td><td>{{ a.email or '—' }}</td><td>{{ a.action }}</td><td>{{ a.entity }} {{ a.entity_id or '' }} {{ a.detail }}</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}

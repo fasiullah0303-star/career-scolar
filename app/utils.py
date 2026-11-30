@@ -1,0 +1,196 @@
+"""Small helpers: time, text formatting, validation, slugs and dedupe keys."""
+
+import re
+import unicodedata
+from datetime import date, datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from markupsafe import Markup, escape
+
+# ---------------------------------------------------------------- time
+
+def utcnow():
+    return datetime.now(timezone.utc)
+
+
+def iso_utc(dt=None):
+    return (dt or utcnow()).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_iso(value):
+    if not value:
+        return None
+    try:
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def parse_date(value):
+    if not value:
+        return None
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+def deadline_to_utc(d, t="", tz=""):
+    """Convert a deadline given in the source's own time zone to UTC.
+
+    With no time, the deadline is treated as the end of that calendar day
+    anywhere on Earth (UTC-12), so a listing never closes early.
+    """
+    day = parse_date(d) if isinstance(d, str) else d
+    if not day:
+        return None
+    if t:
+        try:
+            hh, mm = (int(x) for x in t.split(":")[:2])
+            zone = ZoneInfo(tz) if tz else timezone.utc
+        except (ValueError, ZoneInfoNotFoundError):
+            return None
+        local = datetime.combine(day, time(hh, mm), tzinfo=zone)
+        return iso_utc(local)
+    end_anywhere = datetime.combine(day + timedelta(days=1), time(12, 0), tzinfo=timezone.utc)
+    return iso_utc(end_anywhere)
+
+
+def human_date(value):
+    d = parse_date(value) if isinstance(value, str) else value
+    if not d:
+        return ""
+    return f"{d.day} {d.strftime('%b %Y')}"
+
+
+def days_until(deadline_utc):
+    dt = parse_iso(deadline_utc)
+    if not dt:
+        return None
+    return (dt - utcnow()).total_seconds() / 86400
+
+
+# ---------------------------------------------------------------- text
+
+def slugify(text, max_len=80):
+    text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode("ascii")
+    text = re.sub(r"[^a-zA-Z0-9]+", "-", text).strip("-").lower()
+    return text[:max_len].rstrip("-") or "item"
+
+
+STOPWORDS = {"the", "of", "for", "and", "in", "at", "a", "an", "programme", "program", "scholarship",
+             "scholarships", "fellowship", "fellowships"}
+
+
+def dedupe_key(title, organization, country_code):
+    """Normalised identity: years (including '2027-28'), punctuation and filler words removed."""
+    def norm(s):
+        s = unicodedata.normalize("NFKD", s or "").lower()
+        s = re.sub(r"[^0-9a-z\u0300-\u036f]+", " ", s)          # punctuation and dashes become spaces
+        s = s.encode("ascii", "ignore").decode("ascii")         # drop accents left by NFKD
+        tokens = s.split()
+        out, prev_year = [], False
+        for t in tokens:
+            if re.fullmatch(r"(19|20)\d{2}", t):
+                prev_year = True
+                continue
+            if prev_year and re.fullmatch(r"\d{2}", t):
+                prev_year = False
+                continue
+            prev_year = False
+            if t not in STOPWORDS:
+                out.append(t)
+        return "".join(out)
+    return f"{norm(title)}|{norm(organization)}|{(country_code or '').upper()}"
+
+
+_LINK = re.compile(r"\[([^\]]+)\]\((https://[^\s)]+)\)")
+_BOLD = re.compile(r"\*\*([^*]+)\*\*")
+
+
+def _inline(text):
+    out = str(escape(text))
+    out = _LINK.sub(r'<a href="\2" rel="nofollow noopener" target="_blank">\1</a>', out)
+    return _BOLD.sub(r"<strong>\1</strong>", out)
+
+
+def render_text(text):
+    """Render the light formatting used in listings and guides.
+
+    Supported: blank-line paragraphs, '## ' and '### ' headings, '- ' lists,
+    '1. ' lists, '> ' quotes, **bold** and [links](https://...). Everything
+    is escaped first, so stored text can never inject HTML.
+    """
+    if not text:
+        return Markup("")
+    html, para, items, kind = [], [], [], None
+
+    def flush():
+        nonlocal para, items, kind
+        if para:
+            html.append("<p>" + "<br>".join(_inline(p) for p in para) + "</p>")
+            para = []
+        if items:
+            html.append(f"<{kind}>" + "".join(f"<li>{_inline(i)}</li>" for i in items) + f"</{kind}>")
+            items, kind = [], None
+
+    for raw in text.replace("\r", "").split("\n"):
+        line = raw.strip()
+        if not line:
+            flush()
+            continue
+        m = re.match(r"^(#{2,3})\s+(.*)", line)
+        if m:
+            flush()
+            level = len(m.group(1))
+            html.append(f"<h{level}>{_inline(m.group(2))}</h{level}>")
+            continue
+        m = re.match(r"^[-*]\s+(.*)", line)
+        if m:
+            if para or kind == "ol":
+                flush()
+            kind = "ul"
+            items.append(m.group(1))
+            continue
+        m = re.match(r"^\d+[.)]\s+(.*)", line)
+        if m:
+            if para or kind == "ul":
+                flush()
+            kind = "ol"
+            items.append(m.group(1))
+            continue
+        if line.startswith("> "):
+            flush()
+            html.append(f"<blockquote>{_inline(line[2:])}</blockquote>")
+            continue
+        if items:
+            flush()
+        para.append(line)
+    flush()
+    return Markup("\n".join(html))
+
+
+def plain_text(text, limit=160):
+    t = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text or "")
+    t = re.sub(r"[#*>`_]", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    if len(t) <= limit:
+        return t
+    return t[:limit].rsplit(" ", 1)[0] + "…"
+
+
+# ---------------------------------------------------------------- validation
+
+EMAIL_RE = re.compile(r"^[^\s@<>()]+@[^\s@<>()]+\.[A-Za-z]{2,}$")
+
+
+def valid_email(value):
+    return bool(value) and len(value) <= 254 and bool(EMAIL_RE.match(value))
+
+
+def valid_https_url(value):
+    return bool(value) and len(value) <= 600 and re.match(r"^https://[^\s<>\"']+$", value) is not None
+
+
+def clean(value, max_len=500):
+    return (value or "").strip()[:max_len]

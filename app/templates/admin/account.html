@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% from "_macros.html" import field_error with context %}
+{% block title %}Account{% endblock %}
+{% block content %}
+<div class="admin-top"><h1>My account</h1></div>
+<form method="post" class="panel" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <h2>Change password</h2>
+  <div class="field {{ 'has-error' if errors.current }}"><label for="a-cur">Current password</label><input class="input" type="password" id="a-cur" name="current" autocomplete="current-password">{{ field_error(errors, 'current') }}</div>
+  <div class="field {{ 'has-error' if errors.new }}"><label for="a-new">New password (12+ characters)</label><input class="input" type="password" id="a-new" name="new" autocomplete="new-password">{{ field_error(errors, 'new') }}</div>
+  <div class="field {{ 'has-error' if errors.confirm }}"><label for="a-con">Repeat new password</label><input class="input" type="password" id="a-con" name="confirm" autocomplete="new-password">{{ field_error(errors, 'confirm') }}</div>
+  <button class="btn btn-primary" type="submit">Change password</button>
+</form>
+<div class="panel table-wrap"><h2>Admin accounts</h2>
+  <p class="muted">Add admins from the server with <code>flask --app wsgi create-admin</code>. Public user accounts arrive in Phase 3.</p>
+  <table class="data"><thead><tr><th>Email</th><th>Created</th><th>Last sign-in</th></tr></thead><tbody>
+  {% for a in admins %}<tr><td>{{ a.email }}</td><td>{{ a.created_at[:10] }}</td><td>{{ (a.last_login_at or '—')[:16]|replace('T',' ') }}</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}

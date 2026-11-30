@@ -1,0 +1,102 @@
+{% from "_macros.html" import icon with context %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ meta.title if meta else settings.site_name }}</title>
+{% if meta %}
+<meta name="description" content="{{ meta.description }}">
+<link rel="canonical" href="{{ meta.canonical }}">
+{% if meta.noindex %}<meta name="robots" content="noindex, follow">{% endif %}
+<meta property="og:type" content="{{ meta.og_type }}">
+<meta property="og:title" content="{{ meta.title }}">
+<meta property="og:description" content="{{ meta.description }}">
+<meta property="og:url" content="{{ meta.canonical }}">
+<meta property="og:site_name" content="{{ settings.site_name }}">
+<meta property="og:image" content="{{ site_url }}{{ url_for('static', filename='img/og-default.png') }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}
+{% if settings.search_console_token %}<meta name="google-site-verification" content="{{ settings.search_console_token }}">{% endif %}
+<meta name="theme-color" content="#0b1f3a">
+<link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+{% if ld %}<script type="application/ld+json">{{ ld }}</script>{% endif %}
+<script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}"
+      data-ga="{{ settings.ga_measurement_id }}" data-adsense="{{ settings.adsense_publisher_id }}">
+{% include "_icons.html" %}
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="{{ url_for('public.home') }}" aria-label="{{ settings.site_name }} home">
+      <span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>{{ settings.site_name }}
+    </a>
+    <button class="icon-btn nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu">{{ icon('menu') }}</button>
+    {% set ep = request.endpoint or '' %}
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="{{ url_for('public.scholarships') }}" {{ 'aria-current=page' if ep in ('public.scholarships','public.scholarship_detail') }}>Scholarships</a>
+      <a href="{{ url_for('public.jobs') }}" {{ 'aria-current=page' if ep in ('public.jobs','public.job_detail') }}>Jobs</a>
+      <a href="{{ url_for('public.guides') }}" {{ 'aria-current=page' if ep in ('public.guides','public.guide') }}>Guides</a>
+      <a href="{{ url_for('public.cv_builder') }}" {{ 'aria-current=page' if ep == 'public.cv_builder' }}>CV Builder</a>
+      <a class="saved-link" href="{{ url_for('public.saved') }}" {{ 'aria-current=page' if ep == 'public.saved' }}>Saved<span class="badge-count" data-saved-count></span></a>
+    </nav>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}<div class="wrap flashes" role="status">
+  {% for cat, msg in messages %}<div class="flash flash-{{ cat }}">{{ icon('check' if cat == 'success' else 'alert') }}<span>{{ msg }}</span></div>{% endfor %}
+</div>{% endif %}
+{% endwith %}
+
+<main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>{{ settings.site_name }}</div>
+        <p>{{ settings.tagline }}</p>
+        <p>We list opportunities from official sources and link you to them. We do not award scholarships or jobs, and we never charge you to apply.</p>
+      </div>
+      <div><h3>Discover</h3><ul>
+        <li><a href="{{ url_for('public.scholarships') }}">Scholarships</a></li>
+        <li><a href="{{ url_for('public.jobs') }}">University jobs</a></li>
+        <li><a href="{{ url_for('public.scholarships', state='closed') }}">Closed opportunities</a></li>
+        <li><a href="{{ url_for('public.cv_builder') }}">CV builder</a></li>
+      </ul></div>
+      <div><h3>Learn</h3><ul>
+        <li><a href="{{ url_for('public.guides', category='scholarship') }}">Scholarship guides</a></li>
+        <li><a href="{{ url_for('public.guides', category='career') }}">Career guides</a></li>
+        <li><a href="{{ url_for('public.faq') }}">FAQ</a></li>
+        <li><a href="{{ url_for('public.about') }}">About us</a></li>
+        <li><a href="{{ url_for('public.contact') }}">Contact us</a></li>
+      </ul></div>
+      <div><h3>Policies</h3><ul>
+        <li><a href="{{ url_for('public.privacy') }}">Privacy Policy</a></li>
+        <li><a href="{{ url_for('public.terms') }}">Terms and Conditions</a></li>
+        <li><a href="{{ url_for('public.disclaimer') }}">Disclaimer</a></li>
+        <li><a href="{{ url_for('public.cookies') }}">Cookie Policy</a></li>
+        <li><a href="{{ url_for('public.copyright') }}">Copyright Policy</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© {{ now_year }} {{ settings.owner_name or settings.site_name }}</span>
+      <span>{% if settings.contact_email %}{{ settings.contact_email }}{% else %}<a href="{{ url_for('public.contact') }}">Contact form</a>{% endif %}</span>
+    </div>
+  </div>
+</footer>
+
+{% if settings.ga_measurement_id or settings.adsense_publisher_id %}
+<div class="cookie-bar" data-cookie-bar hidden role="region" aria-label="Cookie choices">
+  <p>We'd like to use cookies for {{ 'analytics' if settings.ga_measurement_id }}{{ ' and ' if settings.ga_measurement_id and settings.adsense_publisher_id }}{{ 'advertising' if settings.adsense_publisher_id }}. You can say no and the site works the same. <a href="{{ url_for('public.cookies') }}">Cookie Policy</a></p>
+  <button class="btn btn-ghost btn-sm" type="button" data-consent="no">No thanks</button>
+  <button class="btn btn-primary btn-sm" type="button" data-consent="yes">Accept</button>
+</div>
+{% endif %}
+</body>
+</html>

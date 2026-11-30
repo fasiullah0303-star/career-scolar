@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="admin-top"><h1>Dashboard</h1>
+  <div><a class="btn btn-primary btn-sm" href="{{ url_for('admin.opportunity_new', kind='scholarship') }}">Add scholarship</a> <a class="btn btn-navy btn-sm" href="{{ url_for('admin.opportunity_new', kind='job') }}">Add job</a></div></div>
+<div class="stat-grid">
+  <a class="stat" href="{{ url_for('admin.opportunities', f='published') }}"><b>{{ stats.published }}</b><span>Open and published</span></a>
+  <a class="stat {{ 'warn' if stats.pending }}" href="{{ url_for('admin.opportunities', f='pending') }}"><b>{{ stats.pending }}</b><span>Pending approval</span></a>
+  <a class="stat {{ 'warn' if stats.needs }}" href="{{ url_for('admin.opportunities', f='needs_verification') }}"><b>{{ stats.needs }}</b><span>Need verification</span></a>
+  <a class="stat" href="{{ url_for('admin.opportunities', f='expired') }}"><b>{{ stats.expired }}</b><span>Expired (still published)</span></a>
+  <a class="stat {{ 'warn' if stats.duplicates }}" href="{{ url_for('admin.opportunities', f='duplicate') }}"><b>{{ stats.duplicates }}</b><span>Duplicates detected</span></a>
+  <a class="stat {{ 'warn' if stats.reports }}" href="{{ url_for('admin.reports') }}"><b>{{ stats.reports }}</b><span>Open reports</span></a>
+  <a class="stat" href="{{ url_for('admin.messages') }}"><b>{{ stats.messages }}</b><span>Unread messages</span></a>
+  <a class="stat" href="{{ url_for('admin.subscribers') }}"><b>{{ stats.subscribers }}</b><span>Alert subscribers</span></a>
+  <a class="stat {{ 'warn' if stats.errors }}" href="{{ url_for('admin.system') }}"><b>{{ stats.errors }}</b><span>Errors today</span></a>
+</div>
+<div class="panel"><h2>Closing in the next 14 days</h2>
+  {% if closing %}<div class="table-wrap"><table class="data"><thead><tr><th>Deadline</th><th>Title</th><th>Kind</th><th>Verification</th></tr></thead><tbody>
+  {% for o in closing %}<tr><td class="nowrap">{{ o.deadline_human }}</td><td><a href="{{ url_for('admin.opportunity_edit', opp_id=o.id) }}">{{ o.title }}</a></td><td>{{ o.kind }}</td><td>{{ o.verification_label }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="muted">Nothing closes in the next 14 days.</p>{% endif %}
+</div>
+<div class="panel"><h2>Most viewed listings</h2>
+  <p class="muted">Page views counted by the site itself (no cookies). Connect Google Analytics in Settings for traffic sources and countries.</p>
+  <div class="table-wrap"><table class="data"><thead><tr><th>Title</th><th>Kind</th><th class="num">Views</th></tr></thead><tbody>
+  {% for o in top %}<tr><td><a href="{{ o.path }}" target="_blank" rel="noopener">{{ o.title }}</a></td><td>{{ o.kind }}</td><td class="num">{{ o.view_count }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endblock %}

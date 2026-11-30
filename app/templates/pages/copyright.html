@@ -1,0 +1,12 @@
+{% extends "pages/_page.html" %}
+{% block lede %}<p>How we create content, use images and respond to copyright concerns.</p>{% endblock %}
+{% block body %}
+<h2>Our content</h2>
+<p>Listings and guides are written by us in our own words from official sources. We link to the original source and do not copy full articles or official documents.</p>
+<h2>Images</h2>
+<p>We only use images we have the right to use: our own graphics, properly licensed stock images, or official images whose terms allow it, with attribution where required. We do not use an image just because it appears on a public website, and we never remove watermarks. If we cannot confirm rights, we use a neutral branded graphic instead.</p>
+<h2>Names and logos</h2>
+<p>Names of universities and organisations are used only to identify the opportunity and do not imply endorsement.</p>
+<h2>Reporting a concern</h2>
+<p>If you believe something on this site infringes your copyright, please <a href="{{ url_for('public.contact') }}">contact us</a>{% if settings.contact_email %} or email {{ settings.contact_email }}{% endif %} with the page address, the work concerned, and your contact details. We will review it promptly and remove material that we are not entitled to use.</p>
+{% endblock %}

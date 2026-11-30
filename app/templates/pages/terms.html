@@ -1,0 +1,27 @@
+{% extends "pages/_page.html" %}
+{% block lede %}<p>Last updated: 30 November 2026. By using {{ settings.site_name }}, you agree to these terms.</p>{% endblock %}
+{% block body %}
+<h2>What the service is</h2>
+<p>{{ settings.site_name }} lists scholarships, jobs and similar opportunities offered by third parties, with links to their official sources. We are not the provider of those opportunities.</p>
+<h2>Accuracy</h2>
+<p>We check listings against official sources and show when each one was last checked, but providers change their pages without notice. You are responsible for confirming every detail on the official website before you apply. See our <a href="{{ url_for('public.disclaimer') }}">Disclaimer</a>.</p>
+<h2>Acceptable use</h2>
+<ul>
+  <li>Don't use the site to break the law or to mislead others.</li>
+  <li>Don't send false reports, spam or harmful content through our forms.</li>
+  <li>Don't copy our listings or guides in bulk, or scrape the site in a way that affects its performance.</li>
+  <li>Don't try to access the admin area or other parts of the site you are not authorised to use.</li>
+</ul>
+<h2>Our content</h2>
+<p>Our summaries, guides and design are our own work. Names and trademarks of universities and organisations belong to their owners and are used only to identify the opportunity.</p>
+<h2>Links to other websites</h2>
+<p>We are not responsible for the content, availability or practices of the websites we link to.</p>
+<h2>No guarantee</h2>
+<p>Using the site does not guarantee any scholarship, admission, job, visa or outcome.</p>
+<h2>Liability</h2>
+<p>To the extent allowed by law, {{ settings.owner_name or settings.site_name }} is not liable for losses arising from reliance on listings, missed deadlines, or decisions made by opportunity providers.</p>
+<h2>Changes</h2>
+<p>We may update these terms. The date at the top shows the latest version.</p>
+<h2>Contact</h2>
+<p>Questions about these terms can be sent through our <a href="{{ url_for('public.contact') }}">contact form</a>.</p>
+{% endblock %}
