@@ -74,7 +74,7 @@ def test_titles_are_unique(client):
 
 def test_home_uses_database_counts(client):
     html = client.get("/").get_data(as_text=True)
-    assert "Your Future Starts Here" in html
+    assert "Your Next Opportunity" in html and "Starts Here" in html
     assert "Gates Cambridge" in html or "Erasmus" in html
     assert "open scholarships" in html
 
@@ -90,7 +90,7 @@ def test_security_headers(client):
 
 def count(client, url):
     html = client.get(url).get_data(as_text=True)
-    return len(re.findall(r'<article class="card kind-', html))
+    return len(re.findall(r'<article class="opp', html))
 
 
 def test_level_filter(client):
@@ -420,9 +420,36 @@ def test_real_photos_are_used_and_credited(client):
     assert credits.status_code == 200 and b"Wikimedia Commons" in credits.data
 
 
-def test_home_loads_3d_and_motion_scripts(client):
-    page = client.get("/").get_data(as_text=True)
-    assert "js/hero3d.js" in page and "js/motion.js" in page
-    assert "js/hero3d.js" not in client.get("/guides").get_data(as_text=True)
-    r = client.get("/static/js/motion.js", headers={"Accept-Encoding": "gzip"})
+def test_compressed_static_files(client):
+    r = client.get("/static/js/site.js", headers={"Accept-Encoding": "gzip"})
     assert r.status_code == 200 and r.headers.get("Content-Encoding") == "gzip"
+
+
+def test_research_internships_page(client):
+    html = client.get("/research-internships").get_data(as_text=True)
+    assert "Research internships" in html
+    assert "CERN Summer Student" in html or "ETH Zurich" in html
+    assert "Postdoctoral Research Associate" not in html  # other job categories are left out
+    assert "/research-internships" in client.get("/sitemap.xml").get_data(as_text=True)
+
+
+def test_home_sections_use_real_data(client):
+    html = client.get("/").get_data(as_text=True)
+    for text in ("Browse by category", "Research internships", "Closing soon", "Get notified about new opportunities"):
+        assert text in html
+    assert "/static/flags/" in html          # real flag images, not emoji
+    assert 'style="' not in html.replace('xmlns', '')  # no inline styles (blocked by CSP)
+
+
+def test_alert_signup_returns_to_same_page(client):
+    token = csrf_from(client.get("/").get_data(as_text=True))
+    r = client.post("/alerts", data={"_csrf": token, "email": "a@example.com", "consent": "yes", "interest": "job",
+                                     "back": "/jobs/cern-summer-student-programme-2027"})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/jobs/cern-summer-student-programme-2027")
+    r = client.post("/alerts", data={"_csrf": token, "email": "a@example.com", "consent": "yes", "back": "//evil.example"})
+    assert "evil.example" not in r.headers["Location"]
+
+
+def test_admin_link_only_for_signed_in_admins(client):
+    html = client.get("/").get_data(as_text=True)
+    assert 'href="/admin/">Admin</a>' not in html

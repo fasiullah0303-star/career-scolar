@@ -222,6 +222,34 @@ def search(kind, args, page=1):
     return [enrich(r) for r in rows], total, active
 
 
+def count(kind, pairs):
+    """Number of open published listings matching filter pairs, e.g. [("level", "phd")]."""
+    from werkzeug.datastructures import MultiDict
+    where, params, _active, _q = build_filters(kind, MultiDict(pairs))
+    return query(f"SELECT COUNT(*) AS n FROM opportunities WHERE {' AND '.join(where)}", params, one=True)["n"]
+
+
+def verified(limit=6):
+    """Open listings whose details were confirmed against the official source, soonest deadline first."""
+    rows = query(
+        "SELECT * FROM opportunities WHERE status = 'published' AND verification_status = 'verified' "
+        "AND (deadline_utc IS NULL OR deadline_utc >= ?) "
+        "ORDER BY CASE WHEN deadline_utc IS NULL THEN 1 ELSE 0 END, deadline_utc ASC, id DESC LIMIT ?",
+        (iso_utc(), limit),
+    )
+    return [enrich(r) for r in rows]
+
+
+def internships(limit=6):
+    rows = query(
+        "SELECT * FROM opportunities WHERE kind = 'job' AND status = 'published' AND job_category = 'internship' "
+        "AND (deadline_utc IS NULL OR deadline_utc >= ?) "
+        "ORDER BY CASE WHEN deadline_utc IS NULL THEN 1 ELSE 0 END, deadline_utc ASC, id DESC LIMIT ?",
+        (iso_utc(), limit),
+    )
+    return [enrich(r) for r in rows]
+
+
 def latest(kind, limit=6):
     rows = query(
         "SELECT * FROM opportunities WHERE kind = ? AND status = 'published' "

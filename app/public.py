@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from flask import (Blueprint, Response, abort, current_app, flash, jsonify, redirect, render_template,
                    request, url_for)
 from markupsafe import Markup
+from werkzeug.datastructures import MultiDict
 
 from . import countries as C
 from . import opportunities as O
@@ -49,21 +50,46 @@ def home():
                                  "query-input": "required name=search_term_string"}},
         ],
     })
+    lc = {l["code"]: l["n"] for l in O.level_counts()}
+    categories = [
+        {"key": "funded", "title": "Fully funded scholarships", "text": "Tuition and living costs covered, as stated by the funder.",
+         "href": url_for("public.scholarships", funding="fully_funded"), "n": O.count("scholarship", [("funding", "fully_funded")]), "icon": "trophy"},
+        {"key": "ug", "title": "Undergraduate", "text": "Bachelor's and BS degrees",
+         "href": url_for("public.scholarships", level=["undergrad", "bs"]), "n": O.count("scholarship", [("level", "undergrad"), ("level", "bs")]), "icon": "cap"},
+        {"key": "masters", "title": "Master's", "text": "Master's, MS and MPhil",
+         "href": url_for("public.scholarships", level=["masters", "ms", "mphil"]), "n": O.count("scholarship", [("level", "masters"), ("level", "ms"), ("level", "mphil")]), "icon": "star"},
+        {"key": "phd", "title": "PhD", "text": "Doctoral study and research",
+         "href": url_for("public.scholarships", level="phd"), "n": O.count("scholarship", [("level", "phd")]), "icon": "atom"},
+        {"key": "intern", "title": "Research internships", "text": "Summer research and student programmes",
+         "href": url_for("public.research_internships"), "n": O.count("job", [("category", "internship")]), "icon": "flask"},
+        {"key": "jobs", "title": "University jobs", "text": "Faculty, postdoc and technical posts",
+         "href": url_for("public.jobs"), "n": O.open_count("job"), "icon": "briefcase"},
+        {"key": "pk", "title": "Scholarships in Pakistan", "text": "Study in Pakistan, plus worldwide awards open to Pakistanis",
+         "href": url_for("public.scholarships", country="PK"), "n": O.count("scholarship", [("country", "PK")]), "icon": "flag"},
+    ]
+    today = utcnow().date()
+    deadline_opts = [((today + timedelta(days=d)).isoformat(), label) for d, label in
+                     ((14, "Within 2 weeks"), (30, "Within 30 days"), (60, "Within 2 months"), (90, "Within 3 months"))]
     return render_template(
         "home.html",
-        meta=page_meta("Career Scholar: scholarships and university jobs from official sources",
-                       "Search scholarships, university jobs and internships checked against official sources. "
+        deadline_opts=deadline_opts,
+        meta=page_meta("Career Scholar: scholarships, university jobs and research internships",
+                       "Discover scholarships, university jobs and research internships from trusted official sources. "
                        "Filter by country, education level and deadline, then apply on the official site.", "/"),
-        jobs=O.latest("job", 6),
+        jobs=[j for j in O.latest("job", 8) if j["job_category"] != "internship"][:5],
+        internships=O.internships(4),
         scholarships=O.latest("scholarship", 6),
+        verified=O.verified(4),
         closing=O.closing_soon(30, 6),
-        country_counts=O.country_counts(12),
+        country_counts=O.country_counts(10),
         level_counts=O.level_counts(),
         funding_counts=O.funding_counts(),
         n_scholarships=O.open_count("scholarship"),
         n_jobs=O.open_count("job"),
-        lc={l["code"]: l["n"] for l in O.level_counts()},
-        guides=query("SELECT * FROM guides WHERE status = 'published' ORDER BY published_at DESC LIMIT 3"),
+        lc=lc,
+        categories=categories,
+        guides=query("SELECT * FROM guides WHERE status = 'published' ORDER BY published_at DESC LIMIT 4"),
+        n_guides=query("SELECT COUNT(*) AS n FROM guides WHERE status = 'published'", one=True)["n"],
         ld=ld,
     )
 
@@ -78,20 +104,39 @@ def _url_without(key=None, value=None, **replace):
     return request.path + ("?" + urlencode(items) if items else "")
 
 
-def _discover(kind):
+INTERNSHIP_PRESET = ("category", "internship")
+
+
+def _discover(kind, variant=None):
     page = request.args.get("page", "1")
     page = int(page) if page.isdigit() else 1
-    items, total, active = O.search(kind, request.args, page)
+    args = request.args
+    if variant == "internship":
+        # Research internships are jobs in the "internship" category; the category is fixed on this page.
+        args = MultiDict([(k, v) for k, v in request.args.items(multi=True) if k != "category"] + [INTERNSHIP_PRESET])
+    items, total, active = O.search(kind, args, page)
+    if variant == "internship":
+        active = [a for a in active if a[0] != "category"]
     pages = max(1, -(-total // O.PAGE_SIZE))
     if page > pages and total:
         abort(404)
-    plural = "Scholarships" if kind == "scholarship" else "University jobs"
     # Filtered or paginated result pages are not indexed; the clean list is.
     noindex = bool(active) or page > 1 or request.args.get("sort")
     country = (request.args.get("country") or "").upper()
+    copy = {
+        "scholarship": ("Scholarships from official sources | Career Scholar",
+                        "Find open scholarships for intermediate, bachelor's, master's and PhD students, with deadlines, "
+                        "eligibility and language requirements checked against official sources."),
+        "job": ("University jobs, postdoc and faculty posts | Career Scholar",
+                "Find university jobs, postdoctoral posts and technical roles with closing dates and official application links."),
+        "internship": ("Research internships for students | Career Scholar",
+                       "Summer research fellowships and student programmes at universities and research centres, with deadlines "
+                       "and official application links."),
+    }[variant or kind]
     return render_template(
         "discover.html",
         kind=kind,
+        variant=variant or kind,
         items=items,
         total=total,
         page=page,
@@ -100,15 +145,7 @@ def _discover(kind):
         args=request.args,
         country_value=country if (C.valid(country) or country == "WW") else "",
         url_without=_url_without,
-        meta=page_meta(
-            f"{plural} from official sources | Career Scholar",
-            ("Find open scholarships for intermediate, bachelor's, master's and PhD students, with deadlines, "
-             "eligibility and language requirements checked against official sources.")
-            if kind == "scholarship" else
-            ("Find university jobs, postdoctoral posts and research internships with closing dates and "
-             "official application links."),
-            noindex=noindex,
-        ),
+        meta=page_meta(copy[0], copy[1], noindex=noindex),
     )
 
 
@@ -120,6 +157,11 @@ def scholarships():
 @bp.route("/jobs")
 def jobs():
     return _discover("job")
+
+
+@bp.route("/research-internships")
+def research_internships():
+    return _discover("job", variant="internship")
 
 
 @bp.route("/archive")
@@ -262,12 +304,15 @@ def contact():
 def alerts():
     email = clean(request.form.get("email"), 254)
     interests = [v for v in request.form.getlist("interest") if v in {"scholarship", "job"}]
+    back = request.form.get("back") or ""
+    # Only same-site paths, so the form can't be used to redirect people elsewhere.
+    target = back if re.fullmatch(r"/[A-Za-z0-9/_\-]*", back) else url_for("public.home") + "#alerts"
     if not valid_email(email):
         flash("Please enter a valid email address for alerts.", "error")
-        return redirect(url_for("public.home") + "#alerts")
+        return redirect(target)
     if request.form.get("consent") != "yes":
         flash("Please tick the box to agree to receive opportunity alerts.", "error")
-        return redirect(url_for("public.home") + "#alerts")
+        return redirect(target)
     if rate_limited("alerts", 5, 60):
         abort(429)
     now = iso_utc()
@@ -277,7 +322,7 @@ def alerts():
         (email.lower(), ",".join(interests), now, now),
     )
     flash("You're on the list. We'll email you when alerts start; you can ask us to remove you at any time.", "success")
-    return redirect(url_for("public.home") + "#alerts")
+    return redirect(target)
 
 
 # ---------------------------------------------------------------- guides
@@ -345,6 +390,36 @@ for _name in STATIC_PAGES:
     bp.add_url_rule(f"/{_name}", _name, (lambda n: lambda: _static(n))(_name))
 
 
+FLAG_DIR = None
+MONO_STOP = {"of", "the", "and", "for", "in", "at", "de", "&", "-", "–", "university", "universität", "programme", "program"}
+
+
+def flag_url(code):
+    """URL of the SVG flag for an ISO country code, or "" when there is none."""
+    global FLAG_DIR
+    if FLAG_DIR is None:
+        import os
+        FLAG_DIR = os.path.join(current_app.static_folder, "flags")
+    code = (code or "").lower()
+    if len(code) != 2 or not code.isalpha():
+        return ""
+    import os
+    return url_for("static", filename=f"flags/{code}.svg") if os.path.exists(os.path.join(FLAG_DIR, code + ".svg")) else ""
+
+
+def org_mono(name):
+    """Initials and a stable colour class for an organisation, used instead of logos we don't have."""
+    words = re.findall(r"[A-Za-zÀ-ÿ0-9]+", name or "")
+    acronym = next((w for w in words[:3] if 2 <= len(w) <= 5 and w.isupper()), None)
+    if acronym:
+        text = acronym[:4]
+    else:
+        keep = [w for w in words if w.lower() not in MONO_STOP] or words or ["?"]
+        text = "".join(w[0] for w in keep[:2]).upper()
+    shade = sum(ord(c) for c in (name or "")) % 8
+    return {"text": text, "cls": f"mono-{shade}"}
+
+
 @bp.app_context_processor
 def _art_helpers():
     from . import art as A
@@ -356,7 +431,7 @@ def _art_helpers():
         if photo:
             return url_for("static", filename="photos/" + photo)
         return url_for("public.art", motif=motif, seed=seed)
-    return {"art_url": art_url}
+    return {"art_url": art_url, "flag_url": flag_url, "org_mono": org_mono}
 
 
 @bp.route("/art/<motif>/<seed>.svg")
@@ -396,7 +471,7 @@ def robots():
 @bp.route("/sitemap.xml")
 def sitemap():
     site = current_app.config["SITE_URL"]
-    urls = [("/", None), ("/scholarships", None), ("/jobs", None), ("/guides", None), ("/cv-builder", None), ("/photo-credits", None)]
+    urls = [("/", None), ("/scholarships", None), ("/jobs", None), ("/research-internships", None), ("/guides", None), ("/cv-builder", None), ("/photo-credits", None)]
     urls += [(f"/{n}", None) for n in STATIC_PAGES]
     rows = query("SELECT kind, slug, updated_at FROM opportunities WHERE status = 'published' "
                  "AND (deadline_utc IS NULL OR deadline_utc >= ?)", (iso_utc(),))

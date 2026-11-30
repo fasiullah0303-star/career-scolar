@@ -15,7 +15,7 @@
   function ready(fn) { if (document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
 
   ready(function () {
-    navToggle(); heroTabs(); combos(); drawer(); autosubmit(); saved(); localTimes(); reveal(); toc(); consent(); cvBuilder(); focusErrors();
+    navToggle(); dropdowns(); themeToggle(); flashes(); heroTabs(); combos(); drawer(); autosubmit(); loadingForms(); saved(); localTimes(); reveal(); articleToc(); toc(); consent(); cvBuilder(); focusErrors();
   });
 
   /* ---------- navigation */
@@ -26,6 +26,72 @@
       var open = nav.classList.toggle("open");
       btn.setAttribute("aria-expanded", String(open));
       btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("open")) { nav.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); btn.focus(); }
+    });
+  }
+
+  /* ---------- dropdown menus in the main navigation (disclosure pattern) */
+  function dropdowns() {
+    var drops = $$(".nav-drop");
+    function closeAll(except) {
+      drops.forEach(function (d) {
+        if (d === except) return;
+        var b = $("button", d), m = $(".drop-menu", d);
+        b.setAttribute("aria-expanded", "false"); m.classList.remove("open");
+      });
+    }
+    drops.forEach(function (d) {
+      var b = $("button", d), m = $(".drop-menu", d);
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var open = b.getAttribute("aria-expanded") !== "true";
+        closeAll(d);
+        b.setAttribute("aria-expanded", String(open));
+        m.classList.toggle("open", open);
+      });
+      d.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && b.getAttribute("aria-expanded") === "true") { closeAll(); b.focus(); }
+      });
+      d.addEventListener("focusout", function (e) { if (!d.contains(e.relatedTarget)) { b.setAttribute("aria-expanded", "false"); m.classList.remove("open"); } });
+    });
+    document.addEventListener("click", function () { closeAll(); });
+  }
+
+  /* ---------- light / dark theme (choice kept on this device) */
+  function themeToggle() {
+    $$("[data-theme-toggle]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var dark = document.documentElement.getAttribute("data-theme") !== "dark";
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        try { localStorage.setItem("cs_theme", dark ? "dark" : "light"); } catch (e) {}
+      });
+    });
+  }
+
+  /* ---------- notifications: dismissable, success messages fade after a while */
+  function flashes() {
+    $$("[data-flash]").forEach(function (f) {
+      var close = $("[data-flash-close]", f);
+      if (close) close.addEventListener("click", function () { f.remove(); });
+      if (f.classList.contains("flash-success")) setTimeout(function () { if (f.parentNode) f.remove(); }, 7000);
+    });
+  }
+
+  /* ---------- loading feedback on search and filter forms */
+  function loadingForms() {
+    $$("[data-search-form], .toolbar, .drawer").forEach(function (form) {
+      if (form.tagName !== "FORM") return;
+      form.addEventListener("submit", function () {
+        var b = $("button[type=submit]", form);
+        if (b) { b.classList.add("is-loading"); b.setAttribute("aria-busy", "true"); }
+        var results = $(".results");
+        if (results) results.classList.add("is-loading");
+      });
+    });
+    window.addEventListener("pageshow", function () {
+      $$(".is-loading").forEach(function (el) { el.classList.remove("is-loading"); el.removeAttribute("aria-busy"); });
     });
   }
 
@@ -136,10 +202,18 @@
     var openers = $$("[data-open-filters]");
     var panel = $(".drawer", wrap);
     var lastFocus = null;
+    var wide = window.matchMedia("(min-width: 1001px)");
     function open(e) {
       if (e) e.preventDefault();
+      if (wide.matches) {  // wide screens show the filters as a sidebar, not a drawer
+        var first = $("input:not([type=hidden]), select", panel);
+        panel.scrollIntoView({ block: "start" });
+        if (first) first.focus({ preventScroll: true });
+        return;
+      }
       lastFocus = document.activeElement;
       wrap.classList.add("open");
+      panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
       requestAnimationFrame(function () { wrap.classList.add("shown"); });
       openers.forEach(function (b) { b.setAttribute("aria-expanded", "true"); });
       document.body.style.overflow = "hidden";
@@ -147,6 +221,7 @@
     }
     function close() {
       wrap.classList.remove("shown");
+      panel.removeAttribute("role"); panel.removeAttribute("aria-modal");
       openers.forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
       document.body.style.overflow = "";
       setTimeout(function () { wrap.classList.remove("open"); }, reduceMotion ? 0 : 240);
@@ -183,6 +258,7 @@
         if (t) t.textContent = on ? "Saved" : "Save";
       });
       $$("[data-saved-count]").forEach(function (c) { c.textContent = ids.length ? String(ids.length) : ""; });
+      $$("[data-saved-total]").forEach(function (c) { c.textContent = String(ids.length); });
     }
     document.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("[data-save-id]") : null;
@@ -198,22 +274,43 @@
     sync();
     if ($("[data-saved-list]")) renderSaved();
 
+    function svgIcon(name) {
+      return '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+    }
     function renderSaved() {
       var box = $("[data-saved-list]");
       if (!ids.length) {
         box.innerHTML = "";
         var p = document.createElement("div"); p.className = "empty";
+        var ic = document.createElement("div"); ic.className = "empty-ico"; ic.innerHTML = svgIcon("bookmark");
         var h = document.createElement("h2"); h.textContent = "Nothing saved yet";
-        var t = document.createElement("p"); t.textContent = "Tap the bookmark on any scholarship or job to keep it here with its deadline.";
+        var t = document.createElement("p"); t.textContent = "Tap the bookmark on any scholarship, job or internship to keep it here with its deadline.";
         var a = document.createElement("a"); a.className = "btn btn-primary"; a.href = "/scholarships"; a.textContent = "Browse scholarships";
-        p.appendChild(h); p.appendChild(t); p.appendChild(a); box.appendChild(p);
+        var a2 = document.createElement("a"); a2.className = "btn btn-ghost"; a2.href = "/jobs"; a2.textContent = "Browse university jobs";
+        var row = document.createElement("div"); row.className = "form-actions"; row.style.justifyContent = "center";
+        row.appendChild(a); row.appendChild(a2);
+        p.appendChild(ic); p.appendChild(h); p.appendChild(t); p.appendChild(row); box.appendChild(p);
         return;
       }
+      if (!box.querySelector(".deadline-list")) {
+        box.innerHTML = "";
+        for (var k = 0; k < Math.min(ids.length, 4); k++) { var sk = document.createElement("div"); sk.className = "skeleton sk-row"; box.appendChild(sk); }
+        box.setAttribute("aria-busy", "true");
+      }
       fetch("/api/opportunities?ids=" + ids.join(","), { credentials: "same-origin" })
-        .then(function (r) { return r.json(); })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function (items) {
           items.sort(function (a, b) { return (a.deadline_utc || "9999").localeCompare(b.deadline_utc || "9999"); });
           box.innerHTML = "";
+          box.removeAttribute("aria-busy");
+          var open = items.filter(function (o) { return o.state !== "closed"; }).length;
+          var soon = items.filter(function (o) { return o.state === "closing"; }).length;
+          var sum = document.createElement("div"); sum.className = "saved-summary";
+          [[items.length, "saved"], [open, "still open"], [soon, "closing within 14 days"]].forEach(function (pair) {
+            var d = document.createElement("div"); var b = document.createElement("b"); b.textContent = String(pair[0]);
+            d.appendChild(b); d.appendChild(document.createTextNode(pair[1])); sum.appendChild(d);
+          });
+          box.appendChild(sum);
           var ol = document.createElement("ol"); ol.className = "deadline-list";
           items.forEach(function (o) {
             var li = document.createElement("li");
@@ -240,7 +337,16 @@
           }
           box.appendChild(ol);
         })
-        .catch(function () { box.textContent = "We couldn't load your saved items. Check your connection and refresh."; });
+        .catch(function () {
+          box.removeAttribute("aria-busy");
+          box.innerHTML = "";
+          var p = document.createElement("div"); p.className = "empty";
+          var h = document.createElement("h2"); h.textContent = "We couldn't load your saved opportunities";
+          var t = document.createElement("p"); t.textContent = "Check your internet connection and try again. Your saved list is still on this device.";
+          var b = document.createElement("button"); b.type = "button"; b.className = "btn btn-ghost"; b.textContent = "Try again";
+          b.addEventListener("click", renderSaved);
+          p.appendChild(h); p.appendChild(t); p.appendChild(b); box.appendChild(p);
+        });
     }
   }
 
@@ -267,17 +373,44 @@
     setTimeout(function () { els.forEach(function (e) { e.classList.add("in"); }); }, 2500);
   }
 
+  /* ---------- table of contents for guides, built from the article's headings */
+  function articleToc() {
+    var nav = $("[data-toc]"), art = $("[data-article]");
+    if (!nav || !art) return;
+    var heads = $$("h2", art);
+    if (heads.length < 3) return;
+    var ol = $("ol", nav), used = {};
+    heads.forEach(function (h) {
+      var id = h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "section";
+      while (used[id]) id += "-2";
+      used[id] = 1; h.id = id;
+      var li = document.createElement("li"), a = document.createElement("a");
+      a.href = "#" + id; a.textContent = h.textContent.replace(/^\d+\.\s*/, "");
+      li.appendChild(a); ol.appendChild(li);
+    });
+    nav.hidden = false;
+  }
+
   /* ---------- highlight the current section in the detail page contents */
   function toc() {
-    var links = $$(".toc a");
+    var links = $$(".toc a, .quick-links a, .doc-tabs a, .toc-box a");
     if (!links.length || !("IntersectionObserver" in window)) return;
     var map = {};
-    links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+    links.forEach(function (a) {
+      var id = (a.getAttribute("href") || "").split("#")[1];
+      if (id) (map[id] = map[id] || []).push(a);
+    });
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting) { links.forEach(function (a) { a.classList.remove("current"); }); var a = map[en.target.id]; if (a) a.classList.add("current"); }
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) { a.classList.remove("current"); a.removeAttribute("aria-current"); });
+        (map[en.target.id] || []).forEach(function (a) {
+          a.classList.add("current"); a.setAttribute("aria-current", "location");
+          var bar = a.closest(".doc-tabs");
+          if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = a.offsetLeft - 24;
+        });
       });
-    }, { rootMargin: "-20% 0px -70% 0px" });
+    }, { rootMargin: "-25% 0px -65% 0px" });
     Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
   }
 
@@ -368,7 +501,7 @@
       preview.appendChild(el("h2", d.name || "Your name"));
       preview.appendChild(el("div", [d.email, d.phone, d.city, d.link].filter(Boolean).join("  ·  "), "contact"));
       if (d.summary) { preview.appendChild(el("h3", "Profile")); preview.appendChild(el("p", d.summary)); }
-      [["education", "Education"], ["experience", "Experience"]].forEach(function (pair) {
+      [["education", "Education"], ["experience", "Experience"], ["projects", "Projects"]].forEach(function (pair) {
         var list = d[pair[0]] || [];
         if (!list.length) return;
         preview.appendChild(el("h3", pair[1]));
@@ -379,7 +512,7 @@
           if (o.d) preview.appendChild(el("p", o.d));
         });
       });
-      [["pubs", "Publications and presentations"], ["awards", "Awards and scholarships"], ["skills", "Skills and languages"], ["refs", "Referees"]].forEach(function (pair) {
+      [["pubs", "Publications and presentations"], ["awards", "Awards and scholarships"], ["certs", "Certifications"], ["skills", "Skills"], ["langs", "Languages"], ["refs", "Referees"]].forEach(function (pair) {
         var ls = lines(d[pair[0]]);
         if (!ls.length) return;
         preview.appendChild(el("h3", pair[1]));

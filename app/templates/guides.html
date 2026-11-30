@@ -1,8 +1,10 @@
 {% extends "base.html" %}
+{% from "_macros.html" import icon with context %}
 {% block content %}
 <section class="page-head"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">Guides</li></ol></nav>
   <h1>{{ heading }}</h1>
-  <p>Original, practical guides written by the Career Scholar team. Each one links to official sources where facts matter.</p>
+  <p>Original, practical guides written by the Career Scholar team on scholarships, applications, CVs, interviews and research careers. Where facts matter, they point you to the official source.</p>
 </div></section>
 <div class="wrap page-body">
   <nav class="cat-tabs" aria-label="Guide categories">
@@ -10,19 +12,28 @@
     {% for c, l in T.GUIDE_CATEGORIES %}<a href="{{ url_for('public.guides', category=c) }}" {{ 'aria-current=page' if category == c }}>{{ l }}s</a>{% endfor %}
   </nav>
   {% if guides %}
+  {% set g0 = guides[0] %}
+  {% if not category %}
+  <a class="guide-feature mb-24" href="{{ url_for('public.guide', slug=g0.slug) }}">
+    <img src="{{ art_url(g0.slug, g0.title) }}" alt="" width="1200" height="600" loading="lazy">
+    <div class="body"><span class="guide-cat">{{ T.label(T.GUIDE_CATEGORIES, g0.category) }} · Latest</span><h3>{{ g0.title }}</h3><p>{{ g0.summary }}</p></div>
+  </a>
+  {% endif %}
   <div class="guide-list">
-    {% for g in guides %}
+    {% for g in (guides[1:] if not category else guides) %}
     <a class="guide-card" href="{{ url_for('public.guide', slug=g.slug) }}">
       <img class="guide-img" src="{{ art_url(g.slug, g.title) }}" alt="" width="640" height="360" loading="lazy">
-      <span class="badge b-kind">{{ T.label(T.GUIDE_CATEGORIES, g.category) }}</span>
-      <h3>{{ g.title }}</h3>
-      <p>{{ g.summary }}</p>
-      <span class="muted">{{ human_date((g.published_at or '')[:10]) }}</span>
+      <div class="body">
+        <span class="guide-cat">{{ T.label(T.GUIDE_CATEGORIES, g.category) }}</span>
+        <h3>{{ g.title }}</h3>
+        <p>{{ g.summary }}</p>
+        <span class="meta">{{ human_date((g.published_at or '')[:10]) }} · {{ ((g.body|length) / 1100)|round(0, 'ceil')|int }} min read</span>
+      </div>
     </a>
     {% endfor %}
   </div>
   {% else %}
-  <div class="empty"><h2>No guides here yet</h2></div>
+  <div class="empty"><div class="empty-ico">{{ icon('book', 'icon-lg') }}</div><h2>No guides here yet</h2><p>New guides are added regularly.</p><a class="btn btn-ghost" href="{{ url_for('public.guides') }}">See all guides</a></div>
   {% endif %}
 </div>
 {% endblock %}

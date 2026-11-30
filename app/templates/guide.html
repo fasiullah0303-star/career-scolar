@@ -1,26 +1,49 @@
 {% extends "base.html" %}
-{% from "_macros.html" import ad_slot with context %}
+{% from "_macros.html" import icon, ad_slot with context %}
 {% block content %}
-<div class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><ol>
-    <li><a href="{{ url_for('public.home') }}">Home</a></li>
-    <li><a href="{{ url_for('public.guides') }}">Guides</a></li>
-    <li aria-current="page">{{ guide.title|truncate(60) }}</li>
-  </ol></nav>
-  <article class="page-body">
-    <span class="badge b-kind">{{ T.label(T.GUIDE_CATEGORIES, guide.category) }}</span>
+<header class="article-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol>
+      <li><a href="{{ url_for('public.home') }}">Home</a></li>
+      <li><a href="{{ url_for('public.guides') }}">Guides</a></li>
+      <li aria-current="page">{{ guide.title|truncate(60) }}</li>
+    </ol></nav>
+    <span class="guide-cat">{{ T.label(T.GUIDE_CATEGORIES, guide.category) }}</span>
     <h1>{{ guide.title }}</h1>
-    <p class="muted">{{ guide.author_note }} Published {{ human_date((guide.published_at or '')[:10]) }}{% if guide.updated_at[:10] != (guide.published_at or '')[:10] %} · Updated {{ human_date(guide.updated_at[:10]) }}{% endif %}</p>
-    <img class="guide-hero" src="{{ art_url(guide.slug, guide.title) }}" alt="" width="640" height="360">
-    <p class="lede"><strong>{{ guide.summary }}</strong></p>
-    <div class="prose">{{ guide.body|text }}</div>
+    <p class="lede">{{ guide.summary }}</p>
+    <div class="article-meta">
+      <span>{{ icon('edit', 'icon-sm') }}{{ guide.author_note or 'Career Scholar team' }}</span>
+      <span>{{ icon('calendar', 'icon-sm') }}Published {{ human_date((guide.published_at or '')[:10]) }}{% if guide.updated_at[:10] != (guide.published_at or '')[:10] %} · Updated {{ human_date(guide.updated_at[:10]) }}{% endif %}</span>
+      <span>{{ icon('clock', 'icon-sm') }}{{ ((guide.body|length) / 1100)|round(0, 'ceil')|int }} min read</span>
+    </div>
+  </div>
+</header>
+<div class="wrap article-layout">
+  <article>
+    <img class="guide-hero" src="{{ art_url(guide.slug, guide.title) }}" alt="" width="1200" height="525">
+    <div class="prose" data-article>{{ guide.body|text }}</div>
     {{ ad_slot('guide-end') }}
+    <div class="tip-box">
+      <span class="ico">{{ icon('shield') }}</span>
+      <div><h3>Found something out of date?</h3><p>Rules about tests, visas and deadlines change. Tell us through the <a href="{{ url_for('public.contact') }}">contact form</a> and we'll check and update this guide. Read our <a href="{{ url_for('public.editorial') }}">editorial policy</a>.</p></div>
+    </div>
   </article>
-  {% if others %}
-  <section class="section" aria-labelledby="more-guides">
-    <h2 id="more-guides">More guides</h2>
-    <div class="guide-list">{% for g in others %}<a class="guide-card" href="{{ url_for('public.guide', slug=g.slug) }}"><img class="guide-img" src="{{ art_url(g.slug, g.title) }}" alt="" width="640" height="360" loading="lazy"><h3>{{ g.title }}</h3><p>{{ g.summary }}</p></a>{% endfor %}</div>
-  </section>
-  {% endif %}
+  <aside class="article-side">
+    <nav class="toc-box" aria-label="In this guide" data-toc hidden><h2>In this guide</h2><ol></ol></nav>
+    <div class="similar-card">
+      {{ icon('search', 'icon-lg') }}
+      <h2>Ready to apply?</h2>
+      <p>Search open scholarships, jobs and internships from official sources.</p>
+      <a class="btn btn-navy btn-block" href="{{ url_for('public.scholarships') }}">Find scholarships</a>
+    </div>
+  </aside>
 </div>
+{% if others %}
+<section class="section alt" aria-labelledby="more-guides">
+  <div class="wrap">
+    <div class="section-head"><div><h2 id="more-guides">Related guides</h2></div><a class="link-arrow" href="{{ url_for('public.guides') }}">All guides{{ icon('arrow') }}</a></div>
+    <div class="guide-list">{% for g in others %}<a class="guide-card" href="{{ url_for('public.guide', slug=g.slug) }}"><img class="guide-img" src="{{ art_url(g.slug, g.title) }}" alt="" width="640" height="360" loading="lazy"><div class="body"><h3>{{ g.title }}</h3><p>{{ g.summary }}</p></div></a>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

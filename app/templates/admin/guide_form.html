@@ -19,7 +19,7 @@
   <div class="form-actions"><button class="btn btn-primary" type="submit">Save guide</button><a class="btn btn-ghost" href="{{ url_for('admin.guides') }}">Cancel</a></div>
 </form>
 {% if guide.id %}
-<form method="post" class="panel" action="{{ url_for('admin.guide_delete', guide_id=guide.id) }}">
+<form method="post" class="panel danger-zone" action="{{ url_for('admin.guide_delete', guide_id=guide.id) }}" data-confirm="Delete this guide permanently? This cannot be undone.">
   <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
   <h2>Delete guide</h2><div class="field"><label for="gdel">Type delete to confirm</label><input class="input" id="gdel" name="confirm" autocomplete="off"></div>
   <button class="btn btn-danger" type="submit">Delete</button>

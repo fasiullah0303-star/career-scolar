@@ -1,10 +1,10 @@
 {% extends "admin/base.html" %}
 {% block title %}Guides{% endblock %}
 {% block content %}
-<div class="admin-top"><h1>Guides and blog</h1><a class="btn btn-primary btn-sm" href="{{ url_for('admin.guide_edit') }}">New guide</a></div>
+<div class="admin-top"><div><h1>Guides and articles</h1><p class="sub">{{ rows|length }} guide{{ '' if rows|length == 1 else 's' }}</p></div><a class="btn btn-primary btn-sm" href="{{ url_for('admin.guide_edit') }}">New guide</a></div>
 <div class="panel table-wrap">
   <table class="data"><thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Updated</th></tr></thead><tbody>
-  {% for g in rows %}<tr><td><a href="{{ url_for('admin.guide_edit', guide_id=g.id) }}">{{ g.title }}</a></td><td>{{ T.label(T.GUIDE_CATEGORIES, g.category) }}</td><td>{{ g.status|capitalize }}</td><td class="nowrap">{{ human_date(g.updated_at[:10]) }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No guides yet.</td></tr>{% endfor %}
+  {% for g in rows %}<tr><td><a href="{{ url_for('admin.guide_edit', guide_id=g.id) }}">{{ g.title }}</a></td><td>{{ T.label(T.GUIDE_CATEGORIES, g.category) }}</td><td><span class="badge b-{{ 'published' if g.status == 'published' else 'pending' }}">{{ g.status|capitalize }}</span></td><td class="nowrap">{{ human_date(g.updated_at[:10]) }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No guides yet.</td></tr>{% endfor %}
   </tbody></table>
 </div>
 {% endblock %}

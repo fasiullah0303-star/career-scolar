@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>{% block title %}Admin{% endblock %} · {{ settings.site_name }}</title>
+<title>{% block title %}Admin{% endblock %} · {{ settings.site_name }} admin</title>
 <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
 <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
 </head>
@@ -14,34 +14,44 @@
 {% include "_icons.html" %}
 <a class="skip" href="#main">Skip to content</a>
 {% set ep = request.endpoint or '' %}
+{% set kind_arg = request.args.get('kind') %}
+{% set cat_arg = request.args.get('cat') %}
+<div class="admin-mobilebar">
+  <a class="brand" href="{{ url_for('admin.dashboard') }}"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><span class="brand-word">Career<b>Scholar</b></span></a>
+  <button class="icon-btn" type="button" aria-controls="admin-side" aria-expanded="false" aria-label="Open admin menu" data-admin-menu>{{ icon('menu') }}</button>
+</div>
 <div class="admin-shell">
-  <aside class="admin-side">
-    <a class="brand" href="{{ url_for('admin.dashboard') }}"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>Admin</a>
+  <aside class="admin-side" id="admin-side">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><span><span class="brand-word">Career<b>Scholar</b></span><small>Content admin</small></span></a>
     <nav aria-label="Admin">
-      <a href="{{ url_for('admin.dashboard') }}" {{ 'aria-current=page' if ep == 'admin.dashboard' }}>{{ icon('layers') }}Dashboard</a>
+      <a href="{{ url_for('admin.dashboard') }}" {{ 'aria-current=page' if ep == 'admin.dashboard' }}>{{ icon('grid') }}Dashboard</a>
+      <div class="group">Opportunities</div>
+      <a href="{{ url_for('admin.opportunities', kind='scholarship') }}" {{ 'aria-current=page' if ep.startswith('admin.opportunit') and kind_arg == 'scholarship' }}>{{ icon('cap') }}Scholarships</a>
+      <a href="{{ url_for('admin.opportunities', kind='job') }}" {{ 'aria-current=page' if ep.startswith('admin.opportunit') and kind_arg == 'job' and not cat_arg }}>{{ icon('briefcase') }}University jobs</a>
+      <a href="{{ url_for('admin.opportunities', kind='job', cat='internship') }}" {{ 'aria-current=page' if ep == 'admin.opportunities' and cat_arg == 'internship' }}>{{ icon('flask') }}Research internships</a>
+      <a href="{{ url_for('admin.opportunities', f='pending') }}" {{ 'aria-current=page' if ep == 'admin.opportunities' and request.args.get('f') == 'pending' and not kind_arg }}>{{ icon('clock') }}Review queue</a>
+      <a href="{{ url_for('admin.opportunities', f='needs_verification') }}" {{ 'aria-current=page' if ep == 'admin.opportunities' and request.args.get('f') == 'needs_verification' and not kind_arg }}>{{ icon('shield') }}Verification</a>
       <div class="group">Content</div>
-      <a href="{{ url_for('admin.opportunities', kind='scholarship') }}" {{ 'aria-current=page' if ep.startswith('admin.opportunit') and request.args.get('kind') == 'scholarship' }}>{{ icon('cap') }}Scholarships</a>
-      <a href="{{ url_for('admin.opportunities', kind='job') }}" {{ 'aria-current=page' if ep.startswith('admin.opportunit') and request.args.get('kind') == 'job' }}>{{ icon('briefcase') }}Jobs</a>
-      <a href="{{ url_for('admin.opportunities', f='pending') }}" {{ 'aria-current=page' if ep == 'admin.opportunities' and request.args.get('f') == 'pending' }}>{{ icon('clock') }}Review queue</a>
-      <a href="{{ url_for('admin.guides') }}" {{ 'aria-current=page' if ep.startswith('admin.guide') }}>{{ icon('book') }}Guides and blog</a>
+      <a href="{{ url_for('admin.guides') }}" {{ 'aria-current=page' if ep.startswith('admin.guide') }}>{{ icon('book') }}Guides and articles</a>
       <div class="group">Inbox</div>
       <a href="{{ url_for('admin.reports') }}" {{ 'aria-current=page' if ep == 'admin.reports' }}>{{ icon('flag') }}Reported listings</a>
       <a href="{{ url_for('admin.messages') }}" {{ 'aria-current=page' if ep == 'admin.messages' }}>{{ icon('mail') }}Messages</a>
-      <a href="{{ url_for('admin.subscribers') }}" {{ 'aria-current=page' if ep == 'admin.subscribers' }}>{{ icon('bookmark') }}Alert subscribers</a>
+      <a href="{{ url_for('admin.subscribers') }}" {{ 'aria-current=page' if ep == 'admin.subscribers' }}>{{ icon('bell') }}Newsletter subscribers</a>
       <div class="group">Site</div>
       <a href="{{ url_for('admin.settings_page') }}" {{ 'aria-current=page' if ep == 'admin.settings_page' }}>{{ icon('sliders') }}Settings, SEO and ads</a>
       <a href="{{ url_for('admin.system') }}" {{ 'aria-current=page' if ep == 'admin.system' }}>{{ icon('alert') }}System and logs</a>
-      <a href="{{ url_for('admin.account') }}" {{ 'aria-current=page' if ep == 'admin.account' }}>{{ icon('shield') }}My account</a>
+      <a href="{{ url_for('admin.account') }}" {{ 'aria-current=page' if ep == 'admin.account' }}>{{ icon('users') }}My account</a>
       <a href="{{ url_for('public.home') }}" target="_blank" rel="noopener">{{ icon('external') }}View site</a>
     </nav>
     <form class="logout-form" method="post" action="{{ url_for('admin.logout') }}">
       <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-      <button class="btn btn-light btn-sm" type="submit">Sign out {{ current_admin().email }}</button>
+      <p class="who">Signed in as {{ current_admin().email }}</p>
+      <button class="btn btn-light btn-sm btn-block" type="submit">{{ icon('logout', 'icon-sm') }}Sign out</button>
     </form>
   </aside>
   <main class="admin-main" id="main" tabindex="-1">
     {% with messages = get_flashed_messages(with_categories=true) %}
-      {% for cat, msg in messages %}<div class="flash flash-{{ cat }}" role="status">{{ icon('check' if cat == 'success' else 'alert') }}<span>{{ msg }}</span></div>{% endfor %}
+      {% if messages %}<div class="flashes" role="status">{% for cat, msg in messages %}<div class="flash flash-{{ cat }}">{{ icon('check' if cat == 'success' else 'alert') }}<span>{{ msg }}</span></div>{% endfor %}</div>{% endif %}
     {% endwith %}
     {% block content %}{% endblock %}
   </main>

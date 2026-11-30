@@ -2,31 +2,33 @@
 {% from "_macros.html" import icon with context %}
 {% block content %}
 <section class="page-head"><div class="wrap">
-  <h1>Free CV builder</h1>
-  <p>Fill in the form and watch your CV take shape. Everything stays in your browser on this device; nothing is uploaded. When you're happy, choose "Save as PDF" and pick "Save as PDF" as the printer.</p>
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">CV Builder</li></ol></nav>
+  <h1>Academic CV builder</h1>
+  <p>Fill in each section and watch your CV take shape in a clean academic template. Everything stays in your browser on this device; nothing is uploaded. When you're ready, choose "Save as PDF" and pick "Save as PDF" as the printer.</p>
 </div></section>
 <div class="wrap page-body">
-  <noscript><p class="flash flash-error">The CV builder needs JavaScript turned on in your browser.</p></noscript>
-  <div class="cv-grid" data-cv>
+  <noscript><div class="flash flash-error inline-flash">The CV builder needs JavaScript turned on in your browser.</div></noscript>
+  <div class="cv-shell" data-cv>
     <form class="cv-form" autocomplete="on" data-cv-form>
-      <fieldset><legend>Your details</legend>
+      <fieldset><legend><span class="n">1</span>Personal information</legend>
         <div class="field"><label for="cv-name">Full name</label><input class="input" id="cv-name" data-k="name" autocomplete="name"></div>
-        <div class="date-row">
+        <div class="two">
           <div class="field"><label for="cv-email">Email</label><input class="input" type="email" id="cv-email" data-k="email" autocomplete="email"></div>
           <div class="field"><label for="cv-phone">Phone (with country code)</label><input class="input" type="tel" id="cv-phone" data-k="phone" autocomplete="tel" placeholder="+92 300 0000000"></div>
         </div>
-        <div class="date-row">
-          <div class="field"><label for="cv-city">City and country</label><input class="input" id="cv-city" data-k="city" placeholder="Abbottabad, Pakistan"></div>
-          <div class="field"><label for="cv-link">Profile link (optional)</label><input class="input" type="url" id="cv-link" data-k="link" placeholder="https://"></div>
+        <div class="two">
+          <div class="field"><label for="cv-city">City and country</label><input class="input" id="cv-city" data-k="city" placeholder="Lahore, Pakistan"></div>
+          <div class="field"><label for="cv-link">Profile link (optional)</label><input class="input" type="url" id="cv-link" data-k="link" placeholder="https://orcid.org/…"></div>
         </div>
         <div class="field"><label for="cv-summary">Short profile (2 to 3 sentences)</label><textarea class="input" id="cv-summary" data-k="summary" rows="3"></textarea><p class="hint">Say what you study or do, and what you are applying for.</p></div>
       </fieldset>
 
-      {% for key, title, f1, f2, f3, f4 in [
-        ('education', 'Education', 'Degree (e.g. BS Computer Science)', 'Institution', 'Years (e.g. 2022 – 2026)', 'Result, thesis or details'),
-        ('experience', 'Experience and research', 'Role', 'Organisation', 'Years', 'What you did and achieved'),
+      {% for key, n, title, f1, f2, f3, f4 in [
+        ('education', 2, 'Education', 'Degree (e.g. BS Computer Science)', 'Institution', 'Years (e.g. 2022 – 2026)', 'Result, thesis or details'),
+        ('experience', 3, 'Work and research experience', 'Role', 'Organisation', 'Years', 'What you did and achieved'),
+        ('projects', 4, 'Projects', 'Project name', 'Your role or organisation', 'Year', 'What it does and what you contributed'),
       ] %}
-      <fieldset data-list="{{ key }}"><legend>{{ title }}</legend>
+      <fieldset data-list="{{ key }}"><legend><span class="n">{{ n }}</span>{{ title }}</legend>
         <div data-items></div>
         <template data-tpl>
           <div class="cv-entry">
@@ -36,25 +38,32 @@
             <button class="linkbtn" type="button" data-remove>Remove</button>
           </div>
         </template>
-        <button class="btn btn-ghost btn-sm" type="button" data-add>Add {{ title|lower }}</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-add>{{ icon('plus', 'icon-sm') }}Add {{ title|lower }}</button>
       </fieldset>
       {% endfor %}
 
-      <fieldset><legend>More</legend>
+      <fieldset><legend><span class="n">5</span>Skills, certifications and languages</legend>
+        <div class="field"><label for="cv-skills">Skills (one per line)</label><textarea class="input" id="cv-skills" data-k="skills" rows="3" placeholder="Python, SQL&#10;Laboratory safety"></textarea></div>
+        <div class="field"><label for="cv-certs">Certifications (one per line)</label><textarea class="input" id="cv-certs" data-k="certs" rows="2" placeholder="IELTS Academic 7.5 (2026)"></textarea></div>
+        <div class="field"><label for="cv-langs">Languages (one per line)</label><textarea class="input" id="cv-langs" data-k="langs" rows="2" placeholder="English (fluent)&#10;Urdu (native)"></textarea></div>
+      </fieldset>
+      <fieldset><legend><span class="n">6</span>Publications, awards and referees</legend>
         <div class="field"><label for="cv-pubs">Publications and presentations (one per line)</label><textarea class="input" id="cv-pubs" data-k="pubs" rows="3"></textarea></div>
         <div class="field"><label for="cv-awards">Awards and scholarships (one per line)</label><textarea class="input" id="cv-awards" data-k="awards" rows="3"></textarea></div>
-        <div class="field"><label for="cv-skills">Skills and languages (one per line)</label><textarea class="input" id="cv-skills" data-k="skills" rows="3" placeholder="English (fluent), Urdu (native)&#10;Python, SQL"></textarea></div>
         <div class="field"><label for="cv-refs">Referees</label><textarea class="input" id="cv-refs" data-k="refs" rows="3" placeholder="Available on request"></textarea></div>
       </fieldset>
-      <div class="detail-actions">
+      <div class="cv-actions">
         <button class="btn btn-primary" type="button" data-print>{{ icon('printer') }}Save as PDF</button>
-        <button class="btn btn-ghost" type="button" data-clear>Clear everything</button>
+        <button class="btn btn-ghost" type="button" data-clear>{{ icon('trash', 'icon-sm') }}Clear everything</button>
+        <span class="hint" data-cv-status role="status"></span>
       </div>
-      <p class="hint" data-cv-status role="status"></p>
     </form>
 
-    <div class="cv-preview" aria-label="CV preview" data-preview>
-      <p class="muted">Your CV preview will appear here as you type.</p>
+    <div class="cv-stage">
+      <div class="cv-stage-head"><span>{{ icon('file', 'icon-sm') }} Live preview · A4</span><span>{{ icon('shield', 'icon-sm') }} Saved only on this device</span></div>
+      <div class="cv-preview" aria-label="CV preview" data-preview>
+        <p class="muted">Your CV preview will appear here as you type.</p>
+      </div>
     </div>
   </div>
 </div>
