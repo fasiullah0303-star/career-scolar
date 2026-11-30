@@ -1,0 +1,13 @@
+{% extends "pages/_page.html" %}
+{% block lede %}<p>The photographs on Career Scholar are real photographs from Wikimedia Commons, used under their free licences.</p>{% endblock %}
+{% block body %}
+<p>Photos are chosen to match the topic of a page, not to show the people or places in a listing. Each photo is shown with its author, licence and source below. If you are the author and want a credit changed or a photo removed, please use our <a href="{{ url_for('public.contact') }}">contact form</a>.</p>
+{% if credits %}
+<ul class="credits">
+  {% for c in credits %}
+  <li><img src="{{ url_for('static', filename='photos/' + c.file) }}" alt="{{ c.alt }}" width="160" height="107" loading="lazy">
+    <div><strong>{{ c.title }}</strong><br>By {{ c.author }}. Licence: {{ c.license }}. <a href="{{ c.source }}" rel="noopener" target="_blank">Source on Wikimedia Commons</a>.</div></li>
+  {% endfor %}
+</ul>
+{% else %}<p>No photographs are in use at the moment.</p>{% endif %}
+{% endblock %}

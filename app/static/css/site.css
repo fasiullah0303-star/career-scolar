@@ -453,7 +453,10 @@ td form { display: inline-block; margin: 2px 2px 2px 0; }
 .lede { font-size: 18px; color: var(--ink-2); }
 
 /* cover pictures */
-.card-img { display: block; width: calc(100% + 40px); max-width: none; margin: -20px -20px 0; aspect-ratio: 2.4 / 1; object-fit: cover; border-radius: var(--r-lg) var(--r-lg) 0 0; background: var(--navy-900); }
+.card-img { display: block; height: auto; width: calc(100% + 40px); max-width: none; margin: -20px -20px 0; aspect-ratio: 2.4 / 1; object-fit: cover; border-radius: var(--r-lg) var(--r-lg) 0 0; background: var(--navy-900); }
 .guide-card { overflow: hidden; }
-.guide-img { display: block; width: calc(100% + 44px); max-width: none; margin: -22px -22px 6px; aspect-ratio: 16 / 9; object-fit: cover; background: var(--navy-900); }
-.guide-hero { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-lg); margin: 4px 0 20px; background: var(--navy-900); }
+.guide-img { display: block; height: auto; width: calc(100% + 44px); max-width: none; margin: -22px -22px 6px; aspect-ratio: 16 / 9; object-fit: cover; background: var(--navy-900); }
+.guide-hero { display: block; height: auto; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-lg); margin: 4px 0 20px; background: var(--navy-900); }
+.credits { list-style: none; padding: 0; display: grid; gap: 16px; }
+.credits li { display: flex; gap: 16px; align-items: flex-start; }
+.credits img { width: 160px; height: auto; border-radius: var(--r-sm); flex: none; }
