@@ -403,3 +403,11 @@ def test_first_start_rules(tmp_path, monkeypatch):
     monkeypatch.setenv("ADMIN_PASSWORD", "short")
     create_app()
     assert _counts(db) == (0, 0, 0)
+
+
+def test_cover_art_is_served_and_validated(client):
+    r = client.get("/art/doc/some-slug.svg")
+    assert r.status_code == 200 and r.mimetype == "image/svg+xml" and b"<svg" in r.data
+    assert client.get("/art/nope/some-slug.svg").status_code == 200  # unknown motif falls back to the default picture
+    assert client.get("/art/doc/Bad Seed!.svg").status_code == 404
+    assert b'class="guide-img"' in client.get("/guides").data
