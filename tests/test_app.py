@@ -411,3 +411,10 @@ def test_cover_art_is_served_and_validated(client):
     assert client.get("/art/nope/some-slug.svg").status_code == 200  # unknown motif falls back to the default picture
     assert client.get("/art/doc/Bad Seed!.svg").status_code == 404
     assert b'class="guide-img"' in client.get("/guides").data
+
+
+def test_real_photos_are_used_and_credited(client):
+    page = client.get("/guides").get_data(as_text=True)
+    assert "/static/photos/" in page
+    credits = client.get("/photo-credits")
+    assert credits.status_code == 200 and b"Wikimedia Commons" in credits.data

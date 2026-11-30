@@ -1,0 +1,71 @@
+[
+ {
+  "file": "lib0.jpg",
+  "tags": [
+   "library",
+   "study"
+  ],
+  "alt": "A large university library reading room with long wooden tables and lamps",
+  "title": "Graz University-Library reading-room",
+  "author": "Dr. Marcus Gossler",
+  "license": "CC BY-SA 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Graz_University-Library_reading-room.jpg"
+ },
+ {
+  "file": "lib2.jpg",
+  "tags": [
+   "library",
+   "study"
+  ],
+  "alt": "A reading room with wooden ceiling and bookshelves in a university library",
+  "title": "Reading Room of the National and University Library of Slovenia",
+  "author": "Dgp4004",
+  "license": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:Reading_Room_of_the_National_and_University_Library_of_Slovenia.jpg"
+ },
+ {
+  "file": "lib6.jpg",
+  "tags": [
+   "library",
+   "study"
+  ],
+  "alt": "A modern university library with bookshelves and colourful seating",
+  "title": "University of Miskolc Library Reading Room 2025 01",
+  "author": "Szalax",
+  "license": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:University_of_Miskolc_Library_Reading_Room_2025_01.jpg"
+ },
+ {
+  "file": "lib7.jpg",
+  "tags": [
+   "library"
+  ],
+  "alt": "The service desk area of a modern university library",
+  "title": "University of Miskolc Library Reading Room 2025 02",
+  "author": "Szalax",
+  "license": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:University_of_Miskolc_Library_Reading_Room_2025_02.jpg"
+ },
+ {
+  "file": "camp1.jpg",
+  "tags": [
+   "campus"
+  ],
+  "alt": "The main building and tower of a university campus",
+  "title": "University of Texas at Austin August 2019 04 (Main Building)",
+  "author": "Michael Barera",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:University_of_Texas_at_Austin_August_2019_04_(Main_Building).jpg"
+ },
+ {
+  "file": "camp2.jpg",
+  "tags": [
+   "campus"
+  ],
+  "alt": "A tree-lined lawn leading to a university tower",
+  "title": "University of Texas at Austin August 2019 36 (Main Building)",
+  "author": "Michael Barera",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:University_of_Texas_at_Austin_August_2019_36_(Main_Building).jpg"
+ }
+]
