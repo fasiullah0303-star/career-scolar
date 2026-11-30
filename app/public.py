@@ -1,6 +1,7 @@
 """Public pages: home, discovery, details, guides, static pages, SEO files."""
 
 import json
+import re
 from datetime import timedelta
 from urllib.parse import urlencode
 
@@ -330,6 +331,7 @@ STATIC_PAGES = {
     "terms": ("Terms and Conditions", "The terms for using Career Scholar."),
     "disclaimer": ("Disclaimer", "Career Scholar lists opportunities from official sources but does not award scholarships or jobs."),
     "cookies": ("Cookie Policy", "Which cookies and similar technologies Career Scholar uses."),
+    "editorial": ("Editorial policy", "How Career Scholar researches, writes, checks and corrects its listings and guides, and how advertising is kept separate."),
     "copyright": ("Copyright Policy", "How Career Scholar handles copyright, images and takedown requests."),
 }
 
@@ -341,6 +343,25 @@ def _static(name):
 
 for _name in STATIC_PAGES:
     bp.add_url_rule(f"/{_name}", _name, (lambda n: lambda: _static(n))(_name))
+
+
+@bp.app_context_processor
+def _art_helpers():
+    from . import art as A
+
+    def art_url(seed, text="", default="cap"):
+        return url_for("public.art", motif=A.motif_for(text, default), seed=re.sub(r"[^a-z0-9-]", "", (seed or "x").lower())[:100] or "x")
+    return {"art_url": art_url}
+
+
+@bp.route("/art/<motif>/<seed>.svg")
+def art(motif, seed):
+    from . import art as A
+    if not re.fullmatch(r"[a-z0-9-]{1,120}", seed):
+        abort(404)
+    resp = Response(A.cover_svg(seed, motif), mimetype="image/svg+xml")
+    resp.headers["Cache-Control"] = "public, max-age=604800"
+    return resp
 
 
 @bp.route("/cv-builder")
