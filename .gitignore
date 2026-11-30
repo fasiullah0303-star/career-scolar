@@ -4,3 +4,6 @@ instance/
 backups/
 .env
 .pytest_cache/
+
+# frontend build tooling
+frontend/node_modules/

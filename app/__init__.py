@@ -5,6 +5,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from flask import Flask, g, render_template, request
+from flask_compress import Compress
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import countries as C
@@ -68,8 +69,16 @@ def create_app(test_config=None):
         MAX_CONTENT_LENGTH=512 * 1024,
         BACKUP_DIR=os.environ.get("BACKUP_DIR", str(BASE_DIR / "backups")),
     )
+    # Send HTML, CSS, JS and SVG compressed (brotli or gzip): the 3D hero script is about 500 KB raw, 130 KB gzipped.
+    app.config.update(
+        COMPRESS_MIMETYPES=["text/html", "text/css", "text/plain", "application/javascript", "text/javascript",
+                            "application/json", "application/xml", "image/svg+xml"],
+        COMPRESS_ALGORITHM=["br", "gzip"],
+        COMPRESS_MIN_SIZE=1024,
+    )
     if test_config:
         app.config.update(test_config)
+    Compress(app)
 
     if os.environ.get("TRUST_PROXY", "1") == "1":
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)

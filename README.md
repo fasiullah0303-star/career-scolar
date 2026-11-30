@@ -320,3 +320,19 @@ career-scholar/
 5. **Phase 2:** an AI-assisted finder that checks official sources and puts drafts in the *Pending* queue, where you approve every listing.
 6. **Phase 3:** optional user accounts, saved searches and CV matching.
 7. Move to PostgreSQL only if you outgrow one server.
+
+---
+
+## 3D hero and motion
+
+The home page shows a 3D globe (Three.js) with routes from South Asia to study destinations, and every page uses GSAP scroll animations and 3D card tilt. The built files `app/static/js/hero3d.js` and `app/static/js/motion.js` are committed, so the live site needs no Node build step.
+
+To change them, edit `frontend/src/` and rebuild:
+
+```bash
+cd frontend
+npm install
+npm run build
+```
+
+Visitors who turn on "reduce motion" in their system settings get a still globe and simple fades. Browsers without WebGL keep the drawn SVG globe. HTML, CSS and JS are sent compressed (Flask-Compress).

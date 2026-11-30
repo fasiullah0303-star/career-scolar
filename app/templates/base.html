@@ -25,6 +25,8 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
 {% if ld %}<script type="application/ld+json">{{ ld }}</script>{% endif %}
 <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/motion.js') }}" defer></script>
+{% block head_scripts %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}"
       data-ga="{{ settings.ga_measurement_id }}" data-adsense="{{ settings.adsense_publisher_id }}">
