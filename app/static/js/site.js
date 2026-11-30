@@ -137,7 +137,7 @@
       input.setAttribute("aria-expanded", "false");
       input.setAttribute("aria-controls", listId);
       input.setAttribute("autocomplete", "off");
-      input.placeholder = "Type a country";
+      input.placeholder = wrap.classList.contains("sf") ? "Any country" : "Type a country";
       var list = document.createElement("ul");
       list.className = "combo-list";
       list.id = listId;
@@ -255,7 +255,7 @@
         var on = ids.indexOf(Number(b.getAttribute("data-save-id"))) !== -1;
         b.setAttribute("aria-pressed", String(on));
         var t = $("[data-save-text]", b);
-        if (t) t.textContent = on ? "Saved" : "Save";
+        if (t) t.textContent = on ? "Saved" : (t.getAttribute("data-off") || "Save");
       });
       $$("[data-saved-count]").forEach(function (c) { c.textContent = ids.length ? String(ids.length) : ""; });
       $$("[data-saved-total]").forEach(function (c) { c.textContent = String(ids.length); });
