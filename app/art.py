@@ -6,7 +6,9 @@ fixed brand palette using a hash of the slug, so each page keeps the same pictur
 Nothing is copied from other websites and nothing is uploaded or stored.
 """
 import hashlib
+import json
 import re
+from pathlib import Path
 
 PALETTES = [
     ("#0b1f3a", "#0f766e"), ("#102a4c", "#0d9488"), ("#17325c", "#2563eb"),
@@ -66,3 +68,39 @@ def cover_svg(seed, motif):
         '<g fill="none" stroke="#fff" opacity=".12" stroke-width="2"><path d="M0 300 C160 250 320 330 640 250"/><path d="M0 330 C200 290 360 360 640 300"/></g>'
         f'<g>{MOTIFS[motif]}</g></svg>'
     )
+
+
+# ---------------------------------------------------------------- real photographs
+# Photos live in app/static/photos and are described in app/photo_credits.json
+# (file name, tags, author, licence, source page). Pages without a matching photo keep
+# the drawn picture above, so the site works with any number of photos, including none.
+BASE = Path(__file__).resolve().parent
+_TAGS = {
+    "cap": ["campus", "library", "graduation"], "doc": ["library", "study"], "chat": ["office", "study"],
+    "calendar": ["study", "library"], "globe": ["campus", "library"], "briefcase": ["lab", "office"],
+    "shield": ["library", "office"],
+}
+_cache = {}
+
+
+def photo_credits():
+    if "c" not in _cache:
+        f = BASE / "photo_credits.json"
+        items = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+        _cache["c"] = [i for i in items if (BASE / "static" / "photos" / i["file"]).exists()]
+    return _cache["c"]
+
+
+def photo_for(seed, motif):
+    """Pick a real photo for a page: stable for a seed, matched to the topic. None if there is none."""
+    credits = photo_credits()
+    if not credits:
+        return None
+    h = int(hashlib.md5(("p" + seed).encode("utf-8")).hexdigest(), 16)
+    tags = _TAGS.get(motif, _TAGS["cap"])
+    for k in range(len(tags)):
+        tag = tags[(h + k) % len(tags)]
+        pool = [c for c in credits if tag in c["tags"]]
+        if pool:
+            return pool[(h >> 8) % len(pool)]["file"]
+    return credits[h % len(credits)]["file"]

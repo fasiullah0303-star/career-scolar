@@ -350,7 +350,12 @@ def _art_helpers():
     from . import art as A
 
     def art_url(seed, text="", default="cap"):
-        return url_for("public.art", motif=A.motif_for(text, default), seed=re.sub(r"[^a-z0-9-]", "", (seed or "x").lower())[:100] or "x")
+        motif = A.motif_for(text, default)
+        seed = re.sub(r"[^a-z0-9-]", "", (seed or "x").lower())[:100] or "x"
+        photo = A.photo_for(seed, motif)
+        if photo:
+            return url_for("static", filename="photos/" + photo)
+        return url_for("public.art", motif=motif, seed=seed)
     return {"art_url": art_url}
 
 
@@ -362,6 +367,14 @@ def art(motif, seed):
     resp = Response(A.cover_svg(seed, motif), mimetype="image/svg+xml")
     resp.headers["Cache-Control"] = "public, max-age=604800"
     return resp
+
+
+@bp.route("/photo-credits")
+def photo_credits():
+    from . import art as A
+    return render_template("pages/photo_credits.html", meta=page_meta(
+        "Photo credits | Career Scholar", "Authors, licences and sources of the photographs used on Career Scholar."),
+        page_title="Photo credits", credits=A.photo_credits())
 
 
 @bp.route("/cv-builder")
@@ -383,7 +396,7 @@ def robots():
 @bp.route("/sitemap.xml")
 def sitemap():
     site = current_app.config["SITE_URL"]
-    urls = [("/", None), ("/scholarships", None), ("/jobs", None), ("/guides", None), ("/cv-builder", None)]
+    urls = [("/", None), ("/scholarships", None), ("/jobs", None), ("/guides", None), ("/cv-builder", None), ("/photo-credits", None)]
     urls += [(f"/{n}", None) for n in STATIC_PAGES]
     rows = query("SELECT kind, slug, updated_at FROM opportunities WHERE status = 'published' "
                  "AND (deadline_utc IS NULL OR deadline_utc >= ?)", (iso_utc(),))
