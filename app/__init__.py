@@ -9,7 +9,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import countries as C
 from . import taxonomy as T
-from .db import close_db, connect, migrate, query
+from .db import close_db, connect, query
 from .security import apply_security_headers, check_csrf, csrf_token, current_admin
 from .utils import human_date, iso_utc, render_text
 
@@ -73,17 +73,6 @@ def create_app(test_config=None):
 
     if os.environ.get("TRUST_PROXY", "1") == "1":
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
-
-    # Database: create and migrate on start-up (idempotent).
-    conn = connect(app.config["DATABASE"])
-    migrate(conn)
-    if conn.execute("SELECT COUNT(*) FROM countries").fetchone()[0] == 0:
-        conn.executemany(
-            "INSERT INTO countries (code, name, is_priority) VALUES (?, ?, ?)",
-            [(c, n, 1 if c in C.PRIORITY else 0) for c, n in C.COUNTRIES],
-        )
-        conn.commit()
-    conn.close()
 
     logging.basicConfig(level=logging.INFO)
     handler = DBErrorHandler(app.config["DATABASE"])
@@ -150,4 +139,8 @@ def create_app(test_config=None):
 
     from .cli import register
     register(app)
+
+    # Database setup, first-start content and first admin (safe with several workers).
+    from . import bootstrap
+    bootstrap.run(app, C)
     return app

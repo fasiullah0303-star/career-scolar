@@ -339,3 +339,45 @@ def test_render_text_escapes_html():
 
 def test_dedupe_key_ignores_years_and_punctuation():
     assert dedupe_key("Gates Cambridge Scholarship 2027–28", "Gates Trust", "gb") == dedupe_key("Gates Cambridge scholarships 2028", "Gates Trust", "GB")
+
+
+# ---------------------------------------------------------------- first start (hosts without a console)
+
+def _counts(path):
+    conn = connect(path)
+    out = tuple(conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("opportunities", "guides", "admin_users"))
+    conn.close()
+    return out
+
+
+def test_first_start_loads_content_and_creates_admin(tmp_path, monkeypatch):
+    db = tmp_path / "fresh.db"
+    monkeypatch.setenv("SECRET_KEY", "x")
+    monkeypatch.setenv("DATABASE_PATH", str(db))
+    monkeypatch.setenv("ADMIN_EMAIL", "Owner@Example.com")
+    monkeypatch.setenv("ADMIN_PASSWORD", "a-long-password-123")
+    create_app()
+    opps, guides, admins = _counts(db)
+    assert opps == 23 and guides == 5 and admins == 1
+
+    # A restart adds nothing twice and never replaces the existing admin.
+    monkeypatch.setenv("ADMIN_EMAIL", "someone-else@example.com")
+    monkeypatch.setenv("ADMIN_PASSWORD", "another-long-password")
+    app = create_app()
+    assert _counts(db) == (23, 5, 1)
+    client = app.test_client()
+    page = client.get("/admin/login").get_data(as_text=True)
+    resp = client.post("/admin/login", data={"_csrf": csrf_from(page), "email": "owner@example.com",
+                                             "password": "a-long-password-123"})
+    assert resp.status_code == 302
+
+
+def test_first_start_rules(tmp_path, monkeypatch):
+    db = tmp_path / "empty.db"
+    monkeypatch.setenv("SECRET_KEY", "x")
+    monkeypatch.setenv("DATABASE_PATH", str(db))
+    monkeypatch.setenv("SEED_ON_START", "0")
+    monkeypatch.setenv("ADMIN_EMAIL", "owner@example.com")
+    monkeypatch.setenv("ADMIN_PASSWORD", "short")
+    create_app()
+    assert _counts(db) == (0, 0, 0)

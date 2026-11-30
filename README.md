@@ -64,6 +64,8 @@ Copy `.env.example` to `.env` and fill it in, **or** set the same names in your 
 | `DATABASE_PATH` | Recommended | Full path to the database file. It **must** be on storage that survives restarts |
 | `BACKUP_DIR` | Optional | Folder for `flask backup` copies |
 | `TRUST_PROXY` | Optional | `1` behind PythonAnywhere, Render, Railway or Nginx (default). `0` if the app faces the internet directly |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Optional | For hosts without a console (Railway, Render). If no admin exists yet, this admin is created on start. The password needs 12+ characters. Remove `ADMIN_PASSWORD` after your first login |
+| `SEED_ON_START` | Optional | `1` (default): a brand-new database is filled with the launch listings and guides on first start. `0`: start empty |
 
 Google AdSense, Google Analytics, Search Console, the site owner name, contact email and postal address are **not** environment variables. You set them in **Admin → Settings**.
 
@@ -75,39 +77,76 @@ SQLite keeps everything in one file, so the host must give you a **persistent di
 
 ### Option A: PythonAnywhere (simplest)
 
-1. Create an account at pythonanywhere.com. The free plan gives you `yourname.pythonanywhere.com`; a custom domain needs a paid plan.
-2. Open a **Bash console** and upload the project. You can upload the zip in the Files tab and run `unzip career-scholar.zip`, or use `git clone`.
-3. Create a virtualenv and install:
+Replace `USERNAME` below with your PythonAnywhere username.
+
+1. Create a free **Beginner** account at pythonanywhere.com. Your site address will be `https://USERNAME.pythonanywhere.com`.
+2. **Files** tab → *Upload a file* → choose `career-scholar.zip`. It goes into `/home/USERNAME/`.
+3. **Consoles** tab → *Bash*. Run:
    ```bash
-   mkvirtualenv cs --python=python3.11
+   unzip career-scholar.zip
    cd ~/career-scholar
+   mkvirtualenv --python=/usr/bin/python3.13 cs
    pip install -r requirements.txt
+   python -c "import secrets; print(secrets.token_urlsafe(48))"   # copy this long string
    cp .env.example .env
-   nano .env          # set SECRET_KEY, SITE_URL, DATABASE_PATH=/home/YOURNAME/career-scholar/instance/career_scholar.db
+   nano .env
+   ```
+   In `.env`, set these lines, then save with **Ctrl+O**, **Enter**, **Ctrl+X**:
+   ```
+   APP_ENV=production
+   SECRET_KEY=paste-the-long-string-here
+   SITE_URL=https://USERNAME.pythonanywhere.com
+   DATABASE_PATH=/home/USERNAME/career-scholar/instance/career_scholar.db
+   BACKUP_DIR=/home/USERNAME/career-scholar/backups
+   TRUST_PROXY=1
+   ```
+   Then load the listings and make your admin login:
+   ```bash
    flask --app wsgi seed
    flask --app wsgi create-admin
    ```
-4. In the **Web** tab, add a new web app → *Manual configuration* → the same Python version.
-   - Set **Virtualenv** to `/home/YOURNAME/.virtualenvs/cs`.
-   - Open the **WSGI configuration file** and replace its content with:
+4. **Web** tab → *Add a new web app* → *Next* → *Manual configuration* → *Python 3.13* → *Next*.
+   - **Virtualenv:** type `cs` and press Enter.
+   - **WSGI configuration file:** click the link, delete everything in it, paste this and press *Save*:
      ```python
      import sys
-     sys.path.insert(0, "/home/YOURNAME/career-scholar")
+     path = "/home/USERNAME/career-scholar"
+     if path not in sys.path:
+         sys.path.insert(0, path)
      from wsgi import app as application
      ```
-   - In **Static files**, add URL `/static/` → directory `/home/YOURNAME/career-scholar/app/static`.
-   - Turn on **Force HTTPS**.
-5. Press **Reload**. Visit your site, then `/admin`.
+   - **Static files:** URL `/static/`, Directory `/home/USERNAME/career-scholar/app/static/`.
+   - **Force HTTPS:** turn it on.
+5. Press the green **Reload** button. Open your site, then `/admin` to log in.
 
-### Option B: Render or Railway
+If you see an error page, open the **Error log** link on the Web tab; the last lines say what went wrong.
 
-1. Push the project to a **private** GitHub repo. `.env` and the database are excluded by `.gitignore`.
-2. Create a web service from the repo.
-   - Build command: `pip install -r requirements.txt`
-   - Start command: the `Procfile` already has it (`gunicorn wsgi:app ...`).
-3. **Add a persistent disk/volume** and mount it, e.g. at `/data`. Set `DATABASE_PATH=/data/career_scholar.db` and `BACKUP_DIR=/data/backups`.
-4. Add the other environment variables (`APP_ENV`, `SECRET_KEY`, `SITE_URL`).
-5. After the first deploy, open the service's **Shell** and run `flask --app wsgi seed` and `flask --app wsgi create-admin`.
+**Free plan limits (as of late 2026):**
+- A free web app stops after 1 month unless you log in and press the button on the Web tab that extends it. PythonAnywhere emails you before it stops.
+- Free accounts made after mid-January 2026 have no scheduled tasks. Back up by hand (see section 5).
+- Free accounts have 100 CPU-seconds a day for consoles. The website itself does not use this.
+- Your own domain and scheduled tasks need the paid **Developer** plan.
+
+### Option B: Railway
+
+1. Put the project on GitHub. `requirements.txt`, `Procfile`, `wsgi.py` and the `app` folder must be at the **top level** of the repo, not inside another folder. If they are inside a folder, set **Settings → Root Directory** in Railway to that folder (for example `/career-scholar`).
+2. In Railway: **New Project → Deploy from GitHub repo** → choose the repo. Railway finds Python from `requirements.txt` and the start command from `Procfile`.
+3. **Add a volume** (this keeps your database safe between deploys): right-click the project canvas, or press Ctrl+K, choose *Volume*, pick this service, and set the mount path to `/data`.
+4. **Variables** tab → *Raw Editor* → paste and fill in:
+   ```
+   APP_ENV=production
+   SECRET_KEY=a-long-random-string
+   SITE_URL=https://your-app.up.railway.app
+   DATABASE_PATH=/data/career_scholar.db
+   BACKUP_DIR=/data/backups
+   TRUST_PROXY=1
+   ADMIN_EMAIL=you@example.com
+   ADMIN_PASSWORD=a-password-of-12-or-more-characters
+   ```
+5. **Settings → Networking → Generate Domain**. Put that address in `SITE_URL`, then redeploy.
+6. On first start, the app loads the listings and guides, and creates your admin login from `ADMIN_EMAIL`/`ADMIN_PASSWORD`. The Deploy Logs show "New database: loaded 23 listings" and "First admin account created". After you have logged in, **delete `ADMIN_PASSWORD`** from the Variables. Your login keeps working, and changing these variables later never replaces an existing admin.
+
+Render works the same way: a web service, a persistent disk mounted at `/data`, and the same variables.
 
 ### Option C: Your own VPS
 
@@ -123,7 +162,9 @@ Run gunicorn behind Nginx with a free Let's Encrypt certificate. Point Nginx's `
 
 ## 5. Scheduled jobs (cron)
 
-PythonAnywhere: **Tasks** tab. Render/Railway: a cron job service. VPS: `crontab -e`. Run them from the project folder with the virtualenv active.
+PythonAnywhere paid plans: **Tasks** tab, e.g. `cd ~/career-scholar && ~/.virtualenvs/cs/bin/flask --app wsgi backup`. Render/Railway: a cron job service. VPS: `crontab -e`. Run them from the project folder with the virtualenv active.
+
+**PythonAnywhere free plan (no scheduled tasks):** about once a week, open a Bash console and run `workon cs`, `cd ~/career-scholar`, `flask --app wsgi backup`. Then download the newest file from `backups/` in the Files tab, so you have a copy on your own computer.
 
 | When | Command | Why |
 |---|---|---|
