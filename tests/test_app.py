@@ -418,3 +418,11 @@ def test_real_photos_are_used_and_credited(client):
     assert "/static/photos/" in page
     credits = client.get("/photo-credits")
     assert credits.status_code == 200 and b"Wikimedia Commons" in credits.data
+
+
+def test_home_loads_3d_and_motion_scripts(client):
+    page = client.get("/").get_data(as_text=True)
+    assert "js/hero3d.js" in page and "js/motion.js" in page
+    assert "js/hero3d.js" not in client.get("/guides").get_data(as_text=True)
+    r = client.get("/static/js/motion.js", headers={"Accept-Encoding": "gzip"})
+    assert r.status_code == 200 and r.headers.get("Content-Encoding") == "gzip"

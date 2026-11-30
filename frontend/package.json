@@ -1,0 +1,13 @@
+{
+  "name": "career-scholar-frontend",
+  "private": true,
+  "description": "Source for the 3D hero and scroll motion. The built files in app/static/js are committed, so the live site needs no Node build step.",
+  "scripts": {
+    "build": "esbuild src/motion.js --bundle --minify --format=iife --target=es2019 --outfile=../app/static/js/motion.js && esbuild src/hero3d.js --bundle --minify --format=iife --target=es2019 --outfile=../app/static/js/hero3d.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "gsap": "3.13.0",
+    "three": "0.180.0"
+  }
+}
