@@ -358,13 +358,13 @@ def test_first_start_loads_content_and_creates_admin(tmp_path, monkeypatch):
     monkeypatch.setenv("ADMIN_PASSWORD", "a-long-password-123")
     create_app()
     opps, guides, admins = _counts(db)
-    assert opps == 23 and guides == 14 and admins == 1
+    assert opps == 23 and guides == 25 and admins == 1
 
     # A restart adds nothing twice and never replaces the existing admin.
     monkeypatch.setenv("ADMIN_EMAIL", "someone-else@example.com")
     monkeypatch.setenv("ADMIN_PASSWORD", "another-long-password")
     app = create_app()
-    assert _counts(db) == (23, 14, 1)
+    assert _counts(db) == (23, 25, 1)
     client = app.test_client()
     page = client.get("/admin/login").get_data(as_text=True)
     resp = client.post("/admin/login", data={"_csrf": csrf_from(page), "email": "owner@example.com",
@@ -384,14 +384,14 @@ def test_new_guides_are_added_once_to_an_older_database(tmp_path, monkeypatch):
     conn.commit()
     conn.close()
     create_app()
-    assert _counts(db)[1] == 14
+    assert _counts(db)[1] == 25
     # A guide deleted afterwards stays deleted on the next start.
     conn = sqlite3.connect(db)
     conn.execute("DELETE FROM guides WHERE id = (SELECT MAX(id) FROM guides)")
     conn.commit()
     conn.close()
     create_app()
-    assert _counts(db)[1] == 13
+    assert _counts(db)[1] == 24
 
 
 def test_first_start_rules(tmp_path, monkeypatch):

@@ -330,6 +330,7 @@ STATIC_PAGES = {
     "terms": ("Terms and Conditions", "The terms for using Career Scholar."),
     "disclaimer": ("Disclaimer", "Career Scholar lists opportunities from official sources but does not award scholarships or jobs."),
     "cookies": ("Cookie Policy", "Which cookies and similar technologies Career Scholar uses."),
+    "editorial": ("Editorial policy", "How Career Scholar researches, writes, checks and corrects its listings and guides, and how advertising is kept separate."),
     "copyright": ("Copyright Policy", "How Career Scholar handles copyright, images and takedown requests."),
 }
 

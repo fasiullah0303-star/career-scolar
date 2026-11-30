@@ -97,7 +97,7 @@ def seed_content(guides_only=False):
     return added, skipped, guides_added
 
 
-GUIDE_PACK = "2"  # raise this when new guides are added to seed/guides.json
+GUIDE_PACK = "3"  # raise this when new guides are added to seed/guides.json
 
 
 def top_up_guides(logger):
