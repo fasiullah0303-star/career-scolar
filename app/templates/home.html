@@ -41,36 +41,41 @@
       <button class="tab" role="tab" type="button" id="tab-i" aria-controls="form-i" aria-selected="false" data-tab="i" tabindex="-1">{{ icon('flask') }}Research Internships</button>
     </div>
     <form class="search-form" id="form-s" role="tabpanel" aria-labelledby="tab-s" action="{{ url_for('public.scholarships') }}" method="get" data-search-form>
-      <div class="field wide"><label for="hs-q">Keyword, university or field of study</label><input class="input" id="hs-q" name="q" placeholder="e.g. Erasmus Mundus, engineering" autocomplete="off"></div>
-      {{ country_select('country', '', 'hs-country') }}
-      <div class="field"><label for="hs-level">Education level</label>
+      {{ country_select('country', '', 'hs-country', sf=True) }}
+      <div class="field sf"><span class="sf-ico">{{ icon('building') }}</span><label for="hs-level">Education level</label>
         <select class="input" id="hs-level" name="level"><option value="">Any level</option>
-          {% for c, l in T.EDU_LEVELS %}<option value="{{ c }}">{{ l }}</option>{% endfor %}</select></div>
-      <div class="field"><label for="hs-fund">Funding</label>
-        <select class="input" id="hs-fund" name="funding"><option value="">Any funding</option>
-          {% for c, l in T.FUNDING_TYPES if c != 'other' %}<option value="{{ c }}">{{ l }}</option>{% endfor %}</select></div>
-      <button class="btn btn-navy" type="submit">{{ icon('search') }}Search</button>
+          {% for c, l in T.EDU_LEVELS if c != 'other' %}<option value="{{ c }}">{{ l }}</option>{% endfor %}</select></div>
+      <div class="field sf"><span class="sf-ico">{{ icon('users') }}</span><label for="hs-field">Field of study</label>
+        <input class="input" id="hs-field" name="field" placeholder="Any field" autocomplete="off"></div>
+      <div class="field sf"><span class="sf-ico">{{ icon('calendar') }}</span><label for="hs-deadline">Deadline</label>
+        <select class="input" id="hs-deadline" name="deadline_before"><option value="">Any time</option>
+          {% for d, l in deadline_opts %}<option value="{{ d }}">{{ l }}</option>{% endfor %}</select></div>
+      <button class="btn btn-emerald" type="submit">{{ icon('search') }}Search</button>
     </form>
     <form class="search-form" id="form-j" role="tabpanel" aria-labelledby="tab-j" action="{{ url_for('public.jobs') }}" method="get" data-search-form hidden>
-      <div class="field wide"><label for="hj-q">Job title, employer or city</label><input class="input" id="hj-q" name="q" placeholder="e.g. postdoc, lecturer, IIT" autocomplete="off"></div>
-      {{ country_select('country', '', 'hj-country') }}
-      <div class="field"><label for="hj-cat">Job category</label>
+      {{ country_select('country', '', 'hj-country', sf=True) }}
+      <div class="field sf"><span class="sf-ico">{{ icon('briefcase') }}</span><label for="hj-cat">Job category</label>
         <select class="input" id="hj-cat" name="category"><option value="">Any category</option>
           {% for c, l in T.JOB_CATEGORIES if c not in ('internship', 'other') %}<option value="{{ c }}">{{ l }}</option>{% endfor %}</select></div>
-      <div class="field"><label for="hj-type">Contract</label>
+      <div class="field sf"><span class="sf-ico">{{ icon('file') }}</span><label for="hj-type">Contract</label>
         <select class="input" id="hj-type" name="type"><option value="">Any contract</option>
           {% for c, l in T.EMPLOYMENT_TYPES if c != 'internship' %}<option value="{{ c }}">{{ l }}</option>{% endfor %}</select></div>
-      <button class="btn btn-navy" type="submit">{{ icon('search') }}Search</button>
+      <div class="field sf"><span class="sf-ico">{{ icon('calendar') }}</span><label for="hj-deadline">Deadline</label>
+        <select class="input" id="hj-deadline" name="deadline_before"><option value="">Any time</option>
+          {% for d, l in deadline_opts %}<option value="{{ d }}">{{ l }}</option>{% endfor %}</select></div>
+      <button class="btn btn-emerald" type="submit">{{ icon('search') }}Search</button>
     </form>
     <form class="search-form f3" id="form-i" role="tabpanel" aria-labelledby="tab-i" action="{{ url_for('public.research_internships') }}" method="get" data-search-form hidden>
-      <div class="field wide"><label for="hi-q">Programme, university or subject</label><input class="input" id="hi-q" name="q" placeholder="e.g. CERN, computer science" autocomplete="off"></div>
-      {{ country_select('country', '', 'hi-country') }}
-      <div class="field"><label for="hi-deadline">Deadline</label>
+      {{ country_select('country', '', 'hi-country', sf=True) }}
+      <div class="field sf"><span class="sf-ico">{{ icon('search') }}</span><label for="hi-q">Programme or subject</label>
+        <input class="input" id="hi-q" name="q" placeholder="Any programme" autocomplete="off"></div>
+      <div class="field sf"><span class="sf-ico">{{ icon('calendar') }}</span><label for="hi-deadline">Deadline</label>
         <select class="input" id="hi-deadline" name="deadline_before"><option value="">Any time</option>
           {% for d, l in deadline_opts %}<option value="{{ d }}">{{ l }}</option>{% endfor %}</select></div>
-      <button class="btn btn-navy" type="submit">{{ icon('search') }}Search</button>
+      <button class="btn btn-emerald" type="submit">{{ icon('search') }}Search</button>
     </form>
     <div class="search-more"><span>Popular:</span>
+      <a href="{{ url_for('public.scholarships') }}">Search by keyword</a>
       <a href="{{ url_for('public.scholarships', funding='fully_funded') }}">Fully funded</a>
       <a href="{{ url_for('public.scholarships', lang='ielts_not_required') }}">No IELTS required</a>
       <a href="{{ url_for('public.scholarships', sort='deadline') }}">Closing soonest</a>
@@ -116,7 +121,7 @@
       <form method="post" action="{{ url_for('public.alerts') }}" novalidate>
         <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
         <div class="row"><label class="sr-only" for="al-email">Email address</label><input class="input" type="email" id="al-email" name="email" placeholder="Enter your email address" autocomplete="email" required>
-          <button class="btn btn-navy" type="submit">Subscribe</button></div>
+          <button class="btn btn-emerald" type="submit">Subscribe</button></div>
         <div class="opts">
           <label class="check"><input type="checkbox" name="interest" value="scholarship" checked>Scholarships</label>
           <label class="check"><input type="checkbox" name="interest" value="job">Jobs and internships</label>

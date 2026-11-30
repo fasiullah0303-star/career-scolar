@@ -38,7 +38,7 @@
 
 {% macro save_button(o, wide=False) -%}
 <button type="button" class="save-btn{{ ' wide' if wide }}" data-save-id="{{ o.id }}" aria-pressed="false" aria-label="Save {{ o.title }}">
-  {{ icon('bookmark') }}{% if wide %}<span data-save-text>Save</span>{% endif %}
+  {{ icon('bookmark') }}{% if wide %}<span data-save-text data-off="Save opportunity">Save opportunity</span>{% endif %}
 </button>
 {%- endmacro %}
 
@@ -72,9 +72,10 @@
       <li>{{ icon('briefcase') }}<span>{{ o.category_label }}</span></li>
     {% endif %}
   </ul>
+  {% if feat %}<p class="feat-deadline{{ ' urgent' if o.state == 'closing' }}">{{ icon('calendar') }}Deadline: {{ o.deadline_human or ('opens ' ~ o.opens_human if o.opens_date else 'not announced') }}</p>{% endif %}
   <p class="opp-fund">{{ icon('money') }}<span>{% if o.kind == 'scholarship' %}{{ o.funding[:2]|join(', ') or 'Funding: see details' }}{% else %}{{ o.salary_text if o.salary_verified and o.salary_text else 'Salary not stated by the employer' }}{% endif %}</span></p>
   <div class="opp-foot">
-    {{ deadline_inline(o) }}
+    {% if feat %}<a class="view-link" href="{{ o.path }}" tabindex="-1" aria-hidden="true">View details{{ icon('arrow', 'icon-sm') }}</a>{% else %}{{ deadline_inline(o) }}{% endif %}
     <div class="opp-actions">{{ verify_chip(o) }}{{ save_button(o) }}</div>
   </div>
   {% if feat %}</div>
@@ -103,8 +104,9 @@
 {% if errors.get(key) %}<p class="error-text" id="err-{{ key }}">{{ icon('alert','icon-sm') }}{{ errors[key] }}</p>{% endif %}
 {%- endmacro %}
 
-{% macro country_select(name, value, id, include_ww=True, label_text="Country") -%}
-<div class="field combo" data-combo>
+{% macro country_select(name, value, id, include_ww=True, label_text="Country", sf=False) -%}
+<div class="field combo{{ ' sf' if sf }}" data-combo>
+  {% if sf %}<span class="sf-ico">{{ icon('pin') }}</span>{% endif %}
   <label for="{{ id }}">{{ label_text }}</label>
   <select class="input" id="{{ id }}" name="{{ name }}">
     <option value="">Any country</option>

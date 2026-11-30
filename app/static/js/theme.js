@@ -1,7 +1,19 @@
-/* Apply the saved colour theme before the page paints (loaded without defer, tiny on purpose). */
+/* Day / night theme, applied before the page paints (loaded without defer, tiny on purpose).
+   A choice made with the sun/moon button is remembered on this device. Without one, the site
+   follows the device's own light or dark setting, which many phones switch automatically at night. */
 (function () {
-  try {
-    var t = localStorage.getItem("cs_theme");
-    if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
-  } catch (e) { /* storage unavailable: keep the light theme */ }
+  var root = document.documentElement, saved = null, mq = null;
+  try { saved = localStorage.getItem("cs_theme"); } catch (e) { /* storage unavailable */ }
+  try { mq = window.matchMedia("(prefers-color-scheme: dark)"); } catch (e) {}
+  function apply() {
+    var t = saved === "dark" || saved === "light" ? saved : (mq && mq.matches ? "dark" : "light");
+    root.setAttribute("data-theme", t);
+  }
+  apply();
+  if (mq && mq.addEventListener) {
+    mq.addEventListener("change", function () {
+      try { saved = localStorage.getItem("cs_theme"); } catch (e) {}
+      if (saved !== "dark" && saved !== "light") apply();
+    });
+  }
 })();
