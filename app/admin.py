@@ -123,6 +123,12 @@ def opportunities():
     if kind in ("scholarship", "job"):
         where.append("kind = ?")
         params.append(kind)
+    cat = request.args.get("cat", "")
+    if cat in T.codes(T.JOB_CATEGORIES):
+        where.append("job_category = ?")
+        params.append(cat)
+    else:
+        cat = ""
     now = iso_utc()
     if f == "expired":
         where.append("status = 'published' AND deadline_utc < ?")
@@ -136,7 +142,7 @@ def opportunities():
         where.append("(title LIKE ? OR organization LIKE ?)")
         params += [f"%{q}%", f"%{q}%"]
     rows = query(f"SELECT * FROM opportunities WHERE {' AND '.join(where)} ORDER BY updated_at DESC LIMIT 500", params)
-    return render_template("admin/opportunities.html", rows=[O.enrich(r) for r in rows], kind=kind, f=f, q=q, filters=FILTERS)
+    return render_template("admin/opportunities.html", rows=[O.enrich(r) for r in rows], kind=kind, f=f, q=q, cat=cat, filters=FILTERS)
 
 
 def _form_to_data(form, kind):
@@ -247,6 +253,10 @@ def opportunity_new(kind):
     if kind not in ("scholarship", "job"):
         abort(404)
     errors, dupes, opp = {}, [], _form_defaults(kind)
+    if kind == "job" and request.args.get("category") in T.codes(T.JOB_CATEGORIES):
+        opp["job_category"] = request.args["category"]
+        if opp["job_category"] == "internship":
+            opp["employment_types"] = ",internship,"
     if request.method == "POST":
         data, errors = _form_to_data(request.form, kind)
         _, dupes = O.find_duplicates(data)

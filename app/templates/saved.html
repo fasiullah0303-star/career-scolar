@@ -2,11 +2,15 @@
 {% from "_macros.html" import icon with context %}
 {% block content %}
 <section class="page-head"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">Saved opportunities</li></ol></nav>
   <h1>Saved opportunities</h1>
-  <p>Saved on this device only, sorted by deadline. Clearing your browser data removes them. Accounts that sync across devices are coming later.</p>
+  <p>Your shortlist, sorted by deadline. It is kept in this browser on this device only, so there is no account to create. Clearing your browser data removes it.</p>
 </div></section>
 <div class="wrap page-body">
-  <div data-saved-list aria-live="polite"><p class="muted">Loading your saved opportunities…</p></div>
-  <noscript><p>Saving needs JavaScript turned on in your browser.</p></noscript>
+  <div data-saved-list aria-live="polite">
+    <div class="skeleton sk-row"></div><div class="skeleton sk-row"></div><div class="skeleton sk-row"></div>
+    <span class="sr-only">Loading your saved opportunities…</span>
+  </div>
+  <noscript><div class="empty"><h2>Saving needs JavaScript</h2><p>Turn on JavaScript in your browser to save opportunities on this device.</p></div></noscript>
 </div>
 {% endblock %}

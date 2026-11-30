@@ -323,16 +323,16 @@ career-scholar/
 
 ---
 
-## 3D hero and motion
+## Design system and front end
 
-The home page shows a 3D globe (Three.js) with routes from South Asia to study destinations, and every page uses GSAP scroll animations and 3D card tilt. The built files `app/static/js/hero3d.js` and `app/static/js/motion.js` are committed, so the live site needs no Node build step.
+The site uses one stylesheet, `app/static/css/site.css`, built on design tokens at the top of the file:
+navy `#10233F` for structure, emerald `#10B981` for actions, off-white `#F7F9FC` backgrounds, Manrope for
+headings and Inter for text. A dark theme is available from the sun/moon button and is remembered on the device.
 
-To change them, edit `frontend/src/` and rebuild:
+There is no build step. Front-end behaviour lives in `app/static/js/site.js` (menus, filters drawer, saved
+opportunities, CV builder) and `app/static/js/admin.js`. Animations are short and respect "reduce motion".
 
-```bash
-cd frontend
-npm install
-npm run build
-```
-
-Visitors who turn on "reduce motion" in their system settings get a still globe and simple fades. Browsers without WebGL keep the drawn SVG globe. HTML, CSS and JS are sent compressed (Flask-Compress).
+* Country flags in `app/static/flags` come from the MIT-licensed flag-icons project (licence included).
+* The hero illustration `app/static/img/hero-cap.svg` is drawn for this site.
+* Organisation logos are not used; listings show the organisation's initials instead.
+* HTML, CSS, JS and SVG are sent compressed (Flask-Compress).

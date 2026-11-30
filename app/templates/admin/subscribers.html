@@ -1,7 +1,7 @@
 {% extends "admin/base.html" %}
 {% block title %}Subscribers{% endblock %}
 {% block content %}
-<div class="admin-top"><h1>Alert subscribers</h1><a class="btn btn-ghost btn-sm" href="{{ url_for('admin.subscribers', format='csv') }}">Download CSV</a></div>
+<div class="admin-top"><h1>Newsletter subscribers</h1><a class="btn btn-ghost btn-sm" href="{{ url_for('admin.subscribers', format='csv') }}">Download CSV</a></div>
 <p class="muted">Email sending is not connected yet. When you choose an email provider, import this list and honour removal requests.</p>
 <div class="panel table-wrap">
   <table class="data"><thead><tr><th>Email</th><th>Interests</th><th>Consent given</th></tr></thead><tbody>

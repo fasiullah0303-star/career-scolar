@@ -2,24 +2,31 @@
 {% from "_macros.html" import icon, field_error with context %}
 {% block content %}
 <section class="page-head"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">Contact</li></ol></nav>
   <h1>Contact us</h1>
   <p>Questions, corrections, or an opportunity you'd like us to check? Send us a message. To report a problem with a specific listing, the fastest way is the "Report a problem" form on that listing.</p>
 </div></section>
 <div class="wrap page-body split">
-  <form method="post" novalidate {% if errors %}aria-describedby="form-errors"{% endif %}>
+  <form class="card-box" method="post" novalidate {% if errors %}aria-describedby="form-errors"{% endif %}>
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-    {% if errors %}<div class="flash flash-error" id="form-errors" role="alert" tabindex="-1" data-focus>{{ icon('alert') }}<span>Please fix the {{ errors|length }} highlighted field{{ 's' if errors|length > 1 }}.</span></div>{% endif %}
-    <div class="field {{ 'has-error' if errors.name }}"><label for="c-name">Your name</label><input class="input" id="c-name" name="name" value="{{ form.name }}" autocomplete="name" required {% if errors.name %}aria-invalid="true" aria-describedby="err-name"{% endif %}>{{ field_error(errors, 'name') }}</div>
-    <div class="field {{ 'has-error' if errors.email }}"><label for="c-email">Email</label><input class="input" type="email" id="c-email" name="email" value="{{ form.email }}" autocomplete="email" required {% if errors.email %}aria-invalid="true" aria-describedby="err-email"{% endif %}>{{ field_error(errors, 'email') }}</div>
+    {% if errors %}<div class="flash flash-error inline-flash" id="form-errors" role="alert" tabindex="-1" data-focus>{{ icon('alert') }}<span>Please fix the {{ errors|length }} highlighted field{{ 's' if errors|length > 1 }}.</span></div>{% endif %}
+    <div class="two">
+      <div class="field {{ 'has-error' if errors.name }}"><label for="c-name">Your name</label><input class="input" id="c-name" name="name" value="{{ form.name }}" autocomplete="name" required {% if errors.name %}aria-invalid="true" aria-describedby="err-name"{% endif %}>{{ field_error(errors, 'name') }}</div>
+      <div class="field {{ 'has-error' if errors.email }}"><label for="c-email">Email</label><input class="input" type="email" id="c-email" name="email" value="{{ form.email }}" autocomplete="email" required {% if errors.email %}aria-invalid="true" aria-describedby="err-email"{% endif %}>{{ field_error(errors, 'email') }}</div>
+    </div>
     <div class="field {{ 'has-error' if errors.subject }}"><label for="c-subject">Subject</label><input class="input" id="c-subject" name="subject" value="{{ form.subject }}" required {% if errors.subject %}aria-invalid="true" aria-describedby="err-subject"{% endif %}>{{ field_error(errors, 'subject') }}</div>
-    <div class="field {{ 'has-error' if errors.body }}"><label for="c-body">Message</label><textarea class="input" id="c-body" name="body" required {% if errors.body %}aria-invalid="true" aria-describedby="err-body"{% endif %}>{{ form.body }}</textarea>{{ field_error(errors, 'body') }}</div>
-    <button class="btn btn-primary" type="submit">{{ icon('mail') }}Send message</button>
+    <div class="field {{ 'has-error' if errors.body }}"><label for="c-body">Message</label><textarea class="input" id="c-body" name="body" rows="6" required {% if errors.body %}aria-invalid="true" aria-describedby="err-body"{% endif %}>{{ form.body }}</textarea>{{ field_error(errors, 'body') }}</div>
+    <button class="btn btn-primary" type="submit">{{ icon('send') }}Send message</button>
   </form>
-  <div>
+  <div class="card-box">
     <h2>Other ways to reach us</h2>
-    {% if settings.contact_email %}<p>Email: {{ settings.contact_email }}</p>{% endif %}
-    {% if settings.postal_address %}<p>Post: {{ settings.postal_address }}</p>{% endif %}
-    <p class="muted">We read every message. We can't help with individual applications to a university or employer; please contact them directly through their official website.</p>
+    {% if settings.contact_email %}<p>{{ icon('mail') }} {{ settings.contact_email }}</p>{% endif %}
+    {% if settings.postal_address %}<p>{{ icon('pin') }} {{ settings.postal_address }}</p>{% endif %}
+    <ul class="principles">
+      <li>{{ icon('clock') }}<span>We usually reply within a few working days.</span></li>
+      <li>{{ icon('flag') }}<span>To correct a listing, use "Report a problem" on that listing.</span></li>
+      <li>{{ icon('info') }}<span>We can't help with individual applications to a university or employer. Please contact them through their official website.</span></li>
+    </ul>
   </div>
 </div>
 {% endblock %}

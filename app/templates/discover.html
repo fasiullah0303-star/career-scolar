@@ -2,25 +2,146 @@
 {% from "_macros.html" import icon, card, country_select, ad_slot with context %}
 {% block content %}
 {% set is_s = kind == 'scholarship' %}
+{% set is_i = variant == 'internship' %}
 {% set sel = args.getlist %}
-<section class="disc-head kind-{{ kind }}">
+{% set noun = 'scholarship' if is_s else ('research internship' if is_i else 'job') %}
+{% set heading = 'Scholarships' if is_s else ('Research internships' if is_i else 'University jobs') %}
+<section class="list-head">
   <div class="wrap">
-    <h1>{{ 'Scholarships' if is_s else 'University jobs and internships' }}</h1>
-    <p class="intro">{% if is_s %}Funding for school, intermediate, bachelor's, master's, PhD and postdoctoral study. Filter by education level, funding type and language test, then apply on the official site.{% else %}Faculty posts, postdoctoral research, technical roles and paid research internships. Filter by category, qualification and contract type.{% endif %}</p>
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">{{ heading }}</li></ol></nav>
+    <h1>{{ heading }}</h1>
+    <p class="intro">{% if is_s %}Funding for school, intermediate, bachelor's, master's, PhD and postdoctoral study. Filter by level, funding type, language test and deadline, then apply on the official site.{% elif is_i %}Summer research fellowships and student programmes at universities and research centres. Each one links to the official programme page.{% else %}Faculty posts, postdoctoral research, research software and technical roles at universities and research centres, with closing dates and official application links.{% endif %}</p>
 
-    <form class="toolbar" method="get" action="" role="search" aria-label="Search {{ 'scholarships' if is_s else 'jobs' }}">
+    <form class="toolbar" method="get" action="" role="search" aria-label="Search {{ heading|lower }}">
       {% for k, v in args.items(multi=True) %}{% if k not in ('q', 'sort', 'page') %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
       <div class="search-input">
-        <label class="sr-only" for="q">Search</label>
-        {{ icon('search') }}<input class="input" type="search" id="q" name="q" value="{{ args.get('q', '') }}" placeholder="{{ 'Scholarship, university or field' if is_s else 'Job title, employer or city' }}" autocomplete="off">
+        <label class="sr-only" for="q">Search {{ heading|lower }}</label>
+        {{ icon('search') }}<input class="input" type="search" id="q" name="q" value="{{ args.get('q', '') }}" placeholder="{{ 'Scholarship, university or field of study' if is_s else ('Programme, university or subject' if is_i else 'Job title, employer or city') }}" autocomplete="off">
       </div>
-      <div><label class="sr-only" for="sort">Sort</label>
+      <div><label class="sr-only" for="sort">Sort results</label>
         <select class="input" id="sort" name="sort" data-autosubmit>
-          {% for c, l in T.SCHOLARSHIP_SORTS %}<option value="{{ c }}" {{ 'selected' if args.get('sort', 'recent') == c }}>{{ l }}</option>{% endfor %}
+          {% for c, l in T.SCHOLARSHIP_SORTS %}<option value="{{ c }}" {{ 'selected' if args.get('sort', 'recent') == c }}>Sort: {{ l }}</option>{% endfor %}
         </select></div>
       <a class="btn btn-ghost filter-btn" href="#filters" role="button" data-open-filters aria-controls="filters" aria-expanded="false">{{ icon('sliders') }}Filters <span class="count">{{ active|length or '' }}</span></a>
-      <button class="btn btn-primary go" type="submit">Search</button>
+      <button class="btn btn-navy" type="submit">Search</button>
     </form>
+
+    <nav class="quick-chips" aria-label="Quick filters">
+      {% if is_s %}
+        <a href="{{ request.path }}?funding=fully_funded" {{ 'aria-current=page' if sel('funding') == ['fully_funded'] and active|length == 1 }}>{{ icon('trophy','icon-sm') }}Fully funded</a>
+        <a href="{{ request.path }}?level=masters&amp;level=ms&amp;level=mphil">{{ icon('star','icon-sm') }}Master's</a>
+        <a href="{{ request.path }}?level=phd" {{ 'aria-current=page' if sel('level') == ['phd'] and active|length == 1 }}>{{ icon('atom','icon-sm') }}PhD</a>
+        <a href="{{ request.path }}?lang=ielts_not_required">{{ icon('type','icon-sm') }}No IELTS required</a>
+        <a href="{{ request.path }}?country=PK" {{ 'aria-current=page' if args.get('country') == 'PK' and active|length == 1 }}>{{ icon('flag','icon-sm') }}In Pakistan</a>
+      {% elif is_i %}
+        <a href="{{ request.path }}?intl=yes">{{ icon('globe','icon-sm') }}Open to international students</a>
+        <a href="{{ request.path }}?sort=deadline">{{ icon('clock','icon-sm') }}Closing soonest</a>
+        <a href="{{ url_for('public.scholarships') }}">{{ icon('cap','icon-sm') }}Scholarships instead</a>
+      {% else %}
+        <a href="{{ request.path }}?category=faculty" {{ 'aria-current=page' if sel('category') == ['faculty'] }}>{{ icon('building','icon-sm') }}Faculty</a>
+        <a href="{{ request.path }}?category=postdoc" {{ 'aria-current=page' if sel('category') == ['postdoc'] }}>{{ icon('atom','icon-sm') }}Postdoc and research</a>
+        <a href="{{ request.path }}?fresh=1">{{ icon('award','icon-sm') }}Fresh graduates</a>
+        <a href="{{ request.path }}?salary=1">{{ icon('money','icon-sm') }}Salary stated</a>
+        <a href="{{ url_for('public.research_internships') }}">{{ icon('flask','icon-sm') }}Research internships</a>
+      {% endif %}
+    </nav>
+  </div>
+</section>
+
+<div class="wrap list-layout">
+  <aside class="filters-col" aria-label="Filters">
+    <!-- Filters: a sidebar on wide screens, a drawer on small screens, a plain form without JavaScript. -->
+    <div class="drawer-wrap" id="filters" data-drawer>
+      <div class="drawer-scrim" data-close-filters></div>
+      <form class="drawer" method="get" action="" aria-labelledby="filters-title">
+        <div class="drawer-head"><h2 id="filters-title">{{ icon('sliders') }}Filters</h2>
+          <a class="linkbtn" href="{{ request.path }}">Clear all</a>
+          <button class="icon-btn drawer-close" type="button" data-close-filters aria-label="Close filters">{{ icon('x') }}</button></div>
+        <div class="drawer-body">
+          {% if args.get('q') %}<input type="hidden" name="q" value="{{ args.get('q') }}">{% endif %}
+          {% if args.get('sort') %}<input type="hidden" name="sort" value="{{ args.get('sort') }}">{% endif %}
+
+          {{ country_select('country', country_value, 'f-country') }}
+          <div class="field"><label for="f-org">{{ 'University or funder' if is_s else 'University or employer' }}</label>
+            <input class="input" id="f-org" name="org" value="{{ args.get('org', '') }}" placeholder="{{ 'e.g. Cambridge, HEC' if is_s else 'e.g. Oxford, IIT Bombay' }}"></div>
+
+          {% if is_s %}
+          <fieldset><legend>Education level</legend>
+            {% for c, l in T.EDU_LEVELS %}<label class="check"><input type="checkbox" name="level" value="{{ c }}" {{ 'checked' if c in sel('level') }}>{{ l }}</label>{% endfor %}
+          </fieldset>
+          <fieldset><legend>Funding type</legend>
+            {% for c, l in T.FUNDING_TYPES %}<label class="check"><input type="checkbox" name="funding" value="{{ c }}" {{ 'checked' if c in sel('funding') }}>{{ l }}</label>{% endfor %}
+          </fieldset>
+          <div class="field"><label for="f-field">Field of study</label><input class="input" id="f-field" name="field" value="{{ args.get('field', '') }}" placeholder="e.g. engineering, journalism"></div>
+          <details {{ 'open' if sel('lang') }}><summary>Language requirement</summary>
+            <fieldset><legend class="sr-only">Language requirement</legend>
+              {% for c, l in T.LANGUAGE_REQS %}<label class="check"><input type="checkbox" name="lang" value="{{ c }}" {{ 'checked' if c in sel('lang') }}>{{ l }}</label>{% endfor %}
+              <p class="hint">We only mark a test as not required when the official source says so.</p>
+            </fieldset>
+          </details>
+          {% else %}
+          {% if not is_i %}
+          <fieldset><legend>Job category</legend>
+            {% for c, l in T.JOB_CATEGORIES %}<label class="check"><input type="checkbox" name="category" value="{{ c }}" {{ 'checked' if c in sel('category') }}>{{ l }}</label>{% endfor %}
+          </fieldset>
+          <fieldset><legend>Employment type</legend>
+            {% for c, l in T.EMPLOYMENT_TYPES %}<label class="check"><input type="checkbox" name="type" value="{{ c }}" {{ 'checked' if c in sel('type') }}>{{ l }}</label>{% endfor %}
+            <label class="check"><input type="checkbox" name="remote" value="1" {{ 'checked' if args.get('remote') == '1' }}>Remote</label>
+            <label class="check"><input type="checkbox" name="fresh" value="1" {{ 'checked' if args.get('fresh') == '1' }}>Open to fresh graduates</label>
+          </fieldset>
+          {% endif %}
+          <details {{ 'open' if sel('qualification') }}><summary>Minimum qualification</summary>
+            <fieldset><legend class="sr-only">Minimum qualification</legend>
+              {% for c, l in T.QUALIFICATIONS %}<label class="check"><input type="checkbox" name="qualification" value="{{ c }}" {{ 'checked' if c in sel('qualification') }}>{{ l }}</label>{% endfor %}
+            </fieldset>
+          </details>
+          {% if not is_i %}
+          <details {{ 'open' if sel('experience') }}><summary>Experience</summary>
+            <fieldset><legend class="sr-only">Experience</legend>
+              {% for c, l in T.EXPERIENCE_LEVELS %}<label class="check"><input type="checkbox" name="experience" value="{{ c }}" {{ 'checked' if c in sel('experience') }}>{{ l }}</label>{% endfor %}
+            </fieldset>
+          </details>
+          <label class="check"><input type="checkbox" name="salary" value="1" {{ 'checked' if args.get('salary') == '1' }}>Salary stated by the employer</label>
+          {% endif %}
+          {% endif %}
+
+          <fieldset><legend>Eligibility</legend>
+            <label class="check"><input type="checkbox" name="intl" value="yes" {{ 'checked' if args.get('intl') == 'yes' }}>Open to international applicants</label>
+          </fieldset>
+
+          <div class="field"><label for="f-deadline">Application deadline on or before</label><input class="input" type="date" id="f-deadline" name="deadline_before" value="{{ args.get('deadline_before', '') }}"></div>
+
+          <fieldset><legend>Status</legend>
+            {% for c, l in [('open', 'Open and opening soon'), ('closed', 'Closed (archive)'), ('all', 'All')] %}
+            <label class="check"><input type="radio" name="state" value="{{ c }}" {{ 'checked' if args.get('state', 'open') == c }}>{{ l }}</label>{% endfor %}
+          </fieldset>
+
+          <details {{ 'open' if args.get('within') or args.get('pub_from') or args.get('pub_to') }}><summary>Publication date</summary>
+            <fieldset><legend class="sr-only">Published</legend>
+              <label class="check"><input type="radio" name="within" value="" {{ 'checked' if not args.get('within') }}>Any time</label>
+              {% for c, l in T.PUBLISHED_WITHIN %}<label class="check"><input type="radio" name="within" value="{{ c }}" {{ 'checked' if args.get('within') == c }}>{{ l }}</label>{% endfor %}
+              <p class="hint">Or choose a custom range. Listings without a verified publication date are left out when you use these.</p>
+              <div class="date-row">
+                <div class="field"><label for="f-from">From</label><input class="input" type="date" id="f-from" name="pub_from" value="{{ args.get('pub_from', '') }}"></div>
+                <div class="field"><label for="f-to">To</label><input class="input" type="date" id="f-to" name="pub_to" value="{{ args.get('pub_to', '') }}"></div>
+              </div>
+            </fieldset>
+          </details>
+        </div>
+        <div class="drawer-foot">
+          <a class="btn btn-ghost" href="{{ request.path }}">Reset</a>
+          <button class="btn btn-primary" type="submit">Show results</button>
+        </div>
+      </form>
+    </div>
+  </aside>
+
+  <div class="results-col">
+    <div class="results-line" role="status" aria-live="polite">
+      <strong>{{ total }} {{ noun }}{{ '' if total == 1 else 's' }}{% if args.get('state', 'open') == 'open' %} open or upcoming{% elif args.get('state') == 'closed' %} closed{% endif %}</strong>
+      {% if args.get('sort') == 'match' and not args.get('q') %}<span class="muted">Type a search term to sort by best match.</span>{% endif %}
+      {% if args.get('state', 'open') == 'open' %}<a class="link-arrow" href="{{ url_without('state', None, state='closed') }}">See closed {{ noun }}s{{ icon('arrow') }}</a>{% endif %}
+    </div>
 
     {% if active %}
     <div class="active-filters" aria-label="Active filters">
@@ -30,103 +151,34 @@
       <a class="linkbtn" href="{{ request.path }}">Clear all</a>
     </div>
     {% endif %}
-  </div>
-</section>
 
-<div class="wrap">
-  <div class="results-line" role="status" aria-live="polite">
-    <strong>{{ total }} {{ ('scholarship' if is_s else 'job') }}{{ '' if total == 1 else 's' }}{% if args.get('state', 'open') == 'open' %} open or upcoming{% endif %}</strong>
-    {% if args.get('sort') == 'match' and not args.get('q') %}<span class="muted">Type a search term to sort by best match.</span>{% endif %}
-    {% if args.get('state', 'open') == 'open' %}<a href="{{ url_without('state', None, state='closed') }}">See closed {{ 'scholarships' if is_s else 'jobs' }}</a>{% endif %}
-  </div>
-
-  {% if items %}
-    <div class="cards">{% for o in items %}{{ card(o) }}{% if loop.index == 6 %}</div>{{ ad_slot('discover-mid') }}<div class="cards">{% endif %}{% endfor %}</div>
-  {% else %}
-    <div class="empty">
-      <h2>Nothing matches these filters yet</h2>
-      <p>Try removing a filter, searching a broader term, or including closed listings.</p>
-      <a class="btn btn-ghost" href="{{ request.path }}">Clear all filters</a>
+    <div class="results">
+    {% if items %}
+      <div class="cards">{% for o in items %}{{ card(o) }}{% if loop.index == 6 and items|length > 6 %}</div>{{ ad_slot('discover-mid') }}<div class="cards">{% endif %}{% endfor %}</div>
+    {% else %}
+      <div class="empty">
+        <div class="empty-ico">{{ icon('search', 'icon-lg') }}</div>
+        <h2>No {{ noun }}s match these filters</h2>
+        <p>Try removing a filter, searching a broader term, or including closed listings to plan for the next round.</p>
+        <div class="form-actions center">
+          <a class="btn btn-navy" href="{{ request.path }}">Clear all filters</a>
+          <a class="btn btn-ghost" href="{{ url_without('state', None, state='all') }}">Include closed</a>
+        </div>
+      </div>
+    {% endif %}
     </div>
-  {% endif %}
 
-  {% if pages > 1 %}
-  <nav class="pager" aria-label="Pages">
-    {% if page > 1 %}<a class="btn btn-ghost btn-sm" href="{{ url_without(None, None, page=page-1) }}">Previous</a>{% endif %}
-    <span class="muted">Page {{ page }} of {{ pages }}</span>
-    {% if page < pages %}<a class="btn btn-ghost btn-sm" href="{{ url_without(None, None, page=page+1) }}">Next</a>{% endif %}
-  </nav>
-  {% endif %}
-
-  <!-- Filters: a drawer with JavaScript, a normal section without it. -->
-  <div class="drawer-wrap" id="filters" data-drawer>
-    <div class="drawer-scrim" data-close-filters></div>
-    <form class="drawer" method="get" action="" role="dialog" aria-modal="true" aria-labelledby="filters-title">
-      <div class="drawer-head"><h2 id="filters-title">Filters</h2><button class="icon-btn" type="button" data-close-filters aria-label="Close filters">{{ icon('x') }}</button></div>
-      <div class="drawer-body">
-        {% if args.get('q') %}<input type="hidden" name="q" value="{{ args.get('q') }}">{% endif %}
-        {% if args.get('sort') %}<input type="hidden" name="sort" value="{{ args.get('sort') }}">{% endif %}
-
-        {{ country_select('country', country_value, 'f-country') }}
-        <div class="field"><label for="f-org">{{ 'University or funding organisation' if is_s else 'University or employer' }}</label>
-          <input class="input" id="f-org" name="org" value="{{ args.get('org', '') }}" placeholder="{{ 'e.g. Cambridge, HEC' if is_s else 'e.g. Oxford, IIT Bombay' }}"></div>
-
-        {% if is_s %}
-        <fieldset><legend>Education level</legend>
-          {% for c, l in T.EDU_LEVELS %}<label class="check"><input type="checkbox" name="level" value="{{ c }}" {{ 'checked' if c in sel('level') }}>{{ l }}</label>{% endfor %}
-        </fieldset>
-        <fieldset><legend>Scholarship type</legend>
-          {% for c, l in T.FUNDING_TYPES %}<label class="check"><input type="checkbox" name="funding" value="{{ c }}" {{ 'checked' if c in sel('funding') }}>{{ l }}</label>{% endfor %}
-        </fieldset>
-        <fieldset><legend>Language requirement</legend>
-          {% for c, l in T.LANGUAGE_REQS %}<label class="check"><input type="checkbox" name="lang" value="{{ c }}" {{ 'checked' if c in sel('lang') }}>{{ l }}</label>{% endfor %}
-          <p class="hint">We only mark a test as not required when the official source says so.</p>
-        </fieldset>
-        <div class="field"><label for="f-field">Subject or field of study</label><input class="input" id="f-field" name="field" value="{{ args.get('field', '') }}" placeholder="e.g. engineering, journalism"></div>
-        {% else %}
-        <fieldset><legend>Job category</legend>
-          {% for c, l in T.JOB_CATEGORIES %}<label class="check"><input type="checkbox" name="category" value="{{ c }}" {{ 'checked' if c in sel('category') }}>{{ l }}</label>{% endfor %}
-        </fieldset>
-        <fieldset><legend>Contract type</legend>
-          {% for c, l in T.EMPLOYMENT_TYPES %}<label class="check"><input type="checkbox" name="type" value="{{ c }}" {{ 'checked' if c in sel('type') }}>{{ l }}</label>{% endfor %}
-          <label class="check"><input type="checkbox" name="remote" value="1" {{ 'checked' if args.get('remote') == '1' }}>Remote</label>
-          <label class="check"><input type="checkbox" name="fresh" value="1" {{ 'checked' if args.get('fresh') == '1' }}>Open to fresh graduates</label>
-        </fieldset>
-        <fieldset><legend>Minimum qualification</legend>
-          {% for c, l in T.QUALIFICATIONS %}<label class="check"><input type="checkbox" name="qualification" value="{{ c }}" {{ 'checked' if c in sel('qualification') }}>{{ l }}</label>{% endfor %}
-        </fieldset>
-        <fieldset><legend>Experience</legend>
-          {% for c, l in T.EXPERIENCE_LEVELS %}<label class="check"><input type="checkbox" name="experience" value="{{ c }}" {{ 'checked' if c in sel('experience') }}>{{ l }}</label>{% endfor %}
-        </fieldset>
-        <label class="check"><input type="checkbox" name="salary" value="1" {{ 'checked' if args.get('salary') == '1' }}>Salary stated by the employer</label>
-        {% endif %}
-
-        <fieldset><legend>Eligibility</legend>
-          <label class="check"><input type="checkbox" name="intl" value="yes" {{ 'checked' if args.get('intl') == 'yes' }}>Open to international applicants</label>
-        </fieldset>
-
-        <fieldset><legend>Status</legend>
-          {% for c, l in [('open', 'Open and opening soon'), ('closed', 'Closed (archive)'), ('all', 'All')] %}
-          <label class="check"><input type="radio" name="state" value="{{ c }}" {{ 'checked' if args.get('state', 'open') == c }}>{{ l }}</label>{% endfor %}
-        </fieldset>
-
-        <fieldset><legend>Published</legend>
-          <label class="check"><input type="radio" name="within" value="" {{ 'checked' if not args.get('within') }}>Any time</label>
-          {% for c, l in T.PUBLISHED_WITHIN %}<label class="check"><input type="radio" name="within" value="{{ c }}" {{ 'checked' if args.get('within') == c }}>{{ l }}</label>{% endfor %}
-          <p class="hint">Or choose a custom range. Listings without a verified publication date are left out when you use these.</p>
-          <div class="date-row">
-            <div class="field"><label for="f-from">From</label><input class="input" type="date" id="f-from" name="pub_from" value="{{ args.get('pub_from', '') }}"></div>
-            <div class="field"><label for="f-to">To</label><input class="input" type="date" id="f-to" name="pub_to" value="{{ args.get('pub_to', '') }}"></div>
-          </div>
-        </fieldset>
-
-        <div class="field"><label for="f-deadline">Deadline on or before</label><input class="input" type="date" id="f-deadline" name="deadline_before" value="{{ args.get('deadline_before', '') }}"></div>
-      </div>
-      <div class="drawer-foot">
-        <a class="btn btn-ghost" href="{{ request.path }}">Clear all</a>
-        <button class="btn btn-primary" type="submit">Show results</button>
-      </div>
-    </form>
+    {% if pages > 1 %}
+    <nav class="pager" aria-label="Pages">
+      {% if page > 1 %}<a href="{{ url_without(None, None, page=page-1) }}" aria-label="Previous page">{{ icon('chevron', 'icon-sm flip') }}</a>{% endif %}
+      {% for p in range(1, pages + 1) %}
+        {% if p == page %}<span class="cur" aria-current="page">{{ p }}</span>
+        {% elif p == 1 or p == pages or (p - page)|abs <= 1 %}<a href="{{ url_without(None, None, page=p) }}">{{ p }}</a>
+        {% elif (p - page)|abs == 2 %}<span class="gap">…</span>{% endif %}
+      {% endfor %}
+      {% if page < pages %}<a href="{{ url_without(None, None, page=page+1) }}" aria-label="Next page">{{ icon('chevron', 'icon-sm') }}</a>{% endif %}
+    </nav>
+    {% endif %}
   </div>
 </div>
 {% endblock %}
