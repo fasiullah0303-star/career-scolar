@@ -1,20 +1,20 @@
 {% extends "pages/_page.html" %}
-{% block lede %}<p>Short answers to the questions we hear most.</p>{% endblock %}
+{% block lede %}<p>Short answers to the questions people ask most.</p>{% endblock %}
 {% block body %}
-<h2>Does Career Scholar award scholarships or jobs?</h2>
-<p>No. We list opportunities offered by other organisations and send you to their official pages to apply. Selection is always made by the organisation that offers the opportunity.</p>
+<h2>Does Career Scholar give scholarships or jobs?</h2>
+<p>No. Universities, governments, foundations and employers give them. This site lists them and sends you to the official website to apply. The organisation that offers it chooses who gets it.</p>
 <h2>Is it free?</h2>
-<p>Yes. Searching, saving and the CV builder are free. Some universities charge their own application fees; we will tell you when an official page mentions one.</p>
-<h2>What do "verified" and "partially verified" mean?</h2>
-<p><strong>Verified</strong> means we confirmed the key facts (deadline, eligibility and links) on an official page on the date shown. <strong>Partially verified</strong> means something is missing or unclear on the official pages, for example the exact closing time, or two official pages disagree. The listing explains what is missing.</p>
-<h2>Why do some listings say "Publication date unavailable"?</h2>
-<p>Many official pages don't show when a call was published. When we can't confirm the date, we say so rather than guess. These listings are left out when you filter by publication date.</p>
-<h2>How do I know my local deadline time?</h2>
-<p>When the official source gives a time and time zone, the listing shows the deadline in your device's time zone too. Always leave a few days' margin.</p>
-<h2>Where are my saved opportunities stored?</h2>
-<p>In your browser on this device. They are not sent to us. If you clear your browser data, they are removed.</p>
+<p>Yes. Searching, saving and the CV builder are free. Some universities charge their own application fee; a listing mentions it when the official page does.</p>
+<h2>What do the labels on a listing mean?</h2>
+<p><strong>Checked on the official website</strong>: the deadline, who can apply and the links were compared with the official page on the date shown. <strong>Some details not published yet</strong>: the opportunity is real, but something isn't announced yet, often next year's dates. The listing says what is missing. <strong>Not checked yet</strong>: treat it as a starting point and check the official page yourself.</p>
+<h2>Why doesn't a listing show when it was published?</h2>
+<p>Many official pages don't say when a call was published. When that date can't be confirmed, it's left out rather than guessed. Those listings are skipped if you filter by date added.</p>
+<h2>What time is the deadline where I live?</h2>
+<p>When the official page gives a time and time zone, the listing shows it. Convert it to your time and apply a few days early: portals get slow near the deadline.</p>
+<h2>Where are my saved listings kept?</h2>
+<p>In your browser, on your own phone or computer. They aren't sent anywhere. If you clear your browser data, they're removed.</p>
 <h2>Is the CV builder private?</h2>
-<p>Yes. What you type stays in your browser. You save the result as a PDF using your browser's print function.</p>
-<h2>How can I report a mistake or a scam?</h2>
-<p>Use "Report a problem" at the bottom of any listing, or <a href="{{ url_for('public.contact') }}">contact us</a>. Read our guide on <a href="{{ url_for('public.guide', slug='how-to-check-a-scholarship-is-real') }}">checking that a scholarship is real</a>.</p>
+<p>Yes. What you type stays in your browser. You save the CV as a PDF with your browser's print option.</p>
+<h2>How do I report a mistake or a scam?</h2>
+<p>Use "Report a problem" at the bottom of any listing, or the <a href="{{ url_for('public.contact') }}">contact form</a>. This guide explains how to <a href="{{ url_for('public.guide', slug='how-to-check-a-scholarship-is-real') }}">check that a scholarship is real</a>.</p>
 {% endblock %}

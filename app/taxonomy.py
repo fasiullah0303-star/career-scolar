@@ -80,9 +80,21 @@ QUALIFICATIONS = [
 INTL_ELIGIBLE = [("yes", "Yes"), ("no", "No"), ("unknown", "Not stated")]
 
 VERIFICATION = [
-    ("verified", "Verified"),
-    ("partially_verified", "Partially verified"),
-    ("awaiting", "Awaiting verification"),
+    ("verified", "Checked on the official website"),
+    ("partially_verified", "Some details not published yet"),
+    ("awaiting", "Not checked yet"),
+]
+
+# Short labels for cards and badges
+VERIFICATION_SHORT = {"verified": "Checked", "partially_verified": "Some details pending", "awaiting": "Not checked yet"}
+
+# Simple education-level groups for the basic filter; each expands to the detailed codes.
+LEVEL_GROUPS = [
+    ("g_school", "School and Intermediate", ["grade9", "matric", "inter1", "inter2"]),
+    ("g_bachelors", "Bachelor's / BS", ["undergrad", "bs"]),
+    ("g_masters", "Master's / MS / MPhil", ["masters", "ms", "mphil"]),
+    ("g_phd", "PhD", ["phd"]),
+    ("g_postdoc", "Postdoc", ["postdoc"]),
 ]
 
 STATUSES = [
@@ -101,7 +113,7 @@ SCHOLARSHIP_SORTS = [("recent", "Most recent"), ("deadline", "Deadline approachi
 JOB_SORTS = SCHOLARSHIP_SORTS
 
 TIMEZONES = [
-    ("Asia/Karachi", "Pakistan time (PKT)"),
+    ("Asia/Karachi", "Pakistan time (PKT)"),  # long labels for the admin form; TZ_SHORT is used on pages
     ("Asia/Kolkata", "India time (IST)"),
     ("Europe/London", "UK time"),
     ("Europe/Zurich", "Central European time (CET/CEST)"),
@@ -116,6 +128,14 @@ TIMEZONES = [
     ("Australia/Sydney", "Australia Eastern time"),
     ("UTC", "UTC"),
 ]
+
+
+TZ_SHORT = {
+    "Asia/Karachi": "Pakistan time", "Asia/Kolkata": "India time", "Europe/London": "UK time", "Europe/Zurich": "Central European time",
+    "Asia/Hong_Kong": "Hong Kong time", "Asia/Riyadh": "Saudi time", "Asia/Dubai": "UAE time", "Asia/Shanghai": "China time",
+    "Europe/Istanbul": "Türkiye time", "America/New_York": "US Eastern time", "America/Los_Angeles": "US Pacific time",
+    "America/Toronto": "Canada Eastern time", "Australia/Sydney": "Sydney time", "UTC": "UTC",
+}
 
 
 def label(options, code, default=""):

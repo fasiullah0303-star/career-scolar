@@ -5,16 +5,16 @@
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">{{ spec.title }}</li></ol></nav>
     <h1>{% if extra.country %}{{ flag(extra.country) }} {% endif %}{{ spec.h1 }}</h1>
-    <p class="intro"><strong>{{ items|length }} open now.</strong> Each listing links to its official source, with the deadline and how carefully we checked it.</p>
+    <p class="intro"><strong>{{ items|length }} open now.</strong></p>
   </div>
 </section>
 <div class="wrap page-body landing">
   <div class="landing-intro prose">{% for p in spec.intro %}<p>{{ p }}</p>{% endfor %}</div>
   {% if items %}
-    <div class="cards">{% for o in items %}{{ card(o) }}{% endfor %}</div>
+    <div class="cards">{% for o in items %}{{ card(o, show_type=True) }}{% endfor %}</div>
   {% else %}
-    <div class="empty"><div class="empty-ico">{{ icon('search', 'icon-lg') }}</div><h2>Nothing open here right now</h2><p>New opportunities are added every week. Join the alert list or browse everything that's open.</p>
-      <div class="form-actions center"><a class="btn btn-navy" href="{{ url_for('public.scholarships') }}">All scholarships</a><a class="btn btn-ghost" href="{{ url_for('public.home') }}#alerts">Get alerts</a></div></div>
+    <div class="empty"><div class="empty-ico">{{ icon('search', 'icon-lg') }}</div><h2>Nothing open here right now</h2><p>New opportunities are added regularly. Browse everything that's open, or check back soon.</p>
+      <div class="form-actions center"><a class="btn btn-navy" href="{{ url_for('public.scholarships') }}">All scholarships</a><a class="btn btn-ghost" href="{{ url_for('public.deadlines') }}">Deadlines by month</a></div></div>
   {% endif %}
 
   {% if spec.faq %}
@@ -27,7 +27,7 @@
   {% if guides %}
   <section class="section tight" aria-labelledby="lg-title">
     <div class="section-head"><div><h2 id="lg-title">Guides that help</h2></div><a class="link-arrow" href="{{ url_for('public.guides') }}">All guides{{ icon('arrow') }}</a></div>
-    <div class="guide-list">{% for g in guides %}<a class="guide-card" href="{{ url_for('public.guide', slug=g.slug) }}"><img class="guide-img" src="{{ art_url(g.slug, g.title) }}" alt="" width="640" height="360" loading="lazy"><div class="body"><span class="guide-cat">{{ T.label(T.GUIDE_CATEGORIES, g.category) }}</span><h3>{{ g.title }}</h3><p>{{ g.summary }}</p></div></a>{% endfor %}</div>
+    <ul class="guide-index">{% for g in guides %}<li><a href="{{ url_for('public.guide', slug=g.slug) }}" {% if g.lang == 'ur' %}lang="ur" dir="rtl" class="urdu"{% endif %}>{{ g.title }}</a>{% if g.lang != 'ur' %}<p>{{ g.summary }}</p>{% endif %}</li>{% endfor %}</ul>
   </section>
   {% endif %}
 

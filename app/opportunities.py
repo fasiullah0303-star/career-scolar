@@ -53,11 +53,12 @@ def enrich(row):
     d["experience_label"] = T.label(T.EXPERIENCE_LEVELS, d["experience_level"])
     d["qualification_label"] = T.label(T.QUALIFICATIONS, d["qualification"])
     d["verification_label"] = T.label(T.VERIFICATION, d["verification_status"])
+    d["verification_short"] = T.VERIFICATION_SHORT.get(d["verification_status"], "")
     d["published_human"] = human_date(d["published_date"])
     d["deadline_human"] = human_date(d["deadline_date"])
     d["opens_human"] = human_date(d["opens_date"])
     d["verified_human"] = human_date((d["last_verified_at"] or "")[:10])
-    d["tz_label"] = T.label(T.TIMEZONES, d["deadline_tz"]) if d["deadline_tz"] else ""
+    d["tz_label"] = T.TZ_SHORT.get(d["deadline_tz"], T.label(T.TIMEZONES, d["deadline_tz"])) if d["deadline_tz"] else ""
     left = days_until(d["deadline_utc"])
     d["days_left"] = int(left) if left is not None and left >= 0 else None
     d["path"] = f"/{'scholarships' if d['kind'] == 'scholarship' else 'jobs'}/{d['slug']}"
@@ -140,6 +141,16 @@ def build_filters(kind, args):
         active.append(("deadline_before", None, f"Deadline by {human_date(deadline_before)}"))
 
     if kind == "scholarship":
+        groups = [g for g in args.getlist("lv") if g in {c for c, _l, _m in T.LEVEL_GROUPS}]
+        if groups:
+            codes = [m for c, _l, members in T.LEVEL_GROUPS if c in groups for m in members]
+            parts = []
+            for v in codes:
+                sql, p = _like_code("education_levels", v)
+                parts.append(sql)
+                params.append(p)
+            where.append("(" + " OR ".join(parts) + ")")
+            active += [("lv", c, l) for c, l, _m in T.LEVEL_GROUPS if c in groups]
         for key, options, column in (
             ("level", T.EDU_LEVELS, "education_levels"),
             ("funding", T.FUNDING_TYPES, "funding_types"),

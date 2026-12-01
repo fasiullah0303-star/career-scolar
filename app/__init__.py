@@ -115,7 +115,12 @@ def create_app(test_config=None):
             render_text=render_text,
             human_date=human_date,
             now_year=iso_utc()[:4],
+            alerts_on=_alerts_on(),
         )
+
+    def _alerts_on():
+        from .alerts import smtp_configured
+        return smtp_configured()
 
     app.jinja_env.filters["text"] = render_text
     app.jinja_env.filters["human_date"] = human_date
