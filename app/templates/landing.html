@@ -3,9 +3,9 @@
 {% block content %}
 <section class="list-head">
   <div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">{{ spec.title }}</li></ol></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li>{% if extra.country %}<li><a href="{{ url_for('public.countries') }}">Countries</a></li>{% endif %}<li aria-current="page">{{ spec.title }}</li></ol></nav>
     <h1>{% if extra.country %}{{ flag(extra.country) }} {% endif %}{{ spec.h1 }}</h1>
-    <p class="intro"><strong>{{ items|length }} open now.</strong></p>
+    <p class="intro"><strong>{{ items|length }} open now</strong> · each one links to the official website.</p>
   </div>
 </section>
 <div class="wrap page-body landing">
@@ -34,11 +34,7 @@
   <section class="section tight" aria-labelledby="lx-title">
     <h2 id="lx-title">Explore more</h2>
     <div class="chip-grid">
-      <a class="chip-link" href="/scholarships-for-international-students">For international students</a>
-      <a class="chip-link" href="/fully-funded-scholarships">Fully funded</a>
-      <a class="chip-link" href="/masters-scholarships">Master's</a>
-      <a class="chip-link" href="/phd-scholarships">PhD</a>
-      <a class="chip-link" href="/undergraduate-scholarships">Undergraduate</a>
+      {% for title, lpath, n in links %}<a class="chip-link" href="{{ lpath }}">{{ title }}<span class="n">{{ n }}</span></a>{% endfor %}
       <a class="chip-link" href="{{ url_for('public.deadlines') }}">Deadlines calendar</a>
       {% for c in countries %}<a class="chip-link" href="{{ url_for('public.country_page', country_slug=c.slug) }}">{{ flag(c.code) }}{{ c.name }}<span class="n">{{ c.n }}</span></a>{% endfor %}
     </div>

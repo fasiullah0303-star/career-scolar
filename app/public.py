@@ -52,36 +52,55 @@ def home():
         ],
     })
     from .alerts import smtp_configured
+    now = iso_utc()
+    open_sql = "status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?)"
     closing = O.closing_soon(30, 6)
-    closing_ids = {o["id"] for o in closing}
-    newest = [O.enrich(r) for r in query(
-        "SELECT * FROM opportunities WHERE status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?) "
-        "ORDER BY created_at DESC, id DESC LIMIT 12", (iso_utc(),))]
-    newest = [o for o in newest if o["id"] not in closing_ids][:6]
-    level_groups = [(c, l, O.count("scholarship", [("lv", c)])) for c, l, _m in T.LEVEL_GROUPS]
-    by_type = [
-        ("Scholarships", url_for("public.scholarships"), O.open_count("scholarship")),
-        ("Fully funded scholarships", "/fully-funded-scholarships", O.count("scholarship", [("funding", "fully_funded")])),
-        ("University jobs", url_for("public.jobs"), O.open_count("job") - O.count("job", [("category", "internship")])),
-        ("Research internships", url_for("public.research_internships"), O.count("job", [("category", "internship")])),
-        ("Open to international students", "/scholarships-for-international-students", len(GR.landing_items(GR.LANDINGS["scholarships-for-international-students"]))),
+    # Featured: picked by the editor in the admin panel; otherwise the most recently checked open scholarships.
+    featured = [O.enrich(r) for r in query(
+        f"SELECT * FROM opportunities WHERE kind = 'scholarship' AND featured = 1 AND {open_sql} "
+        "ORDER BY CASE WHEN deadline_utc IS NULL THEN 1 ELSE 0 END, deadline_utc ASC LIMIT 6", (now,))]
+    curated = bool(featured)
+    if not featured:
+        featured = [O.enrich(r) for r in query(
+            f"SELECT * FROM opportunities WHERE kind = 'scholarship' AND verification_status = 'verified' AND {open_sql} "
+            "ORDER BY last_verified_at DESC, id DESC LIMIT 6", (now,))]
+    jobs = [O.enrich(r) for r in query(
+        f"SELECT * FROM opportunities WHERE kind = 'job' AND {open_sql} "
+        "ORDER BY CASE WHEN deadline_utc IS NULL THEN 1 ELSE 0 END, deadline_utc ASC, id DESC LIMIT 6", (now,))]
+    n_intern = O.count("job", [("category", "internship")])
+    categories = [
+        ("Fully Funded Scholarships", "Tuition and living costs covered, as stated by the funder", "/fully-funded-scholarships",
+         O.count("scholarship", [("funding", "fully_funded")]), "trophy"),
+        ("Undergraduate Scholarships", "Bachelor's and BS study", "/undergraduate-scholarships",
+         O.count("scholarship", [("lv", "g_bachelors")]), "cap"),
+        ("Master's Scholarships", "Master's, MS and MPhil", "/masters-scholarships", O.count("scholarship", [("lv", "g_masters")]), "star"),
+        ("PhD Scholarships", "Doctoral study and research", "/phd-scholarships", O.count("scholarship", [("lv", "g_phd")]), "atom"),
+        ("Research Internships", "Summer research for students", url_for("public.research_internships"), n_intern, "flask"),
+        ("University Jobs", "Faculty, postdoc and technical posts", url_for("public.jobs"), O.open_count("job") - n_intern, "briefcase"),
     ]
+    prefer = ["scholarship-types-fully-funded-partial-and-more", "writing-a-motivation-letter-that-answers-the-question",
+              "scholarship-document-checklist", "language-tests-ielts-toefl-and-alternatives",
+              "writing-a-statement-of-purpose", "how-to-check-a-scholarship-is-real"]
+    rows = query("SELECT slug, title, summary, category, body FROM guides WHERE status = 'published'")
+    order = {slug: i for i, slug in enumerate(prefer)}
+    guides = sorted(rows, key=lambda g: (order.get(g["slug"], 99), g["title"]))[:6]
     last = query("SELECT MAX(updated_at) AS u FROM opportunities WHERE status = 'published'", one=True)["u"]
     photo = os.path.exists(os.path.join(current_app.static_folder, "img", "editor.jpg"))
     return render_template(
         "home.html",
-        meta=page_meta("Career Scholar: scholarships and university jobs from around the world",
-                       "Scholarships, university jobs and research internships from around the world, collected from "
-                       "official websites with deadlines and the official link to apply. Free, no sign-up.", "/"),
+        meta=page_meta("Career Scholar: find scholarships, university jobs and research internships",
+                       "Find scholarships, university jobs and research internships from official sources around the world. "
+                       "Search by country, degree and funding, see real deadlines, and apply on the official website.", "/"),
         closing=closing,
-        newest=newest,
-        by_type=by_type,
-        level_groups=level_groups,
-        country_counts=O.country_counts(8),
+        featured=featured,
+        curated=curated,
+        jobs=jobs,
+        categories=categories,
+        countries=GR.country_breakdown()[:8],
+        landing_links=GR.landing_links(),
         n_open=O.open_count("scholarship") + O.open_count("job"),
         last_update=human_date((last or "")[:10]),
-        guides=query("SELECT slug, title, summary, lang FROM guides WHERE status = 'published' "
-                     "ORDER BY (title LIKE '%Pakistan%' OR slug LIKE 'hec-%') ASC, published_at DESC, id DESC LIMIT 8"),
+        guides=guides,
         n_guides=query("SELECT COUNT(*) AS n FROM guides WHERE status = 'published'", one=True)["n"],
         alerts_on=smtp_configured(),
         editor_photo=photo,
@@ -122,7 +141,7 @@ def _discover(kind, variant=None):
         "scholarship": ("Scholarships from official sources | Career Scholar",
                         "Find open scholarships for intermediate, bachelor's, master's and PhD students, with deadlines, "
                         "eligibility and language requirements checked against official sources."),
-        "job": ("University jobs, postdoc and faculty posts | Career Scholar",
+        "job": ("University jobs and research internships | Career Scholar",
                 "Find university jobs, postdoctoral posts and technical roles with closing dates and official application links."),
         "internship": ("Research internships for students | Career Scholar",
                        "Summer research fellowships and student programmes at universities and research centres, with deadlines "
@@ -424,12 +443,16 @@ def _landing(spec, items, path, extra=None):
     graph = [{"@type": "ItemList", "name": spec["h1"], "numberOfItems": len(items),
               "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": site + o["path"], "name": o["title"]}
                                   for i, o in enumerate(items[:30])]}]
+    crumbs = [("Home", "/")] + ([("Countries", "/countries")] if (extra or {}).get("country") else []) + [(spec["title"], path)]
+    graph.append({"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": site + p} for i, (n, p) in enumerate(crumbs)]})
     if spec.get("faq"):
         graph.append({"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in spec["faq"]]})
     guides = GR._guides_by_slugs(spec.get("guides", []), 3)
     return render_template("landing.html", spec=spec, items=items, guides=guides, extra=extra or {},
-                           countries=GR.countries_with_listings(), ld=json_ld({"@context": "https://schema.org", "@graph": graph}),
+                           countries=GR.countries_with_listings(), links=[l for l in GR.landing_links() if l[1] != path],
+                           ld=json_ld({"@context": "https://schema.org", "@graph": graph}),
                            meta=page_meta(f"{spec['title']} ({len(items)} open) | Career Scholar", spec["meta"], path, noindex=not indexable))
 
 
@@ -471,6 +494,15 @@ def country_page(country_slug):
         "kind": "any",
     }
     return _landing(spec, items, f"/opportunities-in/{country_slug}", {"country": code})
+
+
+@bp.route("/countries")
+def countries():
+    rows = GR.country_breakdown()
+    return render_template("countries.html", rows=rows, regions=[l for l in GR.landing_links() if l[1] == "/scholarships-in-europe"],
+                           meta=page_meta("Scholarships and university jobs by country | Career Scholar",
+                                          "Browse open scholarships, university jobs and research internships by the country where you would study or work.",
+                                          "/countries"))
 
 
 @bp.route("/blog")
@@ -562,14 +594,14 @@ def og_image(kind, slug):
         row = query("SELECT * FROM guides WHERE slug = ? AND status = 'published'", (slug,), one=True)
         if not row:
             abort(404)
-        key = f"guide|{slug}|{row['updated_at']}|v2"
+        key = f"guide|{slug}|{row['updated_at']}|v3"
         label = T.label(T.GUIDE_CATEGORIES, row["category"])
         draw = lambda: SI.render(label, row["title"], row["summary"], "", "Free guide on Career Scholar")
     else:
         opp = O.get_by_slug(kind, slug)
         if not opp:
             abort(404)
-        key = f"{kind}|{slug}|{opp['updated_at']}|{opp['state']}|v2"
+        key = f"{kind}|{slug}|{opp['updated_at']}|{opp['state']}|v3"
         label = "Scholarship" if kind == "scholarship" else ("Research internship" if opp["job_category"] == "internship" else "University job")
         where = opp["country_name"] or "Worldwide"
         if opp["deadline_date"]:
@@ -627,7 +659,7 @@ def sitemap():
     site = current_app.config["SITE_URL"]
     urls = [("/", None), ("/scholarships", None), ("/jobs", None), ("/research-internships", None), ("/guides", None), ("/cv-builder", None), ("/photo-credits", None)]
     urls += [(f"/{n}", None) for n in STATIC_PAGES]
-    urls += [("/deadlines", None)]
+    urls += [("/deadlines", None), ("/countries", None)]
     urls += [(f"/{slug}", None) for slug, spec in GR.LANDINGS.items() if len(GR.landing_items(spec)) >= GR.MIN_INDEXABLE]
     urls += [(f"/opportunities-in/{c['slug']}", None) for c in GR.countries_with_listings() if c["n"] >= GR.MIN_INDEXABLE]
     rows = query("SELECT kind, slug, updated_at FROM opportunities WHERE status = 'published' "

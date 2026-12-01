@@ -125,6 +125,7 @@
     {{ inp('last_verified_at', 'Date you last checked the source', type='date') }}
     {{ area('verification_notes', 'Verification notes (shown publicly)', hint='Say what you checked and anything you could not confirm.', rows=3) }}
     {{ sel('status', 'Status', T.STATUSES, hint='Listings need verification before they can be published.') }}
+    <div class="field"><label class="check"><input type="checkbox" name="featured" value="1" {{ 'checked' if opp.get('featured') }}>Feature on the home page</label><p class="hint">Shown under "Featured scholarships" while it is open. Pick ones you have checked.</p></div>
   </div></div>
 
   <div class="panel"><h2>Search engine settings (optional)</h2><div class="form-grid">

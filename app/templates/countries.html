@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, flag with context %}
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">Countries</li></ol></nav>
+    <h1>Browse by country</h1>
+    <p>Open scholarships, university jobs and research internships, grouped by the country where you would study or work.</p>
+  </div>
+</section>
+<div class="wrap page-body">
+  {% if regions %}
+  <div class="region-links">
+    {% for title, path, n in regions %}<a class="region-card" href="{{ path }}"><span class="cat-ico">{{ icon('globe') }}</span><span><strong>{{ title }}</strong><span>{{ n }} open</span></span></a>{% endfor %}
+  </div>
+  {% endif %}
+  {% if rows %}
+  <ul class="country-grid big">
+    {% for c in rows %}
+    <li><a href="{{ url_for('public.country_page', country_slug=c.slug) }}">{{ flag(c.code) }}<span class="cn">{{ c.name }}</span>
+      <span class="cc">{% if c.scholarship %}{{ c.scholarship }} scholarship{{ 's' if c.scholarship != 1 }}{% endif %}{% if c.scholarship and c.job %} · {% endif %}{% if c.job %}{{ c.job }} job{{ 's' if c.job != 1 }}{% endif %}</span></a></li>
+    {% endfor %}
+  </ul>
+  <p class="muted note-small">Only countries with open listings are shown. Listings open to applicants from any country are under <a href="{{ url_for('public.scholarships', country='WW') }}">Worldwide</a>.</p>
+  {% else %}
+  <div class="empty"><div class="empty-ico">{{ icon('globe', 'icon-lg') }}</div><h2>No open listings yet</h2><p>New opportunities are added regularly.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

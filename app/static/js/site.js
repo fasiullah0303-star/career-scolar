@@ -431,7 +431,7 @@
 
   /* ---------- highlight the current section in the detail page contents */
   function toc() {
-    var links = $$(".toc a, .quick-links a, .doc-tabs a, .toc-box a");
+    var links = $$(".toc a, .quick-links a, .doc-tabs a, .toc-box a, .ap-toc a");
     if (!links.length || !("IntersectionObserver" in window)) return;
     var map = {};
     links.forEach(function (a) {

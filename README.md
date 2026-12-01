@@ -326,15 +326,24 @@ career-scholar/
 ## Design system and front end
 
 The site uses one stylesheet, `app/static/css/site.css`, built on design tokens at the top of the file:
-navy `#10233F` for structure, emerald `#10B981` for actions, off-white `#F7F9FC` backgrounds, Manrope for
-headings and Inter for text. A dark theme is available from the sun/moon button and is remembered on the device.
+navy `#0B1220` / `#152238` for structure, blue `#2563EB` (accent `#60A5FA`) for actions, green `#16A34A` only for
+"checked on the official website", amber `#D97706` for closing deadlines, `#F8FAFC` backgrounds and Inter for all
+text. Older rules still use `--emerald-*` variable names; those now hold the brand blue. Night mode keeps a black
+background (the owner's choice) with blue accents; it follows the device setting until someone uses the sun/moon
+button, and the choice is remembered on the device. The admin panel uses the same tokens and has its own switch.
 
 There is no build step. Front-end behaviour lives in `app/static/js/site.js` (menus, filters drawer, saved
 opportunities, CV builder) and `app/static/js/admin.js`. Animations are short and respect "reduce motion".
 
+* Home page: hero with search, popular categories, featured scholarships, closing soon, jobs and internships,
+  countries, guides and how the site works. "Featured" listings are picked in the admin form ("Feature on the home
+  page"); without any, the home page shows the most recently checked scholarships under that honest heading.
+* Search understands countries ("uk", "turkey"), degree words ("PhD", "master's") and funding words ("fully funded")
+  as well as titles, universities and fields. Sorting: Most relevant, Latest, Deadline: soonest.
+* Related listings only appear when they share a country, level, funding type or job category.
+* `/countries` lists every country with open listings; `/scholarships-in-europe` and `/scholarships-without-ielts`
+  are landing pages that stay out of search engines until they have at least three open listings.
 * Country flags in `app/static/flags` come from the MIT-licensed flag-icons project (licence included).
-* The hero illustration `app/static/img/hero-cap.svg` is drawn for this site.
-* Organisation logos are not used; listings show the organisation's initials instead.
 * HTML, CSS, JS and SVG are sent compressed (Flask-Compress).
 
 ---

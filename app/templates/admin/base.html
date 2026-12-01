@@ -6,8 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>{% block title %}Admin{% endblock %} · {{ settings.site_name }} admin</title>
 <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
 </head>
 <body class="admin-body">
@@ -42,6 +43,7 @@
       <a href="{{ url_for('admin.system') }}" {{ 'aria-current=page' if ep == 'admin.system' }}>{{ icon('alert') }}System and logs</a>
       <a href="{{ url_for('admin.account') }}" {{ 'aria-current=page' if ep == 'admin.account' }}>{{ icon('users') }}My account</a>
       <a href="{{ url_for('public.home') }}" target="_blank" rel="noopener">{{ icon('external') }}View site</a>
+      <button class="admin-theme" type="button" data-theme-toggle>{{ icon('moon') }}Light / dark mode</button>
     </nav>
     <form class="logout-form" method="post" action="{{ url_for('admin.logout') }}">
       <input type="hidden" name="_csrf" value="{{ csrf_token() }}">

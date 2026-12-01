@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 FONT_DIR = Path(__file__).resolve().parent / "fonts"
 W, H = 1200, 630
-NAVY, NAVY_DEEP, EMERALD, WHITE, MUTED = (16, 35, 63), (10, 24, 48), (16, 185, 129), (255, 255, 255), (175, 192, 216)
+NAVY, NAVY_DEEP, EMERALD, WHITE, MUTED = (11, 18, 32), (7, 12, 22), (59, 130, 246), (255, 255, 255), (175, 192, 216)  # EMERALD now holds the brand blue
 AMBER = (245, 166, 91)
 
 
@@ -54,18 +54,18 @@ def _logo(draw, x, y):
 def render(kind_label, title, line1, line2, accent_line="", urgent=False):
     img = Image.new("RGB", (W, H), NAVY_DEEP)
     d = ImageDraw.Draw(img)
-    # background: soft gradient and the emerald arc from the site hero
+    # background: soft gradient and the blue arc
     for i in range(H):
         t = i / H
-        d.line([(0, i), (W, i)], fill=(int(10 + 6 * t), int(24 + 11 * t), int(48 + 15 * t)))
+        d.line([(0, i), (W, i)], fill=(int(7 + 6 * t), int(12 + 10 * t), int(22 + 18 * t)))
     d.arc([900, -260, 1640, 700], start=95, end=200, fill=EMERALD, width=46)
-    d.arc([840, -200, 1580, 760], start=100, end=195, fill=(94, 234, 212), width=3)
+    d.arc([840, -200, 1580, 760], start=100, end=195, fill=(147, 197, 253), width=3)
     _logo(d, 64, 56)
     # type pill
     pf = _font("Inter-Bold.otf", 26)
     pw = d.textlength(kind_label, font=pf) + 40
     d.rounded_rectangle([64, 150, 64 + pw, 196], radius=23, fill=EMERALD)
-    d.text((84, 157), kind_label, font=pf, fill=(6, 43, 33))
+    d.text((84, 157), kind_label, font=pf, fill=(255, 255, 255))
     # title
     tf = _font("Inter-Bold.otf", 60)
     lines = _wrap(d, title, tf, 900, 3)

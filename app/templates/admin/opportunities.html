@@ -25,7 +25,7 @@
     <tbody>
     {% for o in rows %}
     <tr>
-      <td><a href="{{ url_for('admin.opportunity_edit', opp_id=o.id) }}">{{ o.title }}</a><br><span class="muted">{{ o.organization }} · {{ 'Scholarship' if o.kind == 'scholarship' else o.category_label }}</span></td>
+      <td><a href="{{ url_for('admin.opportunity_edit', opp_id=o.id) }}">{{ o.title }}</a>{% if o.featured %} <span class="badge b-upcoming">Featured</span>{% endif %}<br><span class="muted">{{ o.organization }} · {{ 'Scholarship' if o.kind == 'scholarship' else o.category_label }}</span></td>
       <td><span class="badge b-{{ o.status }}">{{ T.label(T.STATUSES, o.status) }}</span></td>
       <td><span class="badge b-{{ o.state }}">{{ o.state_label }}</span></td>
       <td><span class="badge b-{{ o.verification_status }}">{{ o.verification_label }}</span><br><span class="muted">{{ o.verified_human }}</span></td>
