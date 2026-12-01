@@ -1,5 +1,5 @@
 """Tests for growth features: landing pages, search, deadlines, calendar files, share images,
-listing notes and FAQs, Urdu guides, alerts and the admin readiness checklist."""
+listing notes and FAQs, redirects for replaced pages, alerts and the admin readiness checklist."""
 import json
 import re
 
@@ -7,7 +7,7 @@ from app.opportunities import parse_faq
 from app.utils import render_text
 from tests.test_app import ADMIN_EMAIL, app, client, csrf_from, login  # noqa: F401  (fixtures)
 
-LANDINGS = ["/scholarships-for-pakistani-students", "/scholarships-for-indian-students", "/fully-funded-scholarships",
+LANDINGS = ["/scholarships-for-international-students", "/fully-funded-scholarships",
             "/masters-scholarships", "/phd-scholarships", "/undergraduate-scholarships"]
 
 
@@ -16,8 +16,8 @@ def test_landing_pages_render_with_schema(client):
         html = client.get(path).get_data(as_text=True)
         assert '"ItemList"' in html, path
         assert "open now" in html
-    pk = client.get("/scholarships-for-pakistani-students").get_data(as_text=True)
-    assert "LUMS National Outreach Programme" in pk and '"FAQPage"' in pk
+    intl = client.get("/scholarships-for-international-students").get_data(as_text=True)
+    assert "Gates Cambridge" in intl and '"FAQPage"' in intl
 
 
 def test_country_pages_and_unknown_country(client):
@@ -27,7 +27,8 @@ def test_country_pages_and_unknown_country(client):
 
 def test_sitemap_lists_indexable_landing_pages(client):
     xml = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "/scholarships-for-pakistani-students" in xml and "/deadlines" in xml
+    assert "/scholarships-for-international-students" in xml and "/deadlines" in xml
+    assert "/scholarships-for-pakistani-students</loc>" not in xml
 
 
 def test_site_search_finds_listings_and_guides(client):
@@ -57,7 +58,7 @@ def test_calendar_file_for_open_listing_only(client, app):
 
 def test_detail_page_has_notes_faq_share_and_calendar(client):
     html = client.get("/scholarships/lums-national-outreach-programme-nop-2027-28").get_data(as_text=True)
-    assert "Notes for applicants from Pakistan and India" in html
+    assert "Tips for applicants" in html
     assert '"FAQPage"' in html and "Is the NOP scholarship really fully funded?" in html
     assert "wa.me/?text=" in html and "calendar.google.com" in html
     assert "/og/scholarship/lums-national-outreach-programme-nop-2027-28.png" in html
@@ -67,14 +68,21 @@ def test_detail_page_has_notes_faq_share_and_calendar(client):
 def test_share_images_are_png(client):
     r = client.get("/og/scholarship/lums-national-outreach-programme-nop-2027-28.png")
     assert r.status_code == 200 and r.mimetype == "image/png" and r.data[:8] == b"\x89PNG\r\n\x1a\n"
-    assert client.get("/og/guide/pakistan-se-bahar-scholarship-kaise-hasil-karein.png").status_code == 200
+    assert client.get("/og/guide/writing-a-statement-of-purpose.png").status_code == 200
     assert client.get("/og/scholarship/does-not-exist.png").status_code == 404
     assert client.get("/og/other/x.png").status_code == 404
 
 
-def test_urdu_guide_is_right_to_left(client):
-    html = client.get("/guides/pakistan-se-bahar-scholarship-kaise-hasil-karein").get_data(as_text=True)
-    assert 'dir="rtl"' in html and "Noto+Nastaliq+Urdu" in html
+def test_site_is_english_and_worldwide(client):
+    # the old Urdu guide and the two nationality pages now redirect to their English, worldwide replacements
+    r = client.get("/guides/pakistan-se-bahar-scholarship-kaise-hasil-karein")
+    assert r.status_code == 301 and r.headers["Location"].endswith("/guides/scholarships-for-pakistani-students-how-to-plan")
+    for old in ("/scholarships-for-pakistani-students", "/scholarships-for-indian-students"):
+        r = client.get(old)
+        assert r.status_code == 301 and r.headers["Location"].endswith("/scholarships-for-international-students")
+    for page in ("/", "/guides", "/about", "/scholarships"):
+        html = client.get(page).get_data(as_text=True)
+        assert 'dir="rtl"' not in html and "Pakistan and India" not in html, page
 
 
 def test_guide_links_to_open_listings(client):

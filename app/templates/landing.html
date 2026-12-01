@@ -27,15 +27,14 @@
   {% if guides %}
   <section class="section tight" aria-labelledby="lg-title">
     <div class="section-head"><div><h2 id="lg-title">Guides that help</h2></div><a class="link-arrow" href="{{ url_for('public.guides') }}">All guides{{ icon('arrow') }}</a></div>
-    <ul class="guide-index">{% for g in guides %}<li><a href="{{ url_for('public.guide', slug=g.slug) }}" {% if g.lang == 'ur' %}lang="ur" dir="rtl" class="urdu"{% endif %}>{{ g.title }}</a>{% if g.lang != 'ur' %}<p>{{ g.summary }}</p>{% endif %}</li>{% endfor %}</ul>
+    <ul class="guide-index">{% for g in guides %}<li><a href="{{ url_for('public.guide', slug=g.slug) }}">{{ g.title }}</a><p>{{ g.summary }}</p></li>{% endfor %}</ul>
   </section>
   {% endif %}
 
   <section class="section tight" aria-labelledby="lx-title">
     <h2 id="lx-title">Explore more</h2>
     <div class="chip-grid">
-      <a class="chip-link" href="/scholarships-for-pakistani-students">For Pakistani students</a>
-      <a class="chip-link" href="/scholarships-for-indian-students">For Indian students</a>
+      <a class="chip-link" href="/scholarships-for-international-students">For international students</a>
       <a class="chip-link" href="/fully-funded-scholarships">Fully funded</a>
       <a class="chip-link" href="/masters-scholarships">Master's</a>
       <a class="chip-link" href="/phd-scholarships">PhD</a>

@@ -1,14 +1,12 @@
 {% extends "base.html" %}
 {% from "_macros.html" import icon, row, flag with context %}
-{% block head_scripts %}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400&display=swap">{% endblock %}
 {% block content %}
 
 <section class="home-intro" aria-labelledby="intro-title">
   <div class="wrap intro-grid">
     <div>
-      <h1 id="intro-title">Scholarships and university jobs for students in Pakistan and India</h1>
-      <p class="lede">I collect scholarships, university jobs and research internships from official websites and put them in one place, with the deadline and the official link. Career Scholar doesn't give scholarships itself: you apply on the official website, and using this site is free.</p>
-      <p class="urdu-line" lang="ur" dir="rtl">پاکستان اور بھارت کے طلبہ کے لیے اسکالرشپس اور یونیورسٹی نوکریاں، ایک جگہ، مفت</p>
+      <h1 id="intro-title">Scholarships and university jobs from around the world</h1>
+      <p class="lede">I collect scholarships, university jobs and research internships from official websites in many countries and put them in one place, with the deadline and the official link. Career Scholar doesn't give scholarships itself: you apply on the official website, and using this site is free.</p>
       <form class="big-search" action="{{ url_for('public.site_search') }}" method="get" role="search" data-search-form>
         <label class="sr-only" for="home-q">Search scholarships, jobs and guides</label>
         <input class="input" type="search" id="home-q" name="q" placeholder="e.g. master's, Germany, PhD" autocomplete="off">
@@ -18,7 +16,7 @@
         <li><a href="/fully-funded-scholarships">Fully funded</a></li>
         <li><a href="{{ url_for('public.scholarships', lv='g_masters') }}">Master's</a></li>
         <li><a href="{{ url_for('public.scholarships', lv='g_phd') }}">PhD</a></li>
-        <li><a href="/scholarships-for-pakistani-students">For Pakistani students</a></li>
+        <li><a href="/scholarships-for-international-students">For international students</a></li>
         <li><a href="{{ url_for('public.jobs') }}">Jobs and internships</a></li>
         <li><a href="{{ url_for('public.deadlines') }}">Deadlines by month</a></li>
       </ul>
@@ -66,7 +64,7 @@
     <div class="head-row"><h2 id="guides-title">Guides</h2><a href="{{ url_for('public.guides') }}">All {{ n_guides }} guides</a></div>
     <p class="sub">Practical help with applications, documents, tests and interviews.</p>
     <ul class="guide-links">
-      {% for g in guides %}<li><a href="{{ url_for('public.guide', slug=g.slug) }}" {% if g.lang == 'ur' %}lang="ur" dir="rtl" class="urdu"{% endif %}>{{ g.title }}</a>{% if g.lang != 'ur' %}<p>{{ g.summary|truncate(110) }}</p>{% endif %}</li>{% endfor %}
+      {% for g in guides %}<li><a href="{{ url_for('public.guide', slug=g.slug) }}">{{ g.title }}</a><p>{{ g.summary|truncate(110) }}</p></li>{% endfor %}
     </ul>
   </section>
   {% endif %}

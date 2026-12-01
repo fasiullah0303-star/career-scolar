@@ -75,7 +75,7 @@
         <li><a href="#dates">{{ icon('calendar') }}Important dates</a></li>
         {% if is_s and (opp.language_req != 'unknown' or opp.language_details) %}<li><a href="#language">{{ icon('type') }}Language</a></li>{% endif %}
         <li><a href="#sources">{{ icon('link') }}Official links</a></li>
-        {% if opp.applicant_notes %}<li><a href="#for-applicants">{{ icon('flag') }}Notes for Pakistan and India</a></li>{% endif %}
+        {% if opp.applicant_notes %}<li><a href="#for-applicants">{{ icon('flag') }}Tips for applicants</a></li>{% endif %}
         {% if opp.faqs %}<li><a href="#faq">{{ icon('info') }}Questions</a></li>{% endif %}
         {% if related %}<li><a href="#related">{{ icon('layers') }}Related opportunities</a></li>{% endif %}
       </ol>
@@ -155,7 +155,7 @@
       <section id="dates"><h2>Important dates</h2><div class="prose">{{ opp.important_dates|text }}{% if opp.deadline_note %}<p><strong>Note:</strong> {{ opp.deadline_note }}</p>{% endif %}
         {% if not opp.important_dates and not opp.deadline_note %}<p>Application deadline: {{ opp.deadline_human or 'not announced' }}.</p>{% endif %}</div></section>
       {% if is_s and (opp.language_req != 'unknown' or opp.language_details) %}<section id="language"><h2>Language requirements</h2><div class="prose"><p><strong>{{ opp.language_label }}.</strong></p>{{ opp.language_details|text }}</div></section>{% endif %}
-      {% if opp.applicant_notes %}<section id="for-applicants"><h2>Notes for applicants from Pakistan and India</h2><div class="prose checklist">{{ opp.applicant_notes|text }}</div></section>{% endif %}
+      {% if opp.applicant_notes %}<section id="for-applicants"><h2>Tips for applicants</h2><div class="prose checklist">{{ opp.applicant_notes|text }}</div></section>{% endif %}
       {% if opp.faqs %}<section id="faq"><h2>Frequently asked questions</h2><div class="faq">
         {% for q, a in opp.faqs %}<details{{ ' open' if loop.first }}><summary>{{ q }}</summary><div><p>{{ a }}</p></div></details>{% endfor %}
       </div></section>{% endif %}
@@ -172,7 +172,7 @@
       {% if guides_for %}
       <div class="help-guides">
         <h2>Guides for this application</h2>
-        <ul class="guide-index compact">{% for g in guides_for %}<li><a href="{{ url_for('public.guide', slug=g.slug) }}" {% if g.lang == 'ur' %}lang="ur" dir="rtl" class="urdu"{% endif %}>{{ g.title }}</a></li>{% endfor %}</ul>
+        <ul class="guide-index compact">{% for g in guides_for %}<li><a href="{{ url_for('public.guide', slug=g.slug) }}">{{ g.title }}</a></li>{% endfor %}</ul>
       </div>
       {% endif %}
       {{ community_links() }}
