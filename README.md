@@ -380,3 +380,19 @@ first. Every email has a one-click unsubscribe link.
 
 In the admin panel, Settings: add your editor name and bio, and your WhatsApp channel, Telegram and Facebook links.
 They appear on listings and guides.
+
+## Dashboard layout
+
+The public site uses a left sidebar (Home, Scholarships, Jobs, Internships, Resources, Countries, About, Contact) and a top
+search bar with live suggestions from `/api/suggest` (real listings and guides only). On screens under 1024 px the sidebar
+becomes a menu drawer. Dark mode is the default look and is remembered per device; the switch is in the sidebar.
+
+* Home: hero card, then the opportunities section with All / Scholarships / Jobs / Internships tabs, a filter pop-over
+  (country, education level, funding, deadline, organisation), sorting (Featured first, Newest, Deadline: soonest,
+  Recently updated), grid or list view, 12 cards per page and "Showing 1-12 of N". With JavaScript the tabs, filters and
+  pages load in place with skeleton cards and an error message if loading fails; without it they are normal links.
+* `/jobs` shows university jobs; research internships are on `/research-internships` and the Internships tab.
+* Not built, because the site has no such system: Login / Sign Up, notifications and a paid "Premium" plan. The sidebar
+  card promotes the CV builder (or the WhatsApp channel when its link is set in Admin > Settings) instead.
+* The hero illustration `app/static/img/hero-scholar.svg` is drawn for this site; cards show the country flag where a
+  university logo would go, because organisation logos are not stored.

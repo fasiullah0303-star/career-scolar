@@ -4,15 +4,15 @@
 {% set is_s = kind == 'scholarship' %}
 {% set is_i = variant == 'internship' %}
 {% set sel = args.getlist %}
-{% set noun = 'scholarship' if is_s else ('research internship' if is_i else 'job and internship') %}
-{% set nouns = 'scholarships' if is_s else ('research internships' if is_i else 'jobs and internships') %}
-{% set heading = 'Scholarships' if is_s else ('Research internships' if is_i else 'Jobs & Internships') %}
+{% set noun = 'scholarship' if is_s else ('research internship' if is_i else 'job') %}
+{% set nouns = 'scholarships' if is_s else ('research internships' if is_i else 'jobs') %}
+{% set heading = 'Scholarships' if is_s else ('Internships' if is_i else 'Jobs') %}
 {% set cur_sort = args.get('sort') or ('match' if args.get('q') else 'recent') %}
 <section class="list-head">
   <div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li>{% if is_i %}<li><a href="{{ url_for('public.jobs') }}">Jobs &amp; Internships</a></li>{% endif %}<li aria-current="page">{{ heading }}</li></ol></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">{{ heading }}</li></ol></nav>
     <h1>{{ heading }}</h1>
-    <p class="intro">{% if is_s %}Search scholarships by name, university, country, degree or field of study, then narrow them down with filters.{% elif is_i %}Summer research programmes and student fellowships at universities and research centres.{% else %}Faculty, postdoc, research and technical jobs at universities, plus research internships for students.{% endif %}</p>
+    <p class="intro">{% if is_s %}Search scholarships by name, university, country, degree or field of study, then narrow them down with filters.{% elif is_i %}Research internships, summer research programmes and student fellowships at universities and research centres.{% else %}Faculty, postdoc, research and technical jobs at universities and research centres. Research internships are under <a href="{{ url_for('public.research_internships') }}">Internships</a>.{% endif %}</p>
 
     <form class="toolbar" method="get" action="" role="search" aria-label="Search {{ nouns }}">
       {% for k, v in args.items(multi=True) %}{% if k not in ('q', 'sort', 'page') %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
@@ -152,7 +152,7 @@
 
     <div class="results">
     {% if items %}
-      <div class="cards">{% for o in items %}{{ card(o) }}{% if loop.index == 6 and items|length > 6 %}</div>{{ ad_slot('discover-mid') }}<div class="cards">{% endif %}{% endfor %}</div>
+      <div class="cards" data-cards>{% for o in items %}{{ card(o) }}{% if loop.index == 6 and items|length > 6 %}</div>{{ ad_slot('discover-mid') }}<div class="cards">{% endif %}{% endfor %}</div>
     {% else %}
       <div class="empty">
         <div class="empty-ico">{{ icon('search', 'icon-lg') }}</div>

@@ -1,181 +1,158 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, card, deadline_card, flag, days_text with context %}
+{% from "_macros.html" import icon, card, flag, country_select with context %}
 {% block content %}
-
-<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <p class="hero-eyebrow">Scholarships · University jobs · Research internships</p>
-      <h1 id="hero-title">Find Scholarships That Match Your Future.</h1>
-      <p class="hero-lede">Discover scholarships, university jobs and research internships from trusted official sources, with real deadlines and a direct link to apply.</p>
-      <form class="hero-search" action="{{ url_for('public.scholarships') }}" method="get" role="search">
-        <label class="sr-only" for="hero-q">Search by scholarship, university, country or degree</label>
-        <span class="hs-ico">{{ icon('search') }}</span>
-        <input class="input" type="search" id="hero-q" name="q" placeholder="Scholarship, university, country or degree" autocomplete="off">
-        <button class="btn btn-primary" type="submit">Find Scholarships</button>
-      </form>
-      <div class="hero-actions">
-        <a class="btn btn-hero-ghost" href="{{ url_for('public.jobs') }}">{{ icon('briefcase', 'icon-sm') }}Explore Jobs</a>
-        <span class="hero-meta">{{ n_open }} open opportunities{% if last_update %} · updated {{ last_update }}{% endif %} · free, no sign-up</span>
-      </div>
-      <ul class="hero-chips" aria-label="Popular searches">
-        <li><a href="/fully-funded-scholarships">Fully Funded</a></li>
-        <li><a href="/undergraduate-scholarships">Undergraduate</a></li>
-        <li><a href="/masters-scholarships">Master's</a></li>
-        <li><a href="/phd-scholarships">PhD</a></li>
-        <li><a href="/scholarships-in-europe">Scholarships in Europe</a></li>
-        <li><a href="/scholarships-for-international-students">For International Students</a></li>
-      </ul>
+<div class="dash">
+  <section class="hero-card" aria-labelledby="hero-title">
+    <div class="hc-copy">
+      <p class="hc-label">{{ icon('rocket', 'icon-sm') }}Your Next Opportunity Awaits</p>
+      <h1 id="hero-title">Career <span class="grad">Scholar</span></h1>
+      <p class="hc-sub">Scholarships. Jobs. Your Next Opportunity.</p>
+      <p class="hc-desc">Discover verified scholarships, university jobs and research internships from trusted sources around the world.</p>
+      <a class="btn btn-primary hc-cta" href="#opportunities">Explore Opportunities{{ icon('arrow', 'icon-sm') }}</a>
     </div>
-    <div class="hero-side" aria-hidden="false">
-      <figure class="hero-photo">
-        <img src="{{ url_for('static', filename='photos/lib0.jpg') }}" alt="A university library reading room with long wooden desks" width="1000" height="750" fetchpriority="high">
-      </figure>
-      {% if closing %}
-      {% set nx = closing[0] %}
-      <a class="next-card" href="{{ nx.path }}">
-        <span class="nc-label">{{ icon('clock', 'icon-sm') }}Next deadline</span>
-        <strong>{{ nx.title }}</strong>
-        <span class="nc-meta">{{ nx.deadline_human }}{% if nx.days_left is not none %} · {{ days_text(nx) }}{% endif %}</span>
-      </a>
-      {% endif %}
-    </div>
-  </div>
-</section>
+    <img class="hc-art" src="{{ url_for('static', filename='img/hero-scholar.svg') }}" alt="" width="560" height="360" fetchpriority="high">
+  </section>
 
-<div class="home">
-  <section class="block" aria-labelledby="cat-title">
-    <div class="wrap">
-      <div class="block-head">
-        <div><h2 id="cat-title">Popular categories</h2><p>Start with the kind of opportunity you need. Numbers show what is open today.</p></div>
-      </div>
-      <ul class="cat-grid">
-        {% for title, text, href, n, ico in categories %}
-        <li><a class="cat-card" href="{{ href }}">
-          <span class="cat-ico">{{ icon(ico) }}</span>
-          <span class="cat-body"><strong>{{ title }}</strong><span>{{ text }}</span></span>
-          <span class="cat-n">{{ n }} open</span>
-        </a></li>
+  <section class="opps" id="opportunities" data-live aria-labelledby="opps-title">
+    <h2 id="opps-title" class="sr-only">Opportunities</h2>
+    <div class="opps-bar">
+      <nav class="type-tabs" aria-label="Opportunity type">
+        {% for code, label, ico in types %}
+        <a data-live-link href="{{ url_for('public.home', **dict(args.to_dict(flat=False), type=code if code != 'all' else None, page=None)) }}#opportunities" {{ 'aria-current=page' if type == code }}>{{ icon(ico, 'icon-sm') }}{{ label }}</a>
         {% endfor %}
-      </ul>
-    </div>
-  </section>
-
-  {% if featured %}
-  <section class="block alt" aria-labelledby="feat-title">
-    <div class="wrap">
-      <div class="block-head">
-        <div><h2 id="feat-title">{{ 'Featured scholarships' if curated else 'Recently checked scholarships' }}</h2>
-          <p>{{ 'Picked by the editor. Each one was checked on the official website.' if curated else 'Open scholarships most recently checked against their official websites.' }}</p></div>
-        <a class="link-arrow" href="{{ url_for('public.scholarships') }}">All scholarships{{ icon('arrow') }}</a>
+      </nav>
+      <span class="bar-sep" aria-hidden="true"></span>
+      <form class="opps-controls" method="get" action="{{ url_for('public.home') }}#opportunities" data-live-form>
+        {% if type != 'all' %}<input type="hidden" name="type" value="{{ type }}">{% endif %}
+        <details class="pop filter-pop"{{ ' open' if false }}>
+          <summary class="btn btn-ghost">{{ icon('sliders', 'icon-sm') }}Filter{% if active %}<span class="count">{{ active|length }}</span>{% endif %}{{ icon('chev-down', 'icon-sm') }}</summary>
+          <div class="pop-panel" role="group" aria-label="Filters">
+            {{ country_select('country', country_value, 'hf-country', include_ww=False) }}
+            <fieldset><legend>Education level</legend>
+              <div class="pp-checks">{% for c, l, _m in T.LEVEL_GROUPS %}<label class="check"><input type="checkbox" name="lv" value="{{ c }}" {{ 'checked' if c in args.getlist('lv') }}>{{ l }}</label>{% endfor %}</div>
+            </fieldset>
+            <fieldset><legend>Funding</legend>
+              <div class="pp-checks">{% for c, l in home_funding %}<label class="check"><input type="checkbox" name="funding" value="{{ c }}" {{ 'checked' if c in args.getlist('funding') }}>{{ l }}</label>{% endfor %}</div>
+            </fieldset>
+            <div class="pp-row">
+              <div class="field"><label for="hf-deadline">Deadline on or before</label><input class="input" type="date" id="hf-deadline" name="deadline_before" value="{{ args.get('deadline_before', '') }}"></div>
+              <div class="field"><label for="hf-org">University or organisation</label><input class="input" id="hf-org" name="org" value="{{ args.get('org', '') }}" placeholder="e.g. Oxford, DAAD"></div>
+            </div>
+            <div class="pp-actions"><a class="btn btn-ghost btn-sm" data-live-link href="{{ url_for('public.home', type=type if type != 'all' else None) }}#opportunities">Clear</a><button class="btn btn-primary btn-sm" type="submit">Apply filters</button></div>
+          </div>
+        </details>
+        <label class="sort-sel"><span class="sr-only">Sort by</span>
+          <select class="input" name="sort" data-autosubmit aria-label="Sort by">
+            {% for c, l in T.HOME_SORTS %}<option value="{{ c }}" {{ 'selected' if sort == c }}>Sort by: {{ l }}</option>{% endfor %}
+          </select>
+        </label>
+        <noscript><button class="btn btn-ghost" type="submit">Apply</button></noscript>
+      </form>
+      <div class="view-toggle" role="group" aria-label="Layout">
+        <button type="button" class="icon-btn" data-view="grid" aria-label="Grid view" aria-pressed="true" hidden>{{ icon('grid', 'icon-sm') }}</button>
+        <button type="button" class="icon-btn" data-view="list" aria-label="List view" aria-pressed="false" hidden>{{ icon('list', 'icon-sm') }}</button>
       </div>
-      <div class="cards">{% for o in featured %}{{ card(o) }}{% endfor %}</div>
     </div>
-  </section>
-  {% endif %}
 
-  <section class="block" aria-labelledby="close-title">
-    <div class="wrap">
-      <div class="block-head">
-        <div><h2 id="close-title">Closing soon</h2><p>Deadlines in the next 30 days. Apply a few days early: official portals get slow near the deadline.</p></div>
-        <a class="link-arrow" href="{{ url_for('public.deadlines') }}">All deadlines{{ icon('arrow') }}</a>
-      </div>
-      {% if closing %}
-      <div class="dl-grid">{% for o in closing %}{{ deadline_card(o) }}{% endfor %}</div>
-      {% else %}
-      <p class="empty-row">Nothing closes in the next 30 days. <a href="{{ url_for('public.deadlines') }}">See later deadlines</a>.</p>
+    {% if active %}
+    <div class="active-filters" aria-label="Active filters">
+      {% for key, value, label in active %}<a class="active-chip" data-live-link href="{{ url_without(key, value) }}#opportunities" aria-label="Remove filter: {{ label }}">{{ label }}<span class="x">{{ icon('x','icon-sm') }}</span></a>{% endfor %}
+      <a class="linkbtn" data-live-link href="{{ url_for('public.home', type=type if type != 'all' else None) }}#opportunities">Clear all</a>
+    </div>
+    {% endif %}
+
+    {% if items %}
+    <div class="cards dash-cards" data-cards>{% for o in items %}{{ card(o) }}{% endfor %}</div>
+    {% else %}
+    <div class="cards dash-cards" data-cards></div>
+    <div class="empty">
+      <div class="empty-ico">{{ icon('search', 'icon-lg') }}</div>
+      <h3>No opportunities match these filters</h3>
+      <p>Try removing a filter or choosing another type. New listings are added regularly.</p>
+      <div class="form-actions center"><a class="btn btn-primary" data-live-link href="{{ url_for('public.home') }}#opportunities">Show everything</a><a class="btn btn-ghost" href="{{ url_for('public.deadlines') }}">Deadlines by month</a></div>
+    </div>
+    {% endif %}
+
+    <div class="opps-foot">
+      <p class="showing" tabindex="-1" data-live-status>{% if total %}Showing <b>{{ first }}–{{ last }}</b> of <b>{{ total }}</b> open {{ 'opportunity' if total == 1 else 'opportunities' }}{% else %}No open opportunities found{% endif %}</p>
+      {% if pages > 1 %}
+      <nav class="pager" aria-label="Pages">
+        {% if page > 1 %}<a data-live-link href="{{ url_without(None, None, page=page-1) }}#opportunities" aria-label="Previous page">{{ icon('chevron', 'icon-sm flip') }}<span class="pg-txt">Previous</span></a>{% endif %}
+        {% for p in range(1, pages + 1) %}
+          {% if p == page %}<span class="cur" aria-current="page">{{ p }}</span>
+          {% elif p == 1 or p == pages or (p - page)|abs <= 1 %}<a data-live-link href="{{ url_without(None, None, page=p) }}#opportunities">{{ p }}</a>
+          {% elif (p - page)|abs == 2 %}<span class="gap">…</span>{% endif %}
+        {% endfor %}
+        {% if page < pages %}<a data-live-link href="{{ url_without(None, None, page=page+1) }}#opportunities" aria-label="Next page"><span class="pg-txt">Next</span>{{ icon('chevron', 'icon-sm') }}</a>{% endif %}
+      </nav>
       {% endif %}
     </div>
   </section>
 
-  {% if jobs %}
-  <section class="block alt" aria-labelledby="jobs-title">
-    <div class="wrap">
-      <div class="block-head">
-        <div><h2 id="jobs-title">University jobs &amp; research internships</h2><p>Faculty, postdoc, research and technical posts, and summer research programmes for students.</p></div>
-        <a class="link-arrow" href="{{ url_for('public.jobs') }}">All jobs &amp; internships{{ icon('arrow') }}</a>
-      </div>
-      <div class="cards">{% for o in jobs %}{{ card(o) }}{% endfor %}</div>
+  <section class="dash-block" aria-labelledby="ctry-title">
+    <div class="block-head">
+      <div><h2 id="ctry-title">Explore by country</h2><p>Where you would study or work.</p></div>
+      <a class="link-arrow" href="{{ url_for('public.countries') }}">All countries{{ icon('arrow') }}</a>
     </div>
-  </section>
-  {% endif %}
-
-  <section class="block" aria-labelledby="explore-title">
-    <div class="wrap">
-      <div class="block-head">
-        <div><h2 id="explore-title">Explore by country</h2><p>Where you would study or work.</p></div>
-        <a class="link-arrow" href="{{ url_for('public.countries') }}">All countries{{ icon('arrow') }}</a>
-      </div>
-      <ul class="country-grid">
-        {% for c in countries %}<li><a href="{{ url_for('public.country_page', country_slug=c.slug) }}">{{ flag(c.code) }}<span class="cn">{{ c.name }}</span><span class="cc">{% if c.scholarship %}{{ c.scholarship }} scholarship{{ 's' if c.scholarship != 1 }}{% endif %}{% if c.scholarship and c.job %} · {% endif %}{% if c.job %}{{ c.job }} job{{ 's' if c.job != 1 }}{% endif %}</span></a></li>{% endfor %}
-      </ul>
-      {% if landing_links %}
-      <div class="popular-links"><span>Popular searches:</span>
-        {% for title, path, n in landing_links %}<a href="{{ path }}">{{ title }}</a>{% endfor %}
-      </div>
-      {% endif %}
-    </div>
+    <ul class="country-grid">
+      {% for c in countries %}<li><a href="{{ url_for('public.country_page', country_slug=c.slug) }}">{{ flag(c.code) }}<span class="cn">{{ c.name }}</span><span class="cc">{% if c.scholarship %}{{ c.scholarship }} scholarship{{ 's' if c.scholarship != 1 }}{% endif %}{% if c.scholarship and c.job %} · {% endif %}{% if c.job %}{{ c.job }} job{{ 's' if c.job != 1 }}{% endif %}</span></a></li>{% endfor %}
+    </ul>
+    {% if landing_links %}
+    <div class="popular-links"><span>Popular searches:</span>{% for title, path, n in landing_links %}<a href="{{ path }}">{{ title }}</a>{% endfor %}</div>
+    {% endif %}
   </section>
 
   {% if guides %}
-  <section class="block alt" aria-labelledby="guides-title">
-    <div class="wrap">
-      <div class="block-head">
-        <div><h2 id="guides-title">Scholarship guides</h2><p>Practical help with applications, documents, English tests and interviews.</p></div>
-        <a class="link-arrow" href="{{ url_for('public.guides') }}">All {{ n_guides }} guides{{ icon('arrow') }}</a>
-      </div>
-      <div class="guide-grid">
-        {% for g in guides %}
-        <article class="guide-tile">
-          <span class="gt-cat">{{ T.label(T.GUIDE_CATEGORIES, g.category) }}</span>
-          <h3><a href="{{ url_for('public.guide', slug=g.slug) }}">{{ g.title }}</a></h3>
-          <p>{{ g.summary|truncate(140) }}</p>
-          <span class="gt-meta">{{ ((g.body|length) / 1100)|round(0, 'ceil')|int }} min read<span class="view-link" aria-hidden="true">Read guide{{ icon('arrow', 'icon-sm') }}</span></span>
-        </article>
-        {% endfor %}
-      </div>
+  <section class="dash-block" aria-labelledby="res-title">
+    <div class="block-head">
+      <div><h2 id="res-title">Resources</h2><p>Practical guides for applications, documents, English tests and interviews.</p></div>
+      <a class="link-arrow" href="{{ url_for('public.guides') }}">All {{ n_guides }} guides{{ icon('arrow') }}</a>
+    </div>
+    <div class="guide-grid">
+      {% for g in guides %}
+      <article class="guide-tile">
+        <span class="gt-cat">{{ T.label(T.GUIDE_CATEGORIES, g.category) }}</span>
+        <h3><a href="{{ url_for('public.guide', slug=g.slug) }}">{{ g.title }}</a></h3>
+        <p>{{ g.summary|truncate(140) }}</p>
+        <span class="gt-meta">{{ ((g.body|length) / 1100)|round(0, 'ceil')|int }} min read<span class="view-link" aria-hidden="true">Read guide{{ icon('arrow', 'icon-sm') }}</span></span>
+      </article>
+      {% endfor %}
     </div>
   </section>
   {% endif %}
 
-  <section class="block" aria-labelledby="trust-title">
-    <div class="wrap">
-      <div class="block-head"><div><h2 id="trust-title">How Career Scholar works</h2><p>A free directory. You always apply on the official website.</p></div></div>
-      <ol class="steps-row">
-        <li><span class="st-n">1</span><div><h3>Collected from official sources</h3><p>Every listing comes from the website of the university, government, foundation or employer, and links back to it.</p></div></li>
-        <li><span class="st-n">2</span><div><h3>Checked and dated</h3><p>Each listing says whether it was checked on the official website, when, and what is still not published.</p></div></li>
-        <li><span class="st-n">3</span><div><h3>Free, with no sign-up</h3><p>Search, save and use the CV builder without an account. Career Scholar never asks for money to "secure" a place.</p></div></li>
-      </ol>
-      <div class="trust-row">
-        <div class="person">
-          {% if editor_photo %}<img src="{{ url_for('static', filename='img/editor.jpg') }}" alt="{{ settings.owner_name }}" width="64" height="64" loading="lazy">{% endif %}
-          <p>Run by <strong>{{ settings.owner_name or 'its editor' }}</strong>. Found something wrong or out of date? <a href="{{ url_for('public.contact') }}">Tell us</a>{% if settings.contact_whatsapp %} or message on WhatsApp at {{ settings.contact_whatsapp }}{% endif %}. <a href="{{ url_for('public.editorial') }}">How listings are checked</a>.</p>
-        </div>
-        {% if alerts_on %}
-        <form class="alert-inline" method="post" action="{{ url_for('public.alerts') }}" id="alerts" novalidate>
-          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-          <input type="hidden" name="interest" value="scholarship"><input type="hidden" name="interest" value="job">
-          <label for="al-email"><strong>New opportunities by email</strong> · one email a week</label>
-          <div class="row"><input class="input" type="email" id="al-email" name="email" placeholder="Your email address" autocomplete="email" required>
-            <button class="btn btn-primary" type="submit">Subscribe</button></div>
-          <label class="check"><input type="checkbox" name="consent" value="yes" required><span>I agree to get these emails. <a href="{{ url_for('public.privacy') }}">Privacy</a></span></label>
-        </form>
-        {% elif settings.whatsapp_url %}
-        <a class="btn comm-wa" href="{{ settings.whatsapp_url }}" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>Get new opportunities on WhatsApp</a>
-        {% endif %}
+  <section class="dash-block" aria-labelledby="trust-title">
+    <div class="block-head"><div><h2 id="trust-title">How Career Scholar works</h2><p>A free directory. You always apply on the official website.</p></div></div>
+    <ol class="steps-row">
+      <li><span class="st-n">1</span><div><h3>Collected from official sources</h3><p>Every listing comes from the website of the university, government, foundation or employer, and links back to it.</p></div></li>
+      <li><span class="st-n">2</span><div><h3>Checked and dated</h3><p>Each listing says whether it was checked on the official website, when, and what is still not published.</p></div></li>
+      <li><span class="st-n">3</span><div><h3>Free, with no sign-up</h3><p>Search, save and use the CV builder without an account. Career Scholar never asks for money to "secure" a place.</p></div></li>
+    </ol>
+    <div class="trust-row">
+      <div class="person">
+        {% if editor_photo %}<img src="{{ url_for('static', filename='img/editor.jpg') }}" alt="{{ settings.owner_name }}" width="64" height="64" loading="lazy">{% endif %}
+        <p>Run by <strong>{{ settings.owner_name or 'its editor' }}</strong>. Found something wrong or out of date? <a href="{{ url_for('public.contact') }}">Tell us</a>{% if settings.contact_whatsapp %} or message on WhatsApp at {{ settings.contact_whatsapp }}{% endif %}. <a href="{{ url_for('public.editorial') }}">How listings are checked</a>.</p>
       </div>
+      {% if alerts_on %}
+      <form class="alert-inline" method="post" action="{{ url_for('public.alerts') }}" id="alerts" novalidate>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="interest" value="scholarship"><input type="hidden" name="interest" value="job">
+        <label for="al-email"><strong>New opportunities by email</strong> · one email a week</label>
+        <div class="row"><input class="input" type="email" id="al-email" name="email" placeholder="Your email address" autocomplete="email" required>
+          <button class="btn btn-primary" type="submit">Subscribe</button></div>
+        <label class="check"><input type="checkbox" name="consent" value="yes" required><span>I agree to get these emails. <a href="{{ url_for('public.privacy') }}">Privacy</a></span></label>
+      </form>
+      {% endif %}
     </div>
   </section>
 
-  <section class="block alt" aria-labelledby="faq-title">
-    <div class="wrap faq-wrap">
-      <div><h2 id="faq-title">Common questions</h2><p class="muted">More on the <a href="{{ url_for('public.faq') }}">FAQ page</a>.</p></div>
-      <div class="faq">
-        <details><summary>Does Career Scholar give scholarships or jobs?</summary><div><p>No. Universities, governments, foundations and employers give them. Career Scholar helps you find them and sends you to the official website to apply.</p></div></details>
-        <details><summary>Do I have to pay anything?</summary><div><p>No. Searching, saving and the CV builder are free. If anyone asks you for money to "secure" a scholarship, it's a scam.</p></div></details>
-        <details><summary>What does "Some details pending" mean?</summary><div><p>The opportunity is real and on the official website, but some details, often next year's dates, haven't been published yet. The listing says exactly what is missing.</p></div></details>
-        <details><summary>Do I need an account?</summary><div><p>No. Saved listings and CV drafts stay in your browser on your own phone or computer.</p></div></details>
-      </div>
+  <section class="dash-block faq-wrap" aria-labelledby="faq-title">
+    <div><h2 id="faq-title">Common questions</h2><p class="muted">More on the <a href="{{ url_for('public.faq') }}">FAQ page</a>.</p></div>
+    <div class="faq">
+      <details><summary>Does Career Scholar give scholarships or jobs?</summary><div><p>No. Universities, governments, foundations and employers give them. Career Scholar helps you find them and sends you to the official website to apply.</p></div></details>
+      <details><summary>Do I have to pay anything?</summary><div><p>No. Searching, saving and the CV builder are free. If anyone asks you for money to "secure" a scholarship, it's a scam.</p></div></details>
+      <details><summary>What does "verified" mean here?</summary><div><p>A listing marked "Checked on the official website" was compared with the official page on the date shown. If some details, often next year's dates, aren't published yet, the listing says exactly what is missing.</p></div></details>
+      <details><summary>Do I need an account?</summary><div><p>No. Saved listings and CV drafts stay in your browser on your own phone or computer.</p></div></details>
     </div>
   </section>
 </div>

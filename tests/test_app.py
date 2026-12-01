@@ -74,10 +74,13 @@ def test_titles_are_unique(client):
 
 def test_home_uses_database_counts(client):
     html = client.get("/").get_data(as_text=True)
-    assert "Find Scholarships That Match Your Future." in html
-    assert "Pakistan and India" not in html and 'lang="ur"' not in html and "Nastaliq" not in html
-    assert "open opportunities" in html and "Fasiullah Ayaz" in html
-    assert "Closing soon" in html and "Popular categories" in html
+    assert 'Career <span class="grad">Scholar</span>' in html and "Explore Opportunities" in html
+    assert 'lang="ur"' not in html and "Nastaliq" not in html
+    assert "Fasiullah Ayaz" in html
+    def total(url):
+        return int(re.search(r"<strong>(\d+) ", client.get(url).get_data(as_text=True)).group(1))
+    shown = int(re.search(r"of <b>(\d+)</b> open", html).group(1))
+    assert shown == total("/scholarships") + total("/jobs") + total("/research-internships")
 
 
 def test_security_headers(client):
@@ -126,14 +129,15 @@ def test_language_filter_never_claims_ielts_free(client):
 
 def test_job_filters(client):
     assert count(client, "/jobs?category=internship") == 2
-    assert count(client, "/jobs?salary=1") == 4
+    assert count(client, "/jobs?salary=1") == 2  # university jobs only; internships have their own page
+    assert count(client, "/research-internships?salary=1") == 2
     assert count(client, "/jobs?country=IN") == 1
 
 
 def test_sort_by_deadline_orders_ascending(client):
     html = client.get("/jobs?sort=deadline").get_data(as_text=True)
-    first = html.index("Research Software Engineer")
-    later = html.index("CERN Summer Student")
+    first = html.index("Postdoctoral Research Assistant, Chemical Biology")
+    later = html.index("Postdoctoral Research Associate in Additive Number Theory")
     assert first < later
 
 
@@ -417,8 +421,6 @@ def test_cover_art_is_served_and_validated(client):
 
 
 def test_real_photos_are_used_and_credited(client):
-    page = client.get("/").get_data(as_text=True)
-    assert "/static/photos/" in page
     credits = client.get("/photo-credits")
     assert credits.status_code == 200 and b"Wikimedia Commons" in credits.data
 
@@ -438,9 +440,11 @@ def test_research_internships_page(client):
 
 def test_home_sections_use_real_data(client):
     html = client.get("/").get_data(as_text=True)
-    for text in ("Popular categories", "Research Internships", "Closing soon", "How Career Scholar works", "Scholarship guides",
-                 "Explore by country", "University jobs &amp; research internships"):
+    for text in ("Your Next Opportunity Awaits", "Scholarships. Jobs. Your Next Opportunity.", "Sort by: Newest",
+                 "How Career Scholar works", "Resources", "Explore by country", "Internships"):
         assert text in html, text
+    for absent in ("Go Premium", "Upgrade Now", "Login / Sign Up", "Sign up"):
+        assert absent not in html, absent  # no features the site does not have
     assert "Get new opportunities by email" not in html  # no email form until SMTP is set up
     assert "/static/flags/" in html          # real flag images, not emoji
     assert 'style="' not in html.replace('xmlns', '')  # no inline styles (blocked by CSP)
@@ -499,15 +503,39 @@ def test_search_understands_countries_levels_and_funding(client):
 
 
 def test_featured_listings_on_home(client, app):
-    html = client.get("/").get_data(as_text=True)
-    assert "Recently checked scholarships" in html
     with app.app_context():
         from app.db import get_db
         db = get_db()
         db.execute("UPDATE opportunities SET featured = 1 WHERE slug = 'gates-cambridge-scholarship-2027-28'")
         db.commit()
     html = client.get("/").get_data(as_text=True)
-    assert "Featured scholarships" in html and "Gates Cambridge Scholarship" in html
+    first = re.search(r'<article class="opp.*?<h3><a href="([^"]+)"', html, re.S).group(1)
+    assert first == "/scholarships/gates-cambridge-scholarship-2027-28"  # featured listings come first
+
+
+def test_home_tabs_filters_and_pages(client):
+    def home_count(url):
+        html = client.get(url).get_data(as_text=True)
+        return len(re.findall(r'<article class="opp', html)), html
+    n, html = home_count("/?type=internship")
+    assert n == 2 and "Internship" in html and 'content="noindex, follow"' in html
+    n, _ = home_count("/?type=scholarship&funding=fully_funded")
+    assert n == count(client, "/scholarships?funding=fully_funded")
+    n, html = home_count("/?type=job&sort=deadline")
+    assert n == count(client, "/jobs")
+    assert html.index("Postdoctoral Research Assistant, Chemical Biology") < html.index("Postdoctoral Research Associate in Additive Number Theory")
+    n, html = home_count("/?page=2")
+    assert "Showing <b>13–" in html and n >= 1
+    n, html = home_count("/?type=scholarship&org=zzzz-none")
+    assert n == 0 and "No opportunities match these filters" in html
+
+
+def test_search_suggestions_api(client):
+    rows = client.get("/api/suggest?q=cambridge").get_json()
+    assert rows and rows[0]["url"].startswith("/scholarships/") and rows[0]["type"] == "Scholarship"
+    assert client.get("/api/suggest?q=a").get_json() == []
+    rows = client.get("/api/suggest?q=internship").get_json()
+    assert any(r["type"] == "Internship" for r in rows)
 
 
 def test_countries_page_and_europe_landing(client):

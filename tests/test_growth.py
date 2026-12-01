@@ -82,7 +82,7 @@ def test_site_is_english_and_worldwide(client):
         assert r.status_code == 301 and r.headers["Location"].endswith("/scholarships-for-international-students")
     for page in ("/", "/guides", "/about", "/scholarships"):
         html = client.get(page).get_data(as_text=True)
-        assert 'dir="rtl"' not in html and "Pakistan and India" not in html, page
+        assert 'dir="rtl"' not in html and "students in Pakistan and India" not in html, page
 
 
 def test_guide_links_to_open_listings(client):

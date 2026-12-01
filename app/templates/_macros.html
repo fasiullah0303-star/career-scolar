@@ -59,29 +59,32 @@
 {% macro card(o, feat=False, show_type=True) -%}
 {%- set is_s = o.kind == 'scholarship' -%}
 {%- set is_i = o.job_category == 'internship' -%}
+{%- set is_f = is_s and 'fellowship' in o.title|lower -%}
+{%- set ft = o.funding_types or '' -%}
+{%- set fund = 'Fully Funded' if ',fully_funded,' in ft else ('Partial Funding' if ',partially_funded,' in ft else ('Research Funding' if ',research,' in ft else '')) -%}
 <article class="opp {{ 'opp-s' if is_s else ('opp-i' if is_i else 'opp-j') }}">
-  <div class="opp-top">
-    <span class="opp-kind">{{ icon('cap' if is_s else ('flask' if is_i else 'briefcase'), 'icon-sm') }}{{ 'Scholarship' if is_s else ('Research internship' if is_i else 'University job') }}</span>
-    {%- if is_s and o.funding %}<span class="fund-chip{{ ' full' if ',fully_funded,' in (o.funding_types or '') else (' part' if ',partially_funded,' in (o.funding_types or '') else '') }}">{{ o.funding[0] }}</span>
-    {%- elif not is_s and o.employment %}<span class="fund-chip">{{ o.employment[0] }}</span>{% endif %}
-  </div>
-  <h3><a href="{{ o.path }}">{{ o.title }}</a></h3>
-  <p class="opp-org">{{ o.organization }}</p>
-  <ul class="opp-facts">
-    <li>{{ flag(o.country_code) }}<span>{{ o.country_name or 'Any country' }}{% if o.other_country_names %} +{{ o.other_country_names|length }}{% endif %}</span></li>
-    {% if is_s and o.levels %}<li>{{ icon('cap', 'icon-sm') }}<span>{{ o.levels[:2]|join(', ') }}{% if o.levels|length > 2 %} +{{ o.levels|length - 2 }}{% endif %}</span></li>
-    {% elif not is_s and o.category_label %}<li>{{ icon('briefcase', 'icon-sm') }}<span>{{ o.category_label }}</span></li>{% endif %}
-  </ul>
-  <div class="opp-when s-{{ o.state }}">
-    {{ icon('calendar', 'icon-sm') }}
-    <span>{% if o.state == 'closed' %}Closed{% if o.deadline_human %} on {{ o.deadline_human }}{% endif %}{% elif o.deadline_date %}Deadline <b>{{ o.deadline_human }}</b>{% elif o.opens_date %}Opens <b>{{ o.opens_human }}</b>{% elif o.rolling %}Rolling deadline{% else %}Deadline not announced yet{% endif %}</span>
-    {% if o.deadline_date and o.days_left is not none and o.state != 'closed' %}<span class="left">{{ days_text(o) }}</span>{% endif %}
-  </div>
-  <div class="opp-foot">
-    {% if o.verification_status == 'verified' %}<span class="checked">{{ icon('shield', 'icon-sm') }}Checked{% if o.verified_human %} {{ o.verified_human }}{% endif %}</span>
-    {% elif o.verification_status == 'partially_verified' %}<span class="checked part">{{ icon('info', 'icon-sm') }}Some details pending</span>
-    {% else %}<span class="checked none">{{ icon('info', 'icon-sm') }}Not checked yet</span>{% endif %}
-    <div class="opp-actions"><span class="view-link" aria-hidden="true">View details{{ icon('arrow', 'icon-sm') }}</span>{{ save_button(o) }}</div>
+  <div class="opp-logo" aria-hidden="true">{% if o.country_code and flag_url(o.country_code) %}<img src="{{ flag_url(o.country_code) }}" alt="" width="48" height="36" loading="lazy">{% else %}{{ icon('globe') }}{% endif %}</div>
+  <div class="opp-body">
+    <div class="opp-top">
+      <span class="kind-badge {{ 'k-fellow' if is_f else ('k-schol' if is_s else ('k-intern' if is_i else 'k-job')) }}">{{ icon('award' if is_f else ('cap' if is_s else ('laptop' if is_i else 'briefcase')), 'icon-sm') }}{{ 'Fellowship' if is_f else ('Scholarship' if is_s else ('Internship' if is_i else 'Job')) }}</span>
+      {% if fund %}<span class="fund-badge{{ ' full' if fund == 'Fully Funded' }}">{{ fund }}</span>{% endif %}
+      {{ save_button(o) }}
+    </div>
+    <h3><a href="{{ o.path }}">{{ o.title }}</a></h3>
+    <p class="opp-org">{{ o.organization }}</p>
+    {% if o.summary %}<p class="opp-desc">{{ o.summary }}</p>{% endif %}
+    <ul class="opp-meta">
+      <li class="{{ 'urgent' if o.state == 'closing' }}{{ ' closed' if o.state == 'closed' }}">{{ icon('calendar', 'icon-sm') }}<span>{% if o.state == 'closed' %}Closed{% if o.deadline_human %} {{ o.deadline_human }}{% endif %}{% elif o.deadline_date %}Apply by: <b>{{ o.deadline_human }}</b>{% elif o.opens_date %}Opens: <b>{{ o.opens_human }}</b>{% elif o.rolling %}Rolling deadline{% else %}Deadline not announced{% endif %}</span></li>
+      <li>{{ icon('globe', 'icon-sm') }}<span>{{ o.country_name or 'Any country' }}{% if o.other_country_names %} +{{ o.other_country_names|length }}{% endif %}</span></li>
+      {% if is_s and o.levels %}<li>{{ icon('cap', 'icon-sm') }}<span>{{ o.levels[:2]|join(', ') }}{% if o.levels|length > 2 %} +{{ o.levels|length - 2 }}{% endif %}</span></li>
+      {% elif not is_s and o.category_label %}<li>{{ icon('briefcase', 'icon-sm') }}<span>{{ o.category_label }}</span></li>{% endif %}
+    </ul>
+    <div class="opp-foot">
+      {% if o.deadline_date and o.days_left is not none and o.state != 'closed' %}<span class="days{{ ' urgent' if o.state == 'closing' }}">{{ days_text(o) }}</span>
+      {% elif o.verification_status == 'verified' %}<span class="checked">{{ icon('shield', 'icon-sm') }}Checked</span>
+      {% else %}<span></span>{% endif %}
+      <span class="view-btn" aria-hidden="true">View Details{{ icon('arrow', 'icon-sm') }}</span>
+    </div>
   </div>
 </article>
 {%- endmacro %}
