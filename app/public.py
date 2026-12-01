@@ -17,7 +17,7 @@ from . import opportunities as O
 from . import taxonomy as T
 from .db import execute, query
 from .security import rate_limited
-from .utils import clean, iso_utc, plain_text, utcnow, valid_email
+from .utils import clean, human_date, iso_utc, plain_text, utcnow, valid_email
 
 bp = Blueprint("public", __name__)
 
@@ -72,28 +72,40 @@ def home():
     today = utcnow().date()
     deadline_opts = [((today + timedelta(days=d)).isoformat(), label) for d, label in
                      ((14, "Within 2 weeks"), (30, "Within 30 days"), (60, "Within 2 months"), (90, "Within 3 months"))]
+    from .alerts import smtp_configured
+    closing = O.closing_soon(30, 6)
+    closing_ids = {o["id"] for o in closing}
+    newest = [O.enrich(r) for r in query(
+        "SELECT * FROM opportunities WHERE status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?) "
+        "ORDER BY created_at DESC, id DESC LIMIT 12", (iso_utc(),))]
+    newest = [o for o in newest if o["id"] not in closing_ids][:6]
+    level_groups = [(c, l, O.count("scholarship", [("lv", c)])) for c, l, _m in T.LEVEL_GROUPS]
+    by_type = [
+        ("Scholarships", url_for("public.scholarships"), O.open_count("scholarship")),
+        ("Fully funded scholarships", "/fully-funded-scholarships", O.count("scholarship", [("funding", "fully_funded")])),
+        ("University jobs", url_for("public.jobs"), O.open_count("job") - O.count("job", [("category", "internship")])),
+        ("Research internships", url_for("public.research_internships"), O.count("job", [("category", "internship")])),
+        ("Open to students from Pakistan", "/scholarships-for-pakistani-students", len(GR.landing_items(GR.LANDINGS["scholarships-for-pakistani-students"]))),
+    ]
+    last = query("SELECT MAX(updated_at) AS u FROM opportunities WHERE status = 'published'", one=True)["u"]
+    photo = os.path.exists(os.path.join(current_app.static_folder, "img", "editor.jpg"))
     return render_template(
         "home.html",
-        deadline_opts=deadline_opts,
-        popular=GR.most_viewed(5),
-        country_pages=GR.countries_with_listings(),
-        meta=page_meta("Career Scholar: scholarships, university jobs and research internships",
-                       "Discover scholarships, university jobs and research internships from trusted official sources. "
-                       "Filter by country, education level and deadline, then apply on the official site.", "/"),
-        jobs=[j for j in O.latest("job", 8) if j["job_category"] != "internship"][:5],
-        internships=O.internships(4),
-        scholarships=O.latest("scholarship", 6),
-        verified=O.verified(4),
-        closing=O.closing_soon(30, 6),
-        country_counts=O.country_counts(10),
-        level_counts=O.level_counts(),
-        funding_counts=O.funding_counts(),
-        n_scholarships=O.open_count("scholarship"),
-        n_jobs=O.open_count("job"),
-        lc=lc,
-        categories=categories,
-        guides=query("SELECT * FROM guides WHERE status = 'published' ORDER BY published_at DESC LIMIT 4"),
+        meta=page_meta("Career Scholar: scholarships and university jobs for students in Pakistan and India",
+                       "Scholarships, university jobs and research internships for students in Pakistan and India, collected from "
+                       "official websites with deadlines and the official link to apply. Free, no sign-up.", "/"),
+        closing=closing,
+        newest=newest,
+        by_type=by_type,
+        level_groups=level_groups,
+        country_counts=O.country_counts(8),
+        n_open=O.open_count("scholarship") + O.open_count("job"),
+        last_update=human_date((last or "")[:10]),
+        guides=query("SELECT slug, title, summary, lang FROM guides WHERE status = 'published' "
+                     "ORDER BY (lang = 'ur') DESC, published_at DESC, id DESC LIMIT 8"),
         n_guides=query("SELECT COUNT(*) AS n FROM guides WHERE status = 'published'", one=True)["n"],
+        alerts_on=smtp_configured(),
+        editor_photo=photo,
         ld=ld,
     )
 
@@ -352,7 +364,7 @@ def guides():
     else:
         category = ""
         rows = query("SELECT * FROM guides WHERE status = 'published' ORDER BY published_at DESC")
-    title = {"scholarship": "Scholarship guides", "career": "Career guides"}.get(category, "Guides and blog")
+    title = {"scholarship": "Scholarship guides", "career": "Career guides"}.get(category, "Guides")
     return render_template("guides.html", guides=rows, category=category, heading=title,
                            meta=page_meta(f"{title} | Career Scholar",
                                           "Practical, original guides on finding scholarships, preparing applications and applying for university jobs.",
@@ -488,14 +500,16 @@ STATIC_PAGES = {
     "terms": ("Terms and Conditions", "The terms for using Career Scholar."),
     "disclaimer": ("Disclaimer", "Career Scholar lists opportunities from official sources but does not award scholarships or jobs."),
     "cookies": ("Cookie Policy", "Which cookies and similar technologies Career Scholar uses."),
-    "editorial": ("Editorial policy", "How Career Scholar researches, writes, checks and corrects its listings and guides, and how advertising is kept separate."),
+    "editorial": ("How listings are checked", "How Career Scholar researches, writes, checks and corrects its listings and guides, and how advertising is kept separate."),
     "copyright": ("Copyright Policy", "How Career Scholar handles copyright, images and takedown requests."),
 }
 
 
 def _static(name):
     title, desc = STATIC_PAGES[name]
-    return render_template(f"pages/{name}.html", meta=page_meta(f"{title} | Career Scholar", desc), page_title=title)
+    photo = os.path.exists(os.path.join(current_app.static_folder, "img", "editor.jpg"))
+    return render_template(f"pages/{name}.html", meta=page_meta(f"{title} | Career Scholar", desc), page_title=title,
+                           editor_photo=photo)
 
 
 for _name in STATIC_PAGES:

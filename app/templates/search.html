@@ -25,9 +25,9 @@
       <div class="form-actions center"><a class="btn btn-navy" href="{{ url_for('public.scholarships') }}">Browse scholarships</a><a class="btn btn-ghost" href="{{ url_for('public.guides') }}">Browse guides</a></div></div>
   {% else %}
     <p class="results-line"><strong>{{ items|length }} opportunit{{ 'y' if items|length == 1 else 'ies' }} and {{ guides|length }} guide{{ '' if guides|length == 1 else 's' }} for “{{ q }}”</strong></p>
-    {% if items %}<h2 class="sub-h">Opportunities</h2><div class="cards">{% for o in items %}{{ card(o) }}{% endfor %}</div>{% endif %}
+    {% if items %}<h2 class="sub-h">Opportunities</h2><div class="cards">{% for o in items %}{{ card(o, show_type=True) }}{% endfor %}</div>{% endif %}
     {% if guides %}<h2 class="sub-h">Guides</h2>
-      <div class="guide-list">{% for g in guides %}<a class="guide-card" href="{{ url_for('public.guide', slug=g.slug) }}"><img class="guide-img" src="{{ art_url(g.slug, g.title) }}" alt="" width="640" height="360" loading="lazy"><div class="body"><span class="guide-cat">{{ T.label(T.GUIDE_CATEGORIES, g.category) }}</span><h3 {% if g.lang == 'ur' %}lang="ur" dir="rtl"{% endif %}>{{ g.title }}</h3><p>{{ g.summary }}</p></div></a>{% endfor %}</div>
+      <ul class="guide-index">{% for g in guides %}<li><a href="{{ url_for('public.guide', slug=g.slug) }}" {% if g.lang == 'ur' %}lang="ur" dir="rtl" class="urdu"{% endif %}>{{ g.title }}</a>{% if g.lang != 'ur' %}<p>{{ g.summary }}</p>{% endif %}</li>{% endfor %}</ul>
     {% endif %}
   {% endif %}
 </div>

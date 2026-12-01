@@ -246,6 +246,20 @@
     $$("[data-autosubmit]").forEach(function (el) { el.addEventListener("change", function () { el.form.submit(); }); });
   }
 
+  /* ---------- short status message at the bottom of the screen */
+  var toastTimer;
+  function toast(msg) {
+    var t = $("[data-toast]");
+    if (!t) {
+      t = document.createElement("div"); t.className = "toast"; t.setAttribute("data-toast", "");
+      t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
+      document.body.appendChild(t);
+    }
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 3200);
+  }
+
   /* ---------- saved opportunities (this device only) */
   function saved() {
     var KEY = "cs_saved";
@@ -269,6 +283,7 @@
       if (i === -1) ids.push(id); else ids.splice(i, 1);
       store.set(KEY, ids);
       sync();
+      toast(i === -1 ? "Saved on this device. Find it under Saved at the top." : "Removed from Saved.");
       if ($("[data-saved-list]")) renderSaved();
     });
     sync();
@@ -284,9 +299,9 @@
         var p = document.createElement("div"); p.className = "empty";
         var ic = document.createElement("div"); ic.className = "empty-ico"; ic.innerHTML = svgIcon("bookmark");
         var h = document.createElement("h2"); h.textContent = "Nothing saved yet";
-        var t = document.createElement("p"); t.textContent = "Tap the bookmark on any scholarship, job or internship to keep it here with its deadline.";
+        var t = document.createElement("p"); t.textContent = "Tap Save on any scholarship, job or internship to keep it here with its deadline. Saved items stay on this phone or computer only.";
         var a = document.createElement("a"); a.className = "btn btn-primary"; a.href = "/scholarships"; a.textContent = "Browse scholarships";
-        var a2 = document.createElement("a"); a2.className = "btn btn-ghost"; a2.href = "/jobs"; a2.textContent = "Browse university jobs";
+        var a2 = document.createElement("a"); a2.className = "btn btn-ghost"; a2.href = "/jobs"; a2.textContent = "Browse jobs and internships";
         var row = document.createElement("div"); row.className = "form-actions"; row.style.justifyContent = "center";
         row.appendChild(a); row.appendChild(a2);
         p.appendChild(ic); p.appendChild(h); p.appendChild(t); p.appendChild(row); box.appendChild(p);

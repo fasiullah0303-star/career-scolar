@@ -74,9 +74,9 @@ def test_titles_are_unique(client):
 
 def test_home_uses_database_counts(client):
     html = client.get("/").get_data(as_text=True)
-    assert "Your Next Opportunity" in html and "Starts Here" in html
-    assert "Gates Cambridge" in html or "Erasmus" in html
-    assert "open scholarships" in html
+    assert "Scholarships and university jobs for students in Pakistan and India" in html
+    assert "open right now" in html and "Fasiullah Ayaz" in html
+    assert "<h2>Closing soon</h2>" in html and "New on the site" in html
 
 
 def test_security_headers(client):
@@ -152,12 +152,14 @@ def test_detail_page_sections_and_links(client):
     for section in ("overview", "eligibility", "qualifications", "documents", "how-to-apply", "dates", "funding", "language", "sources"):
         assert f'id="{section}"' in html
     assert "https://www.gatescambridge.org/apply/timeline/" in html
-    assert "Last checked" in html and "Verified" in html
+    assert "last checked" in html and "Checked on the official website" in html
+    assert "Opens www.gatescambridge.org in a new tab" in html or "in a new tab" in html
 
 
 def test_unknown_publication_date_is_labelled(client):
     html = client.get("/scholarships/clarendon-scholarships-oxford-2027-28").get_data(as_text=True)
-    assert "Publication date unavailable" in html
+    assert "Publication date unavailable" not in html  # unknown facts are left out, not printed
+    assert "<span>Published</span>" not in html
 
 
 def test_closed_detail_is_labelled_and_noindexed(client):
@@ -225,7 +227,7 @@ def test_contact_rate_limit(client):
 
 
 def test_alerts_need_consent(client, app):
-    token = csrf_from(client.get("/").get_data(as_text=True))
+    token = csrf_from(client.get("/contact").get_data(as_text=True))
     client.post("/alerts", data={"_csrf": token, "email": "x@example.com"})
     conn = connect(app.config["DATABASE"])
     assert conn.execute("SELECT COUNT(*) FROM subscribers").fetchone()[0] == 0
@@ -410,11 +412,11 @@ def test_cover_art_is_served_and_validated(client):
     assert r.status_code == 200 and r.mimetype == "image/svg+xml" and b"<svg" in r.data
     assert client.get("/art/nope/some-slug.svg").status_code == 200  # unknown motif falls back to the default picture
     assert client.get("/art/doc/Bad Seed!.svg").status_code == 404
-    assert b'class="guide-img"' in client.get("/guides").data
+    assert b'class="guide-index"' in client.get("/guides").data  # the guide index is a plain list
 
 
 def test_real_photos_are_used_and_credited(client):
-    page = client.get("/guides").get_data(as_text=True)
+    page = client.get("/").get_data(as_text=True)
     assert "/static/photos/" in page
     credits = client.get("/photo-credits")
     assert credits.status_code == 200 and b"Wikimedia Commons" in credits.data
@@ -435,14 +437,15 @@ def test_research_internships_page(client):
 
 def test_home_sections_use_real_data(client):
     html = client.get("/").get_data(as_text=True)
-    for text in ("Browse by category", "Research internships", "Closing soon", "Get notified about new opportunities"):
+    for text in ("Browse", "Research internships", "Closing soon", "Who runs this site", "By level", "MS / MPhil"):
         assert text in html
+    assert "Get new opportunities by email" not in html  # no email form until SMTP is set up
     assert "/static/flags/" in html          # real flag images, not emoji
     assert 'style="' not in html.replace('xmlns', '')  # no inline styles (blocked by CSP)
 
 
 def test_alert_signup_returns_to_same_page(client):
-    token = csrf_from(client.get("/").get_data(as_text=True))
+    token = csrf_from(client.get("/contact").get_data(as_text=True))
     r = client.post("/alerts", data={"_csrf": token, "email": "a@example.com", "consent": "yes", "interest": "job",
                                      "back": "/jobs/cern-summer-student-programme-2027"})
     assert r.status_code == 302 and r.headers["Location"].endswith("/jobs/cern-summer-student-programme-2027")
@@ -453,3 +456,30 @@ def test_alert_signup_returns_to_same_page(client):
 def test_admin_link_only_for_signed_in_admins(client):
     html = client.get("/").get_data(as_text=True)
     assert 'href="/admin/">Admin</a>' not in html
+
+
+def test_level_group_filter(client):
+    phd = count(client, "/scholarships?lv=g_phd")
+    masters = count(client, "/scholarships?lv=g_masters")
+    both = count(client, "/scholarships?lv=g_phd&lv=g_masters")
+    assert phd > 0 and masters > 0 and both >= max(phd, masters)
+    assert count(client, "/scholarships?lv=nonsense") == count(client, "/scholarships")
+
+
+def test_owner_name_and_plain_labels(client):
+    html = client.get("/about").get_data(as_text=True)
+    assert "Fasiullah Ayaz" in html and "Some details not published yet" in html
+    assert "partially verified" not in html.lower() and "awaiting verification" not in html.lower()
+    footer = client.get("/scholarships").get_data(as_text=True)
+    assert "Fasiullah Ayaz" in footer and "Admin sign in" not in footer
+
+
+def test_guide_editor_note_is_shown(client, app):
+    with app.app_context():
+        from app.db import get_db
+        db = get_db()
+        slug = db.execute("SELECT slug FROM guides WHERE status = 'published' LIMIT 1").fetchone()[0]
+        db.execute("UPDATE guides SET editor_note = 'I used this checklist myself.' WHERE slug = ?", (slug,))
+        db.commit()
+    html = client.get(f"/guides/{slug}").get_data(as_text=True)
+    assert "I used this checklist myself." in html and "Fasiullah's note" in html

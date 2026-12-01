@@ -360,6 +360,7 @@ def guide_edit(guide_id=None):
             "author_note": clean(request.form.get("author_note"), 300),
             "meta_description": clean(request.form.get("meta_description"), 160),
             "lang": "ur" if request.form.get("lang") == "ur" else "en",
+            "editor_note": clean(request.form.get("editor_note"), 2000),
         }
         if len(guide["title"]) < 5:
             errors["title"] = "Add a clear title."
@@ -369,16 +370,16 @@ def guide_edit(guide_id=None):
             now = iso_utc()
             if row:
                 published_at = row["published_at"] or (now if guide["status"] == "published" else None)
-                execute("UPDATE guides SET title=?, category=?, summary=?, body=?, status=?, author_note=?, meta_description=?, lang=?, published_at=?, updated_at=? WHERE id=?",
-                        (guide["title"], guide["category"], guide["summary"], guide["body"], guide["status"], guide["author_note"], guide["meta_description"], guide["lang"], published_at, now, guide_id))
+                execute("UPDATE guides SET title=?, category=?, summary=?, body=?, status=?, author_note=?, meta_description=?, lang=?, editor_note=?, published_at=?, updated_at=? WHERE id=?",
+                        (guide["title"], guide["category"], guide["summary"], guide["body"], guide["status"], guide["author_note"], guide["meta_description"], guide["lang"], guide["editor_note"], published_at, now, guide_id))
                 audit("update", "guide", guide_id, guide["title"])
             else:
                 slug, n = slugify(guide["title"]), 2
                 base = slug
                 while query("SELECT 1 FROM guides WHERE slug = ?", (slug,), one=True):
                     slug, n = f"{base}-{n}", n + 1
-                guide_id = execute("INSERT INTO guides (slug, title, category, summary, body, status, author_note, meta_description, lang, published_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                                   (slug, guide["title"], guide["category"], guide["summary"], guide["body"], guide["status"], guide["author_note"], guide["meta_description"], guide["lang"], now if guide["status"] == "published" else None, now))
+                guide_id = execute("INSERT INTO guides (slug, title, category, summary, body, status, author_note, meta_description, lang, editor_note, published_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                                   (slug, guide["title"], guide["category"], guide["summary"], guide["body"], guide["status"], guide["author_note"], guide["meta_description"], guide["lang"], guide["editor_note"], now if guide["status"] == "published" else None, now))
                 audit("create", "guide", guide_id, guide["title"])
             flash("Guide saved.", "success")
             return redirect(url_for("admin.guide_edit", guide_id=guide_id))
@@ -457,6 +458,7 @@ SETTING_FIELDS = [
     ("search_console_token", "Google Search Console HTML-tag verification token — optional", 100),
     ("editor_name", "Editor's name (shown on guides and the About page as the person responsible for content)", 120),
     ("editor_bio", "Editor's short bio (one or two sentences: background and why you run the site)", 400),
+    ("contact_whatsapp", "WhatsApp number for readers to contact you, with country code (e.g. +92 300 1234567) — optional", 30),
     ("whatsapp_url", "WhatsApp channel link (https://whatsapp.com/channel/…) — optional", 300),
     ("telegram_url", "Telegram channel link (https://t.me/…) — optional", 300),
     ("facebook_url", "Facebook page link — optional", 300),

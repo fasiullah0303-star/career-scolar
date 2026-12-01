@@ -1,26 +1,25 @@
 {% extends "pages/_page.html" %}
-{% block lede %}<p>How we research, write, check and correct what we publish.</p>{% endblock %}
+{% block lede %}<p>How listings and guides are written, checked and corrected.</p>{% endblock %}
 {% block body %}
-<p>Career Scholar helps students and job seekers find scholarships, university jobs and research internships. Because people make decisions about their money, time and careers using our pages, we hold ourselves to clear standards. This page explains them.</p>
+<p>People use these pages to make decisions about their studies, money and careers, so here is exactly how the content is made{% if settings.owner_name %} by {{ settings.owner_name }}{% endif %}.</p>
 <h2>Listings</h2>
 <ul>
-  <li>Every listing is written by our team from the official page of the university, government body, foundation or employer that offers the opportunity. We link to that page.</li>
-  <li>We record the publication date, the deadline (with its time zone), eligibility, documents and the official application link. When the source does not say, we say so instead of guessing.</li>
-  <li>Each listing carries a verification label (<strong>verified</strong>, <strong>partially verified</strong> or <strong>awaiting verification</strong>) and the date we last checked it.</li>
-  <li>We do not accept payment to publish, rank or promote a listing. Listings are not sponsored content.</li>
-  <li>We do not list opportunities that ask applicants to pay a fee to a third party to receive an award or a job.</li>
+  <li>Every listing is written from the official page of the organisation that offers the opportunity, and links to it.</li>
+  <li>The listing records the deadline (with its time zone), who can apply, documents and the official application link. When the official page doesn't say, the listing says so or leaves it out.</li>
+  <li>Each listing has one of three labels: <strong>Checked on the official website</strong>, <strong>Some details not published yet</strong> or <strong>Not checked yet</strong>, plus the date it was last checked.</li>
+  <li>No one can pay to have a listing added, ranked or promoted.</li>
+  <li>Opportunities that ask applicants to pay a third party for an award or job are not listed.</li>
 </ul>
 <h2>Guides</h2>
 <ul>
-  <li>Guides are original articles written for Career Scholar. They give general advice and are not legal, immigration, financial or professional advice.</li>
-  <li>We aim to be practical and plain. We avoid promises such as guaranteed results, and we do not copy text from other websites.</li>
-  <li>Rules about visas, fees and deadlines change. Our guides tell readers to confirm these details on the official source.</li>
-  <li>Each guide shows its publication date, and we update guides when we find that they are out of date.</li>
+  <li>Guides are written for this site. They give general advice, not legal, visa, financial or professional advice.</li>
+  <li>They avoid promises like "guaranteed admission", and they don't copy text from other websites.</li>
+  <li>Rules about visas, fees and deadlines change, so guides point you to the official source for those.</li>
+  <li>Each guide shows when it was published, and guides are updated when something goes out of date.</li>
 </ul>
 <h2>Corrections</h2>
-<p>If you find a mistake, use the "Report a problem" form on a listing or our <a href="{{ url_for('public.contact') }}">contact form</a>. We check reports against the official source, correct confirmed errors and update the "last checked" date. Closed or withdrawn opportunities are labelled as closed.</p>
-<h2>Independence and advertising</h2>
-<p>Career Scholar may show clearly labelled advertising. Advertisers and ad networks have no influence on which opportunities we list, how we describe them or what our guides say. We do not place adverts next to application buttons or in a way that could be mistaken for a listing. Read more in our <a href="{{ url_for('public.privacy') }}">Privacy Policy</a> and <a href="{{ url_for('public.cookies') }}">Cookie Policy</a>.</p>
-<h2>Who we are</h2>
-<p>Read about the people behind the site on our <a href="{{ url_for('public.about') }}">About page</a>.</p>
+<p>If you find a mistake, use "Report a problem" on a listing or the <a href="{{ url_for('public.contact') }}">contact form</a>. Reports are checked against the official source, confirmed mistakes are corrected, and the "last checked" date is updated.</p>
+<h2>Advertising</h2>
+<p>Adverts, if shown, are clearly marked. Advertisers have no say in which opportunities are listed or what the guides say. Adverts are not placed next to apply buttons. See the <a href="{{ url_for('public.privacy') }}">Privacy Policy</a> and <a href="{{ url_for('public.cookies') }}">Cookie Policy</a>.</p>
+<p>More about who runs the site: <a href="{{ url_for('public.about') }}">About</a>.</p>
 {% endblock %}

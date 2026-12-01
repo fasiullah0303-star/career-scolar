@@ -93,7 +93,7 @@ def test_parse_faq():
 
 
 def test_unsubscribe_flow(client, app):
-    token = csrf_from(client.get("/").get_data(as_text=True))
+    token = csrf_from(client.get("/contact").get_data(as_text=True))
     client.post("/alerts", data={"_csrf": token, "email": "reader@example.com", "consent": "yes", "interest": "scholarship"})
     with app.test_request_context():
         from app.alerts import unsubscribe_token
@@ -111,7 +111,7 @@ def test_unsubscribe_flow(client, app):
 
 
 def test_send_alerts_dry_run(app, client):
-    token = csrf_from(client.get("/").get_data(as_text=True))
+    token = csrf_from(client.get("/contact").get_data(as_text=True))
     client.post("/alerts", data={"_csrf": token, "email": "reader2@example.com", "consent": "yes", "interest": "scholarship"})
     result = app.test_cli_runner().invoke(args=["send-alerts", "--dry-run"])
     assert "reader2@example.com" in result.output and "Would send" in result.output

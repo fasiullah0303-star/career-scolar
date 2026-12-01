@@ -26,19 +26,19 @@
 
 {% macro verify_badge(o) -%}
 <span class="badge b-{{ o.verification_status }}" title="Last checked {{ o.verified_human or 'not yet' }}">
-  {%- if o.verification_status == 'verified' %}{{ icon('shield') }}{% else %}{{ icon('info') }}{% endif %}{{ o.verification_label }}
+  {%- if o.verification_status == 'verified' %}{{ icon('shield') }}{% else %}{{ icon('info') }}{% endif %}{{ o.verification_short }}
 </span>
 {%- endmacro %}
 
 {% macro verify_chip(o) -%}
-<span class="verify-chip v-{{ o.verification_status }}" title="Last checked {{ o.verified_human or 'not yet' }}">{{ icon('shield' if o.verification_status == 'verified' else 'info') }}{{ o.verification_label }}</span>
+<span class="verify-chip v-{{ o.verification_status }}" title="Last checked {{ o.verified_human or 'not yet' }}">{{ icon('shield' if o.verification_status == 'verified' else 'info') }}{{ o.verification_short }}</span>
 {%- endmacro %}
 
 {% macro domain(url) -%}{{ (url or '').split('/')[2] if (url or '').count('/') >= 2 else '' }}{%- endmacro %}
 
 {% macro save_button(o, wide=False) -%}
 <button type="button" class="save-btn{{ ' wide' if wide }}" data-save-id="{{ o.id }}" aria-pressed="false" aria-label="Save {{ o.title }}">
-  {{ icon('bookmark') }}{% if wide %}<span data-save-text data-off="Save opportunity">Save opportunity</span>{% endif %}
+  {{ icon('bookmark') }}{% if wide %}<span data-save-text data-off="Save on this device">Save on this device</span>{% endif %}
 </button>
 {%- endmacro %}
 
@@ -56,46 +56,35 @@
 </div></div>
 {%- endmacro %}
 
-{% macro card(o, feat=False) -%}
-<article class="opp{{ ' feat' if feat }}">
-  {% if feat %}<div class="feat-body">{% endif %}
-  <div class="opp-top">
-    {{ mono(o.organization) }}
-    <div class="who"><div class="badges">{{ type_badge(o) }}{% if o.state != 'open' %}<span class="badge b-{{ o.state }}">{{ o.state_label }}</span>{% endif %}</div><span class="org">{{ o.organization }}</span></div>
+{% macro card(o, feat=False, show_type=False) -%}
+<article class="opp">
+  <div class="opp-head">
+    <span class="opp-where">{{ flag(o.country_code) }}{{ o.country_name or 'Any country' }}{% if o.other_country_names %} +{{ o.other_country_names|length }}{% endif %}</span>
+    <span class="opp-when{{ ' urgent' if o.state == 'closing' }}{{ ' closed' if o.state == 'closed' }}">{% if o.state == 'closed' %}Closed{% elif o.deadline_date %}{% if o.state == 'closing' and o.days_left is not none %}{{ days_text(o)|capitalize }}{% else %}Closes {{ o.deadline_human }}{% endif %}{% elif o.opens_date %}Opens {{ o.opens_human }}{% elif o.rolling %}Rolling deadline{% else %}Deadline not out yet{% endif %}</span>
   </div>
   <h3><a href="{{ o.path }}">{{ o.title }}</a></h3>
-  <ul class="opp-meta">
-    <li>{{ flag(o.country_code) }}<span>{{ o.country_name or 'Worldwide' }}{% if o.other_country_names %} +{{ o.other_country_names|length }}{% endif %}</span></li>
-    {% if o.kind == 'scholarship' %}
-      {% if o.levels %}<li>{{ icon('cap') }}<span>{{ o.levels[:2]|join(', ') }}{% if o.levels|length > 2 %} +{{ o.levels|length - 2 }}{% endif %}</span></li>{% endif %}
-    {% else %}
-      <li>{{ icon('briefcase') }}<span>{{ o.category_label }}</span></li>
-    {% endif %}
-  </ul>
-  {% if feat %}<p class="feat-deadline{{ ' urgent' if o.state == 'closing' }}">{{ icon('calendar') }}Deadline: {{ o.deadline_human or ('opens ' ~ o.opens_human if o.opens_date else 'not announced') }}</p>{% endif %}
-  <p class="opp-fund">{{ icon('money') }}<span>{% if o.kind == 'scholarship' %}{{ o.funding[:2]|join(', ') or 'Funding: see details' }}{% else %}{{ o.salary_text if o.salary_verified and o.salary_text else 'Salary not stated by the employer' }}{% endif %}</span></p>
+  <p class="opp-org">{{ o.organization }}</p>
+  <p class="opp-line">{% if o.kind == 'scholarship' %}{{ o.levels[:3]|join(', ') }}{% if o.funding %} · {{ o.funding[:2]|join(', ') }}{% endif %}{% else %}{{ o.category_label }}{% if o.salary_verified and o.salary_text %} · {{ o.salary_text }}{% endif %}{% endif %}</p>
   <div class="opp-foot">
-    {% if feat %}<a class="view-link" href="{{ o.path }}" tabindex="-1" aria-hidden="true">View details{{ icon('arrow', 'icon-sm') }}</a>{% else %}{{ deadline_inline(o) }}{% endif %}
-    <div class="opp-actions">{{ verify_chip(o) }}{{ save_button(o) }}</div>
+    <span class="kind">{% if show_type %}{{ 'Scholarship' if o.kind == 'scholarship' else ('Research internship' if o.job_category == 'internship' else 'University job') }}{% endif %}</span>
+    <div class="opp-actions">{{ save_button(o) }}</div>
   </div>
-  {% if feat %}</div>
-  <div class="feat-visual" aria-hidden="true">{% set f = flag_url(o.country_code) %}{% if f %}<img src="{{ f }}" alt="" loading="lazy" width="88" height="66">{% else %}{{ icon('globe', 'icon-lg') }}{% endif %}<span>{{ o.country_name or 'Worldwide' }}</span></div>{% endif %}
 </article>
 {%- endmacro %}
 
 {% macro row(o, show='deadline') -%}
 <div class="row-item">
   {% if o.deadline_date %}<div class="date-stamp{{ ' urgent' if o.state == 'closing' }}" aria-hidden="true"><b>{{ o.deadline_date[8:10]|int }}</b><span>{{ o.deadline_human.split(' ')[1] if o.deadline_human else '' }}</span></div>
-  {% else %}{{ mono(o.organization) }}{% endif %}
+  {% else %}<div class="date-stamp" aria-hidden="true"><b>–</b><span>TBA</span></div>{% endif %}
   <div>
     <h3><a href="{{ o.path }}">{{ o.title }}</a></h3>
-    <div class="sub"><span>{{ o.organization }}</span><span>{{ flag(o.country_code) }}{{ o.country_name or 'Worldwide' }}</span>{% if o.kind == 'job' %}<span>{{ o.category_label }}</span>{% endif %}</div>
+    <div class="sub"><span>{{ o.organization }}</span><span>{{ flag(o.country_code) }}{{ o.country_name or 'Any country' }}</span></div>
   </div>
   <div class="end{{ ' urgent' if o.state == 'closing' }}">
-    {% if o.deadline_date and o.days_left is not none %}<b>{{ days_text(o) }}</b>Deadline {{ o.deadline_human }}
+    {% if o.deadline_date and o.days_left is not none %}<b>{{ days_text(o) }}</b>
     {% elif o.opens_date %}<b>Opens {{ o.opens_human }}</b>
-    {% elif o.rolling %}<b>Rolling</b>Reviewed as received
-    {% else %}<b>Not announced</b>See details{% endif %}
+    {% elif o.rolling %}<b>Rolling</b>
+    {% else %}<b>Date not out yet</b>{% endif %}
   </div>
 </div>
 {%- endmacro %}

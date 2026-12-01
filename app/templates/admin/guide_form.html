@@ -14,6 +14,8 @@
     <div class="field full"><label for="g-summary">Summary</label><textarea class="input" id="g-summary" name="summary" rows="2">{{ guide.summary or '' }}</textarea></div>
     <div class="field full {{ 'has-error' if errors.body }}"><label for="g-body">Body</label><textarea class="input" id="g-body" name="body" rows="20">{{ guide.body or '' }}</textarea>
       <p class="hint">Original writing only. Formatting: "## " heading, "- " list, "1. " steps, **bold**, [text](https://link).</p>{{ field_error(errors, 'body') }}</div>
+    <div class="field full"><label for="g-note">Your personal note (optional)</label><textarea class="input" id="g-note" name="editor_note" rows="3">{{ guide.editor_note or '' }}</textarea>
+      <p class="hint">A few sentences from your own experience, shown in a box with your name. Readers trust real experience; leave it empty if you have none for this topic.</p></div>
     <div class="field"><label for="g-author">Author note</label><input class="input" id="g-author" name="author_note" value="{{ guide.author_note or '' }}" placeholder="Written by the Career Scholar team."></div>
     <div class="field"><label for="g-meta">SEO description</label><input class="input" id="g-meta" name="meta_description" value="{{ guide.meta_description or '' }}" maxlength="160"></div>
   </div>
