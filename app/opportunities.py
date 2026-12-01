@@ -86,6 +86,9 @@ LEVEL_WORDS = {
     "undergrad": ["undergrad", "bs"], "bs": ["bs", "undergrad"], "bsc": ["bs", "undergrad"], "intermediate": ["inter1", "inter2"],
     "matric": ["matric"],
 }
+CATEGORY_WORDS = {"faculty": ["faculty"], "lecturer": ["faculty"], "professor": ["faculty"], "teaching": ["faculty"],
+                  "postdoc": ["postdoc"], "postdoctoral": ["postdoc"], "internship": ["internship"], "internships": ["internship"],
+                  "intern": ["internship"], "technician": ["technical"], "engineer": ["research_software", "technical"]}
 FUNDING_WORDS = {"fully": ["fully_funded"], "partial": ["partially_funded"], "partially": ["partially_funded"],
                  "government": ["government"], "merit": ["merit"], "tuition": ["tuition_waiver"]}
 COUNTRY_ALIASES = {"uk": "GB", "britain": "GB", "england": "GB", "scotland": "GB", "usa": "US", "us": "US", "america": "US",
@@ -131,6 +134,9 @@ def text_match(q, fields=("title", "organization", "summary", "field_of_study", 
         for fd in FUNDING_WORDS.get(w, []):
             ors.append("funding_types LIKE ?")
             ps.append(f"%,{fd},%")
+        for cat in CATEGORY_WORDS.get(w, []):
+            ors.append("job_category = ?")
+            ps.append(cat)
         if w == "ielts":
             ors += ["language_req LIKE ?", "language_details LIKE ?"]
             ps += ["%ielts%", "%ielts%"]
@@ -151,9 +157,10 @@ def relevance(q):
 
 
 def build_filters(kind, args):
-    """Translate request args into SQL WHERE parts. Unknown values are ignored."""
-    where = ["kind = ?", "status = 'published'"]
-    params = [kind]
+    """Translate request args into SQL WHERE parts. Unknown values are ignored.
+    kind is "scholarship", "job", or None for every kind (the home page "All" tab)."""
+    where = ["status = 'published'"] + (["kind = ?"] if kind else [])
+    params = [kind] if kind else []
     active = []
     now = iso_utc()
     today = now[:10]
@@ -218,7 +225,7 @@ def build_filters(kind, args):
         params.append(deadline_before.isoformat())
         active.append(("deadline_before", None, f"Deadline by {human_date(deadline_before)}"))
 
-    if kind == "scholarship":
+    if kind in ("scholarship", None):
         groups = [g for g in args.getlist("lv") if g in {c for c, _l, _m in T.LEVEL_GROUPS}]
         if groups:
             codes = [m for c, _l, members in T.LEVEL_GROUPS if c in groups for m in members]
@@ -252,7 +259,7 @@ def build_filters(kind, args):
             where.append("field_of_study LIKE ?")
             params.append(f"%{field}%")
             active.append(("field", None, f"Field: {field}"))
-    else:
+    if kind == "job":
         cats = [v for v in args.getlist("category") if v in T.codes(T.JOB_CATEGORIES)]
         if cats:
             where.append("job_category IN (%s)" % ",".join("?" * len(cats)))
@@ -289,10 +296,20 @@ def build_filters(kind, args):
     return where, params, active, q
 
 
-def search(kind, args, page=1):
+def search(kind, args, page=1, extra=None, default_sort=None):
+    """One page of listings. `extra` is a list of (sql, params) added to the filters."""
     where, params, active, q = build_filters(kind, args)
-    sort = args.get("sort") or ("match" if q else "recent")
-    if sort == "deadline":
+    for sql, ps in extra or []:
+        where.append(sql)
+        params += list(ps)
+    sort = args.get("sort") or ("match" if q else (default_sort or "recent"))
+    if sort == "updated":
+        order = "updated_at DESC, id DESC"
+        order_params = []
+    elif sort == "featured":
+        order = "featured DESC, CASE WHEN published_date IS NULL THEN 1 ELSE 0 END, published_date DESC, id DESC"
+        order_params = []
+    elif sort == "deadline":
         order = "CASE WHEN deadline_utc IS NULL THEN 1 ELSE 0 END, deadline_utc ASC, id DESC"
         order_params = []
     elif sort == "match" and q:

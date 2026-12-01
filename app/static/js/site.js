@@ -15,6 +15,7 @@
   function ready(fn) { if (document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
 
   ready(function () {
+    sidebar(); suggest(); liveResults(); viewToggle(); popovers();
     navToggle(); dropdowns(); themeToggle(); flashes(); heroTabs(); combos(); drawer(); autosubmit(); loadingForms(); saved(); localTimes(); reveal(); articleToc(); toc(); shareButtons(); consent(); cvBuilder(); focusErrors();
   });
 
@@ -61,12 +62,171 @@
 
   /* ---------- light / dark theme (choice kept on this device) */
   function themeToggle() {
+    function mark() {
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      $$("[data-theme-toggle][role=switch]").forEach(function (b) { b.setAttribute("aria-checked", String(dark)); });
+    }
     $$("[data-theme-toggle]").forEach(function (b) {
       b.addEventListener("click", function () {
         var dark = document.documentElement.getAttribute("data-theme") !== "dark";
         document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
         try { localStorage.setItem("cs_theme", dark ? "dark" : "light"); } catch (e) {}
+        mark();
       });
+    });
+    mark();
+  }
+
+  /* ---------- left sidebar: always visible on wide screens, a drawer on smaller ones */
+  function sidebar() {
+    var side = $("#sidebar"), scrim = $(".sb-scrim"), opener = $("[data-sidebar-open]");
+    if (!side || !opener) return;
+    function setOpen(open) {
+      document.body.classList.toggle("sb-open", open);
+      opener.setAttribute("aria-expanded", String(open));
+      if (scrim) scrim.hidden = !open;
+      if (open) { var first = $(".sb-nav a", side); if (first) first.focus(); } else if (document.activeElement && side.contains(document.activeElement)) { opener.focus(); }
+    }
+    opener.addEventListener("click", function () { setOpen(!document.body.classList.contains("sb-open")); });
+    $$("[data-sidebar-close]").forEach(function (el) { el.addEventListener("click", function () { setOpen(false); }); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.body.classList.contains("sb-open")) setOpen(false); });
+    var wide = window.matchMedia("(min-width: 1024px)");
+    var onWide = function () { if (wide.matches) setOpen(false); };
+    if (wide.addEventListener) wide.addEventListener("change", onWide);
+  }
+
+  /* ---------- search suggestions while typing (from /api/suggest, real listings and guides only) */
+  function suggest() {
+    var form = $("[data-suggest]");
+    if (!form || !window.fetch) return;
+    var input = $("input[type=search]", form), list = $(".suggest", form), timer = null, active = -1, last = "";
+    function close() { list.hidden = true; list.innerHTML = ""; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); active = -1; }
+    function setActive(i) {
+      var items = $$("[role=option]", list);
+      if (!items.length) return;
+      active = (i + items.length) % items.length;
+      items.forEach(function (li, n) { li.classList.toggle("active", n === active); li.setAttribute("aria-selected", String(n === active)); });
+      input.setAttribute("aria-activedescendant", items[active].id);
+    }
+    function render(rows, q) {
+      list.innerHTML = "";
+      rows.concat([{ title: "Search everything for \u201c" + q + "\u201d", url: form.getAttribute("action") + "?q=" + encodeURIComponent(q), type: "", meta: "" }])
+        .forEach(function (r, i) {
+          var li = document.createElement("li"); li.id = "sg-" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
+          var a = document.createElement("a"); a.href = r.url; a.tabIndex = -1;
+          if (r.type) { var t = document.createElement("span"); t.className = "sg-type"; t.textContent = r.type; a.appendChild(t); }
+          var ti = document.createElement("span"); ti.className = "sg-title"; ti.textContent = r.title; a.appendChild(ti);
+          if (r.meta) { var m = document.createElement("span"); m.className = "sg-meta"; m.textContent = r.meta; a.appendChild(m); }
+          li.appendChild(a); list.appendChild(li);
+        });
+      list.hidden = false; input.setAttribute("aria-expanded", "true"); active = -1;
+    }
+    input.addEventListener("input", function () {
+      var q = input.value.trim();
+      clearTimeout(timer);
+      if (q.length < 2) { close(); return; }
+      timer = setTimeout(function () {
+        last = q;
+        fetch("/api/suggest?q=" + encodeURIComponent(q), { credentials: "same-origin" })
+          .then(function (r) { return r.ok ? r.json() : []; })
+          .then(function (rows) { if (q === last && input.value.trim() === q) render(rows, q); })
+          .catch(close);
+      }, 180);
+    });
+    input.addEventListener("keydown", function (e) {
+      if (list.hidden) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === "Enter" && active >= 0) { e.preventDefault(); window.location.href = $$("[role=option] a", list)[active].href; }
+      else if (e.key === "Escape") { close(); }
+    });
+    document.addEventListener("click", function (e) { if (!form.contains(e.target)) close(); });
+  }
+
+  /* ---------- skeleton cards shown while results load */
+  function skeletons(n) {
+    var one = '<div class="opp sk-card" aria-hidden="true"><div class="skeleton sk-logo"></div><div class="sk-lines">' +
+      '<div class="skeleton sk-l1"></div><div class="skeleton sk-l2"></div><div class="skeleton sk-l3"></div><div class="skeleton sk-l4"></div></div></div>';
+    return new Array(n + 1).join(one);
+  }
+
+  /* ---------- home opportunities: tabs, filters, sort and pages load in place (plain links without JavaScript) */
+  function liveResults() {
+    var box = $("[data-live]");
+    if (!box || !window.fetch || !window.DOMParser || !window.history || !history.pushState) return;
+    function load(url, push) {
+      var grid = $(".cards", box);
+      box.setAttribute("aria-busy", "true");
+      if (grid) grid.innerHTML = skeletons(6);
+      var err = $(".live-error", box); if (err) err.remove();
+      fetch(url, { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (html) {
+          var fresh = new DOMParser().parseFromString(html, "text/html").getElementById(box.id);
+          if (!fresh) throw new Error("missing");
+          box.innerHTML = fresh.innerHTML;
+          box.removeAttribute("aria-busy");
+          if (push) history.pushState({ live: true }, "", url);
+          document.dispatchEvent(new CustomEvent("cs:refresh"));
+          applyView(); popovers(); bindForms();
+          var top = box.getBoundingClientRect().top;
+          if (top < 0) box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+          var status = $("[data-live-status]", box); if (status) status.focus({ preventScroll: true });
+        })
+        .catch(function () {
+          box.removeAttribute("aria-busy");
+          var g = $(".cards", box);
+          var msg = document.createElement("div"); msg.className = "live-error"; msg.setAttribute("role", "alert");
+          msg.innerHTML = "<strong>Opportunities could not be loaded.</strong> Check your connection and ";
+          var a = document.createElement("a"); a.href = url; a.textContent = "try again"; msg.appendChild(a);
+          if (g) { g.innerHTML = ""; g.parentNode.insertBefore(msg, g); } else box.appendChild(msg);
+        });
+    }
+    function bindForms() {
+      $$("form[data-live-form]", box).forEach(function (f) {
+        f.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var params = new URLSearchParams(new FormData(f));
+          Array.from(params.keys()).forEach(function (k) { if (!params.get(k)) params.delete(k); });
+          var qs = params.toString();
+          var det = f.closest("details"); if (det) det.open = false;
+          load(location.pathname + (qs ? "?" + qs : "") + "#" + box.id, true);
+        });
+      });
+    }
+    box.addEventListener("click", function (e) {
+      var a = e.target.closest ? e.target.closest("a[data-live-link]") : null;
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      load(a.getAttribute("href"), true);
+    });
+    window.addEventListener("popstate", function () { load(location.pathname + location.search, false); });
+    bindForms();
+  }
+
+  /* ---------- grid or list view for opportunity cards (remembered on this device) */
+  function applyView() {
+    var mode = store.get("cs_view", "grid");
+    $$("[data-cards]").forEach(function (c) { c.classList.toggle("list-view", mode === "list"); });
+    $$("[data-view]").forEach(function (b) { b.hidden = false; b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === mode)); });
+  }
+  function viewToggle() {
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-view]") : null;
+      if (!b) return;
+      store.set("cs_view", b.getAttribute("data-view"));
+      applyView();
+    });
+    applyView();
+  }
+
+  /* ---------- small pop-over panels built on <details>: close on outside click or Escape */
+  function popovers() {
+    $$("details.pop").forEach(function (d) {
+      if (d.dataset.bound) return;
+      d.dataset.bound = "1";
+      document.addEventListener("click", function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
+      d.addEventListener("keydown", function (e) { if (e.key === "Escape" && d.open) { d.open = false; $("summary", d).focus(); } });
     });
   }
 
@@ -87,7 +247,7 @@
         var b = $("button[type=submit]", form);
         if (b) { b.classList.add("is-loading"); b.setAttribute("aria-busy", "true"); }
         var results = $(".results");
-        if (results) results.classList.add("is-loading");
+        if (results) { results.classList.add("is-loading"); results.setAttribute("aria-busy", "true"); var c = $(".cards", results); if (c) c.innerHTML = skeletons(6); }
       });
     });
     window.addEventListener("pageshow", function () {
@@ -202,7 +362,7 @@
     var openers = $$("[data-open-filters]");
     var panel = $(".drawer", wrap);
     var lastFocus = null;
-    var wide = window.matchMedia("(min-width: 1001px)");
+    var wide = window.matchMedia("(min-width: 1280px)");
     function open(e) {
       if (e) e.preventDefault();
       if (wide.matches) {  // wide screens show the filters as a sidebar, not a drawer
@@ -243,7 +403,9 @@
   }
 
   function autosubmit() {
-    $$("[data-autosubmit]").forEach(function (el) { el.addEventListener("change", function () { el.form.submit(); }); });
+    $$("[data-autosubmit]").forEach(function (el) {
+      el.addEventListener("change", function () { if (el.form.requestSubmit) el.form.requestSubmit(); else el.form.submit(); });
+    });
   }
 
   /* ---------- short status message at the bottom of the screen */
@@ -274,6 +436,7 @@
       $$("[data-saved-count]").forEach(function (c) { c.textContent = ids.length ? String(ids.length) : ""; });
       $$("[data-saved-total]").forEach(function (c) { c.textContent = String(ids.length); });
     }
+    document.addEventListener("cs:refresh", sync);
     document.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("[data-save-id]") : null;
       if (!b) return;

@@ -20,8 +20,7 @@
 <meta name="twitter:description" content="{{ meta.description }}">
 {% endif %}
 {% if settings.search_console_token %}<meta name="google-site-verification" content="{{ settings.search_console_token }}">{% endif %}
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#050506" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#070B14">
 <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,28 +39,73 @@
 {% set in_s = ep in ('public.scholarships', 'public.scholarship_detail') %}
 {% set in_j = ep == 'public.jobs' or (ep == 'public.job_detail' and nav_section != 'internship') %}
 {% set in_i = ep == 'public.research_internships' or nav_section == 'internship' %}
-<header class="site-header">
-  <div class="wrap header-row">
-    <a class="brand" href="{{ url_for('public.home') }}" aria-label="{{ settings.site_name }} home">
+{% set in_r = ep in ('public.guides', 'public.guide', 'public.cv_builder', 'public.deadlines') %}
+<div class="app">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation">
+  <div class="sb-head">
+    <a class="brand sb-brand" href="{{ url_for('public.home') }}" aria-label="{{ settings.site_name }} home">
       <span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
       <span class="brand-word" aria-hidden="true">Career<b>Scholar</b></span>
     </a>
-    <nav class="nav" id="site-nav" aria-label="Main">
-      <a href="{{ url_for('public.scholarships') }}" {{ 'aria-current=page' if in_s }}>Scholarships</a>
-      <a href="{{ url_for('public.jobs') }}" {{ 'aria-current=page' if in_j or in_i }}>Jobs &amp; Internships</a>
-      <a href="{{ url_for('public.countries') }}" {{ 'aria-current=page' if ep in ('public.countries', 'public.country_page') }}>Countries</a>
-      <a href="{{ url_for('public.guides') }}" {{ 'aria-current=page' if ep in ('public.guides','public.guide') }}>Scholarship Guides</a>
-      <a href="{{ url_for('public.cv_builder') }}" {{ 'aria-current=page' if ep == 'public.cv_builder' }}>CV Builder</a>
-      <a class="nav-only-mobile" href="{{ url_for('public.saved') }}" {{ 'aria-current=page' if ep == 'public.saved' }}>Saved opportunities</a>
-      {% if current_admin() %}<a class="nav-only-mobile" href="{{ url_for('admin.dashboard') }}">Admin</a>{% endif %}
-    </nav>
-    <div class="header-tools">
-      <a class="icon-btn" href="{{ url_for('public.site_search') }}" aria-label="Search scholarships, jobs and guides">{{ icon('search') }}</a>
-      <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="Switch between light and dark mode" title="Light / dark mode"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
-      <a class="icon-btn saved-btn" href="{{ url_for('public.saved') }}" aria-label="Saved opportunities" title="Saved on this device">{{ icon('bookmark') }}<span class="badge-count" data-saved-count></span></a>
-      {% if current_admin() %}<a class="btn btn-sm btn-ghost nav-admin" href="{{ url_for('admin.dashboard') }}">Admin</a>{% endif %}
-      <button class="icon-btn nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu">{{ icon('menu') }}</button>
+    <button class="icon-btn sb-close" type="button" data-sidebar-close aria-label="Close menu">{{ icon('x') }}</button>
+  </div>
+  <nav class="sb-nav" aria-label="Main">
+    <a href="{{ url_for('public.home') }}" {{ 'aria-current=page' if ep == 'public.home' }}>{{ icon('home') }}Home</a>
+    <a href="{{ url_for('public.scholarships') }}" {{ 'aria-current=page' if in_s }}>{{ icon('trophy') }}Scholarships</a>
+    <a href="{{ url_for('public.jobs') }}" {{ 'aria-current=page' if in_j }}>{{ icon('briefcase') }}Jobs</a>
+    <a href="{{ url_for('public.research_internships') }}" {{ 'aria-current=page' if in_i }}>{{ icon('laptop') }}Internships</a>
+    <a href="{{ url_for('public.guides') }}" {{ 'aria-current=page' if in_r }}>{{ icon('book') }}Resources</a>
+    <a href="{{ url_for('public.countries') }}" {{ 'aria-current=page' if ep in ('public.countries', 'public.country_page') }}>{{ icon('globe') }}Countries</a>
+    <a href="{{ url_for('public.about') }}" {{ 'aria-current=page' if ep in ('public.about', 'public.editorial', 'public.faq') }}>{{ icon('info') }}About</a>
+    <a href="{{ url_for('public.contact') }}" {{ 'aria-current=page' if ep == 'public.contact' }}>{{ icon('mail') }}Contact</a>
+    {% if current_admin() %}<a href="{{ url_for('admin.dashboard') }}">{{ icon('grid') }}Admin</a>{% endif %}
+  </nav>
+  <div class="sb-card">
+    {% if settings.whatsapp_url %}
+    <span class="sb-card-ico">{{ icon('bell') }}</span>
+    <strong>Never miss a deadline</strong>
+    <p>New scholarships and jobs are posted to the WhatsApp channel as they are added.</p>
+    <a class="btn btn-primary btn-sm btn-block" href="{{ settings.whatsapp_url }}" target="_blank" rel="noopener">Join on WhatsApp{{ icon('arrow', 'icon-sm') }}</a>
+    {% else %}
+    <span class="sb-card-ico">{{ icon('cv') }}</span>
+    <strong>Free CV Builder</strong>
+    <p>Make a clean one-page CV for scholarships and jobs. No sign-up, it stays on your device.</p>
+    <a class="btn btn-primary btn-sm btn-block" href="{{ url_for('public.cv_builder') }}">Build your CV{{ icon('arrow', 'icon-sm') }}</a>
+    {% endif %}
+  </div>
+  <div class="sb-foot">
+    <button class="theme-switch" type="button" data-theme-toggle role="switch" aria-checked="false">
+      <span class="ts-label">{{ icon('moon') }}Dark mode</span><span class="ts-track" aria-hidden="true"><span class="ts-knob"></span></span>
+    </button>
+    <p class="sb-copy">© {{ now_year }} Career Scholar<br>All rights reserved.</p>
+    {% if settings.whatsapp_url or settings.telegram_url or settings.facebook_url %}
+    <div class="sb-social">
+      {% if settings.whatsapp_url %}<a href="{{ settings.whatsapp_url }}" target="_blank" rel="noopener" aria-label="WhatsApp channel"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg></a>{% endif %}
+      {% if settings.telegram_url %}<a href="{{ settings.telegram_url }}" target="_blank" rel="noopener" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></a>{% endif %}
+      {% if settings.facebook_url %}<a href="{{ settings.facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon" aria-hidden="true"><use href="#i-facebook"/></svg></a>{% endif %}
     </div>
+    {% endif %}
+  </div>
+</aside>
+<div class="sb-scrim" data-sidebar-close hidden></div>
+
+<div class="app-main">
+<header class="topbar">
+  <button class="icon-btn tb-menu" type="button" data-sidebar-open aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">{{ icon('menu') }}</button>
+  <a class="brand tb-brand" href="{{ url_for('public.home') }}" aria-label="{{ settings.site_name }} home">
+    <span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
+    <span class="brand-word" aria-hidden="true">Career<b>Scholar</b></span>
+  </a>
+  <form class="tb-search" action="{{ url_for('public.site_search') }}" method="get" role="search" data-suggest>
+    <label class="sr-only" for="tb-q">Search scholarships, jobs or universities</label>
+    <span class="tb-ico">{{ icon('search') }}</span>
+    <input class="input" type="search" id="tb-q" name="q" value="{{ request.args.get('q', '') if ep == 'public.site_search' else '' }}" placeholder="Search scholarships, jobs or universities..." autocomplete="off"
+      role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tb-suggest">
+    <ul class="suggest" id="tb-suggest" role="listbox" hidden></ul>
+  </form>
+  <div class="tb-actions">
+    <a class="icon-btn tb-search-btn" href="{{ url_for('public.site_search') }}" aria-label="Search">{{ icon('search') }}</a>
+    <a class="btn btn-primary tb-saved" href="{{ url_for('public.saved') }}" {{ 'aria-current=page' if ep == 'public.saved' }} title="Opportunities saved on this device">{{ icon('bookmark', 'icon-sm') }}<span class="tb-saved-label">Saved</span><span class="badge-count" data-saved-count></span></a>
   </div>
 </header>
 
@@ -80,31 +124,17 @@
         <a class="brand" href="{{ url_for('public.home') }}" aria-label="{{ settings.site_name }} home"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><span class="brand-word" aria-hidden="true">Career<b>Scholar</b></span></a>
         <p>{{ settings.tagline or 'Scholarships. Jobs. Your Next Opportunity.' }}</p>
         <p class="foot-desc">Scholarships, university jobs and research internships from official sources around the world{% if settings.owner_name %}, collected by {{ settings.owner_name }}{% endif %}. Free to use, no sign-up.</p>
-        {% if settings.whatsapp_url or settings.telegram_url or settings.facebook_url %}
-        <div class="foot-social">
-          {% if settings.whatsapp_url %}<a href="{{ settings.whatsapp_url }}" target="_blank" rel="noopener" aria-label="WhatsApp channel"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg></a>{% endif %}
-          {% if settings.telegram_url %}<a href="{{ settings.telegram_url }}" target="_blank" rel="noopener" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></a>{% endif %}
-          {% if settings.facebook_url %}<a href="{{ settings.facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon" aria-hidden="true"><use href="#i-facebook"/></svg></a>{% endif %}
-        </div>
-        {% endif %}
       </div>
-      <div><h3>Scholarships</h3><ul>
-        <li><a href="{{ url_for('public.scholarships') }}">All scholarships</a></li>
+      <div><h3>Opportunities</h3><ul>
+        <li><a href="{{ url_for('public.scholarships') }}">Scholarships</a></li>
         <li><a href="/fully-funded-scholarships">Fully funded</a></li>
-        <li><a href="/masters-scholarships">Master's</a></li>
-        <li><a href="/phd-scholarships">PhD</a></li>
-        <li><a href="/undergraduate-scholarships">Undergraduate</a></li>
-        <li><a href="/scholarships-in-europe">Scholarships in Europe</a></li>
-      </ul></div>
-      <div><h3>Jobs &amp; Internships</h3><ul>
         <li><a href="{{ url_for('public.jobs') }}">University jobs</a></li>
         <li><a href="{{ url_for('public.research_internships') }}">Research internships</a></li>
-        <li><a href="{{ url_for('public.countries') }}">Browse by country</a></li>
-        <li><a href="{{ url_for('public.deadlines') }}">Deadlines by month</a></li>
+        <li><a href="{{ url_for('public.countries') }}">By country</a></li>
       </ul></div>
-      <div><h3>Guides</h3><ul>
+      <div><h3>Resources</h3><ul>
         <li><a href="{{ url_for('public.guides') }}">Scholarship guides</a></li>
-        <li><a href="{{ url_for('public.guides', category='career') }}">Career guides</a></li>
+        <li><a href="{{ url_for('public.deadlines') }}">Deadlines by month</a></li>
         <li><a href="{{ url_for('public.cv_builder') }}">CV Builder</a></li>
         <li><a href="{{ url_for('public.faq') }}">FAQ</a></li>
       </ul></div>
@@ -114,20 +144,28 @@
         <li><a href="{{ url_for('public.editorial') }}">How listings are checked</a></li>
         <li><a href="{{ url_for('public.saved') }}">Saved opportunities</a></li>
       </ul></div>
+      <div><h3>Legal</h3><ul>
+        <li><a href="{{ url_for('public.privacy') }}">Privacy Policy</a></li>
+        <li><a href="{{ url_for('public.terms') }}">Terms and Conditions</a></li>
+        <li><a href="{{ url_for('public.disclaimer') }}">Disclaimer</a></li>
+        <li><a href="{{ url_for('public.cookies') }}">Cookies</a></li>
+        <li><a href="{{ url_for('public.copyright') }}">Copyright</a> · <a href="{{ url_for('public.photo_credits') }}">Photo credits</a></li>
+      </ul></div>
     </div>
     <div class="foot-bottom">
-      <span>© {{ now_year }} Career Scholar{% if settings.owner_name %} · {{ settings.owner_name }}{% endif %}</span>
-      <span class="foot-legal">
-        <a href="{{ url_for('public.privacy') }}">Privacy Policy</a>
-        <a href="{{ url_for('public.terms') }}">Terms of Service</a>
-        <a href="{{ url_for('public.disclaimer') }}">Disclaimer</a>
-        <a href="{{ url_for('public.cookies') }}">Cookies</a>
-        <a href="{{ url_for('public.copyright') }}">Copyright</a>
-        <a href="{{ url_for('public.photo_credits') }}">Photo credits</a>
+      <span>© {{ now_year }} Career Scholar{% if settings.owner_name %} · {{ settings.owner_name }}{% endif %}. All rights reserved.</span>
+      {% if settings.whatsapp_url or settings.telegram_url or settings.facebook_url %}
+      <span class="foot-social">
+        {% if settings.whatsapp_url %}<a href="{{ settings.whatsapp_url }}" target="_blank" rel="noopener" aria-label="WhatsApp channel"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg></a>{% endif %}
+        {% if settings.telegram_url %}<a href="{{ settings.telegram_url }}" target="_blank" rel="noopener" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></a>{% endif %}
+        {% if settings.facebook_url %}<a href="{{ settings.facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon" aria-hidden="true"><use href="#i-facebook"/></svg></a>{% endif %}
       </span>
+      {% endif %}
     </div>
   </div>
 </footer>
+</div>
+</div>
 
 {% if settings.ga_measurement_id or settings.adsense_publisher_id %}
 <div class="cookie-bar" data-cookie-bar hidden role="region" aria-label="Cookie choices">

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 360" role="img" aria-labelledby="t">
+  <title id="t">A graduation cap on a stack of books with a diploma, in front of a globe</title>
+  <defs>
+    <radialGradient id="globe" cx="38%" cy="34%" r="70%">
+      <stop offset="0" stop-color="#2563EB" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="#16327A" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#0A1430" stop-opacity=".15"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#3B82F6" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3A4A66"/>
+      <stop offset=".45" stop-color="#151C2C"/>
+      <stop offset="1" stop-color="#05070C"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0B0F19"/>
+      <stop offset=".5" stop-color="#1F2937"/>
+      <stop offset="1" stop-color="#05070C"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FDE68A"/>
+      <stop offset=".5" stop-color="#F59E0B"/>
+      <stop offset="1" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="pages" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF9EA"/>
+      <stop offset="1" stop-color="#E4D7B6"/>
+    </linearGradient>
+    <linearGradient id="b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E3A8A"/><stop offset="1" stop-color="#0F1E4D"/></linearGradient>
+    <linearGradient id="b2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#111827"/></linearGradient>
+    <linearGradient id="b3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
+    <linearGradient id="scroll" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF6"/><stop offset=".6" stop-color="#F1E7CC"/><stop offset="1" stop-color="#D8C9A2"/></linearGradient>
+  </defs>
+
+  <!-- globe -->
+  <circle cx="330" cy="170" r="200" fill="url(#glow)"/>
+  <circle cx="330" cy="170" r="160" fill="url(#globe)"/>
+  <g fill="none" stroke="#93C5FD" stroke-opacity=".28" stroke-width="1.2">
+    <circle cx="330" cy="170" r="160" stroke-opacity=".55"/>
+    <ellipse cx="330" cy="170" rx="40" ry="160"/>
+    <ellipse cx="330" cy="170" rx="92" ry="160"/>
+    <ellipse cx="330" cy="170" rx="136" ry="160"/>
+    <ellipse cx="330" cy="170" rx="160" ry="20"/>
+    <ellipse cx="330" cy="114" rx="150" ry="16"/>
+    <ellipse cx="330" cy="226" rx="150" ry="16"/>
+    <ellipse cx="330" cy="62" rx="108" ry="10"/>
+    <ellipse cx="330" cy="278" rx="108" ry="10"/>
+  </g>
+  <g fill="#BFDBFE" fill-opacity=".75">
+    <circle cx="262" cy="98" r="2.2"/><circle cx="290" cy="128" r="1.6"/><circle cx="236" cy="150" r="1.8"/>
+    <circle cx="372" cy="92" r="1.8"/><circle cx="402" cy="120" r="2.2"/><circle cx="252" cy="206" r="1.6"/>
+  </g>
+
+  <!-- flight path and plane -->
+  <path d="M96 210 C 130 120, 190 74, 262 58" fill="none" stroke="#BFDBFE" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="4 7" stroke-linecap="round"/>
+  <g transform="translate(270 54) rotate(-16)" fill="#E2E8F0">
+    <path d="M-16 0 L14 -3 Q22 -3 24 0 Q22 3 14 3 L-16 2 Z"/>
+    <path d="M2 -2 L-6 -17 L-1 -17 L12 -2 Z"/>
+    <path d="M2 2 L-6 17 L-1 17 L12 2 Z"/>
+    <path d="M-13 -1 L-18 -8 L-14 -8 L-8 -1 Z"/>
+  </g>
+
+  <!-- sparkles -->
+  <g fill="#DBEAFE">
+    <path d="M160 300 l3 -9 3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 z" opacity=".55"/>
+    <path d="M520 70 l2 -6 2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 z" opacity=".7"/>
+    <circle cx="470" cy="42" r="1.8" opacity=".8"/><circle cx="196" cy="34" r="1.4" opacity=".6"/>
+  </g>
+
+  <!-- shadow under the stack -->
+  <ellipse cx="420" cy="334" rx="150" ry="11" fill="#000" fill-opacity=".45"/>
+
+  <!-- bottom book -->
+  <rect x="292" y="290" width="252" height="40" rx="5" fill="url(#b1)"/>
+  <rect x="308" y="296" width="230" height="28" rx="2" fill="url(#pages)"/>
+  <g stroke="#C9B98F" stroke-opacity=".7" stroke-width="1"><path d="M312 303h222M312 310h222M312 317h222"/></g>
+  <rect x="292" y="290" width="18" height="40" rx="4" fill="#0B1740"/>
+  <path d="M295 300h12M295 320h12" stroke="#F59E0B" stroke-width="2"/>
+
+  <!-- middle book -->
+  <rect x="308" y="256" width="226" height="36" rx="5" fill="url(#b2)"/>
+  <rect x="324" y="262" width="204" height="24" rx="2" fill="url(#pages)"/>
+  <g stroke="#C9B98F" stroke-opacity=".7" stroke-width="1"><path d="M328 268h196M328 274h196M328 280h196"/></g>
+  <rect x="308" y="256" width="18" height="36" rx="4" fill="#0B1220"/>
+  <path d="M311 265h12M311 283h12" stroke="#93C5FD" stroke-width="2"/>
+
+  <!-- top book -->
+  <rect x="298" y="226" width="236" height="32" rx="5" fill="url(#b3)"/>
+  <rect x="314" y="231" width="214" height="22" rx="2" fill="url(#pages)"/>
+  <g stroke="#C9B98F" stroke-opacity=".7" stroke-width="1"><path d="M318 237h206M318 242h206M318 247h206"/></g>
+  <rect x="298" y="226" width="18" height="32" rx="4" fill="#1E40AF"/>
+  <path d="M301 234h12M301 250h12" stroke="#FDE68A" stroke-width="2"/>
+
+  <!-- graduation cap -->
+  <path d="M352 178 Q352 222 416 226 Q480 222 480 178 Z" fill="url(#cap)"/>
+  <path d="M300 168 L416 200 L532 168 L532 175 L416 208 L300 175 Z" fill="#05070C"/>
+  <path d="M300 168 L416 134 L532 168 L416 200 Z" fill="url(#board)"/>
+  <path d="M300 168 L416 134 L532 168" fill="none" stroke="#64748B" stroke-opacity=".6" stroke-width="1.2"/>
+  <path d="M416 167 Q468 164 514 171" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M514 171 L514 214" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="416" cy="167" r="5" fill="url(#gold)"/>
+  <circle cx="514" cy="214" r="5.5" fill="url(#gold)"/>
+  <path d="M507 217 h14 l5 40 h-24 Z" fill="url(#gold)"/>
+  <g stroke="#B45309" stroke-opacity=".6" stroke-width="1"><path d="M509 230 l-2 26M514 230v27M519 230 l2 26"/></g>
+
+  <!-- diploma -->
+  <rect x="228" y="300" width="146" height="30" rx="15" fill="url(#scroll)"/>
+  <ellipse cx="243" cy="315" rx="9" ry="15" fill="#EFE4C6" stroke="#CDBE95" stroke-width="1.2"/>
+  <ellipse cx="243" cy="315" rx="3.5" ry="7" fill="none" stroke="#B9A877" stroke-width="1.2"/>
+  <rect x="306" y="300" width="14" height="30" fill="#DC2626"/>
+  <path d="M308 330 l-8 24 7 -4 5 6 3 -26 Z M318 330 l8 24 -7 -4 -5 6 -3 -26 Z" fill="#B91C1C"/>
+</svg>

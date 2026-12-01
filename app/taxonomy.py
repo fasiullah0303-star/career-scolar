@@ -109,7 +109,8 @@ GUIDE_CATEGORIES = [("scholarship", "Scholarship guide"), ("career", "Career gui
 
 PUBLISHED_WITHIN = [("7", "Last 7 days"), ("15", "Last 15 days"), ("30", "Last 30 days"), ("90", "Last 90 days")]
 
-SCHOLARSHIP_SORTS = [("match", "Most relevant"), ("recent", "Latest"), ("deadline", "Deadline: soonest")]
+SCHOLARSHIP_SORTS = [("match", "Most relevant"), ("recent", "Newest"), ("deadline", "Deadline: soonest"), ("updated", "Recently updated")]
+HOME_SORTS = [("featured", "Featured first"), ("recent", "Newest"), ("deadline", "Deadline: soonest"), ("updated", "Recently updated")]
 JOB_SORTS = SCHOLARSHIP_SORTS
 
 TIMEZONES = [

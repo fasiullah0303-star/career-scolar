@@ -52,60 +52,61 @@ def home():
         ],
     })
     from .alerts import smtp_configured
-    now = iso_utc()
-    open_sql = "status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?)"
-    closing = O.closing_soon(30, 6)
-    # Featured: picked by the editor in the admin panel; otherwise the most recently checked open scholarships.
-    featured = [O.enrich(r) for r in query(
-        f"SELECT * FROM opportunities WHERE kind = 'scholarship' AND featured = 1 AND {open_sql} "
-        "ORDER BY CASE WHEN deadline_utc IS NULL THEN 1 ELSE 0 END, deadline_utc ASC LIMIT 6", (now,))]
-    curated = bool(featured)
-    if not featured:
-        featured = [O.enrich(r) for r in query(
-            f"SELECT * FROM opportunities WHERE kind = 'scholarship' AND verification_status = 'verified' AND {open_sql} "
-            "ORDER BY last_verified_at DESC, id DESC LIMIT 6", (now,))]
-    jobs = [O.enrich(r) for r in query(
-        f"SELECT * FROM opportunities WHERE kind = 'job' AND {open_sql} "
-        "ORDER BY CASE WHEN deadline_utc IS NULL THEN 1 ELSE 0 END, deadline_utc ASC, id DESC LIMIT 6", (now,))]
-    n_intern = O.count("job", [("category", "internship")])
-    categories = [
-        ("Fully Funded Scholarships", "Tuition and living costs covered, as stated by the funder", "/fully-funded-scholarships",
-         O.count("scholarship", [("funding", "fully_funded")]), "trophy"),
-        ("Undergraduate Scholarships", "Bachelor's and BS study", "/undergraduate-scholarships",
-         O.count("scholarship", [("lv", "g_bachelors")]), "cap"),
-        ("Master's Scholarships", "Master's, MS and MPhil", "/masters-scholarships", O.count("scholarship", [("lv", "g_masters")]), "star"),
-        ("PhD Scholarships", "Doctoral study and research", "/phd-scholarships", O.count("scholarship", [("lv", "g_phd")]), "atom"),
-        ("Research Internships", "Summer research for students", url_for("public.research_internships"), n_intern, "flask"),
-        ("University Jobs", "Faculty, postdoc and technical posts", url_for("public.jobs"), O.open_count("job") - n_intern, "briefcase"),
-    ]
+    listing = _home_listing()
     prefer = ["scholarship-types-fully-funded-partial-and-more", "writing-a-motivation-letter-that-answers-the-question",
               "scholarship-document-checklist", "language-tests-ielts-toefl-and-alternatives",
               "writing-a-statement-of-purpose", "how-to-check-a-scholarship-is-real"]
     rows = query("SELECT slug, title, summary, category, body FROM guides WHERE status = 'published'")
     order = {slug: i for i, slug in enumerate(prefer)}
     guides = sorted(rows, key=lambda g: (order.get(g["slug"], 99), g["title"]))[:6]
-    last = query("SELECT MAX(updated_at) AS u FROM opportunities WHERE status = 'published'", one=True)["u"]
     photo = os.path.exists(os.path.join(current_app.static_folder, "img", "editor.jpg"))
     return render_template(
         "home.html",
-        meta=page_meta("Career Scholar: find scholarships, university jobs and research internships",
+        meta=page_meta("Career Scholar: scholarships, university jobs and research internships",
                        "Find scholarships, university jobs and research internships from official sources around the world. "
-                       "Search by country, degree and funding, see real deadlines, and apply on the official website.", "/"),
-        closing=closing,
-        featured=featured,
-        curated=curated,
-        jobs=jobs,
-        categories=categories,
+                       "Filter by country, degree and funding, see real deadlines, and apply on the official website.", "/",
+                       noindex=bool(request.args)),
         countries=GR.country_breakdown()[:8],
         landing_links=GR.landing_links(),
-        n_open=O.open_count("scholarship") + O.open_count("job"),
-        last_update=human_date((last or "")[:10]),
         guides=guides,
         n_guides=query("SELECT COUNT(*) AS n FROM guides WHERE status = 'published'", one=True)["n"],
         alerts_on=smtp_configured(),
         editor_photo=photo,
         ld=ld,
+        **listing,
     )
+
+
+HOME_TYPES = [("all", "All", "grid"), ("scholarship", "Scholarships", "cap"), ("job", "Jobs", "briefcase"), ("internship", "Internships", "laptop")]
+HOME_FUNDING = ["fully_funded", "partially_funded", "research", "tuition_waiver"]
+
+
+def _home_listing():
+    """The opportunities section on the home page: type tabs, filters, sort and pages, all from the database."""
+    t = request.args.get("type", "all")
+    t = t if t in {c for c, _l, _i in HOME_TYPES} else "all"
+    kind = {"scholarship": "scholarship", "job": "job", "internship": "job"}.get(t)
+    extra = []
+    if t == "job":
+        extra.append(("COALESCE(job_category, '') != 'internship'", []))
+    elif t == "internship":
+        extra.append(("job_category = 'internship'", []))
+    args = MultiDict([(k, v) for k, v in request.args.items(multi=True)
+                      if k in ("country", "lv", "funding", "deadline_before", "org", "sort")])
+    page = request.args.get("page", "1")
+    page = int(page) if page.isdigit() else 1
+    items, total, active = O.search(kind, args, page, extra=extra, default_sort="featured")
+    pages = max(1, -(-total // O.PAGE_SIZE))
+    page = min(page, pages)
+    country = (request.args.get("country") or "").upper()
+    return {
+        "items": items, "total": total, "active": active, "page": page, "pages": pages, "type": t,
+        "types": HOME_TYPES, "home_funding": [(c, T.label(T.FUNDING_TYPES, c)) for c in HOME_FUNDING],
+        "args": request.args, "sort": request.args.get("sort") or "featured",
+        "country_value": country if C.valid(country) else "",
+        "first": (page - 1) * O.PAGE_SIZE + 1 if total else 0, "last": min(page * O.PAGE_SIZE, total),
+        "url_without": _url_without,
+    }
 
 
 # ---------------------------------------------------------------- discovery
@@ -128,7 +129,11 @@ def _discover(kind, variant=None):
     if variant == "internship":
         # Research internships are jobs in the "internship" category; the category is fixed on this page.
         args = MultiDict([(k, v) for k, v in request.args.items(multi=True) if k != "category"] + [INTERNSHIP_PRESET])
-    items, total, active = O.search(kind, args, page)
+    extra = []
+    if kind == "job" and variant is None and not request.args.getlist("category"):
+        # University jobs; research internships have their own page and tab.
+        extra.append(("COALESCE(job_category, '') != 'internship'", []))
+    items, total, active = O.search(kind, args, page, extra=extra)
     if variant == "internship":
         active = [a for a in active if a[0] != "category"]
     pages = max(1, -(-total // O.PAGE_SIZE))
@@ -141,7 +146,7 @@ def _discover(kind, variant=None):
         "scholarship": ("Scholarships from official sources | Career Scholar",
                         "Find open scholarships for intermediate, bachelor's, master's and PhD students, with deadlines, "
                         "eligibility and language requirements checked against official sources."),
-        "job": ("University jobs and research internships | Career Scholar",
+        "job": ("University jobs: faculty, postdoc and research posts | Career Scholar",
                 "Find university jobs, postdoctoral posts and technical roles with closing dates and official application links."),
         "internship": ("Research internships for students | Career Scholar",
                        "Summer research fellowships and student programmes at universities and research centres, with deadlines "
@@ -252,6 +257,30 @@ def job_detail(slug):
 def saved():
     return render_template("saved.html", meta=page_meta("Saved opportunities | Career Scholar",
                            "Opportunities you saved on this device, with their deadlines.", noindex=True))
+
+
+@bp.route("/api/suggest")
+def api_suggest():
+    """Up to 8 suggestions while typing in the search box: open listings first, then guides."""
+    q = (request.args.get("q") or "").strip()[:80]
+    if len(q) < 2:
+        return jsonify([])
+    match, params = O.text_match(q)
+    rel, rel_params = O.relevance(q)
+    rows = query(f"SELECT * FROM opportunities WHERE status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?) AND {match} "
+                 f"ORDER BY {rel} DESC, published_date DESC LIMIT 6", (iso_utc(), *params, *rel_params))
+    out = []
+    for r in rows:
+        o = O.enrich(r)
+        label = "Scholarship" if o["kind"] == "scholarship" else ("Internship" if o["job_category"] == "internship" else "Job")
+        out.append({"title": o["title"], "url": o["path"], "type": label,
+                    "meta": ", ".join(x for x in (o["organization"], o["country_name"]) if x)})
+    for g in query("SELECT slug, title FROM guides WHERE status = 'published' AND title LIKE ? ORDER BY published_at DESC LIMIT 2",
+                   (f"%{q}%",)):
+        out.append({"title": g["title"], "url": f"/guides/{g['slug']}", "type": "Guide", "meta": ""})
+    resp = jsonify(out[:8])
+    resp.headers["Cache-Control"] = "public, max-age=300"
+    return resp
 
 
 @bp.route("/api/opportunities")
