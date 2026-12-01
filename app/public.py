@@ -1,6 +1,7 @@
 """Public pages: home, discovery, details, guides, static pages, SEO files."""
 
 import json
+import os
 import re
 from datetime import timedelta
 from urllib.parse import urlencode
@@ -11,6 +12,7 @@ from markupsafe import Markup
 from werkzeug.datastructures import MultiDict
 
 from . import countries as C
+from . import growth as GR
 from . import opportunities as O
 from . import taxonomy as T
 from .db import execute, query
@@ -73,6 +75,8 @@ def home():
     return render_template(
         "home.html",
         deadline_opts=deadline_opts,
+        popular=GR.most_viewed(5),
+        country_pages=GR.countries_with_listings(),
         meta=page_meta("Career Scholar: scholarships, university jobs and research internships",
                        "Discover scholarships, university jobs and research internships from trusted official sources. "
                        "Filter by country, education level and deadline, then apply on the official site.", "/"),
@@ -202,12 +206,21 @@ def _detail(kind, slug):
         if emp:
             posting["employmentType"] = emp
         graph.append(posting)
+    if opp["faqs"]:
+        graph.append({"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in opp["faqs"]]})
     ld = json_ld({"@context": "https://schema.org", "@graph": graph})
     title = opp["meta_title"] or f"{opp['title']} | {opp['organization']}"
+    can_remind = bool(opp["deadline_date"]) and opp["state"] != "closed"
     return render_template(
         "detail.html",
         opp=opp,
         related=O.related(opp),
+        guides_for=GR.related_guides(opp),
+        gcal=GR.google_calendar_url(opp, site) if can_remind else "",
+        can_remind=can_remind,
+        share_url=site + opp["path"],
+        og_image=url_for("public.og_image", kind=opp["kind"], slug=opp["slug"]),
         report_reasons=REPORT_REASONS,
         ld=ld,
         meta=page_meta(title, opp["meta_description"] or opp["summary"] or opp["overview"],
@@ -321,7 +334,11 @@ def alerts():
         "ON CONFLICT(email) DO UPDATE SET interests = excluded.interests, consent_at = excluded.consent_at",
         (email.lower(), ",".join(interests), now, now),
     )
-    flash("You're on the list. We'll email you when alerts start; you can ask us to remove you at any time.", "success")
+    from .alerts import smtp_configured
+    if smtp_configured():
+        flash("You're subscribed. You'll get one email a week with new opportunities, and every email has an unsubscribe link.", "success")
+    else:
+        flash("You're on the list for weekly opportunity emails. You can unsubscribe at any time from any email.", "success")
     return redirect(target)
 
 
@@ -347,14 +364,109 @@ def guide(slug):
     row = query("SELECT * FROM guides WHERE slug = ? AND status = 'published'", (slug,), one=True)
     if not row:
         abort(404)
-    others = query("SELECT slug, title, summary FROM guides WHERE status = 'published' AND id != ? ORDER BY published_at DESC LIMIT 3", (row["id"],))
+    others = query("SELECT slug, title, summary, category, lang FROM guides WHERE status = 'published' AND id != ? AND lang = ? "
+                   "ORDER BY (category = ?) DESC, published_at DESC LIMIT 3", (row["id"], row["lang"], row["category"]))
     site = current_app.config["SITE_URL"]
+    from . import load_settings
+    editor = (load_settings().get("editor_name") or "").strip()
+    image = site + url_for("public.og_image", kind="guide", slug=row["slug"])
     ld = json_ld({"@context": "https://schema.org", "@type": "Article", "headline": row["title"],
+                  "description": row["summary"], "image": image, "inLanguage": row["lang"],
                   "datePublished": (row["published_at"] or "")[:10], "dateModified": row["updated_at"][:10],
-                  "publisher": {"@type": "Organization", "name": "Career Scholar"},
+                  "author": {"@type": "Person", "name": editor} if editor else {"@type": "Organization", "name": "Career Scholar"},
+                  "publisher": {"@type": "Organization", "name": "Career Scholar", "url": site + "/"},
                   "mainEntityOfPage": site + f"/guides/{row['slug']}"})
-    return render_template("guide.html", guide=row, others=others, ld=ld,
+    return render_template("guide.html", guide=row, others=others, ld=ld, listings_for=GR.related_listings(row),
+                           share_url=site + f"/guides/{row['slug']}", og_image=url_for("public.og_image", kind="guide", slug=row["slug"]),
                            meta=page_meta(f"{row['title']} | Career Scholar", row["meta_description"] or row["summary"], og_type="article"))
+
+
+@bp.route("/unsubscribe/<token>", methods=["GET", "POST"])
+def unsubscribe(token):
+    from .alerts import subscriber_from_token
+    sub = subscriber_from_token(token)
+    done = False
+    if sub and request.method == "POST":
+        execute("DELETE FROM subscribers WHERE id = ?", (sub["id"],))
+        done = True
+    return render_template("unsubscribe.html", sub=sub, done=done, token=token,
+                           meta=page_meta("Unsubscribe | Career Scholar", "Stop opportunity alert emails.", noindex=True))
+
+
+@bp.route("/search")
+def site_search():
+    q = (request.args.get("q") or "").strip()[:100]
+    items, guides = GR.search(q)
+    return render_template("search.html", q=q, items=items, guides=guides,
+                           meta=page_meta(f"Search{': ' + q if q else ''} | Career Scholar",
+                                          "Search scholarships, university jobs, research internships and guides on Career Scholar.", noindex=True))
+
+
+@bp.route("/deadlines")
+def deadlines():
+    months, undated = GR.deadlines_by_month()
+    total = sum(len(m["items"]) for m in months)
+    return render_template("deadlines.html", months=months, undated=undated, total=total,
+                           meta=page_meta("Scholarship and university job deadlines calendar | Career Scholar",
+                                          "Every open scholarship, university job and research internship on Career Scholar, grouped by deadline month, "
+                                          "with days left and official links."))
+
+
+@bp.route("/calendar/<int:opp_id>.ics")
+def calendar_file(opp_id):
+    row = query("SELECT * FROM opportunities WHERE id = ? AND status = 'published'", (opp_id,), one=True)
+    if not row:
+        abort(404)
+    opp = O.enrich(row)
+    if not opp["deadline_date"] or opp["state"] == "closed":
+        abort(404)
+    resp = Response(GR.ics_for(opp, current_app.config["SITE_URL"]), mimetype="text/calendar")
+    resp.headers["Content-Disposition"] = f'attachment; filename="deadline-{opp["slug"][:60]}.ics"'
+    return resp
+
+
+def _landing(spec, items, path, extra=None):
+    site = current_app.config["SITE_URL"]
+    indexable = len(items) >= GR.MIN_INDEXABLE
+    graph = [{"@type": "ItemList", "name": spec["h1"], "numberOfItems": len(items),
+              "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": site + o["path"], "name": o["title"]}
+                                  for i, o in enumerate(items[:30])]}]
+    if spec.get("faq"):
+        graph.append({"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in spec["faq"]]})
+    guides = GR._guides_by_slugs(spec.get("guides", []), 3)
+    return render_template("landing.html", spec=spec, items=items, guides=guides, extra=extra or {},
+                           countries=GR.countries_with_listings(), ld=json_ld({"@context": "https://schema.org", "@graph": graph}),
+                           meta=page_meta(f"{spec['title']} ({len(items)} open) | Career Scholar", spec["meta"], path, noindex=not indexable))
+
+
+def _landing_view(slug):
+    spec = GR.LANDINGS[slug]
+    return _landing(spec, GR.landing_items(spec), "/" + slug)
+
+
+for _slug in GR.LANDINGS:
+    bp.add_url_rule(f"/{_slug}", "landing_" + _slug.replace("-", "_"), (lambda sl: lambda: _landing_view(sl))(_slug))
+
+
+@bp.route("/opportunities-in/<country_slug>")
+def country_page(country_slug):
+    code = GR.country_from_slug(country_slug)
+    if not code:
+        abort(404)
+    name = C.name(code)
+    items = GR.country_items(code)
+    spec = {
+        "title": f"Scholarships and university jobs in {name}",
+        "h1": f"Opportunities in {name}",
+        "meta": f"Open scholarships, university jobs and research internships based in {name}, with deadlines and official application links.",
+        "intro": [f"These open scholarships, university jobs and research internships are based in {name}, or list {name} among their study or work locations. Each listing links to its official source."]
+        + ([GR.COUNTRY_NOTES[code]] if code in GR.COUNTRY_NOTES else []),
+        "faq": [],
+        "guides": ["choosing-a-country-and-university-for-masters", "budgeting-for-study-abroad", "first-month-abroad-checklist"],
+        "kind": "any",
+    }
+    return _landing(spec, items, f"/opportunities-in/{country_slug}", {"country": code})
 
 
 @bp.route("/blog")
@@ -434,6 +546,45 @@ def _art_helpers():
     return {"art_url": art_url, "flag_url": flag_url, "org_mono": org_mono}
 
 
+@bp.route("/og/<kind>/<slug>.png")
+def og_image(kind, slug):
+    """Per-page share image for link previews (WhatsApp, Facebook, X, LinkedIn)."""
+    from . import share_image as SI
+    if kind not in ("scholarship", "job", "guide") or not re.fullmatch(r"[a-z0-9-]{1,200}", slug):
+        abort(404)
+    if kind == "guide":
+        row = query("SELECT * FROM guides WHERE slug = ? AND status = 'published'", (slug,), one=True)
+        if not row:
+            abort(404)
+        key = f"guide|{slug}|{row['updated_at']}|v2"
+        label = T.label(T.GUIDE_CATEGORIES, row["category"])
+        if row["lang"] == "ur":  # the share-image font has no Urdu glyphs, so use an English caption
+            draw = lambda: SI.render(label, "A guide in Urdu for Pakistani students", "Plan, documents and applications, step by step", "", "Free guide on Career Scholar")
+        else:
+            draw = lambda: SI.render(label, row["title"], row["summary"], "", "Free guide on Career Scholar")
+    else:
+        opp = O.get_by_slug(kind, slug)
+        if not opp:
+            abort(404)
+        key = f"{kind}|{slug}|{opp['updated_at']}|{opp['state']}|v2"
+        label = "Scholarship" if kind == "scholarship" else ("Research internship" if opp["job_category"] == "internship" else "University job")
+        where = opp["country_name"] or "Worldwide"
+        if opp["deadline_date"]:
+            dl = f"Deadline: {opp['deadline_human']}" + ("" if opp["state"] == "closed" else (f" · {opp['days_left']} days left" if opp["days_left"] else ""))
+        elif opp["opens_date"]:
+            dl = f"Opens {opp['opens_human']}"
+        else:
+            dl = "Deadline: see the official source"
+        if opp["state"] == "closed":
+            dl += " · Closed"
+        draw = lambda: SI.render(label, opp["title"], f"{opp['organization']} · {where}", dl,
+                                 f"{opp['verification_label']} against the official source", urgent=opp["state"] == "closing")
+    png = SI.cached_png(os.path.join(current_app.instance_path, "og-cache"), key, draw)
+    resp = Response(png, mimetype="image/png")
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
+
+
 @bp.route("/art/<motif>/<seed>.svg")
 def art(motif, seed):
     from . import art as A
@@ -473,6 +624,9 @@ def sitemap():
     site = current_app.config["SITE_URL"]
     urls = [("/", None), ("/scholarships", None), ("/jobs", None), ("/research-internships", None), ("/guides", None), ("/cv-builder", None), ("/photo-credits", None)]
     urls += [(f"/{n}", None) for n in STATIC_PAGES]
+    urls += [("/deadlines", None)]
+    urls += [(f"/{slug}", None) for slug, spec in GR.LANDINGS.items() if len(GR.landing_items(spec)) >= GR.MIN_INDEXABLE]
+    urls += [(f"/opportunities-in/{c['slug']}", None) for c in GR.countries_with_listings() if c["n"] >= GR.MIN_INDEXABLE]
     rows = query("SELECT kind, slug, updated_at FROM opportunities WHERE status = 'published' "
                  "AND (deadline_utc IS NULL OR deadline_utc >= ?)", (iso_utc(),))
     urls += [(f"/{'scholarships' if r['kind'] == 'scholarship' else 'jobs'}/{r['slug']}", r["updated_at"][:10]) for r in rows]

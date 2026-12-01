@@ -21,6 +21,13 @@
   <a class="stat" href="{{ url_for('admin.subscribers') }}"><b>{{ stats.subscribers }}</b><span>Newsletter subscribers</span></a>
   <a class="stat {{ 'warn' if stats.errors }}" href="{{ url_for('admin.system') }}"><b>{{ stats.errors }}</b><span>Errors today</span></a>
 </div>
+<div class="panel">
+  <div class="panel-head"><h2>Growth and AdSense readiness</h2><span class="muted">{{ checks|selectattr(1)|list|length }} of {{ checks|length }} done</span></div>
+  <ul class="checklist-admin">
+    {% for label, ok, how in checks %}<li class="{{ 'ok' if ok else 'todo' }}">{{ icon('check' if ok else 'alert') }}<div><strong>{{ label }}</strong>{% if not ok %}<span>{{ how }}</span>{% endif %}</div></li>{% endfor %}
+  </ul>
+  <p class="hint">Google doesn't publish exact numbers for AdSense approval. These targets are common guidance; meeting them makes approval more likely but cannot guarantee it.</p>
+</div>
 <div class="panel table-wrap">
   <div class="panel-head"><h2>Closing in the next 14 days</h2><a class="link-arrow" href="{{ url_for('admin.opportunities', f='published') }}">All published{{ icon('arrow') }}</a></div>
   {% if closing %}<table class="data"><thead><tr><th>Deadline</th><th>Title</th><th>Type</th><th>Verification</th></tr></thead><tbody>

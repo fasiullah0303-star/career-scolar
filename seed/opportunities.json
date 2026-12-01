@@ -7,8 +7,15 @@
     "organization_type": "university",
     "country_code": "GB",
     "city": "Cambridge",
-    "education_levels": ["masters", "mphil", "phd"],
-    "funding_types": ["fully_funded", "merit"],
+    "education_levels": [
+      "masters",
+      "mphil",
+      "phd"
+    ],
+    "funding_types": [
+      "fully_funded",
+      "merit"
+    ],
     "language_req": "unknown",
     "field_of_study": "All subjects offered for full-time postgraduate study at Cambridge",
     "min_qualification": "Applicant to a full-time postgraduate degree at the University of Cambridge",
@@ -44,8 +51,16 @@
     "organization_type": "university",
     "country_code": "GB",
     "city": "Oxford",
-    "education_levels": ["masters", "mphil", "phd"],
-    "funding_types": ["fully_funded", "merit", "university"],
+    "education_levels": [
+      "masters",
+      "mphil",
+      "phd"
+    ],
+    "funding_types": [
+      "fully_funded",
+      "merit",
+      "university"
+    ],
     "language_req": "unknown",
     "field_of_study": "All subjects",
     "min_qualification": "Applicant to a new Master's or DPhil course at Oxford",
@@ -75,8 +90,14 @@
     "organization_type": "university",
     "country_code": "SA",
     "city": "Thuwal",
-    "education_levels": ["masters", "ms", "phd"],
-    "funding_types": ["university"],
+    "education_levels": [
+      "masters",
+      "ms",
+      "phd"
+    ],
+    "funding_types": [
+      "university"
+    ],
     "language_req": "unknown",
     "field_of_study": "Science, engineering and computing programmes offered by KAUST",
     "min_qualification": "Bachelor's degree (MS and MS/PhD) or Master's degree (PhD), as set by each programme",
@@ -109,8 +130,14 @@
     "organization_type": "university",
     "country_code": "CH",
     "city": "Lausanne",
-    "education_levels": ["masters", "ms"],
-    "funding_types": ["merit", "university"],
+    "education_levels": [
+      "masters",
+      "ms"
+    ],
+    "funding_types": [
+      "merit",
+      "university"
+    ],
     "language_req": "unknown",
     "field_of_study": "EPFL Master's programmes in engineering, science, architecture and technology",
     "min_qualification": "Bachelor's degree with remarkable academic results",
@@ -141,8 +168,13 @@
     "organization_type": "government",
     "country_code": "HK",
     "city": "Hong Kong",
-    "education_levels": ["phd"],
-    "funding_types": ["government", "research"],
+    "education_levels": [
+      "phd"
+    ],
+    "funding_types": [
+      "government",
+      "research"
+    ],
     "language_req": "unknown",
     "field_of_study": "All research fields at participating Hong Kong universities",
     "min_qualification": "Meets the PhD admission requirements of the chosen university",
@@ -176,10 +208,20 @@
     "organization": "Mundus Journalism consortium (coordinated by Aarhus University)",
     "organization_type": "university",
     "country_code": "DK",
-    "other_countries": ["NL", "GB", "DE", "CZ"],
+    "other_countries": [
+      "NL",
+      "GB",
+      "DE",
+      "CZ"
+    ],
     "city": "Aarhus",
-    "education_levels": ["masters"],
-    "funding_types": ["fully_funded", "merit"],
+    "education_levels": [
+      "masters"
+    ],
+    "funding_types": [
+      "fully_funded",
+      "merit"
+    ],
     "language_req": "unknown",
     "field_of_study": "Journalism, media and globalisation",
     "min_qualification": "Bachelor's degree",
@@ -214,10 +256,20 @@
     "organization": "Euroculture consortium (coordinated by the University of Groningen)",
     "organization_type": "university",
     "country_code": "NL",
-    "other_countries": ["CZ", "FR", "IT", "SE"],
+    "other_countries": [
+      "CZ",
+      "FR",
+      "IT",
+      "SE"
+    ],
     "city": "Groningen",
-    "education_levels": ["masters"],
-    "funding_types": ["fully_funded", "merit"],
+    "education_levels": [
+      "masters"
+    ],
+    "funding_types": [
+      "fully_funded",
+      "merit"
+    ],
     "language_req": "unknown",
     "field_of_study": "European studies, culture, politics and society",
     "min_qualification": "Completed Bachelor's degree by the scholarship deadline",
@@ -250,10 +302,22 @@
     "organization": "GLOCAL consortium (coordinated by the University of Glasgow)",
     "organization_type": "university",
     "country_code": "GB",
-    "other_countries": ["ES", "DE", "SE", "NL", "CO", "JP"],
+    "other_countries": [
+      "ES",
+      "DE",
+      "SE",
+      "NL",
+      "CO",
+      "JP"
+    ],
     "city": "Glasgow",
-    "education_levels": ["masters"],
-    "funding_types": ["fully_funded", "merit"],
+    "education_levels": [
+      "masters"
+    ],
+    "funding_types": [
+      "fully_funded",
+      "merit"
+    ],
     "language_req": "other_english",
     "field_of_study": "Economic history, global markets, creative industries, management",
     "min_qualification": "Bachelor's degree meeting the programme's entry requirements",
@@ -285,8 +349,13 @@
     "organization": "Higher Education Commission (HEC) Pakistan",
     "organization_type": "government",
     "country_code": "PK",
-    "education_levels": ["undergrad", "bs"],
-    "funding_types": ["government"],
+    "education_levels": [
+      "undergrad",
+      "bs"
+    ],
+    "funding_types": [
+      "government"
+    ],
     "language_req": "unknown",
     "field_of_study": "All disciplines",
     "min_qualification": "Intermediate (HSSC) or equivalent, results already announced",
@@ -317,8 +386,14 @@
     "organization_type": "university",
     "country_code": "US",
     "city": "Cambridge, Massachusetts",
-    "education_levels": ["inter2", "undergrad"],
-    "funding_types": ["need", "university"],
+    "education_levels": [
+      "inter2",
+      "undergrad"
+    ],
+    "funding_types": [
+      "need",
+      "university"
+    ],
     "language_req": "unknown",
     "field_of_study": "All undergraduate majors",
     "min_qualification": "Students finishing secondary school (Grade 12 / Intermediate)",
@@ -348,8 +423,12 @@
     "organization": "Alexander von Humboldt Foundation",
     "organization_type": "foundation",
     "country_code": "DE",
-    "education_levels": ["postdoc"],
-    "funding_types": ["research"],
+    "education_levels": [
+      "postdoc"
+    ],
+    "funding_types": [
+      "research"
+    ],
     "language_req": "other_language",
     "field_of_study": "All disciplines",
     "min_qualification": "Doctorate completed within the last four years",
@@ -380,8 +459,14 @@
     "organization": "Tempus Public Foundation, Government of Hungary",
     "organization_type": "government",
     "country_code": "HU",
-    "education_levels": ["undergrad", "masters", "phd"],
-    "funding_types": ["government"],
+    "education_levels": [
+      "undergrad",
+      "masters",
+      "phd"
+    ],
+    "funding_types": [
+      "government"
+    ],
     "language_req": "unknown",
     "field_of_study": "Programmes offered by participating Hungarian universities",
     "funding_coverage": "Tuition-free study plus the further benefits set out in the official call. The 2027/28 call has not been published yet.",
@@ -411,8 +496,15 @@
     "organization_type": "university",
     "country_code": "CA",
     "city": "Toronto",
-    "education_levels": ["inter2", "undergrad"],
-    "funding_types": ["fully_funded", "merit", "university"],
+    "education_levels": [
+      "inter2",
+      "undergrad"
+    ],
+    "funding_types": [
+      "fully_funded",
+      "merit",
+      "university"
+    ],
     "language_req": "unknown",
     "field_of_study": "First-entry undergraduate programmes",
     "min_qualification": "Final year of secondary school, nominated by your school",
@@ -433,7 +525,6 @@
     "last_verified_at": "2026-11-30T00:00:00Z",
     "status": "published"
   },
-
   {
     "kind": "job",
     "slug": "iit-bombay-faculty-positions-rolling-l-10-25-26",
@@ -445,7 +536,9 @@
     "job_category": "faculty",
     "qualification": "phd",
     "experience_level": "early",
-    "employment_types": ["full_time"],
+    "employment_types": [
+      "full_time"
+    ],
     "international_eligible": "unknown",
     "summary": "IIT Bombay is hiring faculty across departments, centres and schools through a rolling advertisement. Applications are processed periodically until 31 December 2026.",
     "overview": "IIT Bombay's rolling advertisement covers faculty openings across its academic units, including Aerospace Engineering, Computer Science and Engineering, the IDC School of Design and the Shailesh J. Mehta School of Management. Because it is rolling, applications are reviewed in batches; applying earlier gives you more chances to be considered.",
@@ -477,7 +570,10 @@
     "job_category": "postdoc",
     "qualification": "other",
     "experience_level": "unknown",
-    "employment_types": ["full_time", "contract"],
+    "employment_types": [
+      "full_time",
+      "contract"
+    ],
     "international_eligible": "unknown",
     "summary": "A full-time, 24-month postdoctoral post at Oxford's Mathematical Institute, starting between January and October 2027. Applications close at 12:00 UK time on 7 December 2026.",
     "overview": "Oxford's Mathematical Institute is recruiting a postdoctoral research associate to work on the large-scale dynamics of strongly interacting particle systems. The post is full-time and fixed-term for 24 months, with a flexible start between January and October 2027.",
@@ -507,7 +603,9 @@
     "job_category": "postdoc",
     "qualification": "other",
     "experience_level": "unknown",
-    "employment_types": ["contract"],
+    "employment_types": [
+      "contract"
+    ],
     "international_eligible": "unknown",
     "summary": "A four-year fixed-term postdoctoral post in additive number theory at Oxford, starting from 1 August 2027 at the earliest. Closes at 12:00 UK time on 11 December 2026.",
     "overview": "The Mathematical Institute is recruiting a postdoctoral research associate in additive number theory on a four-year fixed-term contract. The earliest start date is 1 August 2027.",
@@ -536,7 +634,9 @@
     "job_category": "postdoc",
     "qualification": "other",
     "experience_level": "unknown",
-    "employment_types": ["contract"],
+    "employment_types": [
+      "contract"
+    ],
     "international_eligible": "unknown",
     "summary": "Two three-year postdoctoral posts in universal statistics in number theory at Oxford, with flexible starts between January and October 2027. Closes 11 December 2026 at 12:00 UK time.",
     "overview": "Oxford's Mathematical Institute is filling two postdoctoral posts in universal statistics in number theory. Both are three-year fixed-term positions with a flexible start date between January and October 2027.",
@@ -565,7 +665,9 @@
     "job_category": "postdoc",
     "qualification": "other",
     "experience_level": "unknown",
-    "employment_types": ["contract"],
+    "employment_types": [
+      "contract"
+    ],
     "international_eligible": "unknown",
     "summary": "A four-year postdoctoral post in algebraic topology at Oxford, starting on 1 October 2027 or soon after. Closes 14 December 2026 at 12:00 UK time.",
     "overview": "The Mathematical Institute is recruiting a postdoctoral research associate in algebraic topology on a four-year fixed-term contract, starting on 1 October 2027 or as soon as possible after.",
@@ -594,7 +696,9 @@
     "job_category": "research_software",
     "qualification": "other",
     "experience_level": "unknown",
-    "employment_types": ["contract"],
+    "employment_types": [
+      "contract"
+    ],
     "international_eligible": "unknown",
     "summary": "A research software engineer for a short, intensive EPSRC-supported project linking mathematics, statistics, software engineering and molecular biology. Closes 1 December 2026 at 12:00 UK time.",
     "overview": "The Mathematical Institute is recruiting a research software engineer for a short, intensive project on native RNA analysis, supported by EPSRC. The project brings together mathematics, statistics, software engineering and molecular biology.",
@@ -685,7 +789,9 @@
     "job_category": "internship",
     "qualification": "student",
     "experience_level": "student",
-    "employment_types": ["internship"],
+    "employment_types": [
+      "internship"
+    ],
     "fresh_graduate": 0,
     "salary_text": "CHF 4,000 stipend, plus travel and visa costs",
     "salary_verified": 1,
@@ -721,7 +827,9 @@
     "job_category": "internship",
     "qualification": "student",
     "experience_level": "student",
-    "employment_types": ["internship"],
+    "employment_types": [
+      "internship"
+    ],
     "salary_text": "CHF 94 per calendar day net subsistence allowance",
     "salary_verified": 1,
     "international_eligible": "yes",
@@ -740,6 +848,182 @@
     "verification_status": "partially_verified",
     "verification_notes": "Eligibility and allowance confirmed on careers.cern; deadline not visible there on 30 Nov 2026. Needs re-check.",
     "last_verified_at": "2026-11-30T00:00:00Z",
+    "status": "published"
+  },
+  {
+    "kind": "scholarship",
+    "slug": "lums-national-outreach-programme-nop-2027-28",
+    "title": "LUMS National Outreach Programme (NOP) 2027-28",
+    "organization": "Lahore University of Management Sciences (LUMS)",
+    "organization_type": "university",
+    "country_code": "PK",
+    "city": "Lahore",
+    "education_levels": [
+      "inter1",
+      "undergrad"
+    ],
+    "funding_types": [
+      "fully_funded",
+      "need",
+      "university"
+    ],
+    "language_req": "unknown",
+    "field_of_study": "Undergraduate programmes at LUMS",
+    "min_qualification": "First year of Intermediate or A-Levels",
+    "min_marks": "At least 80% in Matriculation, or equivalent O-Level grades",
+    "funding_coverage": "- Candidates who secure admission on merit and meet the financial need assessment criteria are eligible for a fully funded NOP scholarship for their undergraduate studies at LUMS (\"full financial assistance\", in the official wording).\n- LUMS covers all expenses of the two-week Summer Coaching Session, except travel costs.\n- LUMS covers the one-time admission application processing fee and the test registration fee for qualifying candidates.\n- Financial need is reassessed every year of the degree.",
+    "international_eligible": "no",
+    "summary": "Need-based, fully funded route into LUMS for Pakistani students in first-year Intermediate or A-Levels with at least 80% in Matric. Summer Coaching Session applications close 23 February 2027.",
+    "overview": "The National Outreach Programme (NOP) is LUMS's route for talented students from across Pakistan who could not otherwise afford a LUMS education. You apply while you are in the first year of Intermediate or A-Levels. Shortlisted students spend two weeks at LUMS in a Summer Coaching Session, are assessed there, and the successful ones then apply for undergraduate admission like every other applicant, with LUMS paying the application and test fees.\n\nStudents who are admitted on merit and pass the financial need assessment join LUMS as NOP scholars with full financial assistance. LUMS says there are no regional, ethnic or extracurricular quotas: selection is on merit and demonstrated financial need.",
+    "organization_info": "LUMS is a private university in Lahore. The National Outreach Programme is run by its NOP office, which also visits schools and colleges across Pakistan to tell students about the programme.",
+    "eligibility": "- Pakistani students currently in the first year of Intermediate or A-Levels.\n- At least 80% marks in Matriculation, or equivalent grades in O-Levels.\n- Demonstrated financial need.\n- Admission itself is decided on the same academic criteria as all LUMS undergraduate applicants.",
+    "required_documents": "Upload the supporting documents requested in the online NOP application by 23 February 2027 (the official deadline includes the document upload). A separate financial aid application is due by 24 March 2027.",
+    "application_procedure": "1. Submit the online Summer Coaching Session (SCS) application on the NOP portal, with documents, by 23 February 2027.\n2. Submit the financial aid application by 24 March 2027.\n3. If shortlisted (selection by 30 June 2027), attend the two-week Summer Coaching Session at LUMS in July–August 2027.\n4. If selected after the session (September–October 2027), apply for LUMS undergraduate admission and take the admission test; LUMS pays the fees for qualifying NOP candidates.\n5. If admitted on merit and found eligible after the financial need assessment, join LUMS as an NOP scholar. Classes start in August 2028.",
+    "important_dates": "- 15 November 2026: NOP online application opened\n- 23 February 2027: Summer Coaching Session application deadline, including document upload\n- 24 March 2027: financial aid application deadline\n- 30 June 2027: selection for the Summer Coaching Session\n- July–August 2027: Summer Coaching Session at LUMS\n- September–October 2027: selection for the LUMS undergraduate application\n- August 2028: classes start",
+    "language_details": "",
+    "applicant_notes": "- Apply in your first year of Intermediate (FA/FSc/ICS/ICom) or the first year of A-Levels. Students already in second year should check the regular LUMS admission and financial aid routes instead.\n- Keep your Matric marks sheet or O-Level result statement ready: the 80% threshold is checked at application.\n- Gather proof of household income early (salary slips, pension documents, utility bills or an affidavit if income is informal). Financial need is assessed carefully and again every year.\n- The Summer Coaching Session covers your stay at LUMS but not travel, so plan travel costs to Lahore.\n- The official dates page also lists some admission-test dates that look like they belong to a different cycle. Follow the dates in your NOP emails, and ask the NOP office if anything is unclear.",
+    "faq": "Q: Is the NOP scholarship really fully funded?\nA: LUMS describes it as full financial assistance for students admitted on merit who meet the financial need criteria. Need is reassessed every year.\n\nQ: Can I apply if I am in second year of Intermediate?\nA: The official page says students apply during the first year of Intermediate or A-Levels.\n\nQ: Do I need to pay for the LUMS admission test?\nA: No. LUMS covers the admission application processing and test registration fees for qualifying NOP candidates.\n\nQ: Are there quotas for my province or district?\nA: LUMS says selection is on merit and financial need, with no regional, ethnic or extracurricular quotas.",
+    "official_source_url": "https://nop.lums.edu.pk/how-to-apply-nop",
+    "application_url": "https://nop.lums.edu.pk/",
+    "published_date": "2026-11-15",
+    "published_note": "Applications opened",
+    "deadline_date": "2027-02-23",
+    "deadline_note": "This is the Summer Coaching Session application deadline, including document upload. The financial aid application is due 24 March 2027.",
+    "verification_status": "verified",
+    "verification_notes": "Eligibility, coverage and the 2027-28 dates were read on the official NOP pages on 1 December 2026. The pages give no deadline time, so treat the whole day as the limit and submit early.",
+    "last_verified_at": "2026-12-01T00:00:00Z",
+    "status": "published"
+  },
+  {
+    "kind": "scholarship",
+    "slug": "joint-japan-world-bank-graduate-scholarship-jj-wbgsp-2027",
+    "title": "Joint Japan/World Bank Graduate Scholarship Program (JJ/WBGSP) 2027",
+    "organization": "World Bank, funded by the Government of Japan",
+    "organization_type": "government",
+    "country_code": null,
+    "is_worldwide": 1,
+    "education_levels": [
+      "masters"
+    ],
+    "funding_types": [
+      "fully_funded",
+      "government"
+    ],
+    "language_req": "unknown",
+    "field_of_study": "Development-related master's programmes (44 participating programmes in 24 universities)",
+    "min_qualification": "Bachelor's degree earned at least 3 years before the application deadline",
+    "duration": "The length of the master's programme or two years, whichever is less",
+    "funding_coverage": "- Tuition for the graduate programme and the cost of basic medical insurance obtained through the university.\n- A monthly subsistence allowance to cover living expenses, including accommodation, food and books; the amount depends on the host country.\n- Economy class air travel between your home country and the host university at the start and end of the scholarship, plus a US$600 travel allowance for each trip.\n- Not covered, among other items: language training outside the programme, extra travel during the programme, and research or field trip costs.",
+    "international_eligible": "yes",
+    "summary": "Fully funded master's scholarship for mid-career professionals from developing countries, including Pakistan and India, admitted to one of 44 participating development-related programmes. Window 1: 18 January – 26 February 2027.",
+    "overview": "The JJ/WBGSP, funded by the Government of Japan and run by the World Bank, pays for professionals from developing countries to complete a master's degree in a development-related field. You must first be admitted to one of 44 participating master's programmes in 24 universities in the US, Europe, Africa, Oceania and Japan, in areas such as economic policy management, tax policy and infrastructure management.\n\nThe 2027 cycle has two application windows to match the universities' calendars. The application form link is only sent to candidates who are admitted unconditionally (except for funding) to a participating programme and shortlisted by that university as eligible. After the degree, scholars commit to return home and contribute to their country's development.",
+    "organization_info": "The scholarship is managed by the World Bank's Development Economics Vice Presidency and funded entirely by the Government of Japan. Since 1987 it has supported more than 7,000 professionals from 160 developing countries and Japan.",
+    "eligibility": "- Citizen of a JJ/WBGSP eligible developing country (Pakistan and India are on the official list).\n- In good health.\n- Bachelor's degree (or equivalent) earned at least 3 years before the application deadline.\n- Employed in paid, full-time development-related work when you apply, with at least 3 years of paid development-related employment since your bachelor's degree, gained within the past 6 years.\n- Admitted unconditionally (except for funding) to a participating master's programme outside your country of citizenship and residence, by the scholarship deadline.\n- Not World Bank Group staff or a close relative of staff; not a previous awardee who declined or did not graduate.",
+    "required_documents": "Your letter of admission must be uploaded before you submit the scholarship application. The full list of documents is in the Application Guidelines for each window.",
+    "application_procedure": "1. Choose one of the 44 participating master's programmes and apply for admission to the university.\n2. Ask the university whether you meet its JJ/WBGSP requirements; universities shortlist eligible candidates.\n3. If you are admitted unconditionally (except for funding) and shortlisted, you receive the link to the JJ/WBGSP application form.\n4. Submit the scholarship application in the window that matches your programme: Window 1 (18 January – 26 February 2027) or Window 2 (29 March – 21 May 2027).",
+    "important_dates": "- Window 1: 18 January – 26 February 2027\n- Window 2: 29 March – 21 May 2027",
+    "language_details": "Language requirements are set by each participating university. The scholarship does not pay for language training outside the programme.",
+    "applicant_notes": "- The work experience rule is strict: count only paid, development-related work after your bachelor's degree. Government, NGO, development bank and public-sector project roles often qualify; check Annex 2 of the guidelines for topics.\n- Start with university admission. Many participating programmes have their own deadlines before the scholarship windows open.\n- Ask your employer early for a letter confirming your role and dates of employment.\n- You will need to return to Pakistan or India after the degree, so explain in your application how you will use it at home.",
+    "faq": "Q: Can I apply to the scholarship before I have an admission letter?\nA: No. The application link is only sent to candidates admitted unconditionally (except for funding) to a participating programme and shortlisted by the university.\n\nQ: Are Pakistan and India eligible?\nA: Yes, both are on the official list of JJ/WBGSP eligible countries.\n\nQ: Does it cover a PhD?\nA: No. It is for master's programmes on the participating list.\n\nQ: How long does the scholarship last?\nA: The length of the programme or two years, whichever is less.",
+    "official_source_url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
+    "application_url": "https://www.worldbank.org/en/programs/scholarships/brief/jjwbgsp-participating-programs",
+    "published_date": null,
+    "opens_date": "2027-01-18",
+    "deadline_date": "2027-02-26",
+    "deadline_note": "This is Window 1. Window 2 runs from 29 March to 21 May 2027 for programmes that use it.",
+    "verification_status": "verified",
+    "verification_notes": "Windows, eligibility and benefits were read on the official World Bank pages on 1 December 2026. Pakistan and India confirmed on the eligible countries list. No time of day is given for the deadline.",
+    "last_verified_at": "2026-12-01T00:00:00Z",
+    "status": "published"
+  },
+  {
+    "kind": "scholarship",
+    "slug": "turkiye-scholarships-turkiye-burslari-2027",
+    "title": "Türkiye Scholarships (Türkiye Bursları) 2027",
+    "organization": "Türkiye Scholarships, Government of Türkiye",
+    "organization_type": "government",
+    "country_code": "TR",
+    "education_levels": [
+      "undergrad",
+      "masters",
+      "phd"
+    ],
+    "funding_types": [
+      "fully_funded",
+      "government"
+    ],
+    "language_req": "other_language",
+    "field_of_study": "Programmes at Turkish universities",
+    "min_marks": "70% for associate and bachelor's applicants, 75% for graduate applicants, 90% for medicine, dentistry and pharmacy",
+    "funding_coverage": "- Tuition fees.\n- A monthly stipend: 6,500 TL at associate and bachelor's level, 9,500 TL at master's level and 13,000 TL at PhD level, as stated on the official site.\n- Accommodation.\n- General health insurance.\n- A one-off flight ticket.\n- A one-year Turkish language course.",
+    "international_eligible": "yes",
+    "summary": "Turkish government scholarship for bachelor's, master's and PhD study, open to citizens of all countries. The official calendar gives a general application period of 10 January – 20 February.",
+    "overview": "Türkiye Scholarships is the Turkish government's scholarship programme for international students. It funds full degrees at bachelor's, master's and PhD level, plus short-term research and joint programmes. Applications are made online through the Türkiye Scholarships Application System.\n\nThe official calendar lists the general application period as 10 January – 20 February, followed by evaluation in March–April, interviews in April–June and results in early August, with grantees moving to Türkiye in September. The calendar does not print a year, so confirm the 2027 dates on the official site when the call opens.",
+    "organization_info": "Türkiye Scholarships is run by the Presidency for Turks Abroad and Related Communities (YTB) on behalf of the Government of Türkiye.",
+    "eligibility": "- Citizens of all countries; graduates or students graduating before August of the application year.\n- Minimum academic achievement: 70% (associate and bachelor's), 75% (master's and PhD), 90% (medicine, dentistry and pharmacy).\n- Age: under 21 for associate and bachelor's, under 30 for master's, under 35 for PhD.\n- Not eligible: Turkish citizens or people who lost Turkish citizenship, and people already enrolled at a Turkish university at the level they are applying for.",
+    "required_documents": "- Valid identity card or passport\n- Photograph taken within the last year\n- National exam results, if any\n- Diploma or temporary graduation certificate\n- Transcript\n- International exam results (GRE, GMAT, SAT…) if your chosen programme requires them\n- Language test results (such as TOEFL) if your chosen programme requires them\n- For PhD: a research proposal and a sample of your written research",
+    "application_procedure": "1. Create an account on the Türkiye Scholarships Application System (tbbs.turkiyeburslari.gov.tr) when the call opens.\n2. Choose your programmes; check each one's language of instruction.\n3. Upload the required documents and submit before the deadline.\n4. Shortlisted applicants are invited to interviews (April–June).",
+    "important_dates": "- Application period: 10 January – 20 February (official annual calendar)\n- Evaluation: March–April\n- Interviews: April–June\n- Results: early August\n- Arrival in Türkiye: September",
+    "language_details": "Many programmes are taught in Turkish. Awardees without a C1 Turkish certificate must complete a one-year Turkish course and reach C1, including students placed in English-taught programmes. English-taught programmes may ask for TOEFL or an equivalent test.",
+    "applicant_notes": "- Percentages are the official minimums; competitive applicants usually exceed them. Convert your CGPA to a percentage the way your university does, and keep the conversion letter if one exists.\n- The age limits are strict. Check your age against the limit on the day you apply.\n- Plan for a year of Turkish study before your degree, even for English-taught programmes; it adds a year to your timeline.\n- Pakistani applicants can usually upload scanned degrees at the application stage; keep HEC-attested copies ready for the interview and placement stages.",
+    "faq": "Q: Is the Türkiye scholarship fully funded?\nA: The official site lists tuition, a monthly stipend, accommodation, health insurance, a one-off flight ticket and a one-year Turkish course.\n\nQ: Do I need IELTS?\nA: Only if your chosen programme asks for a language test. Many programmes are taught in Turkish, and all awardees without C1 Turkish take a one-year Turkish course.\n\nQ: When are the 2027 dates confirmed?\nA: The official calendar shows 10 January – 20 February every year. We will update this listing when the 2027 call is published.",
+    "official_source_url": "https://www.turkiyeburslari.gov.tr/calendar",
+    "application_url": "https://tbbs.turkiyeburslari.gov.tr",
+    "published_date": null,
+    "opens_date": "2027-01-10",
+    "deadline_date": "2027-02-20",
+    "deadline_note": "Taken from the official annual calendar, which does not print the year. Confirm on the official site when the 2027 call opens.",
+    "verification_status": "partially_verified",
+    "verification_notes": "Calendar, criteria, documents and benefits were read on the official Türkiye Scholarships pages on 1 December 2026. The calendar gives no year, so the 2027 dates are not yet confirmed by a 2027 call.",
+    "last_verified_at": "2026-12-01T00:00:00Z",
+    "status": "published"
+  },
+  {
+    "kind": "scholarship",
+    "slug": "aga-khan-foundation-international-scholarship-programme-2027-28",
+    "title": "Aga Khan Foundation International Scholarship Programme (ISP) 2027-28",
+    "organization": "Aga Khan Foundation",
+    "organization_type": "foundation",
+    "country_code": null,
+    "is_worldwide": 1,
+    "other_countries": [
+      "PK",
+      "IN",
+      "BD",
+      "AF"
+    ],
+    "education_levels": [
+      "masters",
+      "phd"
+    ],
+    "funding_types": [
+      "partially_funded",
+      "need"
+    ],
+    "language_req": "unknown",
+    "field_of_study": "Any postgraduate field (priority to master's programmes)",
+    "min_qualification": "Bachelor's degree or equivalent training or professional experience",
+    "duration": "Whole master's programme; first two years of a PhD",
+    "funding_coverage": "- Awards are half grant and half loan: you repay 50 percent of the award amount.\n- Master's awards cover the entire duration of the degree; PhD awards cover the first two years only.\n- A guarantor must co-sign the award agreement. Repayment of the loan part, which includes a service charge, starts six months after graduation, termination of studies or withdrawal of support.\n- Awards are given according to need; the Foundation asks applicants to treat it as a resource of last resort and to secure other funding too.",
+    "international_eligible": "no",
+    "summary": "Need-based postgraduate award for outstanding students from selected countries, including Pakistan and India. Half grant, half loan. The 2026-27 cycle is closed; the next opens in early 2027.",
+    "overview": "The Aga Khan Foundation's International Scholarship Programme supports outstanding students from selected developing countries who have no other way to pay for postgraduate study. It gives priority to master's degrees but also considers PhD applications, and it supports study at reputable universities around the world, except in the United Kingdom and Russia at present.\n\nThe award is not a free scholarship: half is a grant and half is a loan that you repay, with a service charge, after your studies. The 2026-27 cycle is closed, and the Foundation says the next cycle will open in early 2027. Applications are handled by the Foundation's contacts in each eligible country.",
+    "organization_info": "The Aga Khan Foundation is part of the Aga Khan Development Network. The scholarship programme was established in 1969 and has supported more than 1,500 students.",
+    "eligibility": "- From an eligible country, such as Pakistan, India, Afghanistan or Bangladesh (people originally from these countries living in Canada, Portugal or the USA may also apply).\n- Excellent academic record and a bachelor's degree or equivalent.\n- Genuine financial need and a reliable funding plan from several sources for all years of study.\n- Admitted to a reputable postgraduate programme and starting its first year (students who have already started are not eligible).\n- Leadership potential, professional experience, and extracurricular or volunteer contributions.\n- Preference is given to young professionals under 30.",
+    "required_documents": "Set out by the Foundation's local office when the 2027-28 cycle opens.",
+    "application_procedure": "1. Use the eligibility tool on the official page when the 2027 cycle opens.\n2. Contact the Aga Khan Foundation team for your country, which handles applications.\n3. Apply for admission to your postgraduate programme in parallel, and line up other sources of funding.",
+    "important_dates": "- 2026-27 cycle: closed\n- 2027-28 cycle: opens in early 2027 (date not yet published)",
+    "language_details": "",
+    "applicant_notes": "- Treat this as a top-up, not a full scholarship: you repay half, and you need a guarantor. Apply alongside other scholarships such as JJ/WBGSP or government awards.\n- Prepare a multi-source funding plan in advance (savings, family support, part scholarships, education loans). The Foundation asks for one.\n- Students heading to the UK are not eligible at present; plan your university list accordingly.\n- You must be starting the first year of the programme, so apply before you enrol.",
+    "faq": "Q: Is the Aga Khan scholarship free?\nA: No. It is structured as half grant and half loan, and you repay 50 percent of the award with a service charge.\n\nQ: Are Pakistan and India eligible?\nA: Yes, both are named on the official page.\n\nQ: Can I use it to study in the UK?\nA: Not at present. The official page says it is not available for study in the United Kingdom or Russia.\n\nQ: When does the 2027 cycle open?\nA: The Foundation says early 2027. We will add the exact dates when they are published.",
+    "official_source_url": "https://the.akdn/en/international-scholarships",
+    "application_url": "https://the.akdn/en/international-scholarships",
+    "published_date": null,
+    "deadline_date": null,
+    "deadline_note": "The 2027-28 cycle opens in early 2027; the deadline is not yet published.",
+    "verification_status": "partially_verified",
+    "verification_notes": "Eligibility, countries and the grant/loan structure were read on the official page on 1 December 2026. The 2027-28 dates are not yet published.",
+    "last_verified_at": "2026-12-01T00:00:00Z",
     "status": "published"
   }
 ]

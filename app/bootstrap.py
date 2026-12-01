@@ -57,7 +57,7 @@ def prepare_database(db_path, countries):
     return applied
 
 
-def seed_content(guides_only=False):
+def seed_content(guides_only=False, listings_only=False):
     """Load launch listings and guides, skipping ones already present. Needs an app context."""
     from . import countries as C
     from . import opportunities as O
@@ -83,21 +83,38 @@ def seed_content(guides_only=False):
         added += 1
 
     guides_added = 0
-    for g in json.loads((SEED_DIR / "guides.json").read_text(encoding="utf-8")):
+    for g in ([] if listings_only else json.loads((SEED_DIR / "guides.json").read_text(encoding="utf-8"))):
         if query("SELECT 1 FROM guides WHERE slug = ?", (g["slug"],), one=True):
             continue
         now = iso_utc()
         execute(
-            "INSERT INTO guides (slug, title, category, summary, body, status, author_note, meta_description, published_at, updated_at) "
-            "VALUES (?, ?, ?, ?, ?, 'published', ?, ?, ?, ?)",
+            "INSERT INTO guides (slug, title, category, summary, body, status, author_note, meta_description, lang, published_at, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, 'published', ?, ?, ?, ?, ?)",
             (g["slug"], g["title"], g["category"], g["summary"], g["body"], g.get("author_note", ""),
-             g.get("meta_description", ""), g.get("published_at", now), now),
+             g.get("meta_description", ""), g.get("lang", "en"), g.get("published_at", now), now),
         )
         guides_added += 1
     return added, skipped, guides_added
 
 
-GUIDE_PACK = "3"  # raise this when new guides are added to seed/guides.json
+GUIDE_PACK = "4"  # raise this when new guides are added to seed/guides.json
+LISTING_PACK = "2"  # raise this when new listings are added to seed/opportunities.json
+
+
+def top_up_listings(logger):
+    """Add listings that were added to seed/opportunities.json after this database was first seeded.
+
+    Runs once per LISTING_PACK value and skips anything already present or a duplicate, so
+    listings you edited or deleted in the admin panel are left alone. Needs an app context.
+    """
+    done = query("SELECT value FROM settings WHERE key = 'seed_listing_pack'", one=True)
+    if done and done["value"] == LISTING_PACK:
+        return
+    added, _skipped, _g = seed_content(listings_only=True)
+    execute("INSERT INTO settings (key, value) VALUES ('seed_listing_pack', ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (LISTING_PACK,))
+    if added:
+        logger.warning("Added %s new listings.", added)
 
 
 def top_up_guides(logger):
@@ -144,4 +161,5 @@ def run(app, countries):
                 app.logger.warning("New database: loaded %s listings and %s guides.", added, guides)
             if not app.config.get("TESTING") and os.environ.get("SEED_ON_START", "1") == "1":
                 top_up_guides(app.logger)
+                top_up_listings(app.logger)
             bootstrap_admin(app.logger)

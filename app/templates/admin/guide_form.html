@@ -9,6 +9,7 @@
   <div class="form-grid">
     <div class="field full {{ 'has-error' if errors.title }}"><label for="g-title">Title</label><input class="input" id="g-title" name="title" value="{{ guide.title or '' }}" maxlength="200">{{ field_error(errors, 'title') }}</div>
     <div class="field"><label for="g-cat">Category</label><select class="input" id="g-cat" name="category">{% for c, l in T.GUIDE_CATEGORIES %}<option value="{{ c }}" {{ 'selected' if guide.category == c }}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="g-lang">Language</label><select class="input" id="g-lang" name="lang"><option value="en" {{ 'selected' if guide.lang != 'ur' }}>English</option><option value="ur" {{ 'selected' if guide.lang == 'ur' }}>Urdu (right to left)</option></select></div>
     <div class="field"><label for="g-status">Status</label><select class="input" id="g-status" name="status"><option value="draft" {{ 'selected' if guide.status != 'published' }}>Draft</option><option value="published" {{ 'selected' if guide.status == 'published' }}>Published</option></select></div>
     <div class="field full"><label for="g-summary">Summary</label><textarea class="input" id="g-summary" name="summary" rows="2">{{ guide.summary or '' }}</textarea></div>
     <div class="field full {{ 'has-error' if errors.body }}"><label for="g-body">Body</label><textarea class="input" id="g-body" name="body" rows="20">{{ guide.body or '' }}</textarea>

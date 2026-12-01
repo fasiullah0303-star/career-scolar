@@ -336,3 +336,38 @@ opportunities, CV builder) and `app/static/js/admin.js`. Animations are short an
 * The hero illustration `app/static/img/hero-cap.svg` is drawn for this site.
 * Organisation logos are not used; listings show the organisation's initials instead.
 * HTML, CSS, JS and SVG are sent compressed (Flask-Compress).
+
+---
+
+## Growth features
+
+* **Landing pages for common searches:** `/scholarships-for-pakistani-students`, `/scholarships-for-indian-students`,
+  `/fully-funded-scholarships`, `/masters-scholarships`, `/phd-scholarships`, `/undergraduate-scholarships`, and
+  `/opportunities-in/<country>`. Each has original text, FAQs and structured data. Pages with fewer than 3 open
+  listings are kept out of search engines until they grow.
+* **Deadlines calendar** at `/deadlines`, **site search** at `/search`, and **"Add to Google Calendar" / .ics** on every listing.
+* **Share buttons** (WhatsApp, Facebook, X, Telegram, LinkedIn, copy link) and a **share image** per listing and guide (`/og/...png`, drawn with Pillow).
+* **Listing extras in the admin form:** "Notes for applicants from Pakistan and India" and FAQs (`Q:` / `A:` lines). Both are shown on the page and the FAQs are sent to Google as FAQ data.
+* **Urdu guides:** choose "Urdu" as the guide language in the admin panel; the article is shown right to left in a Nastaliq font.
+* **Admin dashboard checklist** for growth and AdSense readiness, computed from your real data.
+
+### Email alerts
+
+Add these variables in Railway (any SMTP provider works, for example Brevo's free plan):
+
+```
+SMTP_HOST=smtp-relay.brevo.com
+SMTP_PORT=587
+SMTP_USER=your-smtp-login
+SMTP_PASSWORD=your-smtp-key
+ALERTS_FROM=Career Scholar <alerts@yourdomain.com>
+```
+
+Then add a Railway cron service (same repo, same variables, same volume) with the start command
+`flask --app wsgi send-alerts` and a weekly schedule such as `0 9 * * 1`. Try `flask --app wsgi send-alerts --dry-run`
+first. Every email has a one-click unsubscribe link.
+
+### Community links
+
+In the admin panel, Settings: add your editor name and bio, and your WhatsApp channel, Telegram and Facebook links.
+They appear on listings and guides.

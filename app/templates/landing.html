@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, card, flag, community_links with context %}
+{% block content %}
+<section class="list-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">{{ spec.title }}</li></ol></nav>
+    <h1>{% if extra.country %}{{ flag(extra.country) }} {% endif %}{{ spec.h1 }}</h1>
+    <p class="intro"><strong>{{ items|length }} open now.</strong> Each listing links to its official source, with the deadline and how carefully we checked it.</p>
+  </div>
+</section>
+<div class="wrap page-body landing">
+  <div class="landing-intro prose">{% for p in spec.intro %}<p>{{ p }}</p>{% endfor %}</div>
+  {% if items %}
+    <div class="cards">{% for o in items %}{{ card(o) }}{% endfor %}</div>
+  {% else %}
+    <div class="empty"><div class="empty-ico">{{ icon('search', 'icon-lg') }}</div><h2>Nothing open here right now</h2><p>New opportunities are added every week. Join the alert list or browse everything that's open.</p>
+      <div class="form-actions center"><a class="btn btn-navy" href="{{ url_for('public.scholarships') }}">All scholarships</a><a class="btn btn-ghost" href="{{ url_for('public.home') }}#alerts">Get alerts</a></div></div>
+  {% endif %}
+
+  {% if spec.faq %}
+  <section class="section tight" aria-labelledby="lf-title">
+    <h2 id="lf-title">Common questions</h2>
+    <div class="faq">{% for q, a in spec.faq %}<details{{ ' open' if loop.first }}><summary>{{ q }}</summary><div><p>{{ a }}</p></div></details>{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  {% if guides %}
+  <section class="section tight" aria-labelledby="lg-title">
+    <div class="section-head"><div><h2 id="lg-title">Guides that help</h2></div><a class="link-arrow" href="{{ url_for('public.guides') }}">All guides{{ icon('arrow') }}</a></div>
+    <div class="guide-list">{% for g in guides %}<a class="guide-card" href="{{ url_for('public.guide', slug=g.slug) }}"><img class="guide-img" src="{{ art_url(g.slug, g.title) }}" alt="" width="640" height="360" loading="lazy"><div class="body"><span class="guide-cat">{{ T.label(T.GUIDE_CATEGORIES, g.category) }}</span><h3>{{ g.title }}</h3><p>{{ g.summary }}</p></div></a>{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  <section class="section tight" aria-labelledby="lx-title">
+    <h2 id="lx-title">Explore more</h2>
+    <div class="chip-grid">
+      <a class="chip-link" href="/scholarships-for-pakistani-students">For Pakistani students</a>
+      <a class="chip-link" href="/scholarships-for-indian-students">For Indian students</a>
+      <a class="chip-link" href="/fully-funded-scholarships">Fully funded</a>
+      <a class="chip-link" href="/masters-scholarships">Master's</a>
+      <a class="chip-link" href="/phd-scholarships">PhD</a>
+      <a class="chip-link" href="/undergraduate-scholarships">Undergraduate</a>
+      <a class="chip-link" href="{{ url_for('public.deadlines') }}">Deadlines calendar</a>
+      {% for c in countries %}<a class="chip-link" href="{{ url_for('public.country_page', country_slug=c.slug) }}">{{ flag(c.code) }}{{ c.name }}<span class="n">{{ c.n }}</span></a>{% endfor %}
+    </div>
+  </section>
+  {{ community_links() }}
+</div>
+{% endblock %}

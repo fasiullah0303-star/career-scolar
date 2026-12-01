@@ -62,6 +62,7 @@ def enrich(row):
     d["days_left"] = int(left) if left is not None and left >= 0 else None
     d["path"] = f"/{'scholarships' if d['kind'] == 'scholarship' else 'jobs'}/{d['slug']}"
     d["excerpt"] = d["summary"] or plain_text(d["overview"], 180)
+    d["faqs"] = parse_faq(d.get("faq"))
     return d
 
 
@@ -222,6 +223,24 @@ def search(kind, args, page=1):
     return [enrich(r) for r in rows], total, active
 
 
+def parse_faq(text):
+    """Turn "Q: ...\nA: ..." blocks into [(question, answer)]. Lines without a prefix continue the answer."""
+    pairs, q, a = [], None, []
+    for raw in (text or "").replace("\r", "").split("\n"):
+        line = raw.strip()
+        if line[:2].upper() == "Q:":
+            if q and a:
+                pairs.append((q, " ".join(a).strip()))
+            q, a = line[2:].strip(), []
+        elif line[:2].upper() == "A:":
+            a.append(line[2:].strip())
+        elif line and q is not None:
+            a.append(line)
+    if q and a:
+        pairs.append((q, " ".join(a).strip()))
+    return pairs
+
+
 def count(kind, pairs):
     """Number of open published listings matching filter pairs, e.g. [("level", "phd")]."""
     from werkzeug.datastructures import MultiDict
@@ -359,7 +378,7 @@ FIELDS = [
     "official_source_url", "application_url", "published_date", "published_note", "opens_date",
     "deadline_date", "deadline_time", "deadline_tz", "deadline_note", "rolling",
     "verification_status", "verification_notes", "last_verified_at", "status", "source_type",
-    "confidence", "meta_title", "meta_description",
+    "confidence", "meta_title", "meta_description", "applicant_notes", "faq",
 ]
 
 
