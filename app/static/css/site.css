@@ -980,11 +980,6 @@ article .share-bar { margin: 28px 0 8px; padding-top: 20px; border-top: 1px soli
 .month h2 { font-size: 1.375rem; margin-bottom: 14px; }
 .landing-intro { margin-bottom: 28px; }
 .chip-grid.center { justify-content: center; }
-.urdu { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif; line-height: 2.2; text-align: right; }
-.prose.urdu { font-size: 1.1875rem; max-width: none; }
-.prose.urdu h2, .prose.urdu h3 { font-family: "Noto Nastaliq Urdu", serif; line-height: 2; }
-.prose.urdu ul, .prose.urdu ol { padding-left: 0; padding-right: 1.25em; }
-h1.urdu { line-height: 1.8; letter-spacing: 0; }
 html[data-theme="dark"] .share-btn { background: var(--surface-2); border-color: var(--line-2); }
 html[data-theme="dark"] .share-btn.s-wa { background: #25D366; border-color: #25D366; color: #052E16; }
 html[data-theme="dark"] .editor-box { background: var(--surface); border-color: var(--line-2); }
@@ -1017,8 +1012,7 @@ html[data-theme="dark"] .site-header { background: var(--bg); }
 .home-intro { background: var(--surface); border-bottom: 1px solid var(--line); }
 .intro-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 40px; align-items: center; padding-block: 40px 44px; }
 .home-intro h1 { font-size: clamp(1.75rem, 3.4vw, 2.6rem); line-height: 1.15; letter-spacing: -.025em; margin: 0 0 14px; max-width: 22ch; }
-.home-intro .lede { font-size: 1.0625rem; color: var(--ink-2); max-width: 58ch; margin: 0 0 6px; }
-.home-intro .urdu-line { font-family: "Noto Nastaliq Urdu", serif; color: var(--muted); font-size: 1rem; line-height: 2; margin: 0 0 18px; }
+.home-intro .lede { font-size: 1.0625rem; color: var(--ink-2); max-width: 58ch; margin: 0 0 18px; }
 .big-search { display: flex; gap: 8px; max-width: 620px; padding: 6px; border: 1.5px solid var(--line-2); border-radius: var(--r-lg); background: var(--surface); }
 .big-search:focus-within { border-color: var(--emerald); }
 .big-search .input { border: 0; box-shadow: none; font-size: 1.0625rem; min-height: 48px; background: transparent; }

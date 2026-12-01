@@ -74,7 +74,8 @@ def test_titles_are_unique(client):
 
 def test_home_uses_database_counts(client):
     html = client.get("/").get_data(as_text=True)
-    assert "Scholarships and university jobs for students in Pakistan and India" in html
+    assert "Scholarships and university jobs from around the world" in html
+    assert "Pakistan and India" not in html and 'lang="ur"' not in html and "Nastaliq" not in html
     assert "open right now" in html and "Fasiullah Ayaz" in html
     assert "<h2>Closing soon</h2>" in html and "New on the site" in html
 
@@ -360,13 +361,13 @@ def test_first_start_loads_content_and_creates_admin(tmp_path, monkeypatch):
     monkeypatch.setenv("ADMIN_PASSWORD", "a-long-password-123")
     create_app()
     opps, guides, admins = _counts(db)
-    assert opps == 27 and guides == 28 and admins == 1
+    assert opps == 27 and guides == 27 and admins == 1
 
     # A restart adds nothing twice and never replaces the existing admin.
     monkeypatch.setenv("ADMIN_EMAIL", "someone-else@example.com")
     monkeypatch.setenv("ADMIN_PASSWORD", "another-long-password")
     app = create_app()
-    assert _counts(db) == (27, 28, 1)
+    assert _counts(db) == (27, 27, 1)
     client = app.test_client()
     page = client.get("/admin/login").get_data(as_text=True)
     resp = client.post("/admin/login", data={"_csrf": csrf_from(page), "email": "owner@example.com",
@@ -386,14 +387,14 @@ def test_new_guides_are_added_once_to_an_older_database(tmp_path, monkeypatch):
     conn.commit()
     conn.close()
     create_app()
-    assert _counts(db)[1] == 28
+    assert _counts(db)[1] == 27
     # A guide deleted afterwards stays deleted on the next start.
     conn = sqlite3.connect(db)
     conn.execute("DELETE FROM guides WHERE id = (SELECT MAX(id) FROM guides)")
     conn.commit()
     conn.close()
     create_app()
-    assert _counts(db)[1] == 27
+    assert _counts(db)[1] == 26
 
 
 def test_first_start_rules(tmp_path, monkeypatch):

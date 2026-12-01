@@ -3,7 +3,6 @@
 import json
 import os
 import re
-from datetime import timedelta
 from urllib.parse import urlencode
 
 from flask import (Blueprint, Response, abort, current_app, flash, jsonify, redirect, render_template,
@@ -17,7 +16,7 @@ from . import opportunities as O
 from . import taxonomy as T
 from .db import execute, query
 from .security import rate_limited
-from .utils import clean, human_date, iso_utc, plain_text, utcnow, valid_email
+from .utils import clean, human_date, iso_utc, plain_text, valid_email
 
 bp = Blueprint("public", __name__)
 
@@ -52,26 +51,6 @@ def home():
                                  "query-input": "required name=search_term_string"}},
         ],
     })
-    lc = {l["code"]: l["n"] for l in O.level_counts()}
-    categories = [
-        {"key": "funded", "title": "Fully funded scholarships", "text": "Tuition and living costs covered, as stated by the funder.",
-         "href": url_for("public.scholarships", funding="fully_funded"), "n": O.count("scholarship", [("funding", "fully_funded")]), "icon": "trophy"},
-        {"key": "ug", "title": "Undergraduate", "text": "Bachelor's and BS degrees",
-         "href": url_for("public.scholarships", level=["undergrad", "bs"]), "n": O.count("scholarship", [("level", "undergrad"), ("level", "bs")]), "icon": "cap"},
-        {"key": "masters", "title": "Master's", "text": "Master's, MS and MPhil",
-         "href": url_for("public.scholarships", level=["masters", "ms", "mphil"]), "n": O.count("scholarship", [("level", "masters"), ("level", "ms"), ("level", "mphil")]), "icon": "star"},
-        {"key": "phd", "title": "PhD", "text": "Doctoral study and research",
-         "href": url_for("public.scholarships", level="phd"), "n": O.count("scholarship", [("level", "phd")]), "icon": "atom"},
-        {"key": "intern", "title": "Research internships", "text": "Summer research and student programmes",
-         "href": url_for("public.research_internships"), "n": O.count("job", [("category", "internship")]), "icon": "flask"},
-        {"key": "jobs", "title": "University jobs", "text": "Faculty, postdoc and technical posts",
-         "href": url_for("public.jobs"), "n": O.open_count("job"), "icon": "briefcase"},
-        {"key": "pk", "title": "Scholarships in Pakistan", "text": "Study in Pakistan, plus worldwide awards open to Pakistanis",
-         "href": url_for("public.scholarships", country="PK"), "n": O.count("scholarship", [("country", "PK")]), "icon": "flag"},
-    ]
-    today = utcnow().date()
-    deadline_opts = [((today + timedelta(days=d)).isoformat(), label) for d, label in
-                     ((14, "Within 2 weeks"), (30, "Within 30 days"), (60, "Within 2 months"), (90, "Within 3 months"))]
     from .alerts import smtp_configured
     closing = O.closing_soon(30, 6)
     closing_ids = {o["id"] for o in closing}
@@ -85,14 +64,14 @@ def home():
         ("Fully funded scholarships", "/fully-funded-scholarships", O.count("scholarship", [("funding", "fully_funded")])),
         ("University jobs", url_for("public.jobs"), O.open_count("job") - O.count("job", [("category", "internship")])),
         ("Research internships", url_for("public.research_internships"), O.count("job", [("category", "internship")])),
-        ("Open to students from Pakistan", "/scholarships-for-pakistani-students", len(GR.landing_items(GR.LANDINGS["scholarships-for-pakistani-students"]))),
+        ("Open to international students", "/scholarships-for-international-students", len(GR.landing_items(GR.LANDINGS["scholarships-for-international-students"]))),
     ]
     last = query("SELECT MAX(updated_at) AS u FROM opportunities WHERE status = 'published'", one=True)["u"]
     photo = os.path.exists(os.path.join(current_app.static_folder, "img", "editor.jpg"))
     return render_template(
         "home.html",
-        meta=page_meta("Career Scholar: scholarships and university jobs for students in Pakistan and India",
-                       "Scholarships, university jobs and research internships for students in Pakistan and India, collected from "
+        meta=page_meta("Career Scholar: scholarships and university jobs from around the world",
+                       "Scholarships, university jobs and research internships from around the world, collected from "
                        "official websites with deadlines and the official link to apply. Free, no sign-up.", "/"),
         closing=closing,
         newest=newest,
@@ -102,7 +81,7 @@ def home():
         n_open=O.open_count("scholarship") + O.open_count("job"),
         last_update=human_date((last or "")[:10]),
         guides=query("SELECT slug, title, summary, lang FROM guides WHERE status = 'published' "
-                     "ORDER BY (lang = 'ur') DESC, published_at DESC, id DESC LIMIT 8"),
+                     "ORDER BY (title LIKE '%Pakistan%' OR slug LIKE 'hec-%') ASC, published_at DESC, id DESC LIMIT 8"),
         n_guides=query("SELECT COUNT(*) AS n FROM guides WHERE status = 'published'", one=True)["n"],
         alerts_on=smtp_configured(),
         editor_photo=photo,
@@ -373,6 +352,8 @@ def guides():
 
 @bp.route("/guides/<slug>")
 def guide(slug):
+    if slug in MOVED_GUIDES:
+        return redirect(url_for("public.guide", slug=MOVED_GUIDES[slug]), 301)
     row = query("SELECT * FROM guides WHERE slug = ? AND status = 'published'", (slug,), one=True)
     if not row:
         abort(404)
@@ -459,6 +440,17 @@ def _landing_view(slug):
 
 for _slug in GR.LANDINGS:
     bp.add_url_rule(f"/{_slug}", "landing_" + _slug.replace("-", "_"), (lambda sl: lambda: _landing_view(sl))(_slug))
+
+
+# Pages that were replaced when the site became worldwide; old links keep working.
+MOVED_LANDINGS = {
+    "scholarships-for-pakistani-students": "scholarships-for-international-students",
+    "scholarships-for-indian-students": "scholarships-for-international-students",
+}
+MOVED_GUIDES = {"pakistan-se-bahar-scholarship-kaise-hasil-karein": "scholarships-for-pakistani-students-how-to-plan"}
+
+for _old, _new in MOVED_LANDINGS.items():
+    bp.add_url_rule(f"/{_old}", "moved_" + _old.replace("-", "_"), (lambda n: lambda: redirect("/" + n, 301))(_new))
 
 
 @bp.route("/opportunities-in/<country_slug>")
@@ -572,10 +564,7 @@ def og_image(kind, slug):
             abort(404)
         key = f"guide|{slug}|{row['updated_at']}|v2"
         label = T.label(T.GUIDE_CATEGORIES, row["category"])
-        if row["lang"] == "ur":  # the share-image font has no Urdu glyphs, so use an English caption
-            draw = lambda: SI.render(label, "A guide in Urdu for Pakistani students", "Plan, documents and applications, step by step", "", "Free guide on Career Scholar")
-        else:
-            draw = lambda: SI.render(label, row["title"], row["summary"], "", "Free guide on Career Scholar")
+        draw = lambda: SI.render(label, row["title"], row["summary"], "", "Free guide on Career Scholar")
     else:
         opp = O.get_by_slug(kind, slug)
         if not opp:

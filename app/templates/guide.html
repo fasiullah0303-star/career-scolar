@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% from "_macros.html" import icon, ad_slot, card, share_bar, community_links with context %}
-{% block head_scripts %}{% if guide.lang == 'ur' %}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&display=swap">{% endif %}{% endblock %}
 {% block content %}
 <header class="article-head">
   <div class="wrap">
@@ -10,8 +9,8 @@
       <li aria-current="page">{{ guide.title|truncate(60) }}</li>
     </ol></nav>
     <span class="guide-cat">{{ T.label(T.GUIDE_CATEGORIES, guide.category) }}</span>
-    <h1 {% if guide.lang == 'ur' %}lang="ur" dir="rtl" class="urdu"{% endif %}>{{ guide.title }}</h1>
-    <p class="lede{{ ' urdu' if guide.lang == 'ur' }}" {% if guide.lang == 'ur' %}lang="ur" dir="rtl"{% endif %}>{{ guide.summary }}</p>
+    <h1>{{ guide.title }}</h1>
+    <p class="lede">{{ guide.summary }}</p>
     <div class="article-meta">
       <span>{% if settings.editor_name %}By {{ settings.editor_name }}{% else %}{{ guide.author_note or 'Career Scholar' }}{% endif %}</span>
       <span>{{ icon('calendar', 'icon-sm') }}{{ human_date((guide.published_at or '')[:10]) }}{% if guide.updated_at[:10] != (guide.published_at or '')[:10] %} · Updated {{ human_date(guide.updated_at[:10]) }}{% endif %}</span>
@@ -22,7 +21,7 @@
 <div class="wrap article-layout">
   <article>
     {% if guide.editor_note %}<aside class="editor-note"><strong>{{ (settings.editor_name or 'Editor').split(' ')[0] }}'s note</strong><p>{{ guide.editor_note }}</p></aside>{% endif %}
-    <div class="prose{{ ' urdu' if guide.lang == 'ur' }}" data-article {% if guide.lang == 'ur' %}lang="ur" dir="rtl"{% endif %}>{{ guide.body|text }}</div>
+    <div class="prose" data-article>{{ guide.body|text }}</div>
     {{ share_bar(share_url, guide.title, 'Share this guide') }}
     {% if settings.editor_name %}
     <div class="editor-box"><div><strong>Published by {{ settings.editor_name }}</strong>{% if settings.editor_bio %}<p>{{ settings.editor_bio }}</p>{% endif %}<a href="{{ url_for('public.contact') }}">Found a mistake? Tell me</a></div></div>

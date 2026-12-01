@@ -31,7 +31,7 @@
         <a href="{{ request.path }}?funding=fully_funded" {{ 'aria-current=page' if sel('funding') == ['fully_funded'] and active|length == 1 }}>Fully funded</a>
         <a href="{{ request.path }}?lv=g_masters" {{ 'aria-current=page' if sel('lv') == ['g_masters'] and active|length == 1 }}>Master's</a>
         <a href="{{ request.path }}?lv=g_phd" {{ 'aria-current=page' if sel('lv') == ['g_phd'] and active|length == 1 }}>PhD</a>
-        <a href="{{ request.path }}?country=PK" {{ 'aria-current=page' if args.get('country') == 'PK' and active|length == 1 }}>In Pakistan</a>
+        <a href="{{ request.path }}?intl=yes" {{ 'aria-current=page' if args.get('intl') == 'yes' and active|length == 1 }}>Open to international students</a>
       {% elif not is_i %}
         <a href="{{ request.path }}?category=faculty" {{ 'aria-current=page' if sel('category') == ['faculty'] }}>Teaching jobs</a>
         <a href="{{ request.path }}?category=postdoc" {{ 'aria-current=page' if sel('category') == ['postdoc'] }}>Postdoc and research</a>

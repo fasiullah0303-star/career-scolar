@@ -4,7 +4,7 @@
 <section class="page-head"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">Guides</li></ol></nav>
   <h1>{{ heading }}</h1>
-  <p>Practical help with scholarship applications, documents, English tests, CVs and interviews, including a guide in Urdu.</p>
+  <p>Practical help with scholarship applications, documents, English tests, CVs and interviews.</p>
 </div></section>
 <div class="wrap page-body">
   <nav class="cat-tabs" aria-label="Guide categories">
@@ -15,9 +15,9 @@
   <ul class="guide-index">
     {% for g in guides %}
     <li>
-      <a href="{{ url_for('public.guide', slug=g.slug) }}" {% if g.lang == 'ur' %}lang="ur" dir="rtl" class="urdu"{% endif %}>{{ g.title }}</a>
-      {% if g.lang != 'ur' %}<p>{{ g.summary }}</p>{% endif %}
-      <div class="meta">{{ T.label(T.GUIDE_CATEGORIES, g.category) }} · {{ ((g.body|length) / 1100)|round(0, 'ceil')|int }} min read{% if g.lang == 'ur' %} · Urdu{% endif %}</div>
+      <a href="{{ url_for('public.guide', slug=g.slug) }}">{{ g.title }}</a>
+      <p>{{ g.summary }}</p>
+      <div class="meta">{{ T.label(T.GUIDE_CATEGORIES, g.category) }} · {{ ((g.body|length) / 1100)|round(0, 'ceil')|int }} min read</div>
     </li>
     {% endfor %}
   </ul>

@@ -359,7 +359,7 @@ def guide_edit(guide_id=None):
             "status": "published" if request.form.get("status") == "published" else "draft",
             "author_note": clean(request.form.get("author_note"), 300),
             "meta_description": clean(request.form.get("meta_description"), 160),
-            "lang": "ur" if request.form.get("lang") == "ur" else "en",
+            "lang": "en",  # the site is published in English only
             "editor_note": clean(request.form.get("editor_note"), 2000),
         }
         if len(guide["title"]) < 5:

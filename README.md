@@ -2,7 +2,7 @@
 
 **Scholarships. Jobs. Your Next Opportunity.**
 
-Career Scholar lists scholarships, university jobs and research internships. Every listing links to its official source. It is built for students and early-career researchers, mainly in Pakistan and India.
+Career Scholar lists scholarships, university jobs and research internships. Every listing links to its official source. It is built for students and early-career researchers around the world, and the site is in English.
 
 This is **Phase 1**: the public website, the admin panel, the database and the SEO foundation. Visitors do not need an account. Only the admin panel has a login.
 
@@ -341,14 +341,14 @@ opportunities, CV builder) and `app/static/js/admin.js`. Animations are short an
 
 ## Growth features
 
-* **Landing pages for common searches:** `/scholarships-for-pakistani-students`, `/scholarships-for-indian-students`,
+* **Landing pages for common searches:** `/scholarships-for-international-students` (the old Pakistani and Indian student pages redirect here),
   `/fully-funded-scholarships`, `/masters-scholarships`, `/phd-scholarships`, `/undergraduate-scholarships`, and
   `/opportunities-in/<country>`. Each has original text, FAQs and structured data. Pages with fewer than 3 open
   listings are kept out of search engines until they grow.
 * **Deadlines calendar** at `/deadlines`, **site search** at `/search`, and **"Add to Google Calendar" / .ics** on every listing.
 * **Share buttons** (WhatsApp, Facebook, X, Telegram, LinkedIn, copy link) and a **share image** per listing and guide (`/og/...png`, drawn with Pillow).
-* **Listing extras in the admin form:** "Notes for applicants from Pakistan and India" and FAQs (`Q:` / `A:` lines). Both are shown on the page and the FAQs are sent to Google as FAQ data.
-* **Urdu guides:** choose "Urdu" as the guide language in the admin panel; the article is shown right to left in a Nastaliq font.
+* **Listing extras in the admin form:** "Tips for applicants" and FAQs (`Q:` / `A:` lines). Both are shown on the page and the FAQs are sent to Google as FAQ data.
+* **English only:** guides are published in English. The earlier Urdu guide was moved to drafts and its link redirects to the English plan for Pakistani students.
 * **Admin dashboard checklist** for growth and AdSense readiness, computed from your real data.
 
 ### Email alerts

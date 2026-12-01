@@ -17,7 +17,6 @@ GUIDES_BY_NEED = {
     "phd": ["finding-a-phd-supervisor-and-writing-the-first-email", "writing-a-research-proposal", "choosing-referees-and-reference-letters"],
     "scholarship": ["writing-a-statement-of-purpose", "scholarship-document-checklist", "choosing-referees-and-reference-letters"],
     "language": ["language-tests-ielts-toefl-and-alternatives"],
-    "pakistan": ["scholarships-for-pakistani-students-how-to-plan", "hec-degree-attestation-and-documents-for-scholarships"],
     "faculty": ["applying-for-postdoc-and-faculty-jobs-checklist", "writing-a-cover-letter-for-academic-jobs", "building-an-academic-cv-that-is-easy-to-scan"],
     "job": ["how-to-write-a-cv-for-a-job-application", "writing-a-cover-letter-for-academic-jobs", "preparing-for-a-scholarship-or-job-interview"],
     "internship": ["research-internships-for-students-how-to-find-and-apply", "building-an-academic-cv-that-is-easy-to-scan", "writing-a-motivation-letter-that-answers-the-question"],
@@ -193,37 +192,21 @@ def _intl_or(country):
 
 
 LANDINGS = {
-    "scholarships-for-pakistani-students": {
-        "title": "Scholarships for Pakistani students",
-        "h1": "Scholarships open to students from Pakistan",
-        "meta": "Open scholarships that accept applicants from Pakistan, with deadlines, funding and official links, plus a step-by-step plan for Pakistani applicants.",
-        "where": lambda: _intl_or("PK"),
+    "scholarships-for-international-students": {
+        "title": "Scholarships for international students",
+        "h1": "Scholarships open to international students",
+        "meta": "Open scholarships that accept applicants from other countries, with deadlines, funding and official links to apply.",
+        "where": lambda: ("international_eligible = 'yes'", []),
         "intro": [
-            "This page collects open scholarships that either name Pakistan as an eligible country or accept international applicants without a country restriction. Each one links to the official call, and we label how carefully we checked it.",
-            "Pakistani applicants usually need a few things that other applicants don't: degrees and transcripts attested by the Higher Education Commission (HEC) when a funder or embassy asks for it, a passport valid well beyond the programme, and sometimes a nomination through a Pakistani body. Some programmes, such as Stipendium Hungaricum, also ask you to apply through HEC as the sending partner. Start these steps early, because attestation and passport renewals can take weeks.",
+            "This page collects open scholarships that accept applicants from outside the host country. Each one links to the official call, with the deadline and when it was last checked.",
+            "\"International\" rarely means every country. Many awards list eligible nationalities, so read the eligibility section of each listing and confirm on the official page that your country is included before you start your documents.",
         ],
         "faq": [
-            ("Do I need HEC attestation to apply?", "Many scholarships only ask for scanned degrees at the application stage and want attested copies later, for the offer or the visa. Read the call: if it says \"attested\" or \"verified by HEC\", plan for it before the deadline."),
-            ("Is IELTS always required for Pakistani students?", "No. Some universities accept a letter confirming that your previous degree was taught in English, and some accept other tests. We only mark a test as not required when the official source says so."),
+            ("Do I need an English test?", "Usually, but not always. Some universities accept a letter confirming that your previous degree was taught in English, and some accept other tests. A listing only says a test is not required when the official source says so."),
+            ("Do I need my degree certificates attested or translated?", "Many scholarships only ask for scanned documents when you apply and want certified, attested or translated copies later, for the offer or the visa. Read the call and plan for it before the deadline."),
             ("Which scholarships are fully funded?", "Use the \"Fully funded\" filter. \"Fully funded\" means different things to different funders, so check what the listing says is covered: tuition, a monthly stipend, travel and health insurance."),
         ],
-        "guides": ["scholarships-for-pakistani-students-how-to-plan", "hec-degree-attestation-and-documents-for-scholarships", "language-tests-ielts-toefl-and-alternatives"],
-        "kind": "scholarship",
-    },
-    "scholarships-for-indian-students": {
-        "title": "Scholarships for Indian students",
-        "h1": "Scholarships open to students from India",
-        "meta": "Open scholarships that accept applicants from India, with deadlines, funding and official links.",
-        "where": lambda: _intl_or("IN"),
-        "intro": [
-            "These open scholarships either name India as an eligible country or accept international applicants without a country restriction. Each listing links to the official call and shows the deadline in a date you can plan around.",
-            "Indian applicants are often asked for certified copies of degree certificates and mark sheets, a passport valid beyond the programme, and an English test or a medium-of-instruction letter. Check whether a funder needs a nomination from an Indian ministry or university before you start.",
-        ],
-        "faq": [
-            ("Can I apply to several scholarships at once?", "Yes, unless a call says otherwise. Keep a tracker with deadlines, documents and referees so applications don't clash."),
-            ("Are these scholarships only for Indian citizens?", "Most are open to several countries. The listing's eligibility section says who can apply; always confirm on the official page."),
-        ],
-        "guides": ["writing-a-statement-of-purpose", "scholarship-document-checklist", "language-tests-ielts-toefl-and-alternatives"],
+        "guides": ["scholarship-document-checklist", "language-tests-ielts-toefl-and-alternatives", "writing-a-statement-of-purpose"],
         "kind": "scholarship",
     },
     "fully-funded-scholarships": {
@@ -299,7 +282,7 @@ COUNTRY_NOTES = {
     "HU": "Hungary's Stipendium Hungaricum programme, run by the Tempus Public Foundation, funds full degrees for students from partner countries. Applicants usually apply on the programme's portal and are also nominated by their home country's sending partner.",
     "HK": "Hong Kong's universities offer funded research degrees, and the Hong Kong PhD Fellowship Scheme supports outstanding doctoral students at local universities.",
     "SA": "Saudi universities, including KAUST, offer funded graduate fellowships that typically cover tuition and living support for admitted students. Read each call for the exact package.",
-    "US": "In the United States, PhD students are commonly funded through university fellowships and teaching or research assistantships, while master's funding is more limited. For Pakistani students, the Fulbright programme is administered by the United States Educational Foundation in Pakistan (USEFP).",
+    "US": "In the United States, PhD students are commonly funded through university fellowships and teaching or research assistantships, while master's funding is more limited. The Fulbright programme, run in many countries through a local commission or the US embassy, funds graduate study for international students.",
     "DK": "Danish universities charge tuition to students from outside the EU and EEA, so funded routes are mostly university scholarships and joint programmes such as Erasmus Mundus.",
     "PK": "Scholarships within Pakistan are offered by the Higher Education Commission, provincial endowment funds and universities. Many are need-based or merit-based and have strict document requirements, so read each call carefully.",
     "IN": "Scholarships in India are offered by central and state governments, universities and private foundations. Many require domicile or category certificates; check what each call asks for.",
