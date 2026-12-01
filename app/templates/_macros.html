@@ -123,3 +123,26 @@
 </aside>
 {% endif %}
 {%- endmacro %}
+
+{% macro share_bar(url, title, label="Share") -%}
+{%- set u = url|urlencode -%}{%- set t = title|urlencode -%}
+<div class="share-bar" aria-label="{{ label }}">
+  <span class="share-label">{{ label }}</span>
+  <a class="share-btn s-wa" href="https://wa.me/?text={{ t }}%20{{ u }}" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg><span>WhatsApp</span></a>
+  <a class="share-btn s-fb" href="https://www.facebook.com/sharer/sharer.php?u={{ u }}" target="_blank" rel="noopener" aria-label="Share on Facebook"><svg class="icon" aria-hidden="true"><use href="#i-facebook"/></svg></a>
+  <a class="share-btn s-x" href="https://twitter.com/intent/tweet?text={{ t }}&amp;url={{ u }}" target="_blank" rel="noopener" aria-label="Share on X"><svg class="icon" aria-hidden="true"><use href="#i-xlogo"/></svg></a>
+  <a class="share-btn s-tg" href="https://t.me/share/url?url={{ u }}&amp;text={{ t }}" target="_blank" rel="noopener" aria-label="Share on Telegram"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></a>
+  <a class="share-btn s-in" href="https://www.linkedin.com/sharing/share-offsite/?url={{ u }}" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
+  <button class="share-btn" type="button" data-copy="{{ url }}" aria-label="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><span data-copy-text>Copy link</span></button>
+</div>
+{%- endmacro %}
+
+{% macro community_links() -%}
+{% if settings.whatsapp_url or settings.telegram_url or settings.facebook_url %}
+<div class="community">
+  {% if settings.whatsapp_url %}<a class="btn btn-sm comm-wa" href="{{ settings.whatsapp_url }}" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>Join our WhatsApp channel</a>{% endif %}
+  {% if settings.telegram_url %}<a class="btn btn-sm btn-ghost" href="{{ settings.telegram_url }}" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Telegram</a>{% endif %}
+  {% if settings.facebook_url %}<a class="btn btn-sm btn-ghost" href="{{ settings.facebook_url }}" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-facebook"/></svg>Facebook</a>{% endif %}
+</div>
+{% endif %}
+{%- endmacro %}

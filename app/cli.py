@@ -56,6 +56,16 @@ def register(app):
         execute("DELETE FROM system_errors WHERE created_at < ?", (iso_utc(utcnow() - timedelta(days=90)),))
         click.echo("Pruned.")
 
+    @app.cli.command("send-alerts")
+    @click.option("--dry-run", is_flag=True, help="Show who would get an email without sending anything.")
+    def send_alerts(dry_run):
+        """Email each subscriber the new opportunities since the last alert (run weekly)."""
+        from .alerts import send_weekly
+        try:
+            send_weekly(dry_run=dry_run, echo=click.echo)
+        except RuntimeError as e:
+            raise click.ClickException(str(e))
+
     @app.cli.command("check-deadlines")
     def check_deadlines():
         """List published listings that closed or close within 7 days (for a daily cron)."""

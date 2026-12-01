@@ -105,12 +105,14 @@ def dedupe_key(title, organization, country_code):
 
 
 _LINK = re.compile(r"\[([^\]]+)\]\((https://[^\s)]+)\)")
+_LOCAL_LINK = re.compile(r"\[([^\]]+)\]\((/(?!/)[A-Za-z0-9/_\-#]*)\)")  # links to pages on this site
 _BOLD = re.compile(r"\*\*([^*]+)\*\*")
 
 
 def _inline(text):
     out = str(escape(text))
     out = _LINK.sub(r'<a href="\2" rel="nofollow noopener" target="_blank">\1</a>', out)
+    out = _LOCAL_LINK.sub(r'<a href="\2">\1</a>', out)
     return _BOLD.sub(r"<strong>\1</strong>", out)
 
 

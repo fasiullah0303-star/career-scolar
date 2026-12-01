@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, state_badge, verify_badge, type_badge, save_button, card, domain, flag, mono, days_text, ad_slot with context %}
+{% from "_macros.html" import icon, state_badge, verify_badge, type_badge, save_button, card, domain, flag, mono, days_text, ad_slot, share_bar, community_links with context %}
 {% set nav_section = "internship" if opp.job_category == "internship" else opp.kind %}
 {% block content %}
 {% set is_s = opp.kind == 'scholarship' %}
@@ -50,6 +50,15 @@
         <b>{% if is_s %}{{ opp.levels|join(', ') or 'See eligibility' }}{% else %}{{ opp.qualification_label if opp.qualification and opp.qualification != 'other' else 'See requirements' }}{% endif %}</b></div></div>
       <div class="fact"><span class="ico">{{ icon('globe') }}</span><div><span>Official website</span><b><a href="{{ opp.official_source_url }}" rel="nofollow noopener" target="_blank">{{ domain(opp.official_source_url) }}<span class="sr-only"> (opens in a new tab)</span></a></b></div></div>
     </div>
+    <div class="detail-tools">
+      {% if can_remind %}
+      <div class="remind"><span class="share-label">{{ icon('cal-plus', 'icon-sm') }}Don't miss the deadline</span>
+        <a class="btn btn-ghost btn-sm" href="{{ gcal }}" target="_blank" rel="noopener">Add to Google Calendar</a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('public.calendar_file', opp_id=opp.id) }}" rel="nofollow">Download calendar file (.ics)</a>
+      </div>
+      {% endif %}
+      {{ share_bar(share_url, opp.title ~ ' – deadline ' ~ (opp.deadline_human or 'to be announced')) }}
+    </div>
   </div>
 </div>
 
@@ -65,6 +74,8 @@
         <li><a href="#dates">{{ icon('calendar') }}Important dates</a></li>
         {% if is_s %}<li><a href="#language">{{ icon('type') }}Language</a></li>{% endif %}
         <li><a href="#sources">{{ icon('link') }}Official links</a></li>
+        {% if opp.applicant_notes %}<li><a href="#for-applicants">{{ icon('flag') }}Notes for Pakistan and India</a></li>{% endif %}
+        {% if opp.faqs %}<li><a href="#faq">{{ icon('info') }}Questions</a></li>{% endif %}
         {% if related %}<li><a href="#related">{{ icon('layers') }}Related opportunities</a></li>{% endif %}
       </ol>
     </nav>
@@ -146,6 +157,10 @@
       <section id="dates"><h2>Important dates</h2><div class="prose">{{ opp.important_dates|text }}{% if opp.deadline_note %}<p><strong>Note:</strong> {{ opp.deadline_note }}</p>{% endif %}
         {% if not opp.important_dates and not opp.deadline_note %}<p>Application deadline: {{ opp.deadline_human or 'not announced' }}.</p>{% endif %}</div></section>
       {% if is_s %}<section id="language"><h2>Language requirements</h2><div class="prose"><p><strong>{{ opp.language_label }}.</strong></p>{{ opp.language_details|text }}</div></section>{% endif %}
+      {% if opp.applicant_notes %}<section id="for-applicants"><h2>Notes for applicants from Pakistan and India</h2><div class="prose checklist">{{ opp.applicant_notes|text }}</div></section>{% endif %}
+      {% if opp.faqs %}<section id="faq"><h2>Frequently asked questions</h2><div class="faq">
+        {% for q, a in opp.faqs %}<details{{ ' open' if loop.first }}><summary>{{ q }}</summary><div><p>{{ a }}</p></div></details>{% endfor %}
+      </div></section>{% endif %}
       <section id="sources"><h2>Official links</h2><div class="prose"><ul>
         <li>Official source: <a href="{{ opp.official_source_url }}" rel="nofollow noopener" target="_blank">{{ opp.official_source_url }}</a></li>
         {% if opp.application_url %}<li>Official application page: <a href="{{ opp.application_url }}" rel="nofollow noopener" target="_blank">{{ opp.application_url }}</a></li>{% endif %}
@@ -155,6 +170,14 @@
         <span class="ico">{{ icon('bulb') }}</span>
         <div><h3>Pro tip</h3><p>Check the official website for the latest details and guidelines. Pay only through the method the official page names, and be wary of anyone who asks for a fee to "guarantee" a place.</p></div>
       </div>
+
+      {% if guides_for %}
+      <div class="help-guides">
+        <h2>Guides for this application</h2>
+        <div class="guide-stack">{% for g in guides_for %}<a class="guide-row" href="{{ url_for('public.guide', slug=g.slug) }}"><img src="{{ art_url(g.slug, g.title) }}" alt="" width="112" height="80" loading="lazy"><div><span class="guide-cat">{{ T.label(T.GUIDE_CATEGORIES, g.category) }}</span><h3>{{ g.title }}</h3></div></a>{% endfor %}</div>
+      </div>
+      {% endif %}
+      {{ community_links() }}
 
       <details class="report-box" id="report">
         <summary>{{ icon('flag') }}Report a problem with this listing</summary>

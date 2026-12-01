@@ -108,7 +108,11 @@ def dashboard():
     }
     closing = O.closing_soon(14, 8)
     top = [O.enrich(r) for r in query("SELECT * FROM opportunities WHERE status='published' ORDER BY view_count DESC LIMIT 8")]
-    return render_template("admin/dashboard.html", stats=stats, closing=closing, top=top)
+    from flask import current_app
+    from . import load_settings
+    from .alerts import readiness
+    checks = readiness(load_settings(), current_app.config["SITE_URL"])
+    return render_template("admin/dashboard.html", stats=stats, closing=closing, top=top, checks=checks)
 
 
 # ---------------------------------------------------------------- opportunities
@@ -197,7 +201,7 @@ def _form_to_data(form, kind):
 
     data["summary"] = g("summary", 300)
     for k in ("overview", "organization_info", "eligibility", "required_documents", "application_procedure",
-              "important_dates", "language_details"):
+              "important_dates", "language_details", "applicant_notes", "faq"):
         data[k] = long(k)
     if len(data["summary"]) < 20:
         errors["summary"] = "Write a one or two sentence summary (at least 20 characters)."
@@ -355,6 +359,7 @@ def guide_edit(guide_id=None):
             "status": "published" if request.form.get("status") == "published" else "draft",
             "author_note": clean(request.form.get("author_note"), 300),
             "meta_description": clean(request.form.get("meta_description"), 160),
+            "lang": "ur" if request.form.get("lang") == "ur" else "en",
         }
         if len(guide["title"]) < 5:
             errors["title"] = "Add a clear title."
@@ -364,16 +369,16 @@ def guide_edit(guide_id=None):
             now = iso_utc()
             if row:
                 published_at = row["published_at"] or (now if guide["status"] == "published" else None)
-                execute("UPDATE guides SET title=?, category=?, summary=?, body=?, status=?, author_note=?, meta_description=?, published_at=?, updated_at=? WHERE id=?",
-                        (guide["title"], guide["category"], guide["summary"], guide["body"], guide["status"], guide["author_note"], guide["meta_description"], published_at, now, guide_id))
+                execute("UPDATE guides SET title=?, category=?, summary=?, body=?, status=?, author_note=?, meta_description=?, lang=?, published_at=?, updated_at=? WHERE id=?",
+                        (guide["title"], guide["category"], guide["summary"], guide["body"], guide["status"], guide["author_note"], guide["meta_description"], guide["lang"], published_at, now, guide_id))
                 audit("update", "guide", guide_id, guide["title"])
             else:
                 slug, n = slugify(guide["title"]), 2
                 base = slug
                 while query("SELECT 1 FROM guides WHERE slug = ?", (slug,), one=True):
                     slug, n = f"{base}-{n}", n + 1
-                guide_id = execute("INSERT INTO guides (slug, title, category, summary, body, status, author_note, meta_description, published_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                                   (slug, guide["title"], guide["category"], guide["summary"], guide["body"], guide["status"], guide["author_note"], guide["meta_description"], now if guide["status"] == "published" else None, now))
+                guide_id = execute("INSERT INTO guides (slug, title, category, summary, body, status, author_note, meta_description, lang, published_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                                   (slug, guide["title"], guide["category"], guide["summary"], guide["body"], guide["status"], guide["author_note"], guide["meta_description"], guide["lang"], now if guide["status"] == "published" else None, now))
                 audit("create", "guide", guide_id, guide["title"])
             flash("Guide saved.", "success")
             return redirect(url_for("admin.guide_edit", guide_id=guide_id))
@@ -434,7 +439,9 @@ def subscribers():
             w.writerow([r["email"], r["interests"], r["consent_at"]])
         return Response(buf.getvalue(), mimetype="text/csv",
                         headers={"Content-Disposition": "attachment; filename=career-scholar-subscribers.csv"})
-    return render_template("admin/subscribers.html", rows=rows)
+    from .alerts import smtp_configured
+    last = query("SELECT * FROM alert_sends ORDER BY id DESC LIMIT 1", one=True)
+    return render_template("admin/subscribers.html", rows=rows, smtp=smtp_configured(), last=last)
 
 
 # ---------------------------------------------------------------- settings and system
@@ -448,6 +455,11 @@ SETTING_FIELDS = [
     ("adsense_publisher_id", "AdSense publisher ID (ca-pub-…) — leave empty until AdSense approves the site", 40),
     ("ga_measurement_id", "Google Analytics 4 measurement ID (G-…) — optional", 20),
     ("search_console_token", "Google Search Console HTML-tag verification token — optional", 100),
+    ("editor_name", "Editor's name (shown on guides and the About page as the person responsible for content)", 120),
+    ("editor_bio", "Editor's short bio (one or two sentences: background and why you run the site)", 400),
+    ("whatsapp_url", "WhatsApp channel link (https://whatsapp.com/channel/…) — optional", 300),
+    ("telegram_url", "Telegram channel link (https://t.me/…) — optional", 300),
+    ("facebook_url", "Facebook page link — optional", 300),
 ]
 
 
@@ -466,6 +478,9 @@ def settings_page():
             errors["ga_measurement_id"] = "The ID looks like G-XXXXXXXXXX."
         if new["search_console_token"] and not all(ch.isalnum() or ch in "-_" for ch in new["search_console_token"]):
             errors["search_console_token"] = "Paste only the content value from the meta tag."
+        for k in ("whatsapp_url", "telegram_url", "facebook_url"):
+            if new.get(k) and not valid_https_url(new[k]):
+                errors[k] = "Use a full https:// link."
         if not errors:
             for k, v in new.items():
                 execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", (k, v))

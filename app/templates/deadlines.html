@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, row with context %}
+{% block content %}
+<section class="page-head"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">Deadlines calendar</li></ol></nav>
+  <h1>Deadlines calendar</h1>
+  <p>All {{ total }} open scholarships, university jobs and research internships with a published deadline, month by month. Open any listing to add its deadline to your own calendar.</p>
+</div></section>
+<div class="wrap page-body">
+  <nav class="cat-tabs" aria-label="Jump to month">{% for m in months %}<a href="#m-{{ loop.index }}">{{ m.label }} <span class="muted">({{ m['items']|length }})</span></a>{% endfor %}{% if undated %}<a href="#m-none">No fixed deadline</a>{% endif %}</nav>
+  {% for m in months %}
+  <section class="month" id="m-{{ loop.index }}" aria-labelledby="mh-{{ loop.index }}">
+    <h2 id="mh-{{ loop.index }}">{{ m.label }}</h2>
+    <div class="rows">{% for o in m['items'] %}{{ row(o) }}{% endfor %}</div>
+  </section>
+  {% else %}
+  <div class="empty"><h2>No upcoming deadlines</h2><p>New opportunities are added every week.</p></div>
+  {% endfor %}
+  {% if undated %}
+  <section class="month" id="m-none" aria-labelledby="mh-none">
+    <h2 id="mh-none">Rolling or not yet announced</h2>
+    <p class="muted">These listings have rolling review or a deadline the official source hasn't published yet.</p>
+    <div class="rows">{% for o in undated %}{{ row(o) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

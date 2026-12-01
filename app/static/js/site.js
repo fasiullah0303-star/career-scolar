@@ -15,7 +15,7 @@
   function ready(fn) { if (document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
 
   ready(function () {
-    navToggle(); dropdowns(); themeToggle(); flashes(); heroTabs(); combos(); drawer(); autosubmit(); loadingForms(); saved(); localTimes(); reveal(); articleToc(); toc(); consent(); cvBuilder(); focusErrors();
+    navToggle(); dropdowns(); themeToggle(); flashes(); heroTabs(); combos(); drawer(); autosubmit(); loadingForms(); saved(); localTimes(); reveal(); articleToc(); toc(); shareButtons(); consent(); cvBuilder(); focusErrors();
   });
 
   /* ---------- navigation */
@@ -373,6 +373,29 @@
     setTimeout(function () { els.forEach(function (e) { e.classList.add("in"); }); }, 2500);
   }
 
+  /* ---------- copy link, and the phone's own share sheet where available */
+  function shareButtons() {
+    $$("[data-copy]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var url = b.getAttribute("data-copy"), label = $("[data-copy-text]", b);
+        function done() { b.classList.add("copied"); if (label) label.textContent = "Link copied"; setTimeout(function () { b.classList.remove("copied"); if (label) label.textContent = "Copy link"; }, 2500); }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt("Copy this link:", url); });
+        else window.prompt("Copy this link:", url);
+      });
+    });
+    if (navigator.share) {
+      $$(".share-bar").forEach(function (bar) {
+        var copy = $("[data-copy]", bar);
+        if (!copy) return;
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "share-btn"; b.setAttribute("aria-label", "More sharing options");
+        b.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><span>More</span>';
+        b.addEventListener("click", function () { navigator.share({ title: document.title, url: copy.getAttribute("data-copy") }).catch(function () {}); });
+        bar.appendChild(b);
+      });
+    }
+  }
+
   /* ---------- table of contents for guides, built from the article's headings */
   function articleToc() {
     var nav = $("[data-toc]"), art = $("[data-article]");
@@ -385,7 +408,7 @@
       while (used[id]) id += "-2";
       used[id] = 1; h.id = id;
       var li = document.createElement("li"), a = document.createElement("a");
-      a.href = "#" + id; a.textContent = h.textContent.replace(/^\d+\.\s*/, "");
+      a.href = "#" + id; a.textContent = h.textContent.replace(/^\d+\.\s*/, ""); a.dir = "auto";
       li.appendChild(a); ol.appendChild(li);
     });
     nav.hidden = false;

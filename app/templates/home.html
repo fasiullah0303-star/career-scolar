@@ -158,6 +158,28 @@
   </div>
 </section>
 
+<section class="section tight" aria-labelledby="pop-title">
+  <div class="wrap grid-2">
+    <div>
+      <div class="section-head"><div><h2 id="pop-title">Popular searches</h2><p>Shortcuts to the pages students open most.</p></div></div>
+      <div class="chip-grid">
+        <a class="chip-link" href="/scholarships-for-pakistani-students">{{ icon('flag', 'icon-sm') }}Scholarships for Pakistani students</a>
+        <a class="chip-link" href="/scholarships-for-indian-students">{{ icon('flag', 'icon-sm') }}Scholarships for Indian students</a>
+        <a class="chip-link" href="/fully-funded-scholarships">{{ icon('trophy', 'icon-sm') }}Fully funded scholarships</a>
+        <a class="chip-link" href="/masters-scholarships">{{ icon('star', 'icon-sm') }}Master's scholarships</a>
+        <a class="chip-link" href="/phd-scholarships">{{ icon('atom', 'icon-sm') }}PhD scholarships</a>
+        <a class="chip-link" href="/undergraduate-scholarships">{{ icon('cap', 'icon-sm') }}Undergraduate scholarships</a>
+        <a class="chip-link" href="{{ url_for('public.deadlines') }}">{{ icon('calendar', 'icon-sm') }}Deadlines calendar</a>
+        {% for c in country_pages[:6] %}<a class="chip-link" href="{{ url_for('public.country_page', country_slug=c.slug) }}">{{ flag(c.code) }}Study and work in {{ c.name }}</a>{% endfor %}
+      </div>
+    </div>
+    <div>
+      <div class="section-head"><div><h2>Most viewed</h2><p>What other students are opening right now.</p></div></div>
+      <div class="rows">{% for o in popular %}{{ row(o) }}{% else %}<p class="empty-row">Views are counted as people open listings. Check back soon.</p>{% endfor %}</div>
+    </div>
+  </div>
+</section>
+
 <section class="section alt" aria-labelledby="deadline-title">
   <div class="wrap grid-2">
     <div>
