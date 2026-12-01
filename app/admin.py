@@ -24,6 +24,7 @@ FILTERS = [
     ("published", "Published"),
     ("rejected", "Rejected"),
     ("expired", "Expired"),
+    ("featured", "Featured"),
     ("needs_verification", "Needs verification"),
     ("duplicate", "Duplicate detected"),
 ]
@@ -137,6 +138,8 @@ def opportunities():
     if f == "expired":
         where.append("status = 'published' AND deadline_utc < ?")
         params.append(now)
+    elif f == "featured":
+        where.append("featured = 1")
     elif f == "needs_verification":
         where.append("(status = 'needs_verification' OR verification_status != 'verified')")
     elif f in ("pending", "published", "rejected", "duplicate"):
@@ -170,6 +173,7 @@ def _form_to_data(form, kind):
     data["city"] = g("city", 120)
     data["is_worldwide"] = 1 if form.get("is_worldwide") else 0
     data["is_remote"] = 1 if form.get("is_remote") else 0
+    data["featured"] = 1 if form.get("featured") else 0
     if not data["country_code"] and not data["is_worldwide"]:
         errors["country_code"] = "Choose a country, or tick Worldwide."
 

@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, state_badge, verify_badge, type_badge, save_button, card, domain, flag, mono, days_text, ad_slot, share_bar, community_links with context %}
+{% from "_macros.html" import icon, state_badge, save_button, card, domain, flag, days_text, ad_slot, share_bar, community_links with context %}
 {% set nav_section = "internship" if opp.job_category == "internship" else opp.kind %}
 {% block content %}
 {% set is_s = opp.kind == 'scholarship' %}
 {% set is_i = opp.job_category == 'internship' %}
-{% set section_name = 'Scholarships' if is_s else ('Research internships' if is_i else 'University jobs') %}
+{% set section_name = 'Scholarships' if is_s else ('Research internships' if is_i else 'Jobs & Internships') %}
 {% set section_url = url_for('public.scholarships') if is_s else (url_for('public.research_internships') if is_i else url_for('public.jobs')) %}
 {% set can_apply = opp.application_url and opp.state != 'closed' %}
+{% set show_lang = is_s and (opp.language_req != 'unknown' or opp.language_details) %}
+{% set show_programs = is_s and (opp.field_of_study or opp.duration) %}
 <div class="detail-top">
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><ol>
@@ -18,66 +20,72 @@
     {% if opp.state == 'closed' %}<div class="closed-banner">{{ icon('info') }}This opportunity has closed. It is kept for reference so you can plan for the next round.</div>{% endif %}
 
     <header class="detail-head">
-      <div>
-        <h1>{{ opp.title }}</h1>
-        <p class="detail-org">{{ opp.organization }}</p>
-        <div class="detail-tags">
-          <span>{{ flag(opp.country_code) }}{{ opp.country_name or 'Any country' }}{% if opp.city %}, {{ opp.city }}{% endif %}</span>
-          <span>{{ 'Scholarship' if is_s else opp.category_label }}</span>
-          {% if opp.state != 'open' %}{{ state_badge(opp) }}{% endif %}
-        </div>
+      <div class="detail-kicker">
+        <span class="opp-kind">{{ icon('cap' if is_s else ('flask' if is_i else 'briefcase'), 'icon-sm') }}{{ 'Scholarship' if is_s else ('Research internship' if is_i else 'University job') }}</span>
+        {% if opp.state != 'open' %}{{ state_badge(opp) }}{% endif %}
+        <span class="checked{{ ' part' if opp.verification_status == 'partially_verified' }}{{ ' none' if opp.verification_status == 'awaiting' }}">{{ icon('shield' if opp.verification_status == 'verified' else 'info', 'icon-sm') }}{{ opp.verification_label }}</span>
       </div>
-      <div class="detail-cta">
-        {% if can_apply %}
-        <a class="btn btn-primary btn-lg" href="{{ opp.application_url }}" rel="nofollow noopener" target="_blank">{{ 'Apply on the official website' if opp.state != 'upcoming' else 'Official application page' }}{{ icon('external','icon-sm') }}<span class="sr-only"> (opens in a new tab)</span></a>
-        <p class="apply-note">Opens {{ domain(opp.application_url) }} in a new tab</p>
-        {% else %}
-        <a class="btn btn-navy btn-lg" href="{{ opp.official_source_url }}" rel="nofollow noopener" target="_blank">Open the official page{{ icon('external','icon-sm') }}<span class="sr-only"> (opens in a new tab)</span></a>
-        <p class="apply-note">Opens {{ domain(opp.official_source_url) }} in a new tab</p>
-        {% endif %}
-        {{ save_button(opp, wide=True) }}
-      </div>
+      <h1>{{ opp.title }}</h1>
+      <p class="detail-org">{{ opp.organization }}</p>
+      <ul class="detail-tags">
+        <li>{{ flag(opp.country_code) }}{{ opp.country_name or 'Any country' }}{% if opp.city %}, {{ opp.city }}{% endif %}{% if opp.other_country_names %} + {{ opp.other_country_names|join(', ') }}{% endif %}</li>
+        {% if is_s and opp.levels %}<li>{{ icon('cap', 'icon-sm') }}{{ opp.levels|join(', ') }}</li>{% elif not is_s %}<li>{{ icon('briefcase', 'icon-sm') }}{{ opp.category_label }}</li>{% endif %}
+        {% if is_s and opp.funding %}<li>{{ icon('award', 'icon-sm') }}{{ opp.funding|join(', ') }}</li>{% endif %}
+        <li class="{{ 'urgent' if opp.state == 'closing' }}">{{ icon('calendar', 'icon-sm') }}{% if opp.deadline_date %}Deadline {{ opp.deadline_human }}{% elif opp.opens_date %}Opens {{ opp.opens_human }}{% elif opp.rolling %}Rolling deadline{% else %}Deadline not announced yet{% endif %}</li>
+      </ul>
     </header>
-
-    <div class="facts-row">
-      <div class="fact"><span class="ico">{{ icon('calendar') }}</span><div><span>Application deadline</span>
-        {% if opp.deadline_date %}<b class="{{ 'urgent' if opp.state == 'closing' }}">{{ opp.deadline_human }}{% if opp.deadline_time %}, {{ opp.deadline_time }}{% endif %}</b>
-          {% if opp.deadline_time %}<span class="local">{{ opp.tz_label }}{% if opp.days_left is not none and opp.state != 'closed' %} · {{ days_text(opp) }}{% endif %}</span>{% elif opp.days_left is not none and opp.state != 'closed' %}<span class="local">{{ days_text(opp) }}</span>{% endif %}
-        {% elif opp.opens_date %}<b>Opens {{ opp.opens_human }}</b>
-        {% elif opp.rolling %}<b>Rolling applications</b>
-        {% else %}<b>Not announced</b>{% endif %}</div></div>
-      <div class="fact"><span class="ico">{{ icon('building') }}</span><div><span>{{ 'University or funder' if is_s else 'Host organisation' }}</span><b>{{ opp.organization|truncate(48) }}</b></div></div>
-      <div class="fact"><span class="ico">{{ icon('users') }}</span><div><span>{{ 'Education level' if is_s else 'Who can apply' }}</span>
-        <b>{% if is_s %}{{ opp.levels|join(', ') or 'See eligibility' }}{% else %}{{ opp.qualification_label if opp.qualification and opp.qualification != 'other' else 'See requirements' }}{% endif %}</b></div></div>
-      <div class="fact"><span class="ico">{{ icon('globe') }}</span><div><span>Official website</span><b><a href="{{ opp.official_source_url }}" rel="nofollow noopener" target="_blank">{{ domain(opp.official_source_url) }}<span class="sr-only"> (opens in a new tab)</span></a></b></div></div>
-    </div>
-    <div class="detail-tools">
-      {% if can_remind %}
-      <div class="remind"><span class="share-label">{{ icon('cal-plus', 'icon-sm') }}Don't miss the deadline</span>
-        <a class="btn btn-ghost btn-sm" href="{{ gcal }}" target="_blank" rel="noopener">Add to Google Calendar</a>
-        <a class="btn btn-ghost btn-sm" href="{{ url_for('public.calendar_file', opp_id=opp.id) }}" rel="nofollow">Download calendar file (.ics)</a>
-      </div>
-      {% endif %}
-      {{ share_bar(share_url, opp.title ~ ' – deadline ' ~ (opp.deadline_human or 'to be announced')) }}
-    </div>
   </div>
 </div>
 
-<div class="wrap detail-layout">
-  <aside class="side">
-    <nav class="quick-links" aria-label="On this page">
-      <h2>Quick links</h2>
+<div class="wrap detail-grid">
+  <aside class="apply-panel" aria-label="Key facts and how to apply">
+    <div class="ap-card">
+      <dl class="ap-facts">
+        <div class="ap-deadline{{ ' urgent' if opp.state == 'closing' }}"><dt>{{ icon('calendar', 'icon-sm') }}Application deadline</dt>
+          <dd>{% if opp.deadline_date %}<b>{{ opp.deadline_human }}{% if opp.deadline_time %}, {{ opp.deadline_time }}{% endif %}</b>
+            {% if opp.deadline_time or (opp.days_left is not none and opp.state != 'closed') %}<span>{% if opp.deadline_time %}{{ opp.tz_label }}{% endif %}{% if opp.deadline_time and opp.days_left is not none and opp.state != 'closed' %} · {% endif %}{% if opp.days_left is not none and opp.state != 'closed' %}{{ days_text(opp) }}{% endif %}</span>{% endif %}
+            {% if opp.state == 'closed' %}<span>Closed</span>{% endif %}
+          {% elif opp.opens_date %}<b>Opens {{ opp.opens_human }}</b><span>Deadline to be announced</span>
+          {% elif opp.rolling %}<b>Rolling applications</b>
+          {% else %}<b>Not announced yet</b><span>Check the official page</span>{% endif %}</dd></div>
+        {% if opp.opens_date and opp.deadline_date %}<div><dt>{{ icon('clock', 'icon-sm') }}Applications open</dt><dd>{{ opp.opens_human }}</dd></div>{% endif %}
+        {% if is_s %}
+        <div><dt>{{ icon('award', 'icon-sm') }}Funding</dt><dd>{{ opp.funding|join(', ') or 'See funding details' }}</dd></div>
+        <div><dt>{{ icon('cap', 'icon-sm') }}Degree level</dt><dd>{{ opp.levels|join(', ') or 'See eligibility' }}</dd></div>
+        {% else %}
+        <div><dt>{{ icon('briefcase', 'icon-sm') }}Type</dt><dd>{{ opp.category_label }}{% if opp.employment %} · {{ opp.employment|join(', ') }}{% endif %}</dd></div>
+        {% if opp.salary_verified and opp.salary_text %}<div><dt>{{ icon('money', 'icon-sm') }}Salary or stipend</dt><dd>{{ opp.salary_text }}</dd></div>{% endif %}
+        {% endif %}
+        <div><dt>{{ icon('pin', 'icon-sm') }}Country</dt><dd>{{ flag(opp.country_code) }} {{ opp.country_name or 'Any country' }}{% if opp.city %}, {{ opp.city }}{% endif %}</dd></div>
+        <div><dt>{{ icon('globe', 'icon-sm') }}Official source</dt><dd><a href="{{ opp.official_source_url }}" rel="nofollow noopener" target="_blank">{{ domain(opp.official_source_url) }}<span class="sr-only"> (opens in a new tab)</span></a></dd></div>
+      </dl>
+      <div class="ap-actions">
+        {% if can_apply %}
+        <a class="btn btn-primary btn-lg btn-block" href="{{ opp.application_url }}" rel="nofollow noopener" target="_blank">{{ 'Apply on Official Website' if opp.state != 'upcoming' else 'Official application page' }}{{ icon('external','icon-sm') }}<span class="sr-only"> (opens in a new tab)</span></a>
+        <p class="apply-note">Opens {{ domain(opp.application_url) }} in a new tab</p>
+        {% else %}
+        <a class="btn btn-navy btn-lg btn-block" href="{{ opp.official_source_url }}" rel="nofollow noopener" target="_blank">Open the official page{{ icon('external','icon-sm') }}<span class="sr-only"> (opens in a new tab)</span></a>
+        <p class="apply-note">Opens {{ domain(opp.official_source_url) }} in a new tab</p>
+        {% endif %}
+        {{ save_button(opp, wide=True) }}
+        {% if can_remind %}
+        <div class="ap-cal"><a href="{{ gcal }}" target="_blank" rel="noopener">{{ icon('cal-plus', 'icon-sm') }}Add to Google Calendar</a><a href="{{ url_for('public.calendar_file', opp_id=opp.id) }}" rel="nofollow">Download .ics</a></div>
+        {% endif %}
+      </div>
+    </div>
+    <nav class="ap-toc" aria-label="On this page">
+      <h2>On this page</h2>
       <ol>
-        <li><a href="#overview">{{ icon('list') }}Overview</a></li>
-        <li><a href="#eligibility">{{ icon('users') }}Eligibility</a></li>
-        <li><a href="#how-to-apply">{{ icon('edit') }}Application process</a></li>
-        <li><a href="#funding">{{ icon('award') }}{{ 'Benefits and funding' if is_s else 'Salary and benefits' }}</a></li>
-        <li><a href="#dates">{{ icon('calendar') }}Important dates</a></li>
-        {% if is_s and (opp.language_req != 'unknown' or opp.language_details) %}<li><a href="#language">{{ icon('type') }}Language</a></li>{% endif %}
-        <li><a href="#sources">{{ icon('link') }}Official links</a></li>
-        {% if opp.applicant_notes %}<li><a href="#for-applicants">{{ icon('flag') }}Tips for applicants</a></li>{% endif %}
-        {% if opp.faqs %}<li><a href="#faq">{{ icon('info') }}Questions</a></li>{% endif %}
-        {% if related %}<li><a href="#related">{{ icon('layers') }}Related opportunities</a></li>{% endif %}
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#eligibility">Eligibility</a></li>
+        <li><a href="#funding">{{ 'Funding coverage' if is_s else 'Salary and benefits' }}</a></li>
+        {% if show_programs %}<li><a href="#programs">Available programmes</a></li>{% endif %}
+        {% if opp.required_documents %}<li><a href="#documents">Required documents</a></li>{% endif %}
+        <li><a href="#how-to-apply">Application process</a></li>
+        <li><a href="#dates">Application deadline</a></li>
+        <li><a href="#sources">Official application link</a></li>
+        {% if opp.faqs %}<li><a href="#faq">Questions</a></li>{% endif %}
+        {% if related %}<li><a href="#related">Related {{ 'scholarships' if is_s else 'opportunities' }}</a></li>{% endif %}
       </ol>
     </nav>
     {% if alerts_on %}
@@ -114,24 +122,18 @@
       </div>
 
       <section id="overview">
-        <h2>{{ 'About the programme' if is_s or is_i else 'About the role' }}</h2>
+        <h2>Overview</h2>
+        <div class="prose">{{ opp.overview|text }}</div>
+        {% if opp.published_human or (not is_s and opp.employment) %}
         <ul class="facts-list">
-          {% if is_s %}
-            <li><span>Funding</span>{{ opp.funding|join(', ') or 'See funding details' }}</li>
-            {% if opp.duration %}<li><span>Duration</span>{{ opp.duration }}</li>{% endif %}
-            {% if opp.field_of_study %}<li><span>Field of study</span>{{ opp.field_of_study }}</li>{% endif %}
-          {% else %}
-            <li><span>Category</span>{{ opp.category_label }}</li>
-            {% if opp.employment %}<li><span>Contract</span>{{ opp.employment|join(', ') }}</li>{% endif %}
-            {% if opp.salary_verified and opp.salary_text %}<li><span>Salary or stipend</span>{{ opp.salary_text }}</li>{% endif %}
-          {% endif %}
+          {% if not is_s and opp.employment %}<li><span>Contract</span>{{ opp.employment|join(', ') }}</li>{% endif %}
           {% if opp.published_human %}<li><span>Published</span>{{ opp.published_human }}</li>{% endif %}
         </ul>
-        <div class="prose">{{ opp.overview|text }}</div>
+        {% endif %}
+        {% if opp.organization_info %}<h3 id="organisation">{{ 'About the university or funder' if is_s else 'About ' ~ (opp.organization|truncate(60)) }}</h3><div class="prose">{{ opp.organization_info|text }}</div>{% endif %}
       </section>
-      {% if opp.organization_info %}<section id="organisation"><h2>{{ 'About the university or funder' if is_s else 'About ' ~ (opp.organization|truncate(60)) }}</h2><div class="prose">{{ opp.organization_info|text }}</div></section>{% endif %}
 
-      <section id="eligibility"><h2>Eligibility</h2>
+      <section id="eligibility"><h2>Eligibility criteria</h2>
         <div class="prose checklist">{{ opp.eligibility|text or 'See the official source for eligibility.' }}</div>
         <h3 class="sr-only">Required qualifications</h3>
         <ul class="facts-list" id="qualifications">
@@ -145,24 +147,43 @@
           {% endif %}
         </ul>
       </section>
-      {% if opp.required_documents %}<section id="documents"><h2>Required documents</h2><div class="prose checklist">{{ opp.required_documents|text }}</div></section>{% endif %}
-      <section id="how-to-apply"><h2>Application process</h2><div class="prose">{{ opp.application_procedure|text or 'Follow the instructions on the official application page.' }}</div></section>
-      <section id="funding"><h2>{{ 'Benefits and funding' if is_s else 'Salary and benefits' }}</h2><div class="prose">
+      {% if show_lang %}<section id="language"><h2>Language requirements</h2><div class="prose">{% if opp.language_req != 'unknown' %}<p><strong>{{ opp.language_label }}.</strong></p>{% endif %}{{ opp.language_details|text }}</div></section>{% endif %}
+
+      <section id="funding"><h2>{{ 'Funding coverage' if is_s else 'Salary and benefits' }}</h2><div class="prose">
         {% if is_s %}{{ opp.funding_coverage|text or 'Funding details are not stated on the pages we checked.' }}
         {% else %}<p>{{ opp.salary_text if opp.salary_verified and opp.salary_text else 'The salary is not stated on the pages we checked. See the official job description.' }}</p>{% endif %}
       </div></section>
+
+      {% if show_programs %}
+      <section id="programs"><h2>Available programmes</h2>
+        <ul class="facts-list">
+          {% if opp.field_of_study %}<li><span>Fields of study</span>{{ opp.field_of_study }}</li>{% endif %}
+          {% if opp.duration %}<li><span>Duration</span>{{ opp.duration }}</li>{% endif %}
+        </ul>
+      </section>
+      {% endif %}
+
+      {% if opp.required_documents %}<section id="documents"><h2>Required documents</h2><div class="prose checklist">{{ opp.required_documents|text }}</div></section>{% endif %}
+      <section id="how-to-apply"><h2>Application process</h2><div class="prose">{{ opp.application_procedure|text or 'Follow the instructions on the official application page.' }}</div></section>
       {{ ad_slot('detail-mid') }}
-      <section id="dates"><h2>Important dates</h2><div class="prose">{{ opp.important_dates|text }}{% if opp.deadline_note %}<p><strong>Note:</strong> {{ opp.deadline_note }}</p>{% endif %}
-        {% if not opp.important_dates and not opp.deadline_note %}<p>Application deadline: {{ opp.deadline_human or 'not announced' }}.</p>{% endif %}</div></section>
-      {% if is_s and (opp.language_req != 'unknown' or opp.language_details) %}<section id="language"><h2>Language requirements</h2><div class="prose"><p><strong>{{ opp.language_label }}.</strong></p>{{ opp.language_details|text }}</div></section>{% endif %}
-      {% if opp.applicant_notes %}<section id="for-applicants"><h2>Tips for applicants</h2><div class="prose checklist">{{ opp.applicant_notes|text }}</div></section>{% endif %}
+      <section id="dates"><h2>Application deadline</h2><div class="prose">{{ opp.important_dates|text }}{% if opp.deadline_note %}<p><strong>Note:</strong> {{ opp.deadline_note }}</p>{% endif %}
+        {% if not opp.important_dates and not opp.deadline_note %}<p>Application deadline: {{ opp.deadline_human or 'not announced yet' }}{% if opp.deadline_time %}, {{ opp.deadline_time }} {{ opp.tz_label }}{% endif %}.</p>{% endif %}</div></section>
+
+      <section id="sources"><h2>Official application link</h2>
+        <div class="source-box">
+          {% if can_apply %}<a class="btn btn-primary" href="{{ opp.application_url }}" rel="nofollow noopener" target="_blank">Apply on Official Website{{ icon('external','icon-sm') }}<span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
+          <ul>
+            <li>Official source: <a href="{{ opp.official_source_url }}" rel="nofollow noopener" target="_blank">{{ opp.official_source_url }}</a></li>
+            {% if opp.application_url %}<li>Official application page: <a href="{{ opp.application_url }}" rel="nofollow noopener" target="_blank">{{ opp.application_url }}</a></li>{% endif %}
+          </ul>
+          <p class="muted">This summary is written from the official page. Career Scholar is not part of {{ opp.organization }}.</p>
+        </div>
+      </section>
+
       {% if opp.faqs %}<section id="faq"><h2>Frequently asked questions</h2><div class="faq">
         {% for q, a in opp.faqs %}<details{{ ' open' if loop.first }}><summary>{{ q }}</summary><div><p>{{ a }}</p></div></details>{% endfor %}
       </div></section>{% endif %}
-      <section id="sources"><h2>Official links</h2><div class="prose"><ul>
-        <li>Official source: <a href="{{ opp.official_source_url }}" rel="nofollow noopener" target="_blank">{{ opp.official_source_url }}</a></li>
-        {% if opp.application_url %}<li>Official application page: <a href="{{ opp.application_url }}" rel="nofollow noopener" target="_blank">{{ opp.application_url }}</a></li>{% endif %}
-      </ul><p class="muted">This summary is written from the official page. Career Scholar is not part of {{ opp.organization }}.</p></div></section>
+      {% if opp.applicant_notes %}<section id="for-applicants"><h2>Tips for applicants</h2><div class="prose checklist">{{ opp.applicant_notes|text }}</div></section>{% endif %}
 
       <div class="tip-box">
         <span class="ico">{{ icon('bulb') }}</span>
@@ -175,6 +196,7 @@
         <ul class="guide-index compact">{% for g in guides_for %}<li><a href="{{ url_for('public.guide', slug=g.slug) }}">{{ g.title }}</a></li>{% endfor %}</ul>
       </div>
       {% endif %}
+      <div class="doc-share">{{ share_bar(share_url, opp.title ~ ' – deadline ' ~ (opp.deadline_human or 'to be announced')) }}</div>
       {{ community_links() }}
 
       <details class="report-box" id="report">
@@ -194,10 +216,12 @@
 </div>
 
 {% if related %}
-<section class="wrap related" id="related" aria-labelledby="related-title">
-  <div class="section-head"><div><h2 id="related-title">Related {{ 'scholarships' if is_s else ('internships' if is_i else 'jobs') }}</h2></div>
-    <a class="link-arrow" href="{{ section_url }}">View all{{ icon('arrow') }}</a></div>
-  <div class="cards">{% for o in related %}{{ card(o, show_type=True) }}{% endfor %}</div>
+<section class="related" id="related" aria-labelledby="related-title">
+  <div class="wrap">
+    <div class="block-head"><div><h2 id="related-title">Related {{ 'scholarships' if is_s else ('internships' if is_i else 'jobs') }}</h2><p>{{ 'Open scholarships with the same country, level or funding.' if is_s else 'Open posts in the same country or category.' }}</p></div>
+      <a class="link-arrow" href="{{ section_url }}">View all{{ icon('arrow') }}</a></div>
+    <div class="cards">{% for o in related %}{{ card(o) }}{% endfor %}</div>
+  </div>
 </section>
 {% endif %}
 {% endblock %}

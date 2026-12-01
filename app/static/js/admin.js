@@ -23,3 +23,14 @@
     });
   });
 })();
+
+/* Light / dark mode switch in the admin menu (same choice as on the public site). */
+(function () {
+  document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var dark = document.documentElement.getAttribute("data-theme") !== "dark";
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      try { localStorage.setItem("cs_theme", dark ? "dark" : "light"); } catch (e) { /* storage unavailable */ }
+    });
+  });
+})();

@@ -104,12 +104,13 @@ def search(q, limit=24):
     if len(q) < 2:
         return [], []
     like = f"%{q}%"
+    match, params = O.text_match(q, ("title", "organization", "summary", "field_of_study", "city", "overview"))
+    rel, rel_params = O.relevance(q)
     rows = query(
-        "SELECT * FROM opportunities WHERE status = 'published' AND (title LIKE ? OR organization LIKE ? OR summary LIKE ? "
-        "OR field_of_study LIKE ? OR city LIKE ? OR overview LIKE ?) "
+        f"SELECT * FROM opportunities WHERE status = 'published' AND {match} "
         "ORDER BY CASE WHEN deadline_utc IS NULL OR deadline_utc >= ? THEN 0 ELSE 1 END, "
-        "(CASE WHEN title LIKE ? THEN 0 ELSE 1 END), published_date DESC LIMIT ?",
-        (like, like, like, like, like, like, iso_utc(), like, limit),
+        f"{rel} DESC, published_date DESC LIMIT ?",
+        (*params, iso_utc(), *rel_params, limit),
     )
     guides = query(
         "SELECT slug, title, summary, category, lang FROM guides WHERE status = 'published' AND (title LIKE ? OR summary LIKE ? OR body LIKE ?) "
@@ -272,7 +273,73 @@ LANDINGS = {
         "guides": ["writing-a-motivation-letter-that-answers-the-question", "scholarship-document-checklist", "budgeting-for-study-abroad"],
         "kind": "scholarship",
     },
+    "scholarships-in-europe": {
+        "title": "Scholarships in Europe",
+        "h1": "Scholarships to study in Europe",
+        "meta": "Open scholarships at universities and programmes in Europe, including joint master's degrees that run in several countries, with deadlines and official links.",
+        "where": lambda: _in_countries(EUROPE),
+        "intro": [
+            "These open scholarships are for study at universities in Europe, including joint programmes such as Erasmus Mundus that move between several European countries. Each listing links to the official call with its deadline.",
+            "Tuition, living costs and visa rules differ a lot between European countries. Check what each scholarship covers, and whether the host country asks you to show proof of funds for the visa even when tuition is free.",
+        ],
+        "faq": [
+            ("Is study in Europe free for international students?", "Some public universities charge little or no tuition, for example in Germany, but many countries charge students from outside the EU. Living costs and visa requirements apply everywhere, so funding still matters."),
+            ("What is Erasmus Mundus?", "Erasmus Mundus Joint Master's programmes are run by groups of European universities. Students study in at least two countries, and the programmes award scholarships that are listed on each programme's own website."),
+        ],
+        "guides": ["writing-a-statement-of-purpose", "scholarship-document-checklist", "first-month-abroad-checklist"],
+        "kind": "scholarship",
+    },
+    "scholarships-without-ielts": {
+        "title": "Scholarships without IELTS",
+        "h1": "Scholarships where IELTS is not required",
+        "meta": "Open scholarships where the official source says IELTS is not required, or no language test is needed, with deadlines and official links.",
+        "where": lambda: ("language_req IN ('ielts_not_required', 'none')", []),
+        "intro": [
+            "These scholarships say on their official pages that IELTS is not required, or that no language test is needed. A listing only appears here when the official source says so; we never guess.",
+            "\"No IELTS\" usually still means you must prove your English in another way, such as a letter confirming that your previous degree was taught in English, or another accepted test. Read the language section of each listing and the official page.",
+        ],
+        "faq": [
+            ("Can I get a scholarship without any English test?", "Sometimes. Many universities accept a medium-of-instruction letter from your previous university. Others accept tests such as TOEFL, PTE or Duolingo. The official page decides, so check it before you apply."),
+            ("What is a medium-of-instruction letter?", "A letter from your university stating that your degree was taught in English. Ask your registrar's office; some universities issue it on request for a small fee."),
+        ],
+        "guides": ["language-tests-ielts-toefl-and-alternatives", "scholarship-document-checklist"],
+        "kind": "scholarship",
+    },
 }
+
+def landing_links():
+    """Landing pages that have open listings right now, for internal links: (title, path, count)."""
+    out = []
+    for slug, spec in LANDINGS.items():
+        n = len(landing_items(spec))
+        if n:
+            out.append((spec["title"], "/" + slug, n))
+    return out
+
+
+def country_breakdown():
+    """Countries with open listings, with separate scholarship and job counts."""
+    rows = query("SELECT country_code, kind, COUNT(*) AS n FROM opportunities WHERE status = 'published' AND country_code IS NOT NULL "
+                 "AND (deadline_utc IS NULL OR deadline_utc >= ?) GROUP BY country_code, kind", (iso_utc(),))
+    by = {}
+    for r in rows:
+        c = by.setdefault(r["country_code"], {"code": r["country_code"], "name": C.name(r["country_code"]),
+                                                "slug": country_slug(r["country_code"]), "scholarship": 0, "job": 0})
+        c[r["kind"]] = r["n"]
+    return sorted(by.values(), key=lambda c: (-(c["scholarship"] + c["job"]), c["name"]))
+
+
+# Countries counted as "Europe" for the Europe page (geographic Europe, including the UK and Switzerland).
+EUROPE = ["AL", "AD", "AT", "BY", "BE", "BA", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IS", "IE",
+          "IT", "XK", "LV", "LI", "LT", "LU", "MT", "MD", "MC", "ME", "NL", "MK", "NO", "PL", "PT", "RO", "SM", "RS", "SK",
+          "SI", "ES", "SE", "CH", "UA", "GB", "VA"]
+
+
+def _in_countries(codes):
+    marks = ", ".join("?" for _ in codes)
+    others = " OR ".join("other_countries LIKE ?" for _ in codes)
+    return f"(country_code IN ({marks}) OR {others})", [*codes, *[f"%,{c},%" for c in codes]]
+
 
 COUNTRY_NOTES = {
     "GB": "Most taught master's degrees in the United Kingdom last one year full time, which keeps total costs lower than two-year programmes. Large funded schemes for international students include Chevening (the UK government's scholarship) and Commonwealth Scholarships for citizens of eligible Commonwealth countries, alongside university awards such as Gates Cambridge and the Clarendon Fund at Oxford.",

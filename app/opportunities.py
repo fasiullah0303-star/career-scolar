@@ -73,6 +73,83 @@ def _like_code(column, code):
     return f"{column} LIKE ?", f"%,{code},%"
 
 
+# ---------------------------------------------------------------- free-text search
+
+# Words that say nothing about which listing someone wants.
+STOPWORDS = {"a", "an", "and", "the", "of", "in", "for", "to", "at", "on", "with", "by", "from", "or", "no", "without",
+             "scholarship", "scholarships", "programme", "program", "programs", "programmes", "study", "funded",
+             "students", "student", "international", "waiver", "free", "jobs", "job", "opportunities"}
+LEVEL_WORDS = {
+    "phd": ["phd"], "doctoral": ["phd"], "doctorate": ["phd"], "postdoc": ["postdoc"], "postdoctoral": ["postdoc"],
+    "master": ["masters", "ms", "mphil"], "masters": ["masters", "ms", "mphil"], "ms": ["ms", "masters"], "msc": ["ms", "masters"],
+    "mphil": ["mphil"], "bachelor": ["undergrad", "bs"], "bachelors": ["undergrad", "bs"], "undergraduate": ["undergrad", "bs"],
+    "undergrad": ["undergrad", "bs"], "bs": ["bs", "undergrad"], "bsc": ["bs", "undergrad"], "intermediate": ["inter1", "inter2"],
+    "matric": ["matric"],
+}
+FUNDING_WORDS = {"fully": ["fully_funded"], "partial": ["partially_funded"], "partially": ["partially_funded"],
+                 "government": ["government"], "merit": ["merit"], "tuition": ["tuition_waiver"]}
+COUNTRY_ALIASES = {"uk": "GB", "britain": "GB", "england": "GB", "scotland": "GB", "usa": "US", "us": "US", "america": "US",
+                   "turkey": "TR", "turkiye": "TR", "korea": "KR", "uae": "AE", "emirates": "AE", "holland": "NL", "saudi": "SA"}
+
+
+def _tokens(q):
+    words = []
+    for raw in (q or "").lower().replace("’", "'").split():
+        w = raw.strip(".,;:!?()\"'")
+        if w.endswith("'s"):
+            w = w[:-2]
+        if len(w) >= 2 and w not in STOPWORDS and w not in words:
+            words.append(w)
+    return words[:6]
+
+
+def _countries_for(word):
+    if word in COUNTRY_ALIASES:
+        return [COUNTRY_ALIASES[word]]
+    if len(word) < 4:
+        return []
+    return [code for code, nm in C.NAMES.items() if word in nm.lower()][:5]
+
+
+def text_match(q, fields=("title", "organization", "summary", "field_of_study", "city")):
+    """SQL for a free-text search. Each meaningful word must match the text, the country,
+    the education level or the funding type, so "PhD Germany" and "fully funded master's" work."""
+    words = _tokens(q)
+    if not words:
+        phrase = f"%{(q or '').strip()}%"
+        return "(" + " OR ".join(f"{f} LIKE ?" for f in fields) + ")", [phrase] * len(fields)
+    parts, params = [], []
+    for w in words:
+        ors = [f"{f} LIKE ?" for f in fields]
+        ps = [f"%{w}%"] * len(fields)
+        for code in _countries_for(w):
+            ors += ["country_code = ?", "other_countries LIKE ?"]
+            ps += [code, f"%,{code},%"]
+        for lv in LEVEL_WORDS.get(w, []):
+            ors.append("education_levels LIKE ?")
+            ps.append(f"%,{lv},%")
+        for fd in FUNDING_WORDS.get(w, []):
+            ors.append("funding_types LIKE ?")
+            ps.append(f"%,{fd},%")
+        if w == "ielts":
+            ors += ["language_req LIKE ?", "language_details LIKE ?"]
+            ps += ["%ielts%", "%ielts%"]
+        parts.append("(" + " OR ".join(ors) + ")")
+        params += ps
+    return "(" + " AND ".join(parts) + ")", params
+
+
+def relevance(q):
+    """ORDER BY expression (and its params) that puts title and organisation matches first."""
+    words = _tokens(q) or [(q or "").strip()]
+    expr, params = [], []
+    for w in words[:4]:
+        expr.append("CASE WHEN title LIKE ? THEN 3 ELSE 0 END + CASE WHEN organization LIKE ? THEN 2 ELSE 0 END "
+                    "+ CASE WHEN summary LIKE ? THEN 1 ELSE 0 END")
+        params += [f"%{w}%"] * 3
+    return "(" + " + ".join(expr) + ")", params
+
+
 def build_filters(kind, args):
     """Translate request args into SQL WHERE parts. Unknown values are ignored."""
     where = ["kind = ?", "status = 'published'"]
@@ -83,8 +160,9 @@ def build_filters(kind, args):
 
     q = (args.get("q") or "").strip()[:100]
     if q:
-        where.append("(title LIKE ? OR organization LIKE ? OR summary LIKE ? OR field_of_study LIKE ? OR city LIKE ?)")
-        params += [f"%{q}%"] * 5
+        sql, ps = text_match(q)
+        where.append(sql)
+        params += ps
         active.append(("q", None, f"“{q}”"))
 
     country = (args.get("country") or "").upper()
@@ -213,14 +291,13 @@ def build_filters(kind, args):
 
 def search(kind, args, page=1):
     where, params, active, q = build_filters(kind, args)
-    sort = args.get("sort", "recent")
+    sort = args.get("sort") or ("match" if q else "recent")
     if sort == "deadline":
         order = "CASE WHEN deadline_utc IS NULL THEN 1 ELSE 0 END, deadline_utc ASC, id DESC"
         order_params = []
     elif sort == "match" and q:
-        order = ("(CASE WHEN title LIKE ? THEN 3 ELSE 0 END + CASE WHEN organization LIKE ? THEN 2 ELSE 0 END "
-                 "+ CASE WHEN summary LIKE ? THEN 1 ELSE 0 END) DESC, published_date DESC")
-        order_params = [f"%{q}%"] * 3
+        rel, order_params = relevance(q)
+        order = f"{rel} DESC, CASE WHEN deadline_utc IS NULL OR deadline_utc >= '{iso_utc()}' THEN 0 ELSE 1 END, published_date DESC"
     else:
         order = "CASE WHEN published_date IS NULL THEN 1 ELSE 0 END, published_date DESC, id DESC"
         order_params = []
@@ -354,13 +431,32 @@ def get_by_slug(kind, slug):
 
 
 def related(opp, limit=3):
+    """Open listings that share something real with this one: country, education level, funding type
+    or job category. Listings with nothing in common are never shown as related."""
     rows = query(
         "SELECT * FROM opportunities WHERE kind = ? AND status = 'published' AND id != ? "
-        "AND (deadline_utc IS NULL OR deadline_utc >= ?) "
-        "ORDER BY (country_code = ?) DESC, (job_category = ?) DESC, published_date DESC LIMIT ?",
-        (opp["kind"], opp["id"], iso_utc(), opp["country_code"] or "", opp["job_category"] or "", limit),
+        "AND (deadline_utc IS NULL OR deadline_utc >= ?) LIMIT 300",
+        (opp["kind"], opp["id"], iso_utc()),
     )
-    return [enrich(r) for r in rows]
+    levels = set(T.split_multi(opp.get("education_levels")))
+    funding = set(T.split_multi(opp.get("funding_types"))) & {"fully_funded", "partially_funded", "government", "university"}
+    countries = {opp.get("country_code")} | set(T.split_multi(opp.get("other_countries")))
+    countries.discard(None)
+    scored = []
+    for r in rows:
+        score = 0
+        if r["country_code"] in countries or countries & set(T.split_multi(r["other_countries"])):
+            score += 3
+        if levels & set(T.split_multi(r["education_levels"])):
+            score += 2
+        if funding & set(T.split_multi(r["funding_types"])):
+            score += 1
+        if opp.get("job_category") and r["job_category"] == opp.get("job_category"):
+            score += 2
+        if score:
+            scored.append((score, r["deadline_utc"] or "9999", r))
+    scored.sort(key=lambda t: (-t[0], t[1]))
+    return [enrich(r) for _s, _d, r in scored[:limit]]
 
 
 def by_ids(ids):
@@ -389,7 +485,7 @@ FIELDS = [
     "official_source_url", "application_url", "published_date", "published_note", "opens_date",
     "deadline_date", "deadline_time", "deadline_tz", "deadline_note", "rolling",
     "verification_status", "verification_notes", "last_verified_at", "status", "source_type",
-    "confidence", "meta_title", "meta_description", "applicant_notes", "faq",
+    "confidence", "meta_title", "meta_description", "applicant_notes", "faq", "featured",
 ]
 
 
@@ -416,7 +512,7 @@ def find_duplicates(data, exclude_id=None):
 
 NULLABLE = {"country_code", "published_date", "opens_date", "deadline_date", "last_verified_at", "confidence"}
 DEFAULTS = {
-    "is_worldwide": 0, "is_remote": 0, "fresh_graduate": 0, "salary_verified": 0, "rolling": 0,
+    "is_worldwide": 0, "is_remote": 0, "fresh_graduate": 0, "salary_verified": 0, "rolling": 0, "featured": 0,
     "language_req": "unknown", "international_eligible": "unknown", "verification_status": "awaiting",
     "status": "pending", "source_type": "manual",
 }

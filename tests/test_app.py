@@ -74,10 +74,10 @@ def test_titles_are_unique(client):
 
 def test_home_uses_database_counts(client):
     html = client.get("/").get_data(as_text=True)
-    assert "Scholarships and university jobs from around the world" in html
+    assert "Find Scholarships That Match Your Future." in html
     assert "Pakistan and India" not in html and 'lang="ur"' not in html and "Nastaliq" not in html
-    assert "open right now" in html and "Fasiullah Ayaz" in html
-    assert "<h2>Closing soon</h2>" in html and "New on the site" in html
+    assert "open opportunities" in html and "Fasiullah Ayaz" in html
+    assert "Closing soon" in html and "Popular categories" in html
 
 
 def test_security_headers(client):
@@ -438,8 +438,9 @@ def test_research_internships_page(client):
 
 def test_home_sections_use_real_data(client):
     html = client.get("/").get_data(as_text=True)
-    for text in ("Browse", "Research internships", "Closing soon", "Who runs this site", "By level", "MS / MPhil"):
-        assert text in html
+    for text in ("Popular categories", "Research Internships", "Closing soon", "How Career Scholar works", "Scholarship guides",
+                 "Explore by country", "University jobs &amp; research internships"):
+        assert text in html, text
     assert "Get new opportunities by email" not in html  # no email form until SMTP is set up
     assert "/static/flags/" in html          # real flag images, not emoji
     assert 'style="' not in html.replace('xmlns', '')  # no inline styles (blocked by CSP)
@@ -484,3 +485,43 @@ def test_guide_editor_note_is_shown(client, app):
         db.commit()
     html = client.get(f"/guides/{slug}").get_data(as_text=True)
     assert "I used this checklist myself." in html and "Fasiullah's note" in html
+
+
+def test_search_understands_countries_levels_and_funding(client):
+    assert count(client, "/scholarships?q=fully+funded+master%27s") >= 3
+    html = client.get("/scholarships?q=fully+funded+master%27s").get_data(as_text=True)
+    assert "Erasmus Mundus" in html
+    uk = client.get("/scholarships?q=uk").get_data(as_text=True)
+    assert "Gates Cambridge" in uk
+    assert "Most relevant" in uk and "Deadline: soonest" in uk
+    assert count(client, "/scholarships?q=turkey") >= 1
+    assert count(client, "/scholarships?q=zzzz+nothing") == 0
+
+
+def test_featured_listings_on_home(client, app):
+    html = client.get("/").get_data(as_text=True)
+    assert "Recently checked scholarships" in html
+    with app.app_context():
+        from app.db import get_db
+        db = get_db()
+        db.execute("UPDATE opportunities SET featured = 1 WHERE slug = 'gates-cambridge-scholarship-2027-28'")
+        db.commit()
+    html = client.get("/").get_data(as_text=True)
+    assert "Featured scholarships" in html and "Gates Cambridge Scholarship" in html
+
+
+def test_countries_page_and_europe_landing(client):
+    html = client.get("/countries").get_data(as_text=True)
+    assert "Browse by country" in html and "/opportunities-in/united-kingdom" in html
+    eu = client.get("/scholarships-in-europe").get_data(as_text=True)
+    assert "Erasmus Mundus" in eu and '"BreadcrumbList"' in eu
+    assert "Saudi" not in eu.split('id="lf-title"')[0]  # KAUST is not in Europe
+    xml = client.get("/sitemap.xml").get_data(as_text=True)
+    assert "/countries" in xml and "/scholarships-in-europe" in xml
+
+
+def test_related_listings_share_real_attributes(client):
+    html = client.get("/scholarships/gates-cambridge-scholarship-2027-28").get_data(as_text=True)
+    assert 'id="related"' in html
+    assert "Apply on Official Website" in html and "Application deadline" in html
+    assert '"JobPosting"' not in html  # scholarships are never marked up as job postings
