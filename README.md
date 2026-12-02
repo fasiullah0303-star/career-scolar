@@ -414,3 +414,27 @@ empty). The choice, the draft and the resized profile photo are kept only in the
   long CV gets its own top and bottom spacing (`box-decoration-break: clone`) and full-colour backgrounds print.
 * To add a theme: add it to `THEMES` in `cv_themes.py`, add a layout in `cv.js`, and a `.cvt-<id>` block in the CSS.
   `tests/test_app.py` checks that the three stay in step.
+
+## Automatic import and expiry
+
+Admin > **Automatic import** lets the site add listings by itself and delete the ones that have expired.
+
+* **Sources:** RSS or Atom feeds (one per line, `type | https://feed | country=GB | org=Name`, where type is `scholarship`,
+  `job` or `internship`) and, optionally, a Google Programmable Search Engine limited to sites you trust. Google's normal
+  result pages are never scraped. For Google search set `GOOGLE_CSE_KEY` and `GOOGLE_CSE_CX` on the host and add lines such as
+  `scholarship | fully funded master's scholarship 2027` (100 free searches a day).
+* **Daily:** about once a day, when a visitor loads a normal page, a background thread fetches the sources, adds new listings
+  and deletes expired ones. Several workers cannot start it twice (an atomic claim in `settings.import_last_run`). Set
+  `IMPORT_ON_REQUEST=0` to turn this off and run `flask --app wsgi auto-run` from a scheduled job instead
+  (`import-feeds` and `prune-expired` run the two halves separately). "Run the import now" does the same from the admin.
+* **What is stored:** the title, the link, a short excerpt, the date the feed gives, and a deadline only when it is written
+  right after words like "closing date" or "apply by". Country comes from `country=` or the title; level and "fully funded"
+  only when the text says so. Nothing else is guessed, the application link is left empty, and every imported listing is
+  labelled "Not checked yet". "Wait for my approval" sends new imports to the review queue instead of publishing.
+* **Expiry:** listings are deleted N days after their deadline (default 3). By default only imported listings are deleted;
+  the scope can be set to all listings. Imported listings with no deadline are removed after 45 days. Addresses are remembered
+  in `import_seen`, so a deleted listing does not come back while it is still in the feed.
+* **Safety:** only public https addresses are fetched (private networks are refused), feeds with a DOCTYPE are refused,
+  responses are limited to 2 MB and 12 seconds, and at most 20 listings per source and 60 per run are added.
+* Needs a persistent disk (Volume) to keep listings between deploys; without one the database is rebuilt on every deploy and
+  the import refills it the next day.

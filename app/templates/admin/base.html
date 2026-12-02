@@ -39,6 +39,7 @@
       <a href="{{ url_for('admin.messages') }}" {{ 'aria-current=page' if ep == 'admin.messages' }}>{{ icon('mail') }}Messages</a>
       <a href="{{ url_for('admin.subscribers') }}" {{ 'aria-current=page' if ep == 'admin.subscribers' }}>{{ icon('bell') }}Newsletter subscribers</a>
       <div class="group">Site</div>
+      <a href="{{ url_for('admin.automation') }}" {{ 'aria-current=page' if ep == 'admin.automation' }}>{{ icon('clock') }}Automatic import</a>
       <a href="{{ url_for('admin.settings_page') }}" {{ 'aria-current=page' if ep == 'admin.settings_page' }}>{{ icon('sliders') }}Settings, SEO and ads</a>
       <a href="{{ url_for('admin.system') }}" {{ 'aria-current=page' if ep == 'admin.system' }}>{{ icon('alert') }}System and logs</a>
       <a href="{{ url_for('admin.account') }}" {{ 'aria-current=page' if ep == 'admin.account' }}>{{ icon('users') }}My account</a>
