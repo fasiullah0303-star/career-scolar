@@ -139,11 +139,25 @@ def bootstrap_admin(logger):
     password = os.environ.get("ADMIN_PASSWORD", "")
     if not email or not password:
         return False
-    if query("SELECT 1 FROM admin_users LIMIT 1", one=True):
-        return False
+    exists = query("SELECT 1 FROM admin_users LIMIT 1", one=True)
+    reset = os.environ.get("ADMIN_RESET", "").strip().lower() in ("1", "yes", "true")
     if not valid_email(email) or len(password) < 12:
         logger.warning("ADMIN_EMAIL/ADMIN_PASSWORD were ignored: use a valid email and a password of 12+ characters.")
         return False
+    if exists and not reset:
+        logger.warning("ADMIN_EMAIL/ADMIN_PASSWORD were ignored because an admin account already exists. "
+                       "To replace its password, also set ADMIN_RESET=yes for one deploy.")
+        return False
+    if exists and reset:
+        # Only someone who can change the host's variables can do this; set ADMIN_RESET back to nothing afterwards.
+        if query("SELECT 1 FROM admin_users WHERE email = ?", (email,), one=True):
+            execute("UPDATE admin_users SET password_hash = ? WHERE email = ?", (generate_password_hash(password), email))
+            logger.warning("Password reset for admin %s. Remove ADMIN_RESET and ADMIN_PASSWORD from the host now.", email)
+        else:
+            execute("INSERT INTO admin_users (email, password_hash, created_at) VALUES (?, ?, ?)",
+                    (email, generate_password_hash(password), iso_utc()))
+            logger.warning("Admin %s added. Remove ADMIN_RESET and ADMIN_PASSWORD from the host now.", email)
+        return True
     execute("INSERT INTO admin_users (email, password_hash, created_at) VALUES (?, ?, ?)",
             (email, generate_password_hash(password), iso_utc()))
     logger.warning("First admin account created for %s. You can now remove ADMIN_PASSWORD from the host.", email)

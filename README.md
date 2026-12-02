@@ -64,7 +64,7 @@ Copy `.env.example` to `.env` and fill it in, **or** set the same names in your 
 | `DATABASE_PATH` | Recommended | Full path to the database file. It **must** be on storage that survives restarts |
 | `BACKUP_DIR` | Optional | Folder for `flask backup` copies |
 | `TRUST_PROXY` | Optional | `1` behind PythonAnywhere, Render, Railway or Nginx (default). `0` if the app faces the internet directly |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Optional | For hosts without a console (Railway, Render). If no admin exists yet, this admin is created on start. The password needs 12+ characters. Remove `ADMIN_PASSWORD` after your first login |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Optional | For hosts without a console (Railway, Render). If no admin exists yet, this admin is created on start. The password needs 12+ characters. Remove `ADMIN_PASSWORD` after your first login. If an admin already exists, these are ignored unless you also set `ADMIN_RESET=yes` for one deploy (it adds the admin or resets that email's password); remove `ADMIN_RESET` afterwards |
 | `SEED_ON_START` | Optional | `1` (default): a brand-new database is filled with the launch listings and guides on first start. `0`: start empty |
 
 Google AdSense, Google Analytics, Search Console, the site owner name, contact email and postal address are **not** environment variables. You set them in **Admin → Settings**.
