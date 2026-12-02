@@ -429,11 +429,17 @@ def run_all(echo=None):
     started = utcnow()
     put_setting("import_last_run", iso_utc(started))
     report = {"lines": [], "added": 0, "duplicates": 0, "expired": 0, "skipped": 0}
+    from . import aiwrite
     try:
         if setting("import_enabled", "yes") == "yes":
             report = run_import(echo)
+            report["lines"] += aiwrite.enrich_imports(echo)
+            digest = aiwrite.weekly_digest(echo)
+            if digest:
+                report["lines"].append(f"Weekly summary post published: /guides/{digest}")
     finally:
         deleted = prune_expired(echo)
+        aiwrite.prune_digests()
     text = (f"Run at {iso_utc(started)[:16].replace('T', ' ')} UTC. Added {report['added']}, "
             f"already known {report['duplicates']}, expired {report['expired']}, skipped {report['skipped']}, deleted {deleted}.\n"
             + "\n".join(report["lines"]))
