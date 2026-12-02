@@ -39,6 +39,16 @@
   </div>
   <div class="field {{ 'has-error' if errors.import_keep_days }}"><label for="a-keep">Delete imported listings that never had a deadline after this many days</label>
     <input class="input" id="a-keep" name="import_keep_days" inputmode="numeric" value="{{ v.import_keep_days }}">{{ field_error(errors, 'import_keep_days') }}</div>
+  <h2>Automatic write-ups</h2>
+  <p class="hint">{% if ai_ready %}Connected. Model: <code>{{ ai_model }}</code>. {{ ai_written }} listing{{ '' if ai_written == 1 else 's' }} written, {{ ai_waiting }} waiting.{% else %}Not connected: add <code>ANTHROPIC_API_KEY</code> on the host. Optionally <code>AI_WRITER_MODEL</code> (for example <code>claude-haiku-5-5</code> costs much less than the default).{% endif %}</p>
+  <div class="two">
+    <div class="field"><label for="a-ai">Write the details of imported listings with AI</label>
+      <select class="input" id="a-ai" name="ai_write_enabled"><option value="yes" {{ 'selected' if v.ai_write_enabled != 'no' }}>On</option><option value="no" {{ 'selected' if v.ai_write_enabled == 'no' }}>Off</option></select></div>
+    <div class="field {{ 'has-error' if errors.ai_write_per_run }}"><label for="a-aipr">How many listings to write per day (0 to 30)</label>
+      <input class="input" id="a-aipr" name="ai_write_per_run" inputmode="numeric" value="{{ v.ai_write_per_run }}">{{ field_error(errors, 'ai_write_per_run') }}</div>
+  </div>
+  <div class="field"><label for="a-dg">Weekly summary post</label>
+    <select class="input" id="a-dg" name="weekly_digest"><option value="yes" {{ 'selected' if v.weekly_digest != 'no' }}>Publish one each week when 3 or more listings were added</option><option value="no" {{ 'selected' if v.weekly_digest == 'no' }}>Off</option></select></div>
   <div class="form-actions"><button class="btn btn-primary" type="submit">Save automation settings</button></div>
 </form>
 
@@ -47,7 +57,8 @@
     <li>It stores only what the source states: title, link, a short excerpt, and a deadline written next to words such as "closing date". It never guesses a deadline, funding amount or application link.</li>
     <li>Every imported listing says <strong>Not checked yet</strong> and links to the official page. When you check one, open it and change its verification status.</li>
     <li>It adds up to 20 listings per source and 60 per run, skips anything already on the site, anything already expired, and anything it deleted earlier.</li>
-    <li>Imported text is a short excerpt from the source's own feed. Keep it that way, and prefer feeds that are meant to be reused.</li>
+    <li>With AI write-ups on, the official page of each imported listing is read once and rewritten in plain words into the overview, eligibility, funding, documents, how to apply and dates. Anything the page does not say stays empty, every number must appear on the page, a deadline is accepted only with a matching quote, and the listing keeps its "Not checked yet" notice saying the text was written by AI.</li>
+    <li>The weekly summary post is built only from the listings themselves and is removed after 30 days, because the listings it links to expire.</li>
   </ul>
 </div>
 {% endblock %}

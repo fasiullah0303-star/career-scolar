@@ -502,16 +502,17 @@ def settings_page():
 def automation():
     from . import autoimport as AI
     errors = {}
-    keys = ["import_enabled", "import_publish", "import_feeds", "import_google_queries", "expire_delete_days", "expire_scope", "import_keep_days"]
+    keys = ["import_enabled", "import_publish", "import_feeds", "import_google_queries", "expire_delete_days", "expire_scope", "import_keep_days",
+            "ai_write_enabled", "ai_write_per_run", "weekly_digest"]
     values = {k: AI.setting(k) for k in keys}
     if request.method == "POST":
         new = {k: (request.form.get(k) or "").strip() for k in keys}
         new["import_feeds"] = new["import_feeds"][:4000]
         new["import_google_queries"] = new["import_google_queries"][:2000]
-        for k in ("import_enabled", "import_publish"):
+        for k in ("import_enabled", "import_publish", "ai_write_enabled", "weekly_digest"):
             new[k] = "yes" if new[k] == "yes" else "no"
         new["expire_scope"] = "all" if new["expire_scope"] == "all" else "imported"
-        for k, lo, hi in (("expire_delete_days", 0, 365), ("import_keep_days", 7, 365)):
+        for k, lo, hi in (("expire_delete_days", 0, 365), ("import_keep_days", 7, 365), ("ai_write_per_run", 0, 30)):
             if not new[k].isdigit() or not lo <= int(new[k]) <= hi:
                 errors[k] = f"Enter a whole number from {lo} to {hi}."
         _s, problems = AI.parse_sources(new["import_feeds"])
@@ -528,7 +529,11 @@ def automation():
             return redirect(url_for("admin.automation"))
         values.update(new)
     import os
+    from . import aiwrite
     return render_template("admin/automation.html", v=values, errors=errors, last_run=AI.setting("import_last_run"),
+                           ai_ready=aiwrite.configured(), ai_model=aiwrite.model_name(),
+                           ai_written=query("SELECT COUNT(*) n FROM opportunities WHERE ai_written_at IS NOT NULL", one=True)["n"],
+                           ai_waiting=query("SELECT COUNT(*) n FROM opportunities WHERE source_type = 'import' AND ai_written_at IS NULL AND ai_attempts < 3", one=True)["n"],
                            report=AI.setting("import_last_report"),
                            google_ready=bool(os.environ.get("GOOGLE_CSE_KEY") and os.environ.get("GOOGLE_CSE_CX")),
                            imported=query("SELECT COUNT(*) n FROM opportunities WHERE source_type = 'import'", one=True)["n"],

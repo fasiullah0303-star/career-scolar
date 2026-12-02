@@ -438,3 +438,21 @@ Admin > **Automatic import** lets the site add listings by itself and delete the
   responses are limited to 2 MB and 12 seconds, and at most 20 listings per source and 60 per run are added.
 * Needs a persistent disk (Volume) to keep listings between deploys; without one the database is rebuilt on every deploy and
   the import refills it the next day.
+
+## Automatic write-ups and the weekly summary post
+
+With `ANTHROPIC_API_KEY` set on the host, the daily pass also writes the details of imported listings (`app/aiwrite.py`).
+
+* **What happens:** for up to `ai_write_per_run` imported listings a day (default 8, set in Admin > Automatic import) the official
+  page is fetched once and Claude rewrites its text, in plain words, into the overview, eligibility, funding, documents, how to
+  apply and important dates. The model is `claude-opus-5-5`; set `AI_WRITER_MODEL` (for example `claude-haiku-5-5`) to use another,
+  which changes the cost a lot. Requests use structured output, low effort and the server-side refusal fallback, and retry without
+  the fallback if the API rejects it.
+* **Checks before saving:** the page must really describe the opportunity; every number of two or more digits in a field must appear
+  on the page, otherwise that field is dropped; links are removed; a deadline is accepted only with a quote that is on the page and
+  that the importer's own date reader agrees with. A listing that fails is retried on later days, at most 3 times.
+* **Honesty on the page:** the listing keeps "Not checked yet" and its note says the text was written by AI from the official page.
+  Listings added by hand are never rewritten. Pages that need JavaScript, are PDFs or block bots are skipped.
+* **Weekly summary post:** once a week, if at least 3 listings were added, a guide post is published listing them with deadlines and
+  links to their pages. It uses only data already on the site, and is removed after 30 days because the listings it links to expire.
+* **No separate blog post per listing:** the listing page itself is the full write-up, which avoids hundreds of near-duplicate posts.

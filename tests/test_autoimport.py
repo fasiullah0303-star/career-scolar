@@ -180,11 +180,12 @@ def test_admin_automation_page_saves_and_validates(client):
     assert "Automatic import" in page and "Run the import now" in page
     token = csrf_from(page)
     bad = client.post("/admin/automation", data={"_csrf": token, "import_feeds": "blog | http://x", "expire_delete_days": "abc",
-                                                 "import_keep_days": "45"}).get_data(as_text=True)
+                                                 "import_keep_days": "45", "ai_write_per_run": "8"}).get_data(as_text=True)
     assert "start with scholarship, job or internship" in bad and "whole number" in bad
     ok = client.post("/admin/automation", data={"_csrf": token, "import_enabled": "yes", "import_publish": "no", "expire_scope": "all",
                                                 "import_feeds": "job | https://jobs.example.ac.uk/rss | country=GB",
-                                                "expire_delete_days": "5", "import_keep_days": "30"})
+                                                "expire_delete_days": "5", "import_keep_days": "30",
+                                                "ai_write_enabled": "yes", "ai_write_per_run": "5", "weekly_digest": "yes"})
     assert ok.status_code == 302
     again = client.get("/admin/automation").get_data(as_text=True)
     assert "jobs.example.ac.uk/rss" in again and 'value="5"' in again
