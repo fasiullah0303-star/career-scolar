@@ -591,3 +591,32 @@ def test_cv_theme_files_stay_in_step(client):
 def test_cv_code_left_site_js(client):
     assert "cs_cv_draft" not in client.get("/static/js/site.js").get_data(as_text=True)
     assert "cs_cv_draft" in client.get("/static/js/cv.js").get_data(as_text=True)
+
+
+def test_admin_reset_from_variables(tmp_path, monkeypatch):
+    import sqlite3
+    from werkzeug.security import check_password_hash
+    db = tmp_path / "admin.db"
+    monkeypatch.setenv("SECRET_KEY", "x")
+    monkeypatch.setenv("DATABASE_PATH", str(db))
+    monkeypatch.setenv("ADMIN_EMAIL", "first@example.com")
+    monkeypatch.setenv("ADMIN_PASSWORD", "first-password-123")
+    create_app()
+    # a new email and password are ignored while an admin exists ...
+    monkeypatch.setenv("ADMIN_EMAIL", "second@example.com")
+    monkeypatch.setenv("ADMIN_PASSWORD", "second-password-123")
+    create_app()
+    rows = sqlite3.connect(db).execute("SELECT email FROM admin_users").fetchall()
+    assert rows == [("first@example.com",)]
+    # ... unless ADMIN_RESET is set for one deploy
+    monkeypatch.setenv("ADMIN_RESET", "yes")
+    create_app()
+    conn = sqlite3.connect(db)
+    got = dict(conn.execute("SELECT email, password_hash FROM admin_users").fetchall())
+    assert set(got) == {"first@example.com", "second@example.com"}
+    assert check_password_hash(got["second@example.com"], "second-password-123")
+    # a short password is never accepted, even with the reset flag
+    monkeypatch.setenv("ADMIN_EMAIL", "third@example.com")
+    monkeypatch.setenv("ADMIN_PASSWORD", "short")
+    create_app()
+    assert sqlite3.connect(db).execute("SELECT COUNT(*) FROM admin_users").fetchone()[0] == 2
