@@ -16,7 +16,7 @@
 
   ready(function () {
     sidebar(); suggest(); liveResults(); viewToggle(); popovers();
-    navToggle(); dropdowns(); themeToggle(); flashes(); heroTabs(); combos(); drawer(); autosubmit(); loadingForms(); saved(); localTimes(); reveal(); articleToc(); toc(); shareButtons(); consent(); cvBuilder(); focusErrors();
+    navToggle(); dropdowns(); themeToggle(); flashes(); heroTabs(); combos(); drawer(); autosubmit(); loadingForms(); saved(); localTimes(); reveal(); articleToc(); toc(); shareButtons(); consent(); focusErrors();
   });
 
   /* ---------- navigation */
@@ -652,80 +652,6 @@
         $$("ins.adsbygoogle").forEach(function () { (window.adsbygoogle = window.adsbygoogle || []).push({}); });
       }
     }
-  }
-
-  /* ---------- CV builder (data never leaves the browser) */
-  function cvBuilder() {
-    var root = $("[data-cv]");
-    if (!root) return;
-    var KEY = "cs_cv_draft";
-    var form = $("[data-cv-form]", root), preview = $("[data-preview]", root), status = $("[data-cv-status]", root);
-    form.addEventListener("submit", function (e) { e.preventDefault(); });
-    var data = store.get(KEY, {});
-
-    $$("[data-list]", root).forEach(function (fs) {
-      var key = fs.getAttribute("data-list"), items = $("[data-items]", fs), tpl = $("template", fs);
-      function add(values) {
-        var node = tpl.content.firstElementChild.cloneNode(true);
-        $$("[data-f]", node).forEach(function (el, i) {
-          var id = key + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6) + "-" + i;
-          el.id = id;
-          var lab = el.parentNode.querySelector("label"); if (lab) lab.setAttribute("for", id);
-          el.value = (values && values[el.getAttribute("data-f")]) || "";
-        });
-        $("[data-remove]", node).addEventListener("click", function () { node.remove(); save(); });
-        items.appendChild(node);
-      }
-      (data[key] && data[key].length ? data[key] : [null]).forEach(add);
-      $("[data-add]", fs).addEventListener("click", function () { add(null); var last = items.lastElementChild; if (last) $("input", last).focus(); });
-    });
-    $$("[data-k]", form).forEach(function (el) { el.value = data[el.getAttribute("data-k")] || ""; });
-
-    var timer;
-    form.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(save, 300); });
-    function collect() {
-      var d = {};
-      $$("[data-k]", form).forEach(function (el) { d[el.getAttribute("data-k")] = el.value.trim(); });
-      $$("[data-list]", root).forEach(function (fs) {
-        d[fs.getAttribute("data-list")] = $$(".cv-entry", fs).map(function (en) {
-          var o = {}; $$("[data-f]", en).forEach(function (el) { o[el.getAttribute("data-f")] = el.value.trim(); }); return o;
-        }).filter(function (o) { return o.a || o.b || o.c || o.d; });
-      });
-      return d;
-    }
-    function save() { var d = collect(); store.set(KEY, d); draw(d); if (status) status.textContent = "Saved on this device."; }
-    function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
-    function lines(v) { return (v || "").split("\n").map(function (s) { return s.trim(); }).filter(Boolean); }
-    function draw(d) {
-      preview.innerHTML = "";
-      if (!d.name && !d.email && !(d.education || []).length) { preview.appendChild(el("p", "Your CV preview will appear here as you type.", "muted")); return; }
-      preview.appendChild(el("h2", d.name || "Your name"));
-      preview.appendChild(el("div", [d.email, d.phone, d.city, d.link].filter(Boolean).join("  ·  "), "contact"));
-      if (d.summary) { preview.appendChild(el("h3", "Profile")); preview.appendChild(el("p", d.summary)); }
-      [["education", "Education"], ["experience", "Experience"], ["projects", "Projects"]].forEach(function (pair) {
-        var list = d[pair[0]] || [];
-        if (!list.length) return;
-        preview.appendChild(el("h3", pair[1]));
-        list.forEach(function (o) {
-          var row = el("div", null, "row"); row.appendChild(el("span", o.a)); row.appendChild(el("span", o.c));
-          preview.appendChild(row);
-          if (o.b) preview.appendChild(el("div", o.b, "sub"));
-          if (o.d) preview.appendChild(el("p", o.d));
-        });
-      });
-      [["pubs", "Publications and presentations"], ["awards", "Awards and scholarships"], ["certs", "Certifications"], ["skills", "Skills"], ["langs", "Languages"], ["refs", "Referees"]].forEach(function (pair) {
-        var ls = lines(d[pair[0]]);
-        if (!ls.length) return;
-        preview.appendChild(el("h3", pair[1]));
-        var ul = el("ul"); ls.forEach(function (l) { ul.appendChild(el("li", l)); }); preview.appendChild(ul);
-      });
-    }
-    draw(collect());
-    $("[data-print]", root).addEventListener("click", function () { window.print(); });
-    $("[data-clear]", root).addEventListener("click", function () {
-      if (!form.hasAttribute("data-confirm")) { form.setAttribute("data-confirm", "1"); status.textContent = "Press 'Clear everything' again to delete your draft from this device."; return; }
-      store.del(KEY); location.reload();
-    });
   }
 
   function focusErrors() {

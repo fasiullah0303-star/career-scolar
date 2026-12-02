@@ -669,9 +669,11 @@ def photo_credits():
 
 @bp.route("/cv-builder")
 def cv_builder():
-    return render_template("cv_builder.html", meta=page_meta(
-        "Free CV builder | Career Scholar",
-        "Build a clean academic or job CV in your browser and save it as a PDF. Nothing you type is uploaded."))
+    from .cv_themes import DEFAULT_THEME, THEMES
+    return render_template("cv_builder.html", themes=THEMES, default_theme=DEFAULT_THEME, meta=page_meta(
+        "Free CV builder with 10 professional themes | Career Scholar",
+        "Build a clean CV in your browser, pick one of 10 professional themes including an ATS-friendly one, "
+        "and save it as an A4 PDF. Nothing you type is uploaded."))
 
 
 # ---------------------------------------------------------------- SEO files
