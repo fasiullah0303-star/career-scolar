@@ -434,6 +434,10 @@ Admin > **Automatic import** lets the site add listings by itself and delete the
 * **Expiry:** listings are deleted N days after their deadline (default 3). By default only imported listings are deleted;
   the scope can be set to all listings. Imported listings with no deadline are removed after 45 days. Addresses are remembered
   in `import_seen`, so a deleted listing does not come back while it is still in the feed.
+* **Search engines:** an imported listing that is still "Not checked yet" opens normally for visitors but carries
+  `noindex` and is left out of `sitemap.xml`; it joins both as soon as its status is changed to checked (or partly checked).
+  Admin > Automatic import has a switch to list them straight away instead. This keeps large amounts of unchecked,
+  automatically made pages out of search results, which search engines treat with suspicion.
 * **Safety:** only public https addresses are fetched (private networks are refused), feeds with a DOCTYPE are refused,
   responses are limited to 2 MB and 12 seconds, and at most 20 listings per source and 60 per run are added.
 * Needs a persistent disk (Volume) to keep listings between deploys; without one the database is rebuilt on every deploy and

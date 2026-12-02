@@ -25,6 +25,9 @@
     <div class="field"><label for="a-publish">New imported listings</label>
       <select class="input" id="a-publish" name="import_publish"><option value="yes" {{ 'selected' if v.import_publish != 'no' }}>Publish straight away (labelled "Not checked yet")</option><option value="no" {{ 'selected' if v.import_publish == 'no' }}>Wait for my approval</option></select></div>
   </div>
+  <div class="field"><label for="a-index">Let Google list imported listings that are "Not checked yet"</label>
+    <select class="input" id="a-index" name="import_index_unchecked"><option value="no" {{ 'selected' if v.import_index_unchecked != 'yes' }}>No: only after I check them (recommended)</option><option value="yes" {{ 'selected' if v.import_index_unchecked == 'yes' }}>Yes, straight away</option></select>
+    <p class="hint">Visitors always see them. This only decides whether search engines are asked to list them. Search engines are wary of large amounts of unchecked, automatically made pages, so a listing joins the sitemap once you mark it as checked.</p></div>
   <div class="field {{ 'has-error' if errors.import_feeds }}"><label for="a-feeds">Feeds to import (one per line)</label>
     <textarea class="input" id="a-feeds" name="import_feeds" rows="6" placeholder="scholarship | https://example.org/scholarships/feed.xml&#10;job | https://example.ac.uk/jobs/rss | country=GB&#10;internship | https://example.edu/internships.rss | org=Example University">{{ v.import_feeds }}</textarea>
     <p class="hint">Format: <code>type | https://feed-address</code> where type is <code>scholarship</code>, <code>job</code> or <code>internship</code>. Optional: <code>| country=GB</code> and <code>| org=Name</code>. Use the RSS or Atom feeds that universities, funders and job boards publish for this purpose.</p>{{ field_error(errors, 'import_feeds') }}</div>
@@ -56,6 +59,7 @@
   <ul class="prose">
     <li>It stores only what the source states: title, link, a short excerpt, and a deadline written next to words such as "closing date". It never guesses a deadline, funding amount or application link.</li>
     <li>Every imported listing says <strong>Not checked yet</strong> and links to the official page. When you check one, open it and change its verification status.</li>
+    <li>Until you mark an imported listing as checked, it is hidden from search engines (not listed in the sitemap, marked noindex). Visitors can still open it. You can change this with the switch above.</li>
     <li>It adds up to 20 listings per source and 60 per run, skips anything already on the site, anything already expired, and anything it deleted earlier.</li>
     <li>With AI write-ups on, the official page of each imported listing is read once and rewritten in plain words into the overview, eligibility, funding, documents, how to apply and dates. Anything the page does not say stays empty, every number must appear on the page, a deadline is accepted only with a matching quote, and the listing keeps its "Not checked yet" notice saying the text was written by AI.</li>
     <li>The weekly summary post is built only from the listings themselves and is removed after 30 days, because the listings it links to expire.</li>
