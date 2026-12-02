@@ -405,13 +405,13 @@ def run_import(echo=None):
 
 
 def prune_expired(echo=None):
-    """Delete listings that closed more than `expire_delete_days` ago. Returns the number deleted.
+    """Delete listings that closed more than `expire_delete_days` ago (default: as soon as they close). Returns the number deleted.
 
-    Imported listings are always cleaned up. Listings added by hand are only deleted when the owner
-    sets the scope to "all". Imported listings with no deadline are removed after `import_keep_days`."""
+    By default every listing is cleaned up. If the owner sets the scope to "imported", listings added by hand stay.
+    Imported listings with no deadline are removed after `import_keep_days`."""
     now = utcnow()
-    cutoff = iso_utc(now - timedelta(days=_int("expire_delete_days", 3)))
-    scope_all = setting("expire_scope", "imported") == "all"
+    cutoff = iso_utc(now - timedelta(days=_int("expire_delete_days", 0)))
+    scope_all = setting("expire_scope", "all") == "all"
     where = "deadline_utc IS NOT NULL AND deadline_utc < ?" + ("" if scope_all else " AND source_type = 'import'")
     n = len(query(f"SELECT id FROM opportunities WHERE {where}", (cutoff,)))
     execute(f"DELETE FROM opportunities WHERE {where}", (cutoff,))
@@ -482,7 +482,7 @@ def maybe_run_daily(app, settings):
         return
     has_sources = settings.get("import_enabled", "yes") == "yes" and bool(
         settings.get("import_feeds", "").strip() or settings.get("import_google_queries", "").strip())
-    if not has_sources and settings.get("expire_scope", "imported") != "all":
+    if not has_sources and settings.get("expire_scope", "all") != "all":
         return
     last = settings.get("import_last_run", "")
     if last and last >= iso_utc(utcnow() - timedelta(hours=22)):
