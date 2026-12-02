@@ -34,3 +34,10 @@
     });
   });
 })();
+
+/* "Show password" on the sign-in form, so a mistyped password can be spotted. */
+(function () {
+  var box = document.querySelector("[data-show-password]"), field = document.getElementById("password");
+  if (!box || !field) return;
+  box.addEventListener("change", function () { field.type = box.checked ? "text" : "password"; });
+})();

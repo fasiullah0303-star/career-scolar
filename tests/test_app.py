@@ -622,3 +622,8 @@ def test_admin_reset_from_variables(tmp_path, monkeypatch):
     # running it again keeps one admin and the same login
     create_app()
     assert sqlite3.connect(db).execute("SELECT COUNT(*) FROM admin_users").fetchone()[0] == 1
+
+
+def test_admin_login_can_show_password(client):
+    html = client.get("/admin/login").get_data(as_text=True)
+    assert "data-show-password" in html and "js/admin.js" in html
