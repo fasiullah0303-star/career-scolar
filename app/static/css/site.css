@@ -1591,3 +1591,79 @@ html[data-theme="dark"] .site-footer { background: var(--sidebar); border-top: 1
   .type-tabs a { flex: 1 1 auto; justify-content: center; padding: 0 10px; min-height: 44px; font-size: .875rem; gap: 6px; }
 }
 @media (max-width: 480px) { .type-tabs a .icon { display: none; } }
+
+/* =====================================================================
+   Small screens, zoom and large text: text must always stay inside its box.
+   Text wraps instead of being cut or pushed out; long words break rather than overflow.
+   ===================================================================== */
+body { overflow-wrap: anywhere; }
+h1 { font-size: clamp(1.625rem, 4.2vw, 3.25rem); }
+h2 { font-size: clamp(1.25rem, 2.4vw, 2rem); }
+.btn, .filter-btn, .save-btn.wide, .linkbtn, .view-btn, .view-link, .checked, .days, .badge, .kind-badge, .fund-badge, .fund-chip, .chip, .cat-n,
+.active-chip, .tb-saved, .theme-pick, .comm-wa, .share-btn { white-space: normal; max-width: 100%; }
+.btn { text-align: center; line-height: 1.25; height: auto; padding-block: 9px; }
+.btn-sm { padding-block: 6px; }
+.btn > span, .btn > svg + span { min-width: 0; }
+.badge, .kind-badge, .fund-badge, .fund-chip, .days, .checked, .cat-n { line-height: 1.3; text-align: center; }
+.opp-meta li > span { white-space: normal; overflow: visible; text-overflow: clip; }
+.opp .opp-org { white-space: normal; overflow: visible; text-overflow: clip; }
+.opp-meta, .opp-top, .opp .opp-foot { min-width: 0; }
+.opp-top .save-btn, .save-btn { flex: none; }
+.opp .opp-foot { flex-wrap: wrap; }
+.dl-card .opp-org { white-space: normal; overflow: visible; text-overflow: clip; }
+.dl-end .dl-date, .dl-end b { white-space: normal; }
+.sg-title, .sg-meta { white-space: normal; overflow: visible; text-overflow: clip; }
+.credits li { flex-wrap: wrap; }
+.credits img { width: min(160px, 100%); height: auto; }
+.credits li > div { flex: 1 1 180px; min-width: 0; }
+.nav > a, .sb-nav a { white-space: normal; }
+.hero-card h1, .hc-sub { overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .hero-card h1 { font-size: clamp(1.75rem, 11vw, 4.5rem); }
+  .hc-sub { font-size: clamp(1rem, 5vw, 1.5rem); }
+  .type-tabs { flex-wrap: wrap; overflow: visible; }
+  .type-tabs a { white-space: normal; min-width: 0; }
+  .hc-cta { width: 100%; }
+}
+@media (max-width: 420px) {
+  .cat-card { grid-template-columns: minmax(0, 1fr); }
+  .deadline-list li, .row-item { grid-template-columns: minmax(0, 1fr); }
+  .detail-tags li, .facts-list li { overflow-wrap: anywhere; }
+  .pager a, .pager .cur { min-width: 38px; padding: 0 8px; }
+  .quick-chips a { white-space: normal; min-height: 34px; height: auto; padding-block: 6px; }
+}
+.faq summary { align-items: flex-start; padding-right: 14px; }
+.faq summary::after { flex: none; }
+@media (max-width: 520px) {
+  .cv-toolbar-actions { flex-wrap: wrap; }
+  .cv-select-btn { flex: 1 1 100%; width: 100%; }
+}
+/* buttons and badges may wrap onto more lines but never break inside a word (so they cannot collapse to one letter per line) */
+.btn, .filter-btn, .save-btn.wide, .linkbtn, .badge, .kind-badge, .fund-badge, .fund-chip, .days, .checked, .chip, .cat-n, .active-chip, .theme-pick {
+  overflow-wrap: break-word; min-width: min-content;
+}
+@media (max-width: 420px) {
+  .sort-sel select.input { padding-left: 10px; padding-right: 30px; font-size: .875rem; }
+  .opps-controls { gap: 8px; }
+  .filter-pop > summary { padding-inline: 12px; }
+}
+@media (max-width: 340px) {
+  .opp { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; }
+  .opp-logo { width: 40px; height: 40px; border-radius: 10px; }
+  .opp-logo img { width: 28px; height: 21px; }
+  .dash { padding-inline: 12px; }
+  .hero-card { padding-inline: 16px; }
+}
+@media (max-width: 340px) {
+  .btn { padding-inline: 12px; }
+  .btn-lg { padding-inline: 14px; }
+  .topbar { padding-inline: 10px; gap: 6px; }
+  .tb-saved { padding: 0 10px; }
+  .pp-actions { flex-wrap: wrap; justify-content: stretch; }
+  .pp-actions .btn { flex: 1 1 auto; }
+}
+@media (max-width: 300px) {
+  .tb-brand .brand-word { display: none; }
+}
+@media (max-width: 340px) { .btn, .btn-lg { font-size: .875rem; } }
+@media (max-width: 340px) { .hc-cta .icon, .btn-block .icon-sm:last-child { display: none; } }
