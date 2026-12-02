@@ -18,7 +18,7 @@ from pathlib import Path
 from werkzeug.security import generate_password_hash
 
 from .db import connect, execute, migrate, query
-from .utils import iso_utc, valid_email
+from .utils import deadline_to_utc, iso_utc, valid_email
 
 try:  # Linux and macOS servers
     import fcntl
@@ -77,6 +77,10 @@ def seed_content(guides_only=False, listings_only=False):
             if isinstance(item.get(key), list):
                 item[key] = T.join_multi(item[key], ok)
         _key, dupes = O.find_duplicates(item)
+        closing = deadline_to_utc(item.get("deadline_date"), item.get("deadline_time", ""), item.get("deadline_tz", ""))
+        if closing and closing < iso_utc():  # a listing that has already closed is never added
+            skipped += 1
+            continue
         if dupes or query("SELECT 1 FROM opportunities WHERE slug = ?", (item.get("slug", ""),), one=True):
             skipped += 1
             continue
@@ -99,7 +103,7 @@ def seed_content(guides_only=False, listings_only=False):
 
 
 GUIDE_PACK = "5"  # raise this when guides are added to or rewritten in seed/guides.json
-LISTING_PACK = "2"  # raise this when new listings are added to seed/opportunities.json
+LISTING_PACK = "3"  # raise this when new listings are added to seed/opportunities.json
 
 
 def top_up_listings(logger):
@@ -139,6 +143,26 @@ def refresh_guides():
         if row and _body_hash(row["body"]) == previous:
             execute("UPDATE guides SET body = ?, updated_at = ? WHERE id = ?", (g["body"], iso_utc(), row["id"]))
             n += 1
+    return n
+
+
+EXPIRED_PURGE = "1"  # raise this to delete every expired listing once more at the next start
+
+
+def purge_expired_listings(logger):
+    """Delete every listing whose deadline has passed, once per EXPIRED_PURGE value.
+
+    The daily pass (Admin > Automatic import) keeps doing this afterwards. Needs an app context."""
+    done = query("SELECT value FROM settings WHERE key = 'expired_purge'", one=True)
+    if done and done["value"] == EXPIRED_PURGE:
+        return 0
+    now = iso_utc()
+    n = len(query("SELECT id FROM opportunities WHERE deadline_utc IS NOT NULL AND deadline_utc < ?", (now,)))
+    execute("DELETE FROM opportunities WHERE deadline_utc IS NOT NULL AND deadline_utc < ?", (now,))
+    execute("INSERT INTO settings (key, value) VALUES ('expired_purge', ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (EXPIRED_PURGE,))
+    if n:
+        logger.warning("Deleted %s expired listings.", n)
     return n
 
 
@@ -218,4 +242,6 @@ def run(app, countries):
             if not app.config.get("TESTING") and os.environ.get("SEED_ON_START", "1") == "1":
                 top_up_guides(app.logger)
                 top_up_listings(app.logger)
+            if not app.config.get("TESTING"):
+                purge_expired_listings(app.logger)
             bootstrap_admin(app.logger)
