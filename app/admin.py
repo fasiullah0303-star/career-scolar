@@ -497,6 +497,65 @@ def settings_page():
     return render_template("admin/settings.html", fields=SETTING_FIELDS, values=values, errors=errors)
 
 
+@bp.route("/automation", methods=["GET", "POST"])
+@login_required
+def automation():
+    from . import autoimport as AI
+    errors = {}
+    keys = ["import_enabled", "import_publish", "import_feeds", "import_google_queries", "expire_delete_days", "expire_scope", "import_keep_days"]
+    values = {k: AI.setting(k) for k in keys}
+    if request.method == "POST":
+        new = {k: (request.form.get(k) or "").strip() for k in keys}
+        new["import_feeds"] = new["import_feeds"][:4000]
+        new["import_google_queries"] = new["import_google_queries"][:2000]
+        for k in ("import_enabled", "import_publish"):
+            new[k] = "yes" if new[k] == "yes" else "no"
+        new["expire_scope"] = "all" if new["expire_scope"] == "all" else "imported"
+        for k, lo, hi in (("expire_delete_days", 0, 365), ("import_keep_days", 7, 365)):
+            if not new[k].isdigit() or not lo <= int(new[k]) <= hi:
+                errors[k] = f"Enter a whole number from {lo} to {hi}."
+        _s, problems = AI.parse_sources(new["import_feeds"])
+        if problems:
+            errors["import_feeds"] = " ".join(problems[:3])
+        _q, problems = AI.parse_queries(new["import_google_queries"])
+        if problems:
+            errors["import_google_queries"] = " ".join(problems[:3])
+        if not errors:
+            for k, v in new.items():
+                AI.put_setting(k, v)
+            audit("update", "automation")
+            flash("Automation settings saved.", "success")
+            return redirect(url_for("admin.automation"))
+        values.update(new)
+    import os
+    return render_template("admin/automation.html", v=values, errors=errors, last_run=AI.setting("import_last_run"),
+                           report=AI.setting("import_last_report"),
+                           google_ready=bool(os.environ.get("GOOGLE_CSE_KEY") and os.environ.get("GOOGLE_CSE_CX")),
+                           imported=query("SELECT COUNT(*) n FROM opportunities WHERE source_type = 'import'", one=True)["n"],
+                           pending_imported=query("SELECT COUNT(*) n FROM opportunities WHERE source_type = 'import' AND status = 'pending'", one=True)["n"])
+
+
+@bp.post("/automation/run")
+@login_required
+def automation_run():
+    from flask import current_app
+    from . import autoimport as AI
+    AI.start_background(current_app._get_current_object())
+    audit("run", "automation")
+    flash("The import started in the background. Reload this page in a minute to see the result.", "success")
+    return redirect(url_for("admin.automation"))
+
+
+@bp.post("/automation/prune")
+@login_required
+def automation_prune():
+    from . import autoimport as AI
+    n = AI.prune_expired()
+    audit("prune", "automation", None, f"{n} deleted")
+    flash(f"{n} expired listing{'s' if n != 1 else ''} deleted.", "success")
+    return redirect(url_for("admin.automation"))
+
+
 @bp.route("/system")
 @login_required
 def system():

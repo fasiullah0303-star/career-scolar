@@ -100,6 +100,13 @@ def create_app(test_config=None):
             settings = load_settings()
         except Exception:
             settings = {}
+        try:
+            ep = request.endpoint or ""
+            if request.method == "GET" and response.status_code == 200 and not ep.startswith(("admin.", "static")) and not request.path.startswith("/api/"):
+                from .autoimport import maybe_run_daily
+                maybe_run_daily(app, settings)
+        except Exception:
+            app.logger.exception("Could not start the daily import")
         return apply_security_headers(response, settings)
 
     @app.context_processor

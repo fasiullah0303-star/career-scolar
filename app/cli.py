@@ -66,6 +66,25 @@ def register(app):
         except RuntimeError as e:
             raise click.ClickException(str(e))
 
+    @app.cli.command("import-feeds")
+    def import_feeds():
+        """Fetch the feeds set in Admin > Automation and add new listings."""
+        from .autoimport import run_import
+        report = run_import(echo=click.echo)
+        click.echo(f"Added {report['added']}, already known {report['duplicates']}, expired {report['expired']}, skipped {report['skipped']}.")
+
+    @app.cli.command("prune-expired")
+    def prune_expired_cmd():
+        """Delete listings that closed more than the configured number of days ago."""
+        from .autoimport import prune_expired
+        prune_expired(echo=click.echo)
+
+    @app.cli.command("auto-run")
+    def auto_run():
+        """The whole daily pass (import, then delete expired). Same as the automatic one; for a scheduled job."""
+        from .autoimport import run_all
+        click.echo(run_all(echo=click.echo))
+
     @app.cli.command("check-deadlines")
     def check_deadlines():
         """List published listings that closed or close within 7 days (for a daily cron)."""

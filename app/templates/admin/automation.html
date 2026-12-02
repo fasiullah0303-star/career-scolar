@@ -1,0 +1,53 @@
+{% extends "admin/base.html" %}
+{% from "_macros.html" import field_error with context %}
+{% block title %}Automation{% endblock %}
+{% block content %}
+<div class="admin-top"><h1>Automatic import</h1></div>
+
+<div class="panel">
+  <h2>Status</h2>
+  <p>{% if last_run %}Last run: <strong>{{ last_run[:16].replace('T', ' ') }} UTC</strong>.{% else %}It has not run yet.{% endif %}
+    {{ imported }} listing{{ '' if imported == 1 else 's' }} came from the import{% if pending_imported %}, {{ pending_imported }} waiting for your review{% endif %}.</p>
+  {% if report %}<pre class="log">{{ report }}</pre>{% endif %}
+  <div class="form-actions">
+    <form method="post" action="{{ url_for('admin.automation_run') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn-primary" type="submit">Run the import now</button></form>
+    <form method="post" action="{{ url_for('admin.automation_prune') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn-ghost" type="submit">Delete expired listings now</button></form>
+  </div>
+  <p class="hint">Once a day, when someone visits the site, it fetches your sources, adds new listings and deletes the expired ones. Running it here does the same straight away.</p>
+</div>
+
+<form method="post" class="panel" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <h2>Settings</h2>
+  <div class="two">
+    <div class="field"><label for="a-enabled">Daily import</label>
+      <select class="input" id="a-enabled" name="import_enabled"><option value="yes" {{ 'selected' if v.import_enabled != 'no' }}>On</option><option value="no" {{ 'selected' if v.import_enabled == 'no' }}>Off</option></select></div>
+    <div class="field"><label for="a-publish">New imported listings</label>
+      <select class="input" id="a-publish" name="import_publish"><option value="yes" {{ 'selected' if v.import_publish != 'no' }}>Publish straight away (labelled "Not checked yet")</option><option value="no" {{ 'selected' if v.import_publish == 'no' }}>Wait for my approval</option></select></div>
+  </div>
+  <div class="field {{ 'has-error' if errors.import_feeds }}"><label for="a-feeds">Feeds to import (one per line)</label>
+    <textarea class="input" id="a-feeds" name="import_feeds" rows="6" placeholder="scholarship | https://example.org/scholarships/feed.xml&#10;job | https://example.ac.uk/jobs/rss | country=GB&#10;internship | https://example.edu/internships.rss | org=Example University">{{ v.import_feeds }}</textarea>
+    <p class="hint">Format: <code>type | https://feed-address</code> where type is <code>scholarship</code>, <code>job</code> or <code>internship</code>. Optional: <code>| country=GB</code> and <code>| org=Name</code>. Use the RSS or Atom feeds that universities, funders and job boards publish for this purpose.</p>{{ field_error(errors, 'import_feeds') }}</div>
+  <div class="field {{ 'has-error' if errors.import_google_queries }}"><label for="a-google">Google search words (optional, one per line)</label>
+    <textarea class="input" id="a-google" name="import_google_queries" rows="3" placeholder="scholarship | fully funded master's scholarship 2027&#10;internship | summer research internship 2027">{{ v.import_google_queries }}</textarea>
+    <p class="hint">{% if google_ready %}Google search is connected.{% else %}Not connected: the host needs <code>GOOGLE_CSE_KEY</code> and <code>GOOGLE_CSE_CX</code> (a Programmable Search Engine limited to the sites you trust). Without them these lines are skipped.{% endif %} Google allows 100 free searches a day; each line uses one per day.</p>{{ field_error(errors, 'import_google_queries') }}</div>
+  <div class="two">
+    <div class="field {{ 'has-error' if errors.expire_delete_days }}"><label for="a-days">Delete a listing this many days after its deadline</label>
+      <input class="input" id="a-days" name="expire_delete_days" inputmode="numeric" value="{{ v.expire_delete_days }}">{{ field_error(errors, 'expire_delete_days') }}</div>
+    <div class="field"><label for="a-scope">Which listings are deleted</label>
+      <select class="input" id="a-scope" name="expire_scope"><option value="imported" {{ 'selected' if v.expire_scope != 'all' }}>Only imported ones</option><option value="all" {{ 'selected' if v.expire_scope == 'all' }}>All, including the ones I added by hand</option></select></div>
+  </div>
+  <div class="field {{ 'has-error' if errors.import_keep_days }}"><label for="a-keep">Delete imported listings that never had a deadline after this many days</label>
+    <input class="input" id="a-keep" name="import_keep_days" inputmode="numeric" value="{{ v.import_keep_days }}">{{ field_error(errors, 'import_keep_days') }}</div>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save automation settings</button></div>
+</form>
+
+<div class="panel"><h2>What it does and does not do</h2>
+  <ul class="prose">
+    <li>It stores only what the source states: title, link, a short excerpt, and a deadline written next to words such as "closing date". It never guesses a deadline, funding amount or application link.</li>
+    <li>Every imported listing says <strong>Not checked yet</strong> and links to the official page. When you check one, open it and change its verification status.</li>
+    <li>It adds up to 20 listings per source and 60 per run, skips anything already on the site, anything already expired, and anything it deleted earlier.</li>
+    <li>Imported text is a short excerpt from the source's own feed. Keep it that way, and prefer feeds that are meant to be reused.</li>
+  </ul>
+</div>
+{% endblock %}
