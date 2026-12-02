@@ -606,17 +606,19 @@ def test_admin_reset_from_variables(tmp_path, monkeypatch):
     monkeypatch.setenv("ADMIN_EMAIL", "second@example.com")
     monkeypatch.setenv("ADMIN_PASSWORD", "second-password-123")
     create_app()
-    rows = sqlite3.connect(db).execute("SELECT email FROM admin_users").fetchall()
-    assert rows == [("first@example.com",)]
-    # ... unless ADMIN_RESET is set for one deploy
-    monkeypatch.setenv("ADMIN_RESET", "yes")
-    create_app()
-    conn = sqlite3.connect(db)
-    got = dict(conn.execute("SELECT email, password_hash FROM admin_users").fetchall())
-    assert set(got) == {"first@example.com", "second@example.com"}
-    assert check_password_hash(got["second@example.com"], "second-password-123")
+    assert sqlite3.connect(db).execute("SELECT email FROM admin_users").fetchall() == [("first@example.com",)]
     # a short password is never accepted, even with the reset flag
-    monkeypatch.setenv("ADMIN_EMAIL", "third@example.com")
+    monkeypatch.setenv("ADMIN_RESET", "yes")
     monkeypatch.setenv("ADMIN_PASSWORD", "short")
     create_app()
-    assert sqlite3.connect(db).execute("SELECT COUNT(*) FROM admin_users").fetchone()[0] == 2
+    assert sqlite3.connect(db).execute("SELECT email FROM admin_users").fetchall() == [("first@example.com",)]
+    # ... but ADMIN_RESET makes the variables the only admin, even when they carry quotes, spaces or capitals
+    monkeypatch.setenv("ADMIN_EMAIL", '  "Second@Example.com" ')
+    monkeypatch.setenv("ADMIN_PASSWORD", ' "second-password-123"\n')
+    create_app()
+    got = dict(sqlite3.connect(db).execute("SELECT email, password_hash FROM admin_users").fetchall())
+    assert list(got) == ["second@example.com"]
+    assert check_password_hash(got["second@example.com"], "second-password-123")
+    # running it again keeps one admin and the same login
+    create_app()
+    assert sqlite3.connect(db).execute("SELECT COUNT(*) FROM admin_users").fetchone()[0] == 1

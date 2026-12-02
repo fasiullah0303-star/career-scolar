@@ -133,30 +133,43 @@ def top_up_guides(logger):
         logger.warning("Added %s new guides.", guides)
 
 
+def _clean_env(value, password=False):
+    """Environment values pasted into a host's settings often carry spaces, a newline or quotes."""
+    v = (value or "").strip()
+    if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+        v = v[1:-1].strip()
+    return v if password else v.lower()
+
+
 def bootstrap_admin(logger):
-    """Create the first admin from ADMIN_EMAIL / ADMIN_PASSWORD when no admin exists. Needs an app context."""
-    email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
-    password = os.environ.get("ADMIN_PASSWORD", "")
+    """Create the first admin from ADMIN_EMAIL / ADMIN_PASSWORD when no admin exists. Needs an app context.
+
+    ADMIN_RESET=yes makes the variables authoritative for one deploy: that email becomes the only admin,
+    with that password, and every other admin account is removed. Remove ADMIN_RESET and ADMIN_PASSWORD afterwards.
+    """
+    email = _clean_env(os.environ.get("ADMIN_EMAIL"))
+    password = _clean_env(os.environ.get("ADMIN_PASSWORD"), password=True)
     if not email or not password:
         return False
     exists = query("SELECT 1 FROM admin_users LIMIT 1", one=True)
-    reset = os.environ.get("ADMIN_RESET", "").strip().lower() in ("1", "yes", "true")
+    reset = os.environ.get("ADMIN_RESET", "").strip().strip("\"'").lower() in ("1", "yes", "true")
     if not valid_email(email) or len(password) < 12:
-        logger.warning("ADMIN_EMAIL/ADMIN_PASSWORD were ignored: use a valid email and a password of 12+ characters.")
+        logger.warning("ADMIN_EMAIL/ADMIN_PASSWORD were ignored: use a valid email and a password of 12+ characters "
+                       "(got email %r, password length %d).", email, len(password))
         return False
     if exists and not reset:
         logger.warning("ADMIN_EMAIL/ADMIN_PASSWORD were ignored because an admin account already exists. "
-                       "To replace its password, also set ADMIN_RESET=yes for one deploy.")
+                       "To make %s the only admin, also set ADMIN_RESET=yes for one deploy.", email)
         return False
-    if exists and reset:
-        # Only someone who can change the host's variables can do this; set ADMIN_RESET back to nothing afterwards.
+    if reset:
+        execute("DELETE FROM admin_users WHERE email != ?", (email,))
         if query("SELECT 1 FROM admin_users WHERE email = ?", (email,), one=True):
             execute("UPDATE admin_users SET password_hash = ? WHERE email = ?", (generate_password_hash(password), email))
-            logger.warning("Password reset for admin %s. Remove ADMIN_RESET and ADMIN_PASSWORD from the host now.", email)
         else:
             execute("INSERT INTO admin_users (email, password_hash, created_at) VALUES (?, ?, ?)",
                     (email, generate_password_hash(password), iso_utc()))
-            logger.warning("Admin %s added. Remove ADMIN_RESET and ADMIN_PASSWORD from the host now.", email)
+        logger.warning("%s is now the only admin account (password length %d). "
+                       "Remove ADMIN_RESET and ADMIN_PASSWORD from the host now.", email, len(password))
         return True
     execute("INSERT INTO admin_users (email, password_hash, created_at) VALUES (?, ?, ?)",
             (email, generate_password_hash(password), iso_utc()))
