@@ -21,15 +21,43 @@ from .utils import clean, human_date, iso_utc, plain_text, valid_email
 bp = Blueprint("public", __name__)
 
 
-def page_meta(title, description, path=None, noindex=False, og_type="website"):
+TITLE_MAX = 60  # search results show about this many characters of a title
+
+
+def fit_title(title, brand="Career Scholar"):
+    """Keep a generated title inside what search results display.
+
+    A long "Name | Organisation" tail is swapped for the site name, then dropped,
+    and only as a last resort is the name itself cut, at a word boundary."""
+    if len(title) <= TITLE_MAX:
+        return title
+    head, sep, _tail = title.rpartition(" | ")
+    if not sep:
+        head = title
+    if len(head) > TITLE_MAX and " (" in head:
+        head = head.rsplit(" (", 1)[0]  # a long bracket such as "(Member and Non-Member State)" goes first
+    if len(head) + len(brand) + 3 <= TITLE_MAX:
+        return f"{head} | {brand}"
+    if len(head) <= TITLE_MAX:
+        return head
+    cut = head[:TITLE_MAX - 1].rsplit(" ", 1)[0].rstrip(" ,;:-|(")
+    return cut + "\u2026"
+
+
+def page_meta(title, description, path=None, noindex=False, og_type="website", fit=True):
     site = current_app.config["SITE_URL"]
     return {
-        "title": title,
+        "title": fit_title(title) if fit else title,
         "description": plain_text(description, 158),
         "canonical": site + (path if path is not None else request.path),
         "noindex": noindex,
         "og_type": og_type,
     }
+
+
+def index_unchecked_imports():
+    row = query("SELECT value FROM settings WHERE key = 'import_index_unchecked'", one=True)
+    return bool(row) and row["value"] == "yes"
 
 
 def json_ld(data):
@@ -62,7 +90,7 @@ def home():
     photo = os.path.exists(os.path.join(current_app.static_folder, "img", "editor.jpg"))
     return render_template(
         "home.html",
-        meta=page_meta("Career Scholar: scholarships, university jobs and research internships",
+        meta=page_meta("Career Scholar: Scholarships, Jobs and Research Internships",
                        "Find scholarships, university jobs and research internships from official sources around the world. "
                        "Filter by country, degree and funding, see real deadlines, and apply on the official website.", "/",
                        noindex=bool(request.args)),
@@ -226,6 +254,9 @@ def _detail(kind, slug):
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in opp["faqs"]]})
     ld = json_ld({"@context": "https://schema.org", "@graph": graph})
     title = opp["meta_title"] or f"{opp['title']} | {opp['organization']}"
+    # Imported listings nobody has checked yet stay out of search results until they are
+    # checked (or the owner switches this on), so the site never promotes unchecked text.
+    unchecked = opp["source_type"] == "import" and opp["verification_status"] == "awaiting" and not index_unchecked_imports()
     can_remind = bool(opp["deadline_date"]) and opp["state"] != "closed"
     return render_template(
         "detail.html",
@@ -239,7 +270,7 @@ def _detail(kind, slug):
         report_reasons=REPORT_REASONS,
         ld=ld,
         meta=page_meta(title, opp["meta_description"] or opp["summary"] or opp["overview"],
-                       noindex=opp["state"] == "closed", og_type="article"),
+                       noindex=opp["state"] == "closed" or unchecked, og_type="article", fit=not opp["meta_title"]),
     )
 
 
@@ -693,8 +724,9 @@ def sitemap():
     urls += [("/deadlines", None), ("/countries", None)]
     urls += [(f"/{slug}", None) for slug, spec in GR.LANDINGS.items() if len(GR.landing_items(spec)) >= GR.MIN_INDEXABLE]
     urls += [(f"/opportunities-in/{c['slug']}", None) for c in GR.countries_with_listings() if c["n"] >= GR.MIN_INDEXABLE]
+    hide = "" if index_unchecked_imports() else " AND NOT (source_type = 'import' AND verification_status = 'awaiting')"
     rows = query("SELECT kind, slug, updated_at FROM opportunities WHERE status = 'published' "
-                 "AND (deadline_utc IS NULL OR deadline_utc >= ?)", (iso_utc(),))
+                 "AND (deadline_utc IS NULL OR deadline_utc >= ?)" + hide, (iso_utc(),))
     urls += [(f"/{'scholarships' if r['kind'] == 'scholarship' else 'jobs'}/{r['slug']}", r["updated_at"][:10]) for r in rows]
     urls += [(f"/guides/{r['slug']}", r["updated_at"][:10]) for r in query("SELECT slug, updated_at FROM guides WHERE status = 'published'")]
     parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

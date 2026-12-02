@@ -503,13 +503,13 @@ def automation():
     from . import autoimport as AI
     errors = {}
     keys = ["import_enabled", "import_publish", "import_feeds", "import_google_queries", "expire_delete_days", "expire_scope", "import_keep_days",
-            "ai_write_enabled", "ai_write_per_run", "weekly_digest"]
+            "ai_write_enabled", "ai_write_per_run", "weekly_digest", "import_index_unchecked"]
     values = {k: AI.setting(k) for k in keys}
     if request.method == "POST":
         new = {k: (request.form.get(k) or "").strip() for k in keys}
         new["import_feeds"] = new["import_feeds"][:4000]
         new["import_google_queries"] = new["import_google_queries"][:2000]
-        for k in ("import_enabled", "import_publish", "ai_write_enabled", "weekly_digest"):
+        for k in ("import_enabled", "import_publish", "ai_write_enabled", "weekly_digest", "import_index_unchecked"):
             new[k] = "yes" if new[k] == "yes" else "no"
         new["expire_scope"] = "all" if new["expire_scope"] == "all" else "imported"
         for k, lo, hi in (("expire_delete_days", 0, 365), ("import_keep_days", 7, 365), ("ai_write_per_run", 0, 30)):
