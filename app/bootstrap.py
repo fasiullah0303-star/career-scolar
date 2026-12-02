@@ -10,6 +10,7 @@ console (Railway, Render) need nothing else:
   admin account is created. Remove ADMIN_PASSWORD from the host afterwards.
 """
 import contextlib
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -97,7 +98,7 @@ def seed_content(guides_only=False, listings_only=False):
     return added, skipped, guides_added
 
 
-GUIDE_PACK = "4"  # raise this when new guides are added to seed/guides.json
+GUIDE_PACK = "5"  # raise this when guides are added to or rewritten in seed/guides.json
 LISTING_PACK = "2"  # raise this when new listings are added to seed/opportunities.json
 
 
@@ -117,8 +118,33 @@ def top_up_listings(logger):
         logger.warning("Added %s new listings.", added)
 
 
+def _body_hash(text):
+    # Line endings and outer blank space differ after a form is saved, so ignore them.
+    return hashlib.sha256((text or "").replace("\r\n", "\n").strip().encode("utf-8")).hexdigest()
+
+
+def refresh_guides():
+    """Replace the text of a seed guide that has been rewritten since this database was seeded.
+
+    A guide in seed/guides.json that carries "previous_sha256" was rewritten; its body is replaced
+    only when the stored body still hashes to that earlier text, i.e. nobody has edited it in the
+    admin panel. Edited guides are never touched. Returns how many were replaced. Needs an app context.
+    """
+    n = 0
+    for g in json.loads((SEED_DIR / "guides.json").read_text(encoding="utf-8")):
+        previous = g.get("previous_sha256")
+        if not previous:
+            continue
+        row = query("SELECT id, body FROM guides WHERE slug = ?", (g["slug"],), one=True)
+        if row and _body_hash(row["body"]) == previous:
+            execute("UPDATE guides SET body = ?, updated_at = ? WHERE id = ?", (g["body"], iso_utc(), row["id"]))
+            n += 1
+    return n
+
+
 def top_up_guides(logger):
-    """Add guides that were added to seed/guides.json after this database was first seeded.
+    """Add guides that were added to seed/guides.json after this database was first seeded, and
+    replace the text of unedited guides that were rewritten.
 
     Runs once per GUIDE_PACK value, so a guide you later delete in the admin
     panel is not brought back. Needs an app context.
@@ -127,10 +153,13 @@ def top_up_guides(logger):
     if done and done["value"] == GUIDE_PACK:
         return
     _added, _skipped, guides = seed_content(guides_only=True)
+    refreshed = refresh_guides()
     execute("INSERT INTO settings (key, value) VALUES ('seed_guide_pack', ?) "
             "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (GUIDE_PACK,))
     if guides:
         logger.warning("Added %s new guides.", guides)
+    if refreshed:
+        logger.warning("Updated the text of %s guides.", refreshed)
 
 
 def _clean_env(value, password=False):

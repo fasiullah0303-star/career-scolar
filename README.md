@@ -19,7 +19,7 @@ This is **Phase 1**: the public website, the admin panel, the database and the S
 | Archive | Closed listings stay visible (marked closed and hidden from search engines) |
 | Saved | Visitors can save listings in their own browser, no account needed |
 | CV Builder `/cv-builder` | Runs fully in the browser; "Save as PDF" uses the print dialog. Nothing is uploaded |
-| Guides `/guides` | 5 original articles written for this site |
+| Guides `/guides` | 27 original guides written for this site, each 800+ words, with a table of contents |
 | Legal pages | About, FAQ, Privacy, Terms, Disclaimer, Cookies, Copyright, Contact |
 | SEO | Unique titles and descriptions, canonical URLs, Open Graph, JSON-LD, `sitemap.xml`, `robots.txt`, `ads.txt` (only when an AdSense ID is set) |
 | Admin `/admin` | Dashboard, add/edit/publish listings, duplicate warnings, guides, reports, messages, subscribers (CSV export), settings, error log, audit log |
@@ -456,3 +456,13 @@ With `ANTHROPIC_API_KEY` set on the host, the daily pass also writes the details
 * **Weekly summary post:** once a week, if at least 3 listings were added, a guide post is published listing them with deadlines and
   links to their pages. It uses only data already on the site, and is removed after 30 days because the listings it links to expire.
 * **No separate blog post per listing:** the listing page itself is the full write-up, which avoids hundreds of near-duplicate posts.
+
+## Rewriting a guide that is already on a live site
+
+`seed/guides.json` only adds guides that a database does not have yet. To change the text of a guide in a database that
+already exists, put the old text's fingerprint in the guide's `previous_sha256` field (the SHA-256 of the old body, with
+line endings normalised and outer blank space removed) and raise `GUIDE_PACK` in `app/bootstrap.py`. On the next start,
+`refresh_guides()` replaces the body of that guide **only if the stored text still matches that fingerprint**, so a guide
+you edited in the admin panel is never overwritten. It runs once per `GUIDE_PACK` value and is safe to repeat. Guides use
+the site's light formatting only (paragraphs, `##` headings, lists, one-line `>` quotes, bold, links): no tables and no
+backticks. `tests/test_guides.py` checks the length, the formatting and the refresh.

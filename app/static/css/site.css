@@ -531,6 +531,10 @@ html[data-theme="dark"] .skeleton::after { background: linear-gradient(90deg, tr
 .prose li { margin-bottom: .4em; }
 .prose strong { color: var(--ink); }
 .prose blockquote { margin: 1.2em 0; padding: 12px 18px; border-left: 3px solid var(--emerald); background: var(--emerald-soft); border-radius: 0 var(--r-sm) var(--r-sm) 0; color: var(--ink); }
+/* Several quoted paragraphs in a row (a sample email) read as one block */
+.prose blockquote:has(+ blockquote) { margin-bottom: 2px; border-bottom-right-radius: 0; }
+.prose blockquote + blockquote { margin-top: 2px; border-top-right-radius: 0; }
+.prose blockquote + blockquote:not(:has(+ blockquote)) { margin-bottom: 1.2em; }
 .legal { max-width: 76ch; }
 .split { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px; align-items: start; }
 @media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } }
