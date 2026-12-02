@@ -396,3 +396,21 @@ becomes a menu drawer. Dark mode is the default look and is remembered per devic
   card promotes the CV builder (or the WhatsApp channel when its link is set in Admin > Settings) instead.
 * The hero illustration `app/static/img/hero-scholar.svg` is drawn for this site; cards show the country flag where a
   university logo would go, because organisation logos are not stored.
+
+
+## CV builder themes
+
+`/cv-builder` has 11 themes: Corporate Pro, Minimal Elite, Creative Studio, Executive Gold, Tech Modern, Blue Horizon,
+Elegant Classic, Modern Sidebar, ATS Professional, European Pro, and the original Academic Classic. The **Select Theme**
+button above the builder opens a gallery of live previews (built from the visitor's own CV, or sample text while it is
+empty). The choice, the draft and the resized profile photo are kept only in the visitor's browser (`localStorage`).
+
+* `app/cv_themes.py`: the list of themes (id, name, one-line description) shown in the gallery.
+* `app/static/js/cv.js`: the builder. One renderer produces the same HTML for every theme; each theme's section order,
+  side column and photo support are in its `THEMES` entry.
+* `app/static/css/cv-themes.css`: the page UI, the A4 sheet, print rules and one block per theme, each scoped under
+  `.cvt-<id>` so themes cannot affect each other or the site.
+* "Save as PDF" is the browser's print dialog, so PDF text is selectable. `@page` is A4 with no margin; each page of a
+  long CV gets its own top and bottom spacing (`box-decoration-break: clone`) and full-colour backgrounds print.
+* To add a theme: add it to `THEMES` in `cv_themes.py`, add a layout in `cv.js`, and a `.cvt-<id>` block in the CSS.
+  `tests/test_app.py` checks that the three stay in step.

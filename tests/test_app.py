@@ -553,3 +553,41 @@ def test_related_listings_share_real_attributes(client):
     assert 'id="related"' in html
     assert "Apply on Official Website" in html and "Application deadline" in html
     assert '"JobPosting"' not in html  # scholarships are never marked up as job postings
+
+
+# ---------------------------------------------------------------- CV builder themes
+
+def test_cv_builder_page_has_theme_gallery(client):
+    from app.cv_themes import THEMES
+    r = client.get("/cv-builder")
+    html = r.get_data(as_text=True)
+    assert r.status_code == 200
+    assert len(THEMES) == 11  # ten new themes plus the original academic one
+    for t in THEMES:
+        assert f'data-theme-card="{t["id"]}"' in html and t["name"] in html
+    assert "Select Theme" in html and "data-open-themes" in html and "data-theme-dialog" in html
+    assert 'id="cv-title"' in html and 'id="cv-photo"' in html and 'accept="image/jpeg,image/png,image/webp"' in html
+    assert "css/cv-themes.css" in html and "js/cv.js" in html
+    assert 'style="' not in html.replace("xmlns", "")  # inline styles are blocked by the CSP
+    assert "img-src 'self' data:" in r.headers["Content-Security-Policy"]  # resized photos are data: images
+
+
+def test_cv_theme_files_stay_in_step(client):
+    """Every theme in the Python list needs a layout in cv.js and a scoped stylesheet block."""
+    from app.cv_themes import DEFAULT_THEME, THEME_IDS
+    js = client.get("/static/js/cv.js").get_data(as_text=True)
+    css = client.get("/static/css/cv-themes.css").get_data(as_text=True)
+    assert DEFAULT_THEME in THEME_IDS
+    for tid in THEME_IDS:
+        assert re.search(rf"\n    {tid}: \{{ arrange:", js), f"{tid} has no layout in cv.js"
+        assert f".cvt-{tid} " in css, f"{tid} has no styles"
+    # CSS isolation: no theme rule may be written without its .cvt-<id> scope
+    for line in css.split("\n"):
+        if line.startswith(".cvt-"):
+            assert re.match(rf"\.cvt-({'|'.join(THEME_IDS)})\b", line), line[:60]
+    assert "@page { size: A4; margin: 0; }" in css and "print-color-adjust: exact" in css
+
+
+def test_cv_code_left_site_js(client):
+    assert "cs_cv_draft" not in client.get("/static/js/site.js").get_data(as_text=True)
+    assert "cs_cv_draft" in client.get("/static/js/cv.js").get_data(as_text=True)

@@ -1,17 +1,47 @@
 {% extends "base.html" %}
 {% from "_macros.html" import icon with context %}
+{% block head_scripts %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@300&family=JetBrains+Mono:wght@400;600&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@600;700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cv-themes.css') }}">
+<script src="{{ url_for('static', filename='js/cv.js') }}" defer></script>
+{% endblock %}
 {% block content %}
 <section class="page-head"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">CV Builder</li></ol></nav>
-  <h1>Academic CV builder</h1>
-  <p>Fill in each section and watch your CV take shape in a clean academic template. Everything stays in your browser on this device; nothing is uploaded. When you're ready, choose "Save as PDF" and pick "Save as PDF" as the printer.</p>
+  <h1>CV builder</h1>
+  <p>Fill in each section and watch your CV take shape. Choose from {{ themes|length - 1 }} professional themes, plus the original academic one. Everything stays in your browser on this device; nothing is uploaded. When you're ready, choose "Save as PDF" and pick "Save as PDF" as the printer.</p>
 </div></section>
 <div class="wrap page-body">
   <noscript><div class="flash flash-error inline-flash">The CV builder needs JavaScript turned on in your browser.</div></noscript>
-  <div class="cv-shell" data-cv>
+  <div class="cv-toolbar" data-cv-toolbar>
+    <div class="cv-current">
+      <span class="cv-cur-ico">{{ icon('palette') }}</span>
+      <div><span class="cv-cur-label">Current theme</span><strong data-theme-name>{{ (themes|selectattr('id', 'equalto', default_theme)|first).name }}</strong></div>
+    </div>
+    <div class="cv-toolbar-actions">
+      <a class="cv-jump" href="#cv-preview">View preview</a>
+      <button class="btn btn-primary cv-select-btn" type="button" data-open-themes aria-haspopup="dialog">{{ icon('palette', 'icon-sm') }}Select Theme</button>
+    </div>
+  </div>
+  <div class="cv-shell" data-cv data-default-theme="{{ default_theme }}">
     <form class="cv-form" autocomplete="on" data-cv-form>
       <fieldset><legend><span class="n">1</span>Personal information</legend>
-        <div class="field"><label for="cv-name">Full name</label><input class="input" id="cv-name" data-k="name" autocomplete="name"></div>
+        <div class="two">
+          <div class="field"><label for="cv-name">Full name</label><input class="input" id="cv-name" data-k="name" autocomplete="name"></div>
+          <div class="field"><label for="cv-title">Professional title (optional)</label><input class="input" id="cv-title" data-k="title" placeholder="e.g. Software Engineer" autocomplete="organization-title"></div>
+        </div>
+        <div class="field cv-photo-field">
+          <span class="cv-photo-label" id="cv-photo-label">Profile photo (optional)</span>
+          <div class="cv-photo-row">
+            <div class="cv-photo-prev" data-photo-prev aria-hidden="true">{{ icon('image') }}</div>
+            <div class="cv-photo-ctl">
+              <input class="sr-only" type="file" id="cv-photo" accept="image/jpeg,image/png,image/webp" data-photo-input aria-labelledby="cv-photo-label">
+              <label class="btn btn-ghost btn-sm" for="cv-photo">{{ icon('image', 'icon-sm') }}<span data-photo-btn>Choose photo</span></label>
+              <button class="linkbtn" type="button" data-photo-remove hidden>Remove photo</button>
+              <p class="hint" data-photo-hint>JPG, PNG or WebP. It is resized on your device and never uploaded.</p>
+            </div>
+          </div>
+        </div>
         <div class="two">
           <div class="field"><label for="cv-email">Email</label><input class="input" type="email" id="cv-email" data-k="email" autocomplete="email"></div>
           <div class="field"><label for="cv-phone">Phone (with country code)</label><input class="input" type="tel" id="cv-phone" data-k="phone" autocomplete="tel" placeholder="+92 300 0000000"></div>
@@ -43,7 +73,7 @@
       {% endfor %}
 
       <fieldset><legend><span class="n">5</span>Skills, certifications and languages</legend>
-        <div class="field"><label for="cv-skills">Skills (one per line)</label><textarea class="input" id="cv-skills" data-k="skills" rows="3" placeholder="Python, SQL&#10;Laboratory safety"></textarea></div>
+        <div class="field"><label for="cv-skills">Skills (one per line)</label><textarea class="input" id="cv-skills" data-k="skills" rows="3" placeholder="Python, SQL&#10;Laboratory safety"></textarea><p class="hint">Tip: write <em>Languages: Python, SQL</em> to group skills under a heading. Tech Modern and the other chip themes show each item as a tag.</p></div>
         <div class="field"><label for="cv-certs">Certifications (one per line)</label><textarea class="input" id="cv-certs" data-k="certs" rows="2" placeholder="IELTS Academic 7.5 (2026)"></textarea></div>
         <div class="field"><label for="cv-langs">Languages (one per line)</label><textarea class="input" id="cv-langs" data-k="langs" rows="2" placeholder="English (fluent)&#10;French (basic)"></textarea></div>
       </fieldset>
@@ -59,12 +89,33 @@
       </div>
     </form>
 
-    <div class="cv-stage">
-      <div class="cv-stage-head"><span>{{ icon('file', 'icon-sm') }} Live preview · A4</span><span>{{ icon('shield', 'icon-sm') }} Saved only on this device</span></div>
-      <div class="cv-preview" aria-label="CV preview" data-preview>
-        <p class="muted">Your CV preview will appear here as you type.</p>
+    <div class="cv-stage" id="cv-preview">
+      <div class="cv-stage-head"><span>{{ icon('file', 'icon-sm') }} Live preview · A4 · <span data-pages>fits on 1 page</span></span><span>{{ icon('shield', 'icon-sm') }} Saved only on this device</span></div>
+      <div class="cv-frame" data-frame>
+        <div class="cv-paper" aria-label="CV preview" data-preview>
+          <p class="muted">Your CV preview will appear here as you type.</p>
+        </div>
       </div>
     </div>
   </div>
 </div>
+
+<dialog class="theme-dialog" data-theme-dialog aria-labelledby="theme-title">
+  <div class="td-head">
+    <div><h2 id="theme-title">Select a theme</h2><p>Pick a layout. Your CV updates instantly and nothing you typed is lost.</p></div>
+    <button class="icon-btn" type="button" data-close-themes aria-label="Close theme gallery">{{ icon('x') }}</button>
+  </div>
+  <div class="theme-grid">
+    {% for t in themes %}
+    <article class="theme-card" data-theme-card="{{ t.id }}" data-name="{{ t.name }}">
+      <div class="theme-thumb" data-thumb aria-hidden="true"></div>
+      <div class="theme-info">
+        <h3><span class="tn">{{ '%02d' % loop.index }}</span>{{ t.name }}</h3>
+        <p>{{ t.blurb }}</p>
+      </div>
+      <button class="btn btn-ghost btn-sm theme-pick" type="button" data-pick="{{ t.id }}" aria-pressed="false"><span data-pick-text>Select Theme</span></button>
+    </article>
+    {% endfor %}
+  </div>
+</dialog>
 {% endblock %}
