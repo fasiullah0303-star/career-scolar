@@ -1,0 +1,676 @@
+From 9f221c07ad888bf6a5da81d4f77d3bf34375b043 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 11:59:29 +0000
+Subject: [PATCH] Fix sitemap and canonical URLs for production SEO
+
+The sitemap, robots.txt and canonical links are all built from SITE_URL, which
+silently fell back to http://localhost:5000 when the variable was missing.
+
+- Validate SITE_URL: in production a missing, localhost or private address now
+  stops the app at start-up with a clear message; http:// is upgraded to
+  https://, a trailing slash is removed, a missing scheme is added.
+- Move sitemap/robots logic into app/seo.py. Entries follow the same rules as
+  each page's own noindex tag, so the two cannot disagree.
+- Percent-encode and XML-escape every <loc> (the Turkiye and Sao Tome country
+  pages have non-ASCII slugs); canonical links are encoded the same way.
+- Count country pages like the page does (own listings plus "other
+  locations"), so every indexable country page is listed.
+- List /contact; never list redirected guides.
+- Add lastmod from real dates only: listing/guide updated_at, the newest date
+  among the listings a list page shows, and the "Last updated" date printed on
+  the policy pages. Pages with no real date get none. Never in the future.
+- robots.txt also disallows /unsubscribe/ (personal links).
+- Add 34 tests; document SITE_URL and the sitemap rules in the README.
+---
+ README.md             |  10 +-
+ app/__init__.py       |   4 +-
+ app/public.py         |  27 +----
+ app/seo.py            | 180 +++++++++++++++++++++++++++
+ app/utils.py          |  45 +++++++
+ tests/test_sitemap.py | 276 ++++++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 518 insertions(+), 24 deletions(-)
+ create mode 100644 app/seo.py
+ create mode 100644 tests/test_sitemap.py
+
+diff --git a/README.md b/README.md
+index c4fca67..727c026 100644
+--- a/README.md
++++ b/README.md
+@@ -60,7 +60,7 @@ Copy `.env.example` to `.env` and fill it in, **or** set the same names in your
+ |---|---|---|
+ | `APP_ENV` | Yes, on the live site | `production` |
+ | `SECRET_KEY` | Yes, on the live site | A long random string. Make one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. In production the app refuses to start without it |
+-| `SITE_URL` | Yes | Your public address, e.g. `https://www.careerscholar.pk` (no slash at the end). Used in the sitemap, canonical links and share previews |
++| `SITE_URL` | Yes | Your public address, e.g. `https://www.careerscholar.pk` (no slash at the end). Used in the sitemap, `robots.txt`, canonical links and share previews. Use the same host (with or without `www`) that your site redirects to. With `APP_ENV=production` the app **refuses to start** if this is missing or points to `localhost`, so a sitemap with the wrong address is never published; `http://` is upgraded to `https://` |
+ | `DATABASE_PATH` | Recommended | Full path to the database file. It **must** be on storage that survives restarts |
+ | `BACKUP_DIR` | Optional | Folder for `flask backup` copies |
+ | `TRUST_PROXY` | Optional | `1` behind PythonAnywhere, Render, Railway or Nginx (default). `0` if the app faces the internet directly |
+@@ -201,6 +201,14 @@ Closed listings move to the archive automatically when their deadline passes. Yo
+ All three are set in **Admin → Settings**. Each one does nothing until you enter a real ID.
+ 
+ - **Search Console:** add your site at search.google.com/search-console and choose the "HTML tag" method. Paste only the `content` value into *Search Console token*. Once verified, submit `https://YOUR-SITE/sitemap.xml`.
++- **What the sitemap contains:** `/sitemap.xml` is built from the database on every request. It lists the home page, the list pages, every open scholarship, job and research internship, every published guide, the policy pages, `/contact`, and the landing and country pages that have 3 or more open listings. It never lists admin, login, saved, search, unsubscribe or API URLs, closed listings, drafts, unchecked imports (unless you switch that on in Admin → Automation), filtered or paged lists, or redirects. These are the same rules the pages use for their own `noindex` tag.
++- **`lastmod` dates** come from real change dates: a listing's or guide's last edit, the newest edit among the listings a list page shows, and the "Last updated" date printed on the privacy, terms and cookie pages. Pages with no real date have no `lastmod`.
++- **Check it after each deploy** (replace the address with yours; the last command should print `0`):
++  ```
++  curl -sI https://YOUR-SITE/sitemap.xml | head -n 1        # HTTP/2 200
++  curl -s  https://YOUR-SITE/robots.txt | grep -i sitemap   # Sitemap: https://YOUR-SITE/sitemap.xml
++  curl -s  https://YOUR-SITE/sitemap.xml | grep -ci localhost   # 0
++  ```
+ - **Google Analytics (GA4):** create a property and paste the Measurement ID (`G-XXXXXXX`).
+ - **AdSense:** apply at adsense.google.com with your live domain. After you get a publisher ID (`ca-pub-…`), paste it in Settings.
+   - The site then serves `/ads.txt` and adds the AdSense script.
+diff --git a/app/__init__.py b/app/__init__.py
+index 338c219..98a8684 100644
+--- a/app/__init__.py
++++ b/app/__init__.py
+@@ -12,7 +12,7 @@ from . import countries as C
+ from . import taxonomy as T
+ from .db import close_db, connect, query
+ from .security import apply_security_headers, check_csrf, csrf_token, current_admin
+-from .utils import human_date, iso_utc, render_text
++from .utils import human_date, iso_utc, normalize_site_url, render_text
+ 
+ BASE_DIR = Path(__file__).resolve().parent.parent
+ 
+@@ -60,7 +60,7 @@ def create_app(test_config=None):
+         SECRET_KEY=secret,
+         ENV_NAME=env_name,
+         DATABASE=os.environ.get("DATABASE_PATH", str(BASE_DIR / "instance" / "career_scholar.db")),
+-        SITE_URL=os.environ.get("SITE_URL", "http://localhost:5000").rstrip("/"),
++        SITE_URL=normalize_site_url(os.environ.get("SITE_URL"), env_name),
+         SESSION_COOKIE_HTTPONLY=True,
+         SESSION_COOKIE_SAMESITE="Lax",
+         SESSION_COOKIE_SECURE=env_name == "production",
+diff --git a/app/public.py b/app/public.py
+index 8eefa36..a7808cc 100644
+--- a/app/public.py
++++ b/app/public.py
+@@ -13,10 +13,11 @@ from werkzeug.datastructures import MultiDict
+ from . import countries as C
+ from . import growth as GR
+ from . import opportunities as O
++from . import seo
+ from . import taxonomy as T
+ from .db import execute, query
+ from .security import rate_limited
+-from .utils import clean, human_date, iso_utc, plain_text, valid_email
++from .utils import clean, encode_path, human_date, iso_utc, plain_text, valid_email
+ 
+ bp = Blueprint("public", __name__)
+ 
+@@ -49,7 +50,7 @@ def page_meta(title, description, path=None, noindex=False, og_type="website", f
+     return {
+         "title": fit_title(title) if fit else title,
+         "description": plain_text(description, 158),
+-        "canonical": site + (path if path is not None else request.path),
++        "canonical": site + encode_path(path if path is not None else request.path),
+         "noindex": noindex,
+         "og_type": og_type,
+     }
+@@ -711,29 +712,13 @@ def cv_builder():
+ 
+ @bp.route("/robots.txt")
+ def robots():
+-    site = current_app.config["SITE_URL"]
+-    body = "User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /saved\nAllow: /\n\nSitemap: " + site + "/sitemap.xml\n"
+-    return Response(body, mimetype="text/plain")
++    return Response(seo.robots_txt(current_app.config["SITE_URL"]), mimetype="text/plain")
+ 
+ 
+ @bp.route("/sitemap.xml")
+ def sitemap():
+-    site = current_app.config["SITE_URL"]
+-    urls = [("/", None), ("/scholarships", None), ("/jobs", None), ("/research-internships", None), ("/guides", None), ("/cv-builder", None), ("/photo-credits", None)]
+-    urls += [(f"/{n}", None) for n in STATIC_PAGES]
+-    urls += [("/deadlines", None), ("/countries", None)]
+-    urls += [(f"/{slug}", None) for slug, spec in GR.LANDINGS.items() if len(GR.landing_items(spec)) >= GR.MIN_INDEXABLE]
+-    urls += [(f"/opportunities-in/{c['slug']}", None) for c in GR.countries_with_listings() if c["n"] >= GR.MIN_INDEXABLE]
+-    hide = "" if index_unchecked_imports() else " AND NOT (source_type = 'import' AND verification_status = 'awaiting')"
+-    rows = query("SELECT kind, slug, updated_at FROM opportunities WHERE status = 'published' "
+-                 "AND (deadline_utc IS NULL OR deadline_utc >= ?)" + hide, (iso_utc(),))
+-    urls += [(f"/{'scholarships' if r['kind'] == 'scholarship' else 'jobs'}/{r['slug']}", r["updated_at"][:10]) for r in rows]
+-    urls += [(f"/guides/{r['slug']}", r["updated_at"][:10]) for r in query("SELECT slug, updated_at FROM guides WHERE status = 'published'")]
+-    parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+-    for path, mod in urls:
+-        parts.append(f"<url><loc>{site}{path}</loc>" + (f"<lastmod>{mod}</lastmod>" if mod else "") + "</url>")
+-    parts.append("</urlset>")
+-    return Response("\n".join(parts), mimetype="application/xml")
++    entries = seo.build_entries(STATIC_PAGES, include_unchecked=index_unchecked_imports(), redirected_guides=MOVED_GUIDES)
++    return Response(seo.render_sitemap(current_app.config["SITE_URL"], entries), mimetype="application/xml")
+ 
+ 
+ @bp.route("/ads.txt")
+diff --git a/app/seo.py b/app/seo.py
+new file mode 100644
+index 0000000..7948adf
+--- /dev/null
++++ b/app/seo.py
+@@ -0,0 +1,180 @@
++"""What search engines are told about: sitemap.xml and robots.txt.
++
++The sitemap lists exactly the pages that are allowed to be indexed. Every rule below mirrors the
++`noindex` rule of the page itself in public.py, so the two can never disagree:
++
++* a listing is included while it is published and not closed, and an imported listing nobody has
++  checked yet is left out until it is checked (or the owner switches that on);
++* a landing page or country page is included only with MIN_INDEXABLE or more open listings;
++* filtered, sorted and paged list pages, search, saved items, unsubscribe pages, redirects, the
++  admin area and the JSON API are never included.
++
++`lastmod` is only written where the site knows a real change date: a listing's or guide's
++`updated_at`, the newest `updated_at` among the listings a list page shows, and the "Last updated"
++date printed on a policy page. A page with no such date gets no `lastmod`, because an invented
++date is worse than none.
++"""
++
++import logging
++import re
++from datetime import datetime
++
++from flask import current_app
++from jinja2 import TemplateNotFound
++
++from . import countries as C
++from . import growth as GR
++from . import taxonomy as T
++from .db import query
++from .utils import encode_path, iso_utc
++
++log = logging.getLogger(__name__)
++
++MAX_URLS = 50000  # the sitemap protocol allows 50,000 URLs (and 50 MB) per file
++
++# Pages that exist only as templates or forms: always public, with no database date.
++PLAIN_PAGES = ("/contact", "/cv-builder", "/photo-credits")
++
++_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
++_PRINTED_DATE = re.compile(r"Last updated:\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})")
++_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september",
++           "october", "november", "december"]
++
++
++def day(value, today):
++    """The YYYY-MM-DD part of a stored timestamp, or None if it is missing or not a real date.
++    A date in the future is held back to today."""
++    m = _DAY.match(value or "")
++    if not m:
++        return None
++    try:
++        datetime.strptime(m.group(0), "%Y-%m-%d")
++    except ValueError:
++        return None
++    return min(m.group(0), today)
++
++
++def latest(values):
++    values = [v for v in values if v]
++    return max(values) if values else None
++
++
++def printed_date(name):
++    """The 'Last updated: 30 November 2026' date shown on a policy page, as YYYY-MM-DD, else None.
++    Reading the page itself means the sitemap can never drift from what visitors are told."""
++    env = current_app.jinja_env
++    try:
++        source = env.loader.get_source(env, f"pages/{name}.html")[0]
++    except TemplateNotFound:
++        return None
++    m = _PRINTED_DATE.search(source)
++    if not m or m.group(2).lower() not in _MONTHS:
++        return None
++    try:
++        return datetime(int(m.group(3)), _MONTHS.index(m.group(2).lower()) + 1, int(m.group(1))).strftime("%Y-%m-%d")
++    except ValueError:
++        return None
++
++
++def build_entries(static_pages, include_unchecked=False, redirected_guides=()):
++    """Every indexable URL path with its lastmod (or None), in a stable order.
++
++    static_pages: the names of the policy pages (public.STATIC_PAGES).
++    include_unchecked: whether imported, unchecked listings may be indexed (an owner setting).
++    redirected_guides: guide slugs that now redirect elsewhere and so must not be listed."""
++    now = iso_utc()
++    today = now[:10]
++    entries = {}
++
++    def add(path, lastmod=None):
++        entries.setdefault(path, lastmod)
++
++    rows = query(
++        "SELECT kind, slug, job_category, country_code, other_countries, source_type, verification_status, updated_at "
++        "FROM opportunities WHERE status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?)", (now,))
++    guides = query("SELECT slug, updated_at FROM guides WHERE status = 'published'")
++    guides = [g for g in guides if g["slug"] not in redirected_guides]
++
++    def mod(r):
++        return day(r["updated_at"], today)
++
++    open_all = latest(mod(r) for r in rows)
++    guides_mod = latest(day(g["updated_at"], today) for g in guides)
++    is_intern = [r for r in rows if r["kind"] == "job" and r["job_category"] == "internship"]
++    is_job = [r for r in rows if r["kind"] == "job" and r["job_category"] != "internship"]
++
++    # Home and the main list pages.
++    add("/", latest([open_all, guides_mod]))
++    add("/scholarships", latest(mod(r) for r in rows if r["kind"] == "scholarship"))
++    add("/jobs", latest(mod(r) for r in is_job))
++    add("/research-internships", latest(mod(r) for r in is_intern))
++    add("/guides", guides_mod)
++    add("/deadlines", open_all)
++    add("/countries", latest(mod(r) for r in rows if r["country_code"]))
++
++    # Pages with no database date.
++    for path in PLAIN_PAGES:
++        add(path)
++    for name in static_pages:
++        add(f"/{name}", printed_date(name))
++
++    # Landing pages ("fully funded scholarships", "PhD scholarships" ...): only with enough open listings.
++    for slug, spec in GR.LANDINGS.items():
++        items = GR.landing_items(spec)
++        if len(items) >= GR.MIN_INDEXABLE:
++            add("/" + slug, latest(day(i["updated_at"], today) for i in items))
++
++    # Country pages. A page lists a country's own listings and those that name it as another location,
++    # so count both, exactly like GR.country_items does.
++    per_country = {}
++    for r in rows:
++        for code in {r["country_code"], *T.split_multi(r["other_countries"])}:
++            if code:
++                n, last = per_country.get(code, (0, None))
++                per_country[code] = (n + 1, latest([last, mod(r)]))
++    resolvable = {GR.country_slug(code): code for code, _name in C.COUNTRIES}
++    for code, (n, last) in per_country.items():
++        slug = GR.country_slug(code) if C.valid(code) else None
++        if slug and n >= GR.MIN_INDEXABLE and resolvable.get(slug) == code:  # must resolve, or the page is a 404
++            add(f"/opportunities-in/{slug}", last)
++
++    # Scholarship and job pages (research internships are jobs in the internship category).
++    for r in rows:
++        if r["source_type"] == "import" and r["verification_status"] == "awaiting" and not include_unchecked:
++            continue
++        section = "scholarships" if r["kind"] == "scholarship" else "jobs"
++        add(f"/{section}/{r['slug']}", mod(r))
++
++    for g in guides:
++        add(f"/guides/{g['slug']}", day(g["updated_at"], today))
++
++    out = list(entries.items())
++    if len(out) > MAX_URLS:
++        log.error("The sitemap has %d URLs; only the first %d are listed. Split it into several files.", len(out), MAX_URLS)
++        out = out[:MAX_URLS]
++    return out
++
++
++def xml_escape(text):
++    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;").replace("'", "&apos;")
++
++
++def render_sitemap(site, entries):
++    """Valid sitemap XML: absolute URLs under `site`, percent-encoded and XML-escaped."""
++    lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
++    for path, lastmod in entries:
++        loc = xml_escape(site + encode_path(path))
++        lines.append(f"<url><loc>{loc}</loc>" + (f"<lastmod>{lastmod}</lastmod>" if lastmod else "") + "</url>")
++    lines.append("</urlset>")
++    return "\n".join(lines) + "\n"
++
++
++def robots_txt(site):
++    return ("User-agent: *\n"
++            "Disallow: /admin\n"        # the admin area, including /admin/login
++            "Disallow: /api/\n"
++            "Disallow: /saved\n"
++            "Disallow: /unsubscribe/\n"  # personal links from alert emails
++            "Allow: /\n"
++            "\n"
++            f"Sitemap: {site}/sitemap.xml\n")
+diff --git a/app/utils.py b/app/utils.py
+index 9f21b83..e1d553b 100644
+--- a/app/utils.py
++++ b/app/utils.py
+@@ -1,8 +1,10 @@
+ """Small helpers: time, text formatting, validation, slugs and dedupe keys."""
+ 
++import ipaddress
+ import re
+ import unicodedata
+ from datetime import date, datetime, time, timedelta, timezone
++from urllib.parse import quote, urlsplit
+ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+ 
+ from markupsafe import Markup, escape
+@@ -196,3 +198,46 @@ def valid_https_url(value):
+ 
+ def clean(value, max_len=500):
+     return (value or "").strip()[:max_len]
++
++
++# ---------------------------------------------------------------- public address
++
++def _is_local_host(host):
++    """True for addresses that only work on the owner's own machine or network."""
++    host = (host or "").lower().strip("[]")
++    if not host or host in ("localhost", "0.0.0.0", "::", "::1") or host.endswith((".localhost", ".local", ".internal")):
++        return True
++    try:
++        ip = ipaddress.ip_address(host)
++    except ValueError:
++        return False
++    return ip.is_loopback or ip.is_private or ip.is_unspecified or ip.is_link_local
++
++
++def normalize_site_url(raw, env_name="development"):
++    """The public address of the site, as used in canonical links, the sitemap and robots.txt.
++
++    Development keeps the old default (http://localhost:5000). In production the address must be a
++    real public one: a missing, localhost or private address raises, so a wrong sitemap is never
++    published, and http:// is upgraded to https://. A trailing slash is removed and a value typed
++    without a scheme ("www.example.com") gets https://."""
++    url = (raw or "").strip().rstrip("/")
++    if env_name != "production":
++        return url or "http://localhost:5000"
++    if url and "://" not in url:
++        url = "https://" + url
++    parts = urlsplit(url)
++    if parts.scheme not in ("http", "https") or _is_local_host(parts.hostname):
++        raise RuntimeError(
++            "SITE_URL must be set to the public https address of the site in production "
++            f"(for example https://www.your-domain.com), not {raw!r}. It is used for canonical links, "
++            "the sitemap and robots.txt.")
++    if parts.query or parts.fragment:
++        raise RuntimeError("SITE_URL must be an address only, without a ? or # part.")
++    return "https://" + url.split("://", 1)[1]
++
++
++def encode_path(path):
++    """Percent-encode a URL path (for example /opportunities-in/t\u00fcrkiye) so it is plain ASCII, as
++    the sitemap protocol and canonical links expect. Characters that are already safe are left alone."""
++    return quote(path, safe="/-._~")
+diff --git a/tests/test_sitemap.py b/tests/test_sitemap.py
+new file mode 100644
+index 0000000..cf88893
+--- /dev/null
++++ b/tests/test_sitemap.py
+@@ -0,0 +1,276 @@
++"""sitemap.xml and robots.txt: the production address, valid XML, only indexable pages, real lastmod dates."""
++import logging
++import re
++import xml.etree.ElementTree as ET
++from datetime import timedelta
++from pathlib import Path
++from urllib.parse import urlsplit
++
++import pytest
++
++from app import create_app, seo
++from app.db import execute, query
++from app.public import MOVED_GUIDES, STATIC_PAGES
++from app.utils import encode_path, normalize_site_url, utcnow
++from tests.test_app import app, client  # noqa: F401  (shared fixtures)
++
++SITE = "https://example.org"
++NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
++
++
++def sitemap(client):
++    """{absolute URL: lastmod or None}, parsed with a real XML parser."""
++    r = client.get("/sitemap.xml")
++    assert r.status_code == 200
++    root = ET.fromstring(r.get_data(as_text=True))
++    out = {}
++    for u in root.findall("s:url", NS):
++        mod = u.find("s:lastmod", NS)
++        out[u.find("s:loc", NS).text] = mod.text if mod is not None else None
++    return out
++
++
++def add_listing(app, slug, **over):
++    """A published, open listing copied from an existing one, with the given columns changed."""
++    with app.app_context():
++        base = query("SELECT * FROM opportunities WHERE kind = 'scholarship' AND status = 'published' ORDER BY id LIMIT 1", one=True)
++        d = {c: base[c] for c in base.keys() if c != "id"}
++        far = (utcnow() + timedelta(days=200)).strftime("%Y-%m-%dT%H:%M:%SZ")
++        d.update(slug=slug, dedupe_key=slug, source_type="manual", status="published", deadline_utc=far,
++                 deadline_date=far[:10], country_code=None, other_countries="", opens_date=None)
++        d.update(over)
++        execute(f"INSERT INTO opportunities ({','.join(d)}) VALUES ({','.join('?' * len(d))})", list(d.values()))
++
++
++def robots_of(html):
++    m = re.search(r'<meta name="robots" content="([^"]+)"', html)
++    return m.group(1) if m else ""
++
++
++def set_updated(app, table, slug, value):
++    with app.app_context():
++        execute(f"UPDATE {table} SET updated_at = ? WHERE slug = ?", (value, slug))
++
++
++# ---------------------------------------------------------------- SITE_URL
++
++@pytest.mark.parametrize("raw, expected", [
++    ("https://www.example.org", "https://www.example.org"),
++    ("https://www.example.org/", "https://www.example.org"),
++    ("http://www.example.org", "https://www.example.org"),      # production is always https
++    ("www.example.org", "https://www.example.org"),             # typed without a scheme
++    ("  https://example.org///  ", "https://example.org"),
++])
++def test_production_site_url_is_a_clean_https_address(raw, expected):
++    assert normalize_site_url(raw, "production") == expected
++
++
++@pytest.mark.parametrize("raw", [None, "", "http://localhost:5000", "https://127.0.0.1", "http://0.0.0.0:8000",
++                                 "http://192.168.1.20:5000", "https://shop.local", "ftp://example.org", "https://example.org/?a=1"])
++def test_production_rejects_a_missing_or_local_site_url(raw):
++    with pytest.raises(RuntimeError, match="SITE_URL"):
++        normalize_site_url(raw, "production")
++
++
++def test_development_keeps_its_local_default():
++    assert normalize_site_url(None, "development") == "http://localhost:5000"
++    assert normalize_site_url("http://localhost:8000/", "development") == "http://localhost:8000"
++
++
++@pytest.mark.parametrize("value", [None, "http://localhost:5000"])
++def test_app_refuses_to_start_in_production_without_a_real_site_url(tmp_path, monkeypatch, value):
++    monkeypatch.setenv("APP_ENV", "production")
++    monkeypatch.setenv("SECRET_KEY", "test-secret")
++    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "p.db"))
++    monkeypatch.delenv("SITE_URL", raising=False)
++    if value:
++        monkeypatch.setenv("SITE_URL", value)
++    with pytest.raises(RuntimeError, match="SITE_URL"):
++        create_app({"TESTING": True})
++
++
++def test_production_app_publishes_the_production_domain(tmp_path, monkeypatch):
++    monkeypatch.setenv("APP_ENV", "production")
++    monkeypatch.setenv("SECRET_KEY", "test-secret")
++    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "p.db"))
++    monkeypatch.setenv("SITE_URL", "http://www.example.org/")  # sloppy value in, clean https out
++    c = create_app({"TESTING": True}).test_client()
++    xml = c.get("/sitemap.xml").get_data(as_text=True)
++    assert "<loc>https://www.example.org/</loc>" in xml
++    assert "localhost" not in xml and "http://" not in xml.replace("http://www.sitemaps.org", "")
++    assert "Sitemap: https://www.example.org/sitemap.xml" in c.get("/robots.txt").get_data(as_text=True)
++    page = c.get("/scholarships").get_data(as_text=True)
++    assert '<link rel="canonical" href="https://www.example.org/scholarships">' in page
++
++
++# ---------------------------------------------------------------- the file itself
++
++def test_sitemap_is_valid_xml_with_status_200(client):
++    r = client.get("/sitemap.xml")
++    assert r.status_code == 200
++    assert r.mimetype == "application/xml"
++    root = ET.fromstring(r.get_data(as_text=True))  # a malformed file raises here
++    assert root.tag == "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset"
++
++
++def test_every_url_is_absolute_https_on_the_site_domain_and_unique(client):
++    urls = list(sitemap(client))
++    assert urls and len(urls) == len(set(urls))
++    for u in urls:
++        parts = urlsplit(u)
++        assert parts.scheme == "https" and parts.netloc == "example.org", u
++        assert u.isascii() and not parts.query and not parts.fragment, u
++    assert "localhost" not in client.get("/sitemap.xml").get_data(as_text=True)
++
++
++def test_every_listed_page_is_public_indexable_and_its_canonical_is_the_listed_url(client):
++    for url in sitemap(client):
++        r = client.get(urlsplit(url).path)
++        assert r.status_code == 200, url  # no redirects, no 404s
++        html = r.get_data(as_text=True)
++        assert "noindex" not in robots_of(html), url
++        canonical = re.search(r'<link rel="canonical" href="([^"]+)"', html)
++        assert canonical and canonical.group(1) == url, (url, canonical and canonical.group(1))
++
++
++def test_private_and_redirecting_pages_are_not_listed(client):
++    paths = {urlsplit(u).path for u in sitemap(client)}
++    for hidden in ("/admin", "/admin/login", "/saved", "/search", "/blog", "/career-guides", "/archive"):
++        assert hidden not in paths, hidden
++    for p in paths:
++        assert not p.startswith(("/admin", "/api", "/unsubscribe", "/calendar", "/og/", "/art/", "/static")), p
++
++
++def test_public_pages_guides_and_listings_are_all_there(client):
++    paths = {urlsplit(u).path for u in sitemap(client)}
++    for p in ("/", "/scholarships", "/jobs", "/research-internships", "/guides", "/deadlines", "/countries",
++              "/contact", "/cv-builder", "/photo-credits", "/about", "/faq", "/privacy", "/terms",
++              "/scholarships/gates-cambridge-scholarship-2027-28"):
++        assert p in paths, p
++    assert any(p.startswith("/guides/") for p in paths)
++    assert any(p.startswith("/jobs/") for p in paths)
++
++
++def test_a_guide_that_now_redirects_is_not_listed(app):
++    with app.app_context():
++        slug = query("SELECT slug FROM guides WHERE status = 'published' LIMIT 1", one=True)["slug"]
++        assert f"/guides/{slug}" in dict(seo.build_entries(STATIC_PAGES))
++        assert f"/guides/{slug}" not in dict(seo.build_entries(STATIC_PAGES, redirected_guides={slug}))
++    assert MOVED_GUIDES  # the real list is passed in by the route
++
++
++def test_a_draft_listing_is_not_listed(app, client):
++    add_listing(app, "a-draft-listing", status="pending")
++    assert f"{SITE}/scholarships/a-draft-listing" not in sitemap(client)
++
++
++# ---------------------------------------------------------------- escaping and encoding
++
++def test_special_characters_are_escaped_so_the_file_stays_valid_xml():
++    assert seo.xml_escape("a&b<c>\"d'") == "a&amp;b&lt;c&gt;&quot;d&apos;"
++    xml = seo.render_sitemap("https://example.org", [("/a&b", "2026-01-02"), ("/x<y>", None)])
++    root = ET.fromstring(xml)
++    assert [u.find("s:loc", NS).text for u in root.findall("s:url", NS)] == [
++        "https://example.org/a%26b", "https://example.org/x%3Cy%3E"]
++    # Even an address with a character that XML reserves cannot break the file.
++    assert ET.fromstring(seo.render_sitemap("https://example.org/?a=1&b=2", [("/", None)])).tag.endswith("urlset")
++
++
++def test_non_ascii_country_pages_are_percent_encoded_and_resolve(app, client):
++    for i in range(3):
++        add_listing(app, f"turkiye-listing-{i}", country_code="TR")
++    url = f"{SITE}/opportunities-in/t%C3%BCrkiye"
++    assert url in sitemap(client)
++    r = client.get(urlsplit(url).path)
++    assert r.status_code == 200
++    html = r.get_data(as_text=True)
++    assert f'<link rel="canonical" href="{url}">' in html
++    assert "noindex" not in robots_of(html)
++    assert encode_path("/opportunities-in/türkiye") == "/opportunities-in/t%C3%BCrkiye"
++
++
++def test_country_page_and_sitemap_agree_on_other_locations(app, client):
++    """A country page counts listings that name it as another location, so the sitemap must too."""
++    with app.app_context():  # start from a country nobody lists
++        execute("UPDATE opportunities SET status = 'pending' WHERE country_code = 'LI' OR other_countries LIKE '%,LI,%'")
++    page, url = "/opportunities-in/liechtenstein", f"{SITE}/opportunities-in/liechtenstein"
++    add_listing(app, "li-a", country_code="CH", other_countries=",LI,")
++    add_listing(app, "li-b", country_code="LI")
++    assert "noindex" in robots_of(client.get(page).get_data(as_text=True))
++    assert url not in sitemap(client)                     # two listings: too thin to index, so not listed
++    add_listing(app, "li-c", country_code="CH", other_countries=",LI,")
++    assert "noindex" not in robots_of(client.get(page).get_data(as_text=True))
++    assert url in sitemap(client)                         # three: indexable, so listed
++
++
++# ---------------------------------------------------------------- lastmod
++
++def test_listing_and_guide_lastmod_is_their_real_update_date(app, client):
++    with app.app_context():
++        guide = query("SELECT slug FROM guides WHERE status = 'published' LIMIT 1", one=True)["slug"]
++    set_updated(app, "opportunities", "gates-cambridge-scholarship-2027-28", "2026-03-05T10:15:00Z")
++    set_updated(app, "guides", guide, "2026-02-01T08:00:00Z")
++    sm = sitemap(client)
++    assert sm[f"{SITE}/scholarships/gates-cambridge-scholarship-2027-28"] == "2026-03-05"
++    assert sm[f"{SITE}/guides/{guide}"] == "2026-02-01"
++
++
++def test_list_pages_take_the_newest_date_of_what_they_show(app, client):
++    add_listing(app, "newest-scholarship", updated_at="2026-11-20T00:00:00Z")
++    with app.app_context():
++        execute("UPDATE opportunities SET updated_at = '2026-01-01T00:00:00Z' WHERE kind = 'scholarship' AND slug != 'newest-scholarship'")
++        execute("UPDATE guides SET updated_at = '2026-01-01T00:00:00Z'")
++    sm = sitemap(client)
++    assert sm[f"{SITE}/scholarships"] == "2026-11-20"
++    assert sm[f"{SITE}/guides"] == "2026-01-01"
++    assert sm[f"{SITE}/"] >= "2026-11-20"
++
++
++def test_lastmod_is_never_in_the_future_and_bad_values_are_dropped(app, client):
++    today = utcnow().strftime("%Y-%m-%d")
++    add_listing(app, "from-the-future", updated_at="2999-01-01T00:00:00Z")
++    add_listing(app, "no-date", updated_at="")
++    add_listing(app, "garbage-date", updated_at="not a date")
++    add_listing(app, "impossible-date", updated_at="2026-13-45T00:00:00Z")
++    sm = sitemap(client)  # none of this may break the file
++    assert sm[f"{SITE}/scholarships/from-the-future"] == today
++    for slug in ("no-date", "garbage-date", "impossible-date"):
++        assert sm[f"{SITE}/scholarships/{slug}"] is None
++
++
++def test_policy_pages_use_the_date_printed_on_them_and_others_have_none(client):
++    sm = sitemap(client)
++    root = Path(__file__).resolve().parent.parent / "app" / "templates" / "pages"
++    dated = 0
++    for name in STATIC_PAGES:
++        printed = re.search(r"Last updated:\s*(\d{1,2}) ([A-Za-z]+) (\d{4})", (root / f"{name}.html").read_text(encoding="utf-8"))
++        if printed:
++            day, month, year = printed.groups()
++            months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
++            assert sm[f"{SITE}/{name}"] == f"{year}-{months.index(month.lower()) + 1:02d}-{int(day):02d}", name
++            dated += 1
++        else:
++            assert sm[f"{SITE}/{name}"] is None, name  # no real date, so no invented one
++    assert dated >= 1
++    assert sm[f"{SITE}/contact"] is None
++
++
++def test_the_file_is_capped_at_the_protocol_limit(app, monkeypatch, caplog):
++    monkeypatch.setattr(seo, "MAX_URLS", 5)
++    with app.app_context(), caplog.at_level(logging.ERROR):
++        assert len(seo.build_entries(STATIC_PAGES)) == 5
++    assert "only the first 5" in caplog.text
++
++
++# ---------------------------------------------------------------- robots.txt
++
++def test_robots_points_at_the_production_sitemap_and_blocks_private_areas(client):
++    r = client.get("/robots.txt")
++    assert r.status_code == 200 and r.mimetype == "text/plain"
++    body = r.get_data(as_text=True)
++    assert body.rstrip().endswith(f"Sitemap: {SITE}/sitemap.xml")
++    assert "localhost" not in body
++    for rule in ("Disallow: /admin", "Disallow: /api/", "Disallow: /saved", "Disallow: /unsubscribe/", "Allow: /"):
++        assert rule in body
++    # The sitemap and the pages it lists are not blocked.
++    assert "Disallow: /sitemap" not in body and "Disallow: /scholarships" not in body
+-- 
+2.43.0
+
