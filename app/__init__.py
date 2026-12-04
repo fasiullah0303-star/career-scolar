@@ -12,7 +12,7 @@ from . import countries as C
 from . import taxonomy as T
 from .db import close_db, connect, query
 from .security import apply_security_headers, check_csrf, csrf_token, current_admin
-from .utils import human_date, iso_utc, render_text
+from .utils import human_date, iso_utc, normalize_site_url, render_text
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -60,7 +60,7 @@ def create_app(test_config=None):
         SECRET_KEY=secret,
         ENV_NAME=env_name,
         DATABASE=os.environ.get("DATABASE_PATH", str(BASE_DIR / "instance" / "career_scholar.db")),
-        SITE_URL=os.environ.get("SITE_URL", "http://localhost:5000").rstrip("/"),
+        SITE_URL=normalize_site_url(os.environ.get("SITE_URL"), env_name),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=env_name == "production",

@@ -13,10 +13,11 @@ from werkzeug.datastructures import MultiDict
 from . import countries as C
 from . import growth as GR
 from . import opportunities as O
+from . import seo
 from . import taxonomy as T
 from .db import execute, query
 from .security import rate_limited
-from .utils import clean, human_date, iso_utc, plain_text, valid_email
+from .utils import clean, encode_path, human_date, iso_utc, plain_text, valid_email
 
 bp = Blueprint("public", __name__)
 
@@ -49,7 +50,7 @@ def page_meta(title, description, path=None, noindex=False, og_type="website", f
     return {
         "title": fit_title(title) if fit else title,
         "description": plain_text(description, 158),
-        "canonical": site + (path if path is not None else request.path),
+        "canonical": site + encode_path(path if path is not None else request.path),
         "noindex": noindex,
         "og_type": og_type,
     }
@@ -711,29 +712,13 @@ def cv_builder():
 
 @bp.route("/robots.txt")
 def robots():
-    site = current_app.config["SITE_URL"]
-    body = "User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /saved\nAllow: /\n\nSitemap: " + site + "/sitemap.xml\n"
-    return Response(body, mimetype="text/plain")
+    return Response(seo.robots_txt(current_app.config["SITE_URL"]), mimetype="text/plain")
 
 
 @bp.route("/sitemap.xml")
 def sitemap():
-    site = current_app.config["SITE_URL"]
-    urls = [("/", None), ("/scholarships", None), ("/jobs", None), ("/research-internships", None), ("/guides", None), ("/cv-builder", None), ("/photo-credits", None)]
-    urls += [(f"/{n}", None) for n in STATIC_PAGES]
-    urls += [("/deadlines", None), ("/countries", None)]
-    urls += [(f"/{slug}", None) for slug, spec in GR.LANDINGS.items() if len(GR.landing_items(spec)) >= GR.MIN_INDEXABLE]
-    urls += [(f"/opportunities-in/{c['slug']}", None) for c in GR.countries_with_listings() if c["n"] >= GR.MIN_INDEXABLE]
-    hide = "" if index_unchecked_imports() else " AND NOT (source_type = 'import' AND verification_status = 'awaiting')"
-    rows = query("SELECT kind, slug, updated_at FROM opportunities WHERE status = 'published' "
-                 "AND (deadline_utc IS NULL OR deadline_utc >= ?)" + hide, (iso_utc(),))
-    urls += [(f"/{'scholarships' if r['kind'] == 'scholarship' else 'jobs'}/{r['slug']}", r["updated_at"][:10]) for r in rows]
-    urls += [(f"/guides/{r['slug']}", r["updated_at"][:10]) for r in query("SELECT slug, updated_at FROM guides WHERE status = 'published'")]
-    parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for path, mod in urls:
-        parts.append(f"<url><loc>{site}{path}</loc>" + (f"<lastmod>{mod}</lastmod>" if mod else "") + "</url>")
-    parts.append("</urlset>")
-    return Response("\n".join(parts), mimetype="application/xml")
+    entries = seo.build_entries(STATIC_PAGES, include_unchecked=index_unchecked_imports(), redirected_guides=MOVED_GUIDES)
+    return Response(seo.render_sitemap(current_app.config["SITE_URL"], entries), mimetype="application/xml")
 
 
 @bp.route("/ads.txt")

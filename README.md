@@ -60,7 +60,7 @@ Copy `.env.example` to `.env` and fill it in, **or** set the same names in your 
 |---|---|---|
 | `APP_ENV` | Yes, on the live site | `production` |
 | `SECRET_KEY` | Yes, on the live site | A long random string. Make one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. In production the app refuses to start without it |
-| `SITE_URL` | Yes | Your public address, e.g. `https://www.careerscholar.pk` (no slash at the end). Used in the sitemap, canonical links and share previews |
+| `SITE_URL` | Yes | Your public address, e.g. `https://www.careerscholar.pk` (no slash at the end). Used in the sitemap, `robots.txt`, canonical links and share previews. Use the same host (with or without `www`) that your site redirects to. With `APP_ENV=production` the app **refuses to start** if this is missing or points to `localhost`, so a sitemap with the wrong address is never published; `http://` is upgraded to `https://` |
 | `DATABASE_PATH` | Recommended | Full path to the database file. It **must** be on storage that survives restarts |
 | `BACKUP_DIR` | Optional | Folder for `flask backup` copies |
 | `TRUST_PROXY` | Optional | `1` behind PythonAnywhere, Render, Railway or Nginx (default). `0` if the app faces the internet directly |
@@ -201,6 +201,14 @@ Closed listings move to the archive automatically when their deadline passes. Yo
 All three are set in **Admin → Settings**. Each one does nothing until you enter a real ID.
 
 - **Search Console:** add your site at search.google.com/search-console and choose the "HTML tag" method. Paste only the `content` value into *Search Console token*. Once verified, submit `https://YOUR-SITE/sitemap.xml`.
+- **What the sitemap contains:** `/sitemap.xml` is built from the database on every request. It lists the home page, the list pages, every open scholarship, job and research internship, every published guide, the policy pages, `/contact`, and the landing and country pages that have 3 or more open listings. It never lists admin, login, saved, search, unsubscribe or API URLs, closed listings, drafts, unchecked imports (unless you switch that on in Admin → Automation), filtered or paged lists, or redirects. These are the same rules the pages use for their own `noindex` tag.
+- **`lastmod` dates** come from real change dates: a listing's or guide's last edit, the newest edit among the listings a list page shows, and the "Last updated" date printed on the privacy, terms and cookie pages. Pages with no real date have no `lastmod`.
+- **Check it after each deploy** (replace the address with yours; the last command should print `0`):
+  ```
+  curl -sI https://YOUR-SITE/sitemap.xml | head -n 1        # HTTP/2 200
+  curl -s  https://YOUR-SITE/robots.txt | grep -i sitemap   # Sitemap: https://YOUR-SITE/sitemap.xml
+  curl -s  https://YOUR-SITE/sitemap.xml | grep -ci localhost   # 0
+  ```
 - **Google Analytics (GA4):** create a property and paste the Measurement ID (`G-XXXXXXX`).
 - **AdSense:** apply at adsense.google.com with your live domain. After you get a publisher ID (`ca-pub-…`), paste it in Settings.
   - The site then serves `/ads.txt` and adds the AdSense script.

@@ -1,8 +1,10 @@
 """Small helpers: time, text formatting, validation, slugs and dedupe keys."""
 
+import ipaddress
 import re
 import unicodedata
 from datetime import date, datetime, time, timedelta, timezone
+from urllib.parse import quote, urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from markupsafe import Markup, escape
@@ -196,3 +198,46 @@ def valid_https_url(value):
 
 def clean(value, max_len=500):
     return (value or "").strip()[:max_len]
+
+
+# ---------------------------------------------------------------- public address
+
+def _is_local_host(host):
+    """True for addresses that only work on the owner's own machine or network."""
+    host = (host or "").lower().strip("[]")
+    if not host or host in ("localhost", "0.0.0.0", "::", "::1") or host.endswith((".localhost", ".local", ".internal")):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return ip.is_loopback or ip.is_private or ip.is_unspecified or ip.is_link_local
+
+
+def normalize_site_url(raw, env_name="development"):
+    """The public address of the site, as used in canonical links, the sitemap and robots.txt.
+
+    Development keeps the old default (http://localhost:5000). In production the address must be a
+    real public one: a missing, localhost or private address raises, so a wrong sitemap is never
+    published, and http:// is upgraded to https://. A trailing slash is removed and a value typed
+    without a scheme ("www.example.com") gets https://."""
+    url = (raw or "").strip().rstrip("/")
+    if env_name != "production":
+        return url or "http://localhost:5000"
+    if url and "://" not in url:
+        url = "https://" + url
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or _is_local_host(parts.hostname):
+        raise RuntimeError(
+            "SITE_URL must be set to the public https address of the site in production "
+            f"(for example https://www.your-domain.com), not {raw!r}. It is used for canonical links, "
+            "the sitemap and robots.txt.")
+    if parts.query or parts.fragment:
+        raise RuntimeError("SITE_URL must be an address only, without a ? or # part.")
+    return "https://" + url.split("://", 1)[1]
+
+
+def encode_path(path):
+    """Percent-encode a URL path (for example /opportunities-in/t\u00fcrkiye) so it is plain ASCII, as
+    the sitemap protocol and canonical links expect. Characters that are already safe are left alone."""
+    return quote(path, safe="/-._~")
