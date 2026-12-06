@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{% if gtm_id %}<!-- Google Tag Manager -->
+<script nonce="{{ csp_nonce }}">(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','{{ gtm_id }}');</script>
+<!-- End Google Tag Manager -->{% endif %}
 <title>{{ meta.title if meta else settings.site_name }}</title>
 {% if meta %}
 <meta name="description" content="{{ meta.description }}">
@@ -32,7 +39,10 @@
 {% block head_scripts %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}"
-      data-ga="{{ settings.ga_measurement_id }}" data-adsense="{{ settings.adsense_publisher_id }}">
+      data-ga="{{ '' if gtm_id else settings.ga_measurement_id }}" data-adsense="{{ settings.adsense_publisher_id }}">
+{% if gtm_id %}<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ gtm_id }}" height="0" width="0" hidden tabindex="-1" aria-hidden="true"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->{% endif %}
 {% include "_icons.html" %}
 <a class="skip" href="#main">Skip to content</a>
 {% set ep = request.endpoint or '' %}
