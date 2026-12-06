@@ -1,6 +1,7 @@
 """CSRF protection, rate limiting, admin sessions and security headers."""
 
 import hmac
+import re
 import secrets
 from datetime import timedelta
 from functools import wraps
@@ -82,18 +83,46 @@ def audit(action, entity, entity_id=None, detail=""):
     )
 
 
+# ---------------------------------------------------------------- Google Tag Manager
+
+GTM_ID_RE = re.compile(r"^GTM-[A-Z0-9]{4,12}$")
+
+
+def gtm_container_id():
+    """The Google Tag Manager container ID, or "" when GTM is switched off.
+
+    Set with the GTM_ID environment variable; an empty GTM_ID turns GTM off. A value
+    that is not shaped like GTM-XXXXXXX is ignored, so it can never be written into a page.
+    """
+    value = (current_app.config.get("GTM_ID") or "").strip()
+    return value if GTM_ID_RE.match(value) else ""
+
+
+def csp_nonce():
+    """A per-request nonce so the one inline GTM snippet is allowed without 'unsafe-inline'."""
+    if "csp_nonce" not in g:
+        g.csp_nonce = secrets.token_urlsafe(16)
+    return g.csp_nonce
+
+
 # ---------------------------------------------------------------- headers
 
-def content_security_policy(settings):
+def content_security_policy(settings, gtm_id="", nonce=""):
     script = ["'self'"]
     connect = ["'self'"]
     img = ["'self'", "data:"]
     frame = ["'none'"]
     style = ["'self'", "https://fonts.googleapis.com"]
-    if settings.get("ga_measurement_id"):
+    if gtm_id or settings.get("ga_measurement_id"):
         script += ["https://www.googletagmanager.com"]
         connect += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"]
         img += ["https://*.google-analytics.com", "https://www.googletagmanager.com"]
+    if gtm_id:
+        if nonce:
+            script.append("'nonce-%s'" % nonce)  # the inline GTM loader in <head>
+        if frame == ["'none'"]:
+            frame = []
+        frame.append("https://www.googletagmanager.com")  # the <noscript> iframe (ns.html)
     if settings.get("adsense_publisher_id"):
         script += ["https://pagead2.googlesyndication.com", "https://*.googlesyndication.com", "https://*.google.com", "https://*.gstatic.com", "https://*.doubleclick.net", "https://*.adtrafficquality.google"]
         connect += ["https://*.googlesyndication.com", "https://*.google.com", "https://*.doubleclick.net", "https://*.adtrafficquality.google"]
@@ -116,7 +145,9 @@ def content_security_policy(settings):
 
 
 def apply_security_headers(response, settings):
-    response.headers.setdefault("Content-Security-Policy", content_security_policy(settings))
+    gtm_id = gtm_container_id()
+    nonce = g.get("csp_nonce", "") if gtm_id else ""
+    response.headers.setdefault("Content-Security-Policy", content_security_policy(settings, gtm_id, nonce))
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
