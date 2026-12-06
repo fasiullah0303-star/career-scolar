@@ -11,7 +11,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from . import countries as C
 from . import taxonomy as T
 from .db import close_db, connect, query
-from .security import apply_security_headers, check_csrf, csrf_token, current_admin
+from .security import apply_security_headers, check_csrf, csp_nonce, csrf_token, current_admin, gtm_container_id
 from .utils import human_date, iso_utc, normalize_site_url, render_text
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -61,6 +61,8 @@ def create_app(test_config=None):
         ENV_NAME=env_name,
         DATABASE=os.environ.get("DATABASE_PATH", str(BASE_DIR / "instance" / "career_scholar.db")),
         SITE_URL=normalize_site_url(os.environ.get("SITE_URL"), env_name),
+        # Google Tag Manager container. Set GTM_ID to another container, or to an empty value to switch GTM off.
+        GTM_ID=os.environ.get("GTM_ID", "GTM-PD6ZQF8P"),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=env_name == "production",
@@ -123,6 +125,8 @@ def create_app(test_config=None):
             human_date=human_date,
             now_year=iso_utc()[:4],
             alerts_on=_alerts_on(),
+            gtm_id=gtm_container_id(),
+            csp_nonce=csp_nonce() if gtm_container_id() else "",
         )
 
     def _alerts_on():
