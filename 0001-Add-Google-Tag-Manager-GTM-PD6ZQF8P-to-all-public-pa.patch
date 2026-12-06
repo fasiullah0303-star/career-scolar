@@ -1,0 +1,270 @@
+From ac289018391f1a2eada81b0ccbe713041d263c7e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 15:36:31 +0000
+Subject: [PATCH] Add Google Tag Manager (GTM-PD6ZQF8P) to all public pages
+
+- Official GTM loader in <head>, noscript iframe right after <body>, in base.html only
+  (admin templates have their own base and stay GTM-free)
+- Per-request CSP nonce for the inline loader; frame-src allows the noscript iframe
+- Standalone GA4 loader in site.js is neutralised while GTM is active (no double-counting)
+- GTM_ID env var overrides the container; empty value turns GTM off; malformed IDs ignored
+- Tests for single install per page, placement, CSP, SEO tags, admin exclusion
+---
+ app/__init__.py         |   6 ++-
+ app/security.py         |  37 ++++++++++++--
+ app/templates/base.html |  12 ++++-
+ tests/test_gtm.py       | 109 ++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 159 insertions(+), 5 deletions(-)
+ create mode 100644 tests/test_gtm.py
+
+diff --git a/app/__init__.py b/app/__init__.py
+index 98a8684..d3585d6 100644
+--- a/app/__init__.py
++++ b/app/__init__.py
+@@ -11,7 +11,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
+ from . import countries as C
+ from . import taxonomy as T
+ from .db import close_db, connect, query
+-from .security import apply_security_headers, check_csrf, csrf_token, current_admin
++from .security import apply_security_headers, check_csrf, csp_nonce, csrf_token, current_admin, gtm_container_id
+ from .utils import human_date, iso_utc, normalize_site_url, render_text
+ 
+ BASE_DIR = Path(__file__).resolve().parent.parent
+@@ -61,6 +61,8 @@ def create_app(test_config=None):
+         ENV_NAME=env_name,
+         DATABASE=os.environ.get("DATABASE_PATH", str(BASE_DIR / "instance" / "career_scholar.db")),
+         SITE_URL=normalize_site_url(os.environ.get("SITE_URL"), env_name),
++        # Google Tag Manager container. Set GTM_ID to another container, or to an empty value to switch GTM off.
++        GTM_ID=os.environ.get("GTM_ID", "GTM-PD6ZQF8P"),
+         SESSION_COOKIE_HTTPONLY=True,
+         SESSION_COOKIE_SAMESITE="Lax",
+         SESSION_COOKIE_SECURE=env_name == "production",
+@@ -123,6 +125,8 @@ def create_app(test_config=None):
+             human_date=human_date,
+             now_year=iso_utc()[:4],
+             alerts_on=_alerts_on(),
++            gtm_id=gtm_container_id(),
++            csp_nonce=csp_nonce() if gtm_container_id() else "",
+         )
+ 
+     def _alerts_on():
+diff --git a/app/security.py b/app/security.py
+index f833e58..ea53963 100644
+--- a/app/security.py
++++ b/app/security.py
+@@ -1,6 +1,7 @@
+ """CSRF protection, rate limiting, admin sessions and security headers."""
+ 
+ import hmac
++import re
+ import secrets
+ from datetime import timedelta
+ from functools import wraps
+@@ -82,18 +83,46 @@ def audit(action, entity, entity_id=None, detail=""):
+     )
+ 
+ 
++# ---------------------------------------------------------------- Google Tag Manager
++
++GTM_ID_RE = re.compile(r"^GTM-[A-Z0-9]{4,12}$")
++
++
++def gtm_container_id():
++    """The Google Tag Manager container ID, or "" when GTM is switched off.
++
++    Set with the GTM_ID environment variable; an empty GTM_ID turns GTM off. A value
++    that is not shaped like GTM-XXXXXXX is ignored, so it can never be written into a page.
++    """
++    value = (current_app.config.get("GTM_ID") or "").strip()
++    return value if GTM_ID_RE.match(value) else ""
++
++
++def csp_nonce():
++    """A per-request nonce so the one inline GTM snippet is allowed without 'unsafe-inline'."""
++    if "csp_nonce" not in g:
++        g.csp_nonce = secrets.token_urlsafe(16)
++    return g.csp_nonce
++
++
+ # ---------------------------------------------------------------- headers
+ 
+-def content_security_policy(settings):
++def content_security_policy(settings, gtm_id="", nonce=""):
+     script = ["'self'"]
+     connect = ["'self'"]
+     img = ["'self'", "data:"]
+     frame = ["'none'"]
+     style = ["'self'", "https://fonts.googleapis.com"]
+-    if settings.get("ga_measurement_id"):
++    if gtm_id or settings.get("ga_measurement_id"):
+         script += ["https://www.googletagmanager.com"]
+         connect += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"]
+         img += ["https://*.google-analytics.com", "https://www.googletagmanager.com"]
++    if gtm_id:
++        if nonce:
++            script.append("'nonce-%s'" % nonce)  # the inline GTM loader in <head>
++        if frame == ["'none'"]:
++            frame = []
++        frame.append("https://www.googletagmanager.com")  # the <noscript> iframe (ns.html)
+     if settings.get("adsense_publisher_id"):
+         script += ["https://pagead2.googlesyndication.com", "https://*.googlesyndication.com", "https://*.google.com", "https://*.gstatic.com", "https://*.doubleclick.net", "https://*.adtrafficquality.google"]
+         connect += ["https://*.googlesyndication.com", "https://*.google.com", "https://*.doubleclick.net", "https://*.adtrafficquality.google"]
+@@ -116,7 +145,9 @@ def content_security_policy(settings):
+ 
+ 
+ def apply_security_headers(response, settings):
+-    response.headers.setdefault("Content-Security-Policy", content_security_policy(settings))
++    gtm_id = gtm_container_id()
++    nonce = g.get("csp_nonce", "") if gtm_id else ""
++    response.headers.setdefault("Content-Security-Policy", content_security_policy(settings, gtm_id, nonce))
+     response.headers.setdefault("X-Content-Type-Options", "nosniff")
+     response.headers.setdefault("X-Frame-Options", "DENY")
+     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+diff --git a/app/templates/base.html b/app/templates/base.html
+index 5a53d50..a3b6ab4 100644
+--- a/app/templates/base.html
++++ b/app/templates/base.html
+@@ -3,6 +3,13 @@
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
++{% if gtm_id %}<!-- Google Tag Manager -->
++<script nonce="{{ csp_nonce }}">(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
++new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
++j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
++'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
++})(window,document,'script','dataLayer','{{ gtm_id }}');</script>
++<!-- End Google Tag Manager -->{% endif %}
+ <title>{{ meta.title if meta else settings.site_name }}</title>
+ {% if meta %}
+ <meta name="description" content="{{ meta.description }}">
+@@ -32,7 +39,10 @@
+ {% block head_scripts %}{% endblock %}
+ </head>
+ <body class="{% block body_class %}{% endblock %}"
+-      data-ga="{{ settings.ga_measurement_id }}" data-adsense="{{ settings.adsense_publisher_id }}">
++      data-ga="{{ '' if gtm_id else settings.ga_measurement_id }}" data-adsense="{{ settings.adsense_publisher_id }}">
++{% if gtm_id %}<!-- Google Tag Manager (noscript) -->
++<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ gtm_id }}" height="0" width="0" hidden tabindex="-1" aria-hidden="true"></iframe></noscript>
++<!-- End Google Tag Manager (noscript) -->{% endif %}
+ {% include "_icons.html" %}
+ <a class="skip" href="#main">Skip to content</a>
+ {% set ep = request.endpoint or '' %}
+diff --git a/tests/test_gtm.py b/tests/test_gtm.py
+new file mode 100644
+index 0000000..82189f2
+--- /dev/null
++++ b/tests/test_gtm.py
+@@ -0,0 +1,109 @@
++"""Google Tag Manager integration: one loader, one noscript, every public page, CSP-safe."""
++import re
++
++import pytest
++
++from app import create_app
++
++GTM = "GTM-PD6ZQF8P"
++HEAD_RE = re.compile(r"googletagmanager\.com/gtm\.js\?id=")
++NS_RE = re.compile(r"googletagmanager\.com/ns\.html\?id=")
++
++STATIC_PAGES = ["/", "/scholarships", "/jobs", "/research-internships", "/guides", "/deadlines",
++                "/cv-builder", "/countries", "/saved", "/contact", "/about", "/faq", "/privacy",
++                "/terms", "/cookies", "/disclaimer", "/editorial-policy", "/copyright", "/photo-credits",
++                "/this-page-does-not-exist"]
++
++
++def make_app(tmp_path, monkeypatch, gtm=None):
++    monkeypatch.setenv("SECRET_KEY", "test-secret")
++    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "test.db"))
++    monkeypatch.setenv("SITE_URL", "https://example.org")
++    if gtm is None:
++        monkeypatch.delenv("GTM_ID", raising=False)
++    else:
++        monkeypatch.setenv("GTM_ID", gtm)
++    app = create_app({"TESTING": True})
++    app.test_cli_runner().invoke(args=["seed"])
++    return app
++
++
++@pytest.fixture()
++def client(tmp_path, monkeypatch):
++    return make_app(tmp_path, monkeypatch).test_client()
++
++
++def public_urls(client):
++    urls = set(STATIC_PAGES)
++    sitemap = client.get("/sitemap.xml").get_data(as_text=True)
++    for loc in re.findall(r"<loc>https://example\.org(/[^<]*)</loc>", sitemap):
++        urls.add(loc)
++    return sorted(urls)
++
++
++def test_every_public_html_page_has_exactly_one_loader_and_noscript(client):
++    checked = 0
++    for url in public_urls(client):
++        r = client.get(url)
++        if "text/html" not in r.content_type:
++            continue
++        html = r.get_data(as_text=True)
++        assert len(HEAD_RE.findall(html)) == 1, url
++        assert len(NS_RE.findall(html)) == 1, url
++        assert html.count(GTM) == 2, url
++        checked += 1
++    assert checked > 10
++
++
++def test_loader_is_in_head_and_noscript_is_first_thing_in_body(client):
++    html = client.get("/").get_data(as_text=True)
++    head = html[html.index("<head>"):html.index("</head>")]
++    assert HEAD_RE.search(head) and not NS_RE.search(head)
++    body_open = re.search(r"<body[^>]*>", html)
++    after = html[body_open.end():].lstrip()
++    after = re.sub(r"^<!--.*?-->\s*", "", after, flags=re.S)
++    assert after.startswith("<noscript><iframe src=\"https://www.googletagmanager.com/ns.html?id=" + GTM)
++
++
++def test_seo_tags_are_untouched(client):
++    html = client.get("/").get_data(as_text=True)
++    for needle in ('<link rel="canonical"', '<meta name="description"', 'property="og:title"', "<title>"):
++        assert needle in html
++
++
++def test_no_separate_analytics_script_even_if_ga_id_is_set(tmp_path, monkeypatch):
++    app = make_app(tmp_path, monkeypatch)
++    from app.db import connect
++    conn = connect(app.config["DATABASE"])
++    conn.execute("UPDATE settings SET value = 'G-ABCDEF1234' WHERE key = 'ga_measurement_id'")
++    conn.commit(); conn.close()
++    html = app.test_client().get("/").get_data(as_text=True)
++    assert "gtag/js" not in html
++    assert 'data-ga=""' in html          # site.js will not add its own GA loader
++    assert "G-ABCDEF1234" not in html
++
++
++def test_csp_allows_the_loader_and_iframe_with_a_matching_nonce(client):
++    r = client.get("/")
++    csp = r.headers["Content-Security-Policy"]
++    nonce = re.search(r'<script nonce="([^"]+)">\(function\(w,d,s,l,i\)', r.get_data(as_text=True)).group(1)
++    assert "'nonce-%s'" % nonce in csp
++    assert "'unsafe-inline'" not in csp.split("script-src")[1].split(";")[0]
++    assert "frame-src https://www.googletagmanager.com" in csp
++    assert "https://www.googletagmanager.com" in csp.split("script-src")[1].split(";")[0]
++    # a fresh nonce on every request
++    again = client.get("/").headers["Content-Security-Policy"]
++    assert again != csp
++
++
++def test_admin_pages_do_not_load_gtm(client):
++    html = client.get("/admin/login").get_data(as_text=True)
++    assert "googletagmanager" not in html
++
++
++def test_gtm_can_be_switched_off_and_bad_ids_are_ignored(tmp_path, monkeypatch):
++    for value in ("", "GTM-<script>alert(1)</script>", "UA-123"):
++        c = make_app(tmp_path / ("x%d" % abs(hash(value))) if False else tmp_path, monkeypatch, gtm=value).test_client()
++        r = c.get("/")
++        assert "googletagmanager" not in r.get_data(as_text=True)
++        assert "googletagmanager" not in r.headers["Content-Security-Policy"]
+-- 
+2.43.0
+
