@@ -12,7 +12,7 @@
     <h1>{{ guide.title }}</h1>
     <p class="lede">{{ guide.summary }}</p>
     <div class="article-meta">
-      <span>{% if settings.editor_name %}By {{ settings.editor_name }}{% else %}{{ guide.author_note or 'Career Scholar' }}{% endif %}</span>
+      <span>{% if settings.editor_name %}By {{ settings.editor_name }}{% else %}{{ guide.author_note or 'Scholar Career' }}{% endif %}</span>
       <span>{{ icon('calendar', 'icon-sm') }}{{ human_date((guide.published_at or '')[:10]) }}{% if guide.updated_at[:10] != (guide.published_at or '')[:10] %} · Updated {{ human_date(guide.updated_at[:10]) }}{% endif %}</span>
       <span>{{ icon('clock', 'icon-sm') }}{{ ((guide.body|length) / 1100)|round(0, 'ceil')|int }} min read</span>
     </div>
