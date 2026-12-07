@@ -311,7 +311,7 @@ def landing_links():
     """Landing pages that have open listings right now, for internal links: (title, path, count)."""
     out = []
     for slug, spec in LANDINGS.items():
-        n = len(landing_items(spec))
+        n = landing_count(spec)
         if n:
             out.append((spec["title"], "/" + slug, n))
     return out
@@ -371,6 +371,15 @@ def country_from_slug(slug):
 def landing_items(spec, limit=60):
     where, params = spec["where"]()
     return _open_rows(f"kind = ? AND {where}", [spec["kind"], *params], SOONEST, limit)
+
+
+def landing_count(spec, limit=60):
+    """How many open listings landing_items() would return, without loading or enriching them."""
+    where, params = spec["where"]()
+    row = query("SELECT COUNT(*) AS n FROM (SELECT 1 FROM opportunities WHERE status = 'published' "
+                "AND (deadline_utc IS NULL OR deadline_utc >= ?) AND kind = ? AND " + where + " LIMIT ?)",
+                [iso_utc(), spec["kind"], *params, limit], one=True)
+    return row["n"]
 
 
 def country_items(code, limit=60):

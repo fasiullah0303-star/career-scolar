@@ -1482,7 +1482,7 @@ html[data-theme="dark"] .brand-mark { color: #2F7BFF; }
 .pp-row .field { margin: 0; }
 .pp-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .sort-sel select.input { min-height: 48px; min-width: 230px; border-radius: 12px; border-color: var(--line); background-color: var(--surface); font-weight: 550; color: var(--ink-2); }
-.view-toggle { margin-left: auto; display: flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.view-toggle { margin-left: auto; display: flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-width: 98px; min-height: 48px; box-sizing: border-box; background: var(--surface); }
 .view-toggle .icon-btn { width: 48px; height: 46px; border-radius: 0; color: var(--muted); }
 .view-toggle .icon-btn[aria-pressed="true"] { background: var(--brand); color: #fff; }
 @media (max-width: 760px) {
@@ -1683,3 +1683,7 @@ h2 { font-size: clamp(1.25rem, 2.4vw, 2rem); }
 }
 @media (max-width: 340px) { .btn, .btn-lg { font-size: .875rem; } }
 @media (max-width: 340px) { .hc-cta .icon, .btn-block .icon-sm:last-child { display: none; } }
+
+/* Below-the-fold sections are laid out and painted only when they approach the viewport (less style/layout work at load).
+   contain-intrinsic-size: auto remembers the real height once seen, so scrolling does not shift the page. */
+.dash-block, .site-footer { content-visibility: auto; contain-intrinsic-size: auto 520px; }
