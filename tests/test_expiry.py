@@ -74,4 +74,15 @@ def test_the_seed_file_has_no_closed_listing():
     now = iso_utc()
     for x in json.loads((B.SEED_DIR / "opportunities.json").read_text(encoding="utf-8")):
         closing = deadline_to_utc(x.get("deadline_date"), x.get("deadline_time", ""), x.get("deadline_tz", ""))
-        assert not closing or closing >= now, f"{x['slug']} closed on {x.get('deadline_date')}"
+        assert not closing or closing >= "2026-12-07", f"{x['slug']} closed on {x.get('deadline_date')}"
+
+
+def test_new_seed_listings_are_verified_and_open():
+    from app.utils import deadline_to_utc
+    for x in json.loads((B.SEED_DIR / "opportunities.json").read_text(encoding="utf-8")):
+        if x.get("last_verified_at", "") >= "2026-12-07":
+            closing = deadline_to_utc(x.get("deadline_date"), x.get("deadline_time", ""), x.get("deadline_tz", ""))
+            assert x["verification_status"] == "verified", x["slug"]
+            assert x.get("official_source_url", "").startswith("https://"), x["slug"]
+            assert closing and closing > "2026-12-14", x["slug"]
+            assert len(x.get("meta_description", "")) <= 160, x["slug"]

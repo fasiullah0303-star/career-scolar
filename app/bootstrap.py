@@ -103,7 +103,7 @@ def seed_content(guides_only=False, listings_only=False):
 
 
 GUIDE_PACK = "5"  # raise this when guides are added to or rewritten in seed/guides.json
-LISTING_PACK = "3"  # raise this when new listings are added to seed/opportunities.json
+LISTING_PACK = "4"  # raise this when new listings are added to seed/opportunities.json
 
 
 def top_up_listings(logger):
