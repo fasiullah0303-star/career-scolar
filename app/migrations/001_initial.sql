@@ -1,4 +1,4 @@
--- Career Scholar initial schema (SQLite).
+-- Scholar Career initial schema (SQLite).
 -- All timestamps are stored in UTC as ISO 8601 text ("2026-11-30T10:00:00Z").
 -- Calendar dates (publication date, deadline date) are stored as "YYYY-MM-DD".
 
@@ -170,7 +170,7 @@ CREATE TABLE system_errors (
 );
 
 INSERT INTO settings (key, value) VALUES
-    ('site_name', 'Career Scholar'),
+    ('site_name', 'Scholar Career'),
     ('tagline', 'Scholarships. Jobs. Your Next Opportunity.'),
     ('owner_name', ''),
     ('contact_email', ''),
