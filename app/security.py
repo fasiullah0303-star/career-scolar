@@ -1,6 +1,7 @@
 """CSRF protection, rate limiting, admin sessions and security headers."""
 
 import hmac
+import os
 import re
 import secrets
 from datetime import timedelta
@@ -107,8 +108,27 @@ def csp_nonce():
 
 # ---------------------------------------------------------------- headers
 
+def _load_theme_snippet():
+    """The tiny day/night theme script, inlined in <head> (saves a blocking request). Its SHA-256 goes into the CSP."""
+    import base64
+    import hashlib
+    import re
+    path = os.path.join(os.path.dirname(__file__), "static", "js", "theme.js")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            src = fh.read()
+    except OSError:
+        return "", ""
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S).strip()
+    digest = base64.b64encode(hashlib.sha256(src.encode("utf-8")).digest()).decode()
+    return src, "'sha256-%s'" % digest
+
+
+THEME_JS, THEME_JS_HASH = _load_theme_snippet()
+
+
 def content_security_policy(settings, gtm_id="", nonce=""):
-    script = ["'self'"]
+    script = ["'self'"] + ([THEME_JS_HASH] if THEME_JS_HASH else [])
     connect = ["'self'"]
     img = ["'self'", "data:"]
     frame = ["'none'"]
