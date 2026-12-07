@@ -45,6 +45,8 @@ def test_deadlines_calendar_groups_by_month(client):
 
 
 def test_calendar_file_for_open_listing_only(client, app):
+    from tests.test_app import add_closed_listing
+    add_closed_listing(app)
     with app.app_context():
         from app.db import query
         row = query("SELECT id FROM opportunities WHERE slug = 'lums-national-outreach-programme-nop-2027-28'", one=True)
