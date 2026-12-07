@@ -158,7 +158,7 @@ def ics_for(opp, site_url):
     d = parse_date(opp["deadline_date"])
     stamp = utcnow().strftime("%Y%m%dT%H%M%SZ")
     url = site_url + opp["path"]
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Career Scholar//Deadlines//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Scholar Career//Deadlines//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
              "BEGIN:VEVENT", f"UID:opportunity-{opp['id']}@career-scholar", f"DTSTAMP:{stamp}"]
     if opp.get("deadline_time") and opp.get("deadline_utc"):
         start = datetime.strptime(opp["deadline_utc"][:19], "%Y-%m-%dT%H:%M:%S")
