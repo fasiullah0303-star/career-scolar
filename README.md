@@ -1,8 +1,8 @@
-# Career Scholar
+# Scholar Career
 
 **Scholarships. Jobs. Your Next Opportunity.**
 
-Career Scholar lists scholarships, university jobs and research internships. Every listing links to its official source. It is built for students and early-career researchers around the world, and the site is in English.
+Scholar Career lists scholarships, university jobs and research internships. Every listing links to its official source. It is built for students and early-career researchers around the world, and the site is in English.
 
 This is **Phase 1**: the public website, the admin panel, the database and the SEO foundation. Visitors do not need an account. Only the admin panel has a login.
 
@@ -377,7 +377,7 @@ SMTP_HOST=smtp-relay.brevo.com
 SMTP_PORT=587
 SMTP_USER=your-smtp-login
 SMTP_PASSWORD=your-smtp-key
-ALERTS_FROM=Career Scholar <alerts@yourdomain.com>
+ALERTS_FROM=Scholar Career <alerts@yourdomain.com>
 ```
 
 Then add a Railway cron service (same repo, same variables, same volume) with the start command
