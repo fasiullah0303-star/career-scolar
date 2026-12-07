@@ -1,5 +1,5 @@
 /* =====================================================================
-   Career Scholar CV builder: page UI, the A4 sheet, and the CV themes.
+   Scholar Career CV builder: page UI, the A4 sheet, and the CV themes.
    Every theme is scoped under .cvt-<id> so themes cannot affect each other or the site.
    Fonts: Inter (site font), Playfair Display, Lora, JetBrains Mono, DM Sans (loaded on this page only).
    ===================================================================== */
@@ -462,7 +462,7 @@
 .cvt-european .cv-sec-refs .cv-list li { padding-left: 0; }
 
 /* ---------------------------------------------------------------- theme: academic */
-/* 11 Academic Classic: the original Career Scholar CV template */
+/* 11 Academic Classic: the original Scholar Career CV template */
 .cvt-academic { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 10.1pt; color: #1f2937; line-height: 1.55; }
 .cvt-academic .cv-head { padding: 12mm 13mm 0; }
 .cvt-academic .cv-name { font-size: 19.5pt; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: #0b1220; }
