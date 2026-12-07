@@ -18,12 +18,12 @@
 {% set kind_arg = request.args.get('kind') %}
 {% set cat_arg = request.args.get('cat') %}
 <div class="admin-mobilebar">
-  <a class="brand" href="{{ url_for('admin.dashboard') }}"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><span class="brand-word">Career<b>Scholar</b></span></a>
+  <a class="brand" href="{{ url_for('admin.dashboard') }}"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><span class="brand-word">Career <b>Scholar</b></span></a>
   <button class="icon-btn" type="button" aria-controls="admin-side" aria-expanded="false" aria-label="Open admin menu" data-admin-menu>{{ icon('menu') }}</button>
 </div>
 <div class="admin-shell">
   <aside class="admin-side" id="admin-side">
-    <a class="brand" href="{{ url_for('admin.dashboard') }}"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><span><span class="brand-word">Career<b>Scholar</b></span><small>Content admin</small></span></a>
+    <a class="brand" href="{{ url_for('admin.dashboard') }}"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><span><span class="brand-word">Career <b>Scholar</b></span><small>Content admin</small></span></a>
     <nav aria-label="Admin">
       <a href="{{ url_for('admin.dashboard') }}" {{ 'aria-current=page' if ep == 'admin.dashboard' }}>{{ icon('grid') }}Dashboard</a>
       <div class="group">Opportunities</div>
