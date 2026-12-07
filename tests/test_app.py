@@ -1,4 +1,4 @@
-"""End-to-end tests for Career Scholar Phase 1.
+"""End-to-end tests for Scholar Career Phase 1.
 
 Run with:  pytest -q
 """
@@ -89,7 +89,7 @@ def test_titles_are_unique(client):
 
 def test_home_uses_database_counts(client):
     html = client.get("/").get_data(as_text=True)
-    assert 'Career <span class="grad">Scholar</span>' in html and "Explore Opportunities" in html
+    assert 'Scholar <span class="grad">Career</span>' in html and "Explore Opportunities" in html
     assert 'lang="ur"' not in html and "Nastaliq" not in html
     assert "Fasiullah Ayaz" in html
     def total(url):
@@ -334,7 +334,7 @@ def test_admin_duplicate_detection(client):
 def test_admin_settings_validation(client):
     login(client)
     token = csrf_from(client.get("/admin/settings").get_data(as_text=True))
-    r = client.post("/admin/settings", data={"_csrf": token, "site_name": "Career Scholar", "adsense_publisher_id": "pub-123"})
+    r = client.post("/admin/settings", data={"_csrf": token, "site_name": "Scholar Career", "adsense_publisher_id": "pub-123"})
     assert "ca-pub-" in r.get_data(as_text=True)
 
 
@@ -459,7 +459,7 @@ def test_research_internships_page(client):
 def test_home_sections_use_real_data(client):
     html = client.get("/").get_data(as_text=True)
     for text in ("Your Next Opportunity Awaits", "Scholarships. Jobs. Your Next Opportunity.", "Sort by: Newest",
-                 "How Career Scholar works", "Resources", "Explore by country", "Internships"):
+                 "How Scholar Career works", "Resources", "Explore by country", "Internships"):
         assert text in html, text
     for absent in ("Go Premium", "Upgrade Now", "Login / Sign Up", "Sign up"):
         assert absent not in html, absent  # no features the site does not have
