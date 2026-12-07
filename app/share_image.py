@@ -47,8 +47,8 @@ def _logo(draw, x, y):
     draw.line([(x + 45, y + 14), (x + 45, y + 24)], fill=EMERALD, width=3)
     draw.arc([x + 2, y + 14, x + 46, y + 42], start=20, end=160, fill=EMERALD, width=4)
     f = _font("Inter-Bold.otf", 30)
-    draw.text((x + 60, y - 2), "Career", font=f, fill=WHITE)
-    draw.text((x + 60 + draw.textlength("Career ", font=f), y - 2), "Scholar", font=f, fill=EMERALD)
+    draw.text((x + 60, y - 2), "Scholar", font=f, fill=WHITE)
+    draw.text((x + 60 + draw.textlength("Scholar ", font=f), y - 2), "Career", font=f, fill=EMERALD)
 
 
 def render(kind_label, title, line1, line2, accent_line="", urgent=False):
