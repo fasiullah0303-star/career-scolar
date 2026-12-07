@@ -25,7 +25,7 @@ bp = Blueprint("public", __name__)
 TITLE_MAX = 60  # search results show about this many characters of a title
 
 
-def fit_title(title, brand="Career Scholar"):
+def fit_title(title, brand="Scholar Career"):
     """Keep a generated title inside what search results display.
 
     A long "Name | Organisation" tail is swapped for the site name, then dropped,
@@ -74,8 +74,8 @@ def home():
     ld = json_ld({
         "@context": "https://schema.org",
         "@graph": [
-            {"@type": "Organization", "name": "Career Scholar", "url": site + "/"},
-            {"@type": "WebSite", "name": "Career Scholar", "url": site + "/",
+            {"@type": "Organization", "name": "Scholar Career", "url": site + "/"},
+            {"@type": "WebSite", "name": "Scholar Career", "url": site + "/",
              "potentialAction": {"@type": "SearchAction", "target": site + "/scholarships?q={search_term_string}",
                                  "query-input": "required name=search_term_string"}},
         ],
@@ -91,7 +91,7 @@ def home():
     photo = os.path.exists(os.path.join(current_app.static_folder, "img", "editor.jpg"))
     return render_template(
         "home.html",
-        meta=page_meta("Career Scholar: Scholarships, Jobs and Research Internships",
+        meta=page_meta("Scholar Career: Scholarships, Jobs and Research Internships",
                        "Find scholarships, university jobs and research internships from official sources around the world. "
                        "Filter by country, degree and funding, see real deadlines, and apply on the official website.", "/",
                        noindex=bool(request.args)),
@@ -172,12 +172,12 @@ def _discover(kind, variant=None):
     noindex = bool(active) or page > 1 or request.args.get("sort")
     country = (request.args.get("country") or "").upper()
     copy = {
-        "scholarship": ("Scholarships from official sources | Career Scholar",
+        "scholarship": ("Scholarships from official sources | Scholar Career",
                         "Find open scholarships for intermediate, bachelor's, master's and PhD students, with deadlines, "
                         "eligibility and language requirements checked against official sources."),
-        "job": ("University jobs: faculty, postdoc and research posts | Career Scholar",
+        "job": ("University jobs: faculty, postdoc and research posts | Scholar Career",
                 "Find university jobs, postdoctoral posts and technical roles with closing dates and official application links."),
-        "internship": ("Research internships for students | Career Scholar",
+        "internship": ("Research internships for students | Scholar Career",
                        "Summer research fellowships and student programmes at universities and research centres, with deadlines "
                        "and official application links."),
     }[variant or kind]
@@ -287,7 +287,7 @@ def job_detail(slug):
 
 @bp.route("/saved")
 def saved():
-    return render_template("saved.html", meta=page_meta("Saved opportunities | Career Scholar",
+    return render_template("saved.html", meta=page_meta("Saved opportunities | Scholar Career",
                            "Opportunities you saved on this device, with their deadlines.", noindex=True))
 
 
@@ -381,7 +381,7 @@ def contact():
             flash("Thanks, your message has been received. We usually reply within a few working days.", "success")
             return redirect(url_for("public.contact"))
     return render_template("contact.html", errors=errors, form=form,
-                           meta=page_meta("Contact Career Scholar", "Send a question, a correction or a partnership enquiry to Career Scholar."))
+                           meta=page_meta("Contact Scholar Career", "Send a question, a correction or a partnership enquiry to Scholar Career."))
 
 
 @bp.post("/alerts")
@@ -425,7 +425,7 @@ def guides():
         rows = query("SELECT * FROM guides WHERE status = 'published' ORDER BY published_at DESC")
     title = {"scholarship": "Scholarship guides", "career": "Career guides"}.get(category, "Guides")
     return render_template("guides.html", guides=rows, category=category, heading=title,
-                           meta=page_meta(f"{title} | Career Scholar",
+                           meta=page_meta(f"{title} | Scholar Career",
                                           "Practical, original guides on finding scholarships, preparing applications and applying for university jobs.",
                                           noindex=bool(category)))
 
@@ -446,12 +446,12 @@ def guide(slug):
     ld = json_ld({"@context": "https://schema.org", "@type": "Article", "headline": row["title"],
                   "description": row["summary"], "image": image, "inLanguage": row["lang"],
                   "datePublished": (row["published_at"] or "")[:10], "dateModified": row["updated_at"][:10],
-                  "author": {"@type": "Person", "name": editor} if editor else {"@type": "Organization", "name": "Career Scholar"},
-                  "publisher": {"@type": "Organization", "name": "Career Scholar", "url": site + "/"},
+                  "author": {"@type": "Person", "name": editor} if editor else {"@type": "Organization", "name": "Scholar Career"},
+                  "publisher": {"@type": "Organization", "name": "Scholar Career", "url": site + "/"},
                   "mainEntityOfPage": site + f"/guides/{row['slug']}"})
     return render_template("guide.html", guide=row, others=others, ld=ld, listings_for=GR.related_listings(row),
                            share_url=site + f"/guides/{row['slug']}", og_image=url_for("public.og_image", kind="guide", slug=row["slug"]),
-                           meta=page_meta(f"{row['title']} | Career Scholar", row["meta_description"] or row["summary"], og_type="article"))
+                           meta=page_meta(f"{row['title']} | Scholar Career", row["meta_description"] or row["summary"], og_type="article"))
 
 
 @bp.route("/unsubscribe/<token>", methods=["GET", "POST"])
@@ -463,7 +463,7 @@ def unsubscribe(token):
         execute("DELETE FROM subscribers WHERE id = ?", (sub["id"],))
         done = True
     return render_template("unsubscribe.html", sub=sub, done=done, token=token,
-                           meta=page_meta("Unsubscribe | Career Scholar", "Stop opportunity alert emails.", noindex=True))
+                           meta=page_meta("Unsubscribe | Scholar Career", "Stop opportunity alert emails.", noindex=True))
 
 
 @bp.route("/search")
@@ -471,8 +471,8 @@ def site_search():
     q = (request.args.get("q") or "").strip()[:100]
     items, guides = GR.search(q)
     return render_template("search.html", q=q, items=items, guides=guides,
-                           meta=page_meta(f"Search{': ' + q if q else ''} | Career Scholar",
-                                          "Search scholarships, university jobs, research internships and guides on Career Scholar.", noindex=True))
+                           meta=page_meta(f"Search{': ' + q if q else ''} | Scholar Career",
+                                          "Search scholarships, university jobs, research internships and guides on Scholar Career.", noindex=True))
 
 
 @bp.route("/deadlines")
@@ -480,8 +480,8 @@ def deadlines():
     months, undated = GR.deadlines_by_month()
     total = sum(len(m["items"]) for m in months)
     return render_template("deadlines.html", months=months, undated=undated, total=total,
-                           meta=page_meta("Scholarship and university job deadlines calendar | Career Scholar",
-                                          "Every open scholarship, university job and research internship on Career Scholar, grouped by deadline month, "
+                           meta=page_meta("Scholarship and university job deadlines calendar | Scholar Career",
+                                          "Every open scholarship, university job and research internship on Scholar Career, grouped by deadline month, "
                                           "with days left and official links."))
 
 
@@ -514,7 +514,7 @@ def _landing(spec, items, path, extra=None):
     return render_template("landing.html", spec=spec, items=items, guides=guides, extra=extra or {},
                            countries=GR.countries_with_listings(), links=[l for l in GR.landing_links() if l[1] != path],
                            ld=json_ld({"@context": "https://schema.org", "@graph": graph}),
-                           meta=page_meta(f"{spec['title']} ({len(items)} open) | Career Scholar", spec["meta"], path, noindex=not indexable))
+                           meta=page_meta(f"{spec['title']} ({len(items)} open) | Scholar Career", spec["meta"], path, noindex=not indexable))
 
 
 def _landing_view(slug):
@@ -561,7 +561,7 @@ def country_page(country_slug):
 def countries():
     rows = GR.country_breakdown()
     return render_template("countries.html", rows=rows, regions=[l for l in GR.landing_links() if l[1] == "/scholarships-in-europe"],
-                           meta=page_meta("Scholarships and university jobs by country | Career Scholar",
+                           meta=page_meta("Scholarships and university jobs by country | Scholar Career",
                                           "Browse open scholarships, university jobs and research internships by the country where you would study or work.",
                                           "/countries"))
 
@@ -579,21 +579,21 @@ def career_guides():
 # ---------------------------------------------------------------- static pages
 
 STATIC_PAGES = {
-    "about": ("About Career Scholar", "Who runs Career Scholar, how listings are checked, and what the site does and does not do."),
-    "faq": ("Frequently asked questions", "Answers about how Career Scholar checks listings, applying, deadlines and costs."),
-    "privacy": ("Privacy Policy", "What Career Scholar collects, why, how long it is kept and your rights."),
-    "terms": ("Terms and Conditions", "The terms for using Career Scholar."),
-    "disclaimer": ("Disclaimer", "Career Scholar lists opportunities from official sources but does not award scholarships or jobs."),
-    "cookies": ("Cookie Policy", "Which cookies and similar technologies Career Scholar uses."),
-    "editorial": ("How listings are checked", "How Career Scholar researches, writes, checks and corrects its listings and guides, and how advertising is kept separate."),
-    "copyright": ("Copyright Policy", "How Career Scholar handles copyright, images and takedown requests."),
+    "about": ("About Scholar Career", "Who runs Scholar Career, how listings are checked, and what the site does and does not do."),
+    "faq": ("Frequently asked questions", "Answers about how Scholar Career checks listings, applying, deadlines and costs."),
+    "privacy": ("Privacy Policy", "What Scholar Career collects, why, how long it is kept and your rights."),
+    "terms": ("Terms and Conditions", "The terms for using Scholar Career."),
+    "disclaimer": ("Disclaimer", "Scholar Career lists opportunities from official sources but does not award scholarships or jobs."),
+    "cookies": ("Cookie Policy", "Which cookies and similar technologies Scholar Career uses."),
+    "editorial": ("How listings are checked", "How Scholar Career researches, writes, checks and corrects its listings and guides, and how advertising is kept separate."),
+    "copyright": ("Copyright Policy", "How Scholar Career handles copyright, images and takedown requests."),
 }
 
 
 def _static(name):
     title, desc = STATIC_PAGES[name]
     photo = os.path.exists(os.path.join(current_app.static_folder, "img", "editor.jpg"))
-    return render_template(f"pages/{name}.html", meta=page_meta(f"{title} | Career Scholar", desc), page_title=title,
+    return render_template(f"pages/{name}.html", meta=page_meta(f"{title} | Scholar Career", desc), page_title=title,
                            editor_photo=photo)
 
 
@@ -655,14 +655,14 @@ def og_image(kind, slug):
         row = query("SELECT * FROM guides WHERE slug = ? AND status = 'published'", (slug,), one=True)
         if not row:
             abort(404)
-        key = f"guide|{slug}|{row['updated_at']}|v3"
+        key = f"guide|{slug}|{row['updated_at']}|v4"
         label = T.label(T.GUIDE_CATEGORIES, row["category"])
-        draw = lambda: SI.render(label, row["title"], row["summary"], "", "Free guide on Career Scholar")
+        draw = lambda: SI.render(label, row["title"], row["summary"], "", "Free guide on Scholar Career")
     else:
         opp = O.get_by_slug(kind, slug)
         if not opp:
             abort(404)
-        key = f"{kind}|{slug}|{opp['updated_at']}|{opp['state']}|v3"
+        key = f"{kind}|{slug}|{opp['updated_at']}|{opp['state']}|v4"
         label = "Scholarship" if kind == "scholarship" else ("Research internship" if opp["job_category"] == "internship" else "University job")
         where = opp["country_name"] or "Worldwide"
         if opp["deadline_date"]:
@@ -695,7 +695,7 @@ def art(motif, seed):
 def photo_credits():
     from . import art as A
     return render_template("pages/photo_credits.html", meta=page_meta(
-        "Photo credits | Career Scholar", "Authors, licences and sources of the photographs used on Career Scholar."),
+        "Photo credits | Scholar Career", "Authors, licences and sources of the photographs used on Scholar Career."),
         page_title="Photo credits", credits=A.photo_credits())
 
 
@@ -703,7 +703,7 @@ def photo_credits():
 def cv_builder():
     from .cv_themes import DEFAULT_THEME, THEMES
     return render_template("cv_builder.html", themes=THEMES, default_theme=DEFAULT_THEME, meta=page_meta(
-        "Free CV builder with 10 professional themes | Career Scholar",
+        "Free CV builder with 10 professional themes | Scholar Career",
         "Build a clean CV in your browser, pick one of 10 professional themes including an ATS-friendly one, "
         "and save it as an A4 PDF. Nothing you type is uploaded."))
 
