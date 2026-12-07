@@ -17,7 +17,8 @@
       <li aria-current="page">{{ opp.title|truncate(60) }}</li>
     </ol></nav>
 
-    {% if opp.state == 'closed' %}<div class="closed-banner">{{ icon('info') }}This opportunity has closed. It is kept for reference so you can plan for the next round.</div>{% endif %}
+    {% if opp.state == 'closed' and opp.recurring %}<div class="closed-banner">{{ icon('info') }}This call has closed. {{ opp.next_cycle_note or 'This programme repeats, so check the official page for the next call.' }}{% if alerts_on %} <a href="{{ url_for('public.home') }}#alerts">Get an email when new calls open.</a>{% endif %}</div>
+    {% elif opp.state == 'closed' %}<div class="closed-banner">{{ icon('info') }}This opportunity has closed. It is kept for reference so you can plan for the next round.</div>{% endif %}
 
     <header class="detail-head">
       <div class="detail-kicker">

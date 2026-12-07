@@ -4,7 +4,9 @@ The sitemap lists exactly the pages that are allowed to be indexed. Every rule b
 `noindex` rule of the page itself in public.py, so the two can never disagree:
 
 * a listing is included while it is published and not closed, and an imported listing nobody has
-  checked yet is left out until it is checked (or the owner switches that on);
+  checked yet is left out until it is checked (or the owner switches that on). A closed listing is
+  included only when it is marked as repeating every cycle: its page stays indexable with a
+  "closed, next call" note, so the URL keeps its history for the next round;
 * a landing page or country page is included only with MIN_INDEXABLE or more open listings;
 * filtered, sorted and paged list pages, search, saved items, unsubscribe pages, redirects, the
   admin area and the JSON API are never included.
@@ -92,6 +94,10 @@ def build_entries(static_pages, include_unchecked=False, redirected_guides=()):
     rows = query(
         "SELECT kind, slug, job_category, country_code, other_countries, source_type, verification_status, updated_at "
         "FROM opportunities WHERE status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?)", (now,))
+    # Closed programmes that repeat every cycle keep their page indexable (see public._detail).
+    kept = query(
+        "SELECT kind, slug, source_type, verification_status, updated_at FROM opportunities "
+        "WHERE status = 'published' AND recurring = 1 AND deadline_utc IS NOT NULL AND deadline_utc < ?", (now,))
     guides = query("SELECT slug, updated_at FROM guides WHERE status = 'published'")
     guides = [g for g in guides if g["slug"] not in redirected_guides]
 
@@ -144,6 +150,11 @@ def build_entries(static_pages, include_unchecked=False, redirected_guides=()):
             continue
         section = "scholarships" if r["kind"] == "scholarship" else "jobs"
         add(f"/{section}/{r['slug']}", mod(r))
+
+    for r in kept:
+        if r["source_type"] == "import" and r["verification_status"] == "awaiting" and not include_unchecked:
+            continue
+        add(f"/{'scholarships' if r['kind'] == 'scholarship' else 'jobs'}/{r['slug']}", mod(r))
 
     for g in guides:
         add(f"/guides/{g['slug']}", day(g["updated_at"], today))

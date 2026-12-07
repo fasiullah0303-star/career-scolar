@@ -118,6 +118,8 @@
     {{ inp('opens_date', 'Opens on (if not open yet)', type='date') }}
     {{ inp('deadline_note', 'Deadline note', full=True, hint='e.g. "Course-specific: check your course page".') }}
     <div class="field"><label class="check"><input type="checkbox" name="rolling" value="1" {{ 'checked' if opp.get('rolling') }}>Rolling review / open until filled</label></div>
+    <div class="field"><label class="check"><input type="checkbox" name="recurring" value="1" {{ 'checked' if opp.get('recurring') }}>Repeats every cycle (keep this page after the deadline)</label><p class="hint">Tick it only for programmes that really reopen, such as Chevening or DAAD. After the deadline the page stays online and searchable with a "closed, next call" note, and it is never deleted automatically.</p></div>
+    {{ inp('next_cycle_note', 'When the next call is expected (optional)', full=True, maxlength=300, hint='One factual sentence from the official source, e.g. "Chevening usually opens in August each year." Leave empty if unknown.') }}
   </div></div>
 
   <div class="panel"><h2>Verification and publishing</h2><div class="form-grid">

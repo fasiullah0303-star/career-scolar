@@ -405,20 +405,25 @@ def run_import(echo=None):
 
 
 def prune_expired(echo=None):
-    """Delete listings that closed more than `expire_delete_days` ago (default: as soon as they close). Returns the number deleted.
+    """Delete expired listings according to Admin > Automatic import. Returns the number deleted.
 
-    By default every listing is cleaned up. If the owner sets the scope to "imported", listings added by hand stay.
-    Imported listings with no deadline are removed after `import_keep_days`."""
+    The default scope is "none": nothing is deleted, closed pages stay online (noindex, or indexable for a
+    recurring programme) so their URLs, links and history are kept. The owner can still choose "imported"
+    (only listings the importer added) or "all", `expire_delete_days` after the deadline. A listing marked
+    recurring is never deleted automatically, whatever the scope."""
     now = utcnow()
-    cutoff = iso_utc(now - timedelta(days=_int("expire_delete_days", 0)))
-    scope_all = setting("expire_scope", "all") == "all"
-    where = "deadline_utc IS NOT NULL AND deadline_utc < ?" + ("" if scope_all else " AND source_type = 'import'")
-    n = len(query(f"SELECT id FROM opportunities WHERE {where}", (cutoff,)))
-    execute(f"DELETE FROM opportunities WHERE {where}", (cutoff,))
-    old = iso_utc(now - timedelta(days=_int("import_keep_days", 45) or 45))
-    stale = "source_type = 'import' AND deadline_utc IS NULL AND created_at < ?"
-    n += len(query(f"SELECT id FROM opportunities WHERE {stale}", (old,)))
-    execute(f"DELETE FROM opportunities WHERE {stale}", (old,))
+    scope = setting("expire_scope", "none")
+    n = 0
+    if scope in ("imported", "all"):
+        cutoff = iso_utc(now - timedelta(days=_int("expire_delete_days", 3)))
+        where = ("deadline_utc IS NOT NULL AND deadline_utc < ? AND recurring = 0"
+                 + ("" if scope == "all" else " AND source_type = 'import'"))
+        n = len(query(f"SELECT id FROM opportunities WHERE {where}", (cutoff,)))
+        execute(f"DELETE FROM opportunities WHERE {where}", (cutoff,))
+        old = iso_utc(now - timedelta(days=_int("import_keep_days", 45) or 45))
+        stale = "source_type = 'import' AND deadline_utc IS NULL AND recurring = 0 AND created_at < ?"
+        n += len(query(f"SELECT id FROM opportunities WHERE {stale}", (old,)))
+        execute(f"DELETE FROM opportunities WHERE {stale}", (old,))
     execute("DELETE FROM import_seen WHERE first_seen < ?", (iso_utc(now - timedelta(days=200)),))
     (echo or (lambda *_a: None))(f"{n} expired listings deleted")
     return n
@@ -477,12 +482,12 @@ def start_background(app, force=False):
 def maybe_run_daily(app, settings):
     """Called after normal page views: starts the daily pass when it is due.
 
-    It runs when sources are configured, or when the owner chose to delete every expired listing."""
+    It runs when sources are configured, or when the owner chose to delete expired listings automatically."""
     if app.config.get("TESTING") or os.environ.get("IMPORT_ON_REQUEST", "1") == "0":
         return
     has_sources = settings.get("import_enabled", "yes") == "yes" and bool(
         settings.get("import_feeds", "").strip() or settings.get("import_google_queries", "").strip())
-    if not has_sources and settings.get("expire_scope", "all") != "all":
+    if not has_sources and settings.get("expire_scope", "none") not in ("all", "imported"):
         return
     last = settings.get("import_last_run", "")
     if last and last >= iso_utc(utcnow() - timedelta(hours=22)):

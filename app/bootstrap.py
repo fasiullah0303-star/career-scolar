@@ -146,26 +146,6 @@ def refresh_guides():
     return n
 
 
-EXPIRED_PURGE = "1"  # raise this to delete every expired listing once more at the next start
-
-
-def purge_expired_listings(logger):
-    """Delete every listing whose deadline has passed, once per EXPIRED_PURGE value.
-
-    The daily pass (Admin > Automatic import) keeps doing this afterwards. Needs an app context."""
-    done = query("SELECT value FROM settings WHERE key = 'expired_purge'", one=True)
-    if done and done["value"] == EXPIRED_PURGE:
-        return 0
-    now = iso_utc()
-    n = len(query("SELECT id FROM opportunities WHERE deadline_utc IS NOT NULL AND deadline_utc < ?", (now,)))
-    execute("DELETE FROM opportunities WHERE deadline_utc IS NOT NULL AND deadline_utc < ?", (now,))
-    execute("INSERT INTO settings (key, value) VALUES ('expired_purge', ?) "
-            "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (EXPIRED_PURGE,))
-    if n:
-        logger.warning("Deleted %s expired listings.", n)
-    return n
-
-
 def top_up_guides(logger):
     """Add guides that were added to seed/guides.json after this database was first seeded, and
     replace the text of unedited guides that were rewritten.
@@ -242,6 +222,4 @@ def run(app, countries):
             if not app.config.get("TESTING") and os.environ.get("SEED_ON_START", "1") == "1":
                 top_up_guides(app.logger)
                 top_up_listings(app.logger)
-            if not app.config.get("TESTING"):
-                purge_expired_listings(app.logger)
             bootstrap_admin(app.logger)

@@ -189,8 +189,10 @@ def test_closed_detail_is_labelled_and_noindexed(app, client):
 
 
 def test_jobposting_markup_only_with_verified_dates(client):
+    vacancy = client.get("/jobs/assistant-professor-finance-tenure-track").get_data(as_text=True)
+    assert '"JobPosting"' in vacancy                    # a genuine, verified vacancy with a verified posting date
     eth = client.get("/jobs/eth-zurich-student-summer-research-fellowship-2027").get_data(as_text=True)
-    assert '"JobPosting"' in eth
+    assert '"JobPosting"' not in eth                    # a student programme is not a job
     iitb = client.get("/jobs/iit-bombay-faculty-positions-rolling-l-10-25-26").get_data(as_text=True)
     assert '"JobPosting"' not in iitb  # no verified publication date, so no structured data
 

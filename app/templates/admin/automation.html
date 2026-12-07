@@ -11,9 +11,9 @@
   {% if report %}<pre class="log">{{ report }}</pre>{% endif %}
   <div class="form-actions">
     <form method="post" action="{{ url_for('admin.automation_run') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn-primary" type="submit">Run the import now</button></form>
-    <form method="post" action="{{ url_for('admin.automation_prune') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn-ghost" type="submit">Delete expired listings now</button></form>
+    <form method="post" action="{{ url_for('admin.automation_prune') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn-ghost" type="submit">Run the clean-up now</button></form>
   </div>
-  <p class="hint">Once a day, when someone visits the site, it fetches your sources, adds new listings and deletes the expired ones. Running it here does the same straight away.</p>
+  <p class="hint">Once a day, when someone visits the site, it fetches your sources and adds new listings. If you chose to delete expired listings below, it removes those too. Running it here does the same straight away.</p>
 </div>
 
 <form method="post" class="panel" novalidate>
@@ -37,8 +37,9 @@
   <div class="two">
     <div class="field {{ 'has-error' if errors.expire_delete_days }}"><label for="a-days">Delete a listing this many days after its deadline</label>
       <input class="input" id="a-days" name="expire_delete_days" inputmode="numeric" value="{{ v.expire_delete_days }}">{{ field_error(errors, 'expire_delete_days') }}</div>
-    <div class="field"><label for="a-scope">Which listings are deleted</label>
-      <select class="input" id="a-scope" name="expire_scope"><option value="imported" {{ 'selected' if v.expire_scope != 'all' }}>Only imported ones</option><option value="all" {{ 'selected' if v.expire_scope == 'all' }}>All, including the ones I added by hand</option></select></div>
+    <div class="field"><label for="a-scope">Which expired listings are deleted</label>
+      <select class="input" id="a-scope" name="expire_scope"><option value="none" {{ 'selected' if v.expire_scope not in ('imported', 'all') }}>None: keep closed pages online (recommended for search)</option><option value="imported" {{ 'selected' if v.expire_scope == 'imported' }}>Only imported ones</option><option value="all" {{ 'selected' if v.expire_scope == 'all' }}>All, including the ones I added by hand</option></select>
+      <p class="hint">A deleted listing becomes a 404 page and its search history is lost. Closed listings are already hidden from the lists and kept out of the sitemap. Listings marked "Repeats every cycle" are never deleted automatically.</p></div>
   </div>
   <div class="field {{ 'has-error' if errors.import_keep_days }}"><label for="a-keep">Delete imported listings that never had a deadline after this many days</label>
     <input class="input" id="a-keep" name="import_keep_days" inputmode="numeric" value="{{ v.import_keep_days }}">{{ field_error(errors, 'import_keep_days') }}</div>

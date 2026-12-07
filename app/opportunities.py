@@ -503,6 +503,7 @@ FIELDS = [
     "deadline_date", "deadline_time", "deadline_tz", "deadline_note", "rolling",
     "verification_status", "verification_notes", "last_verified_at", "status", "source_type",
     "confidence", "meta_title", "meta_description", "applicant_notes", "faq", "featured",
+    "recurring", "next_cycle_note",
 ]
 
 
@@ -529,7 +530,7 @@ def find_duplicates(data, exclude_id=None):
 
 NULLABLE = {"country_code", "published_date", "opens_date", "deadline_date", "last_verified_at", "confidence"}
 DEFAULTS = {
-    "is_worldwide": 0, "is_remote": 0, "fresh_graduate": 0, "salary_verified": 0, "rolling": 0, "featured": 0,
+    "is_worldwide": 0, "is_remote": 0, "fresh_graduate": 0, "salary_verified": 0, "rolling": 0, "featured": 0, "recurring": 0,
     "language_req": "unknown", "international_eligible": "unknown", "verification_status": "awaiting",
     "status": "pending", "source_type": "manual",
 }

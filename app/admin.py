@@ -231,6 +231,8 @@ def _form_to_data(form, kind):
         errors["deadline_tz"] = "Choose the time zone the official source uses for this time."
     data["deadline_note"] = g("deadline_note", 300)
     data["rolling"] = 1 if form.get("rolling") else 0
+    data["recurring"] = 1 if form.get("recurring") else 0
+    data["next_cycle_note"] = g("next_cycle_note", 300)
 
     v = g("verification_status", 30)
     data["verification_status"] = v if v in T.codes(T.VERIFICATION) else "awaiting"
@@ -511,7 +513,7 @@ def automation():
         new["import_google_queries"] = new["import_google_queries"][:2000]
         for k in ("import_enabled", "import_publish", "ai_write_enabled", "weekly_digest", "import_index_unchecked"):
             new[k] = "yes" if new[k] == "yes" else "no"
-        new["expire_scope"] = "all" if new["expire_scope"] == "all" else "imported"
+        new["expire_scope"] = new["expire_scope"] if new["expire_scope"] in ("none", "imported", "all") else "none"
         for k, lo, hi in (("expire_delete_days", 0, 365), ("import_keep_days", 7, 365), ("ai_write_per_run", 0, 30)):
             if not new[k].isdigit() or not lo <= int(new[k]) <= hi:
                 errors[k] = f"Enter a whole number from {lo} to {hi}."
@@ -555,6 +557,10 @@ def automation_run():
 @login_required
 def automation_prune():
     from . import autoimport as AI
+    if AI.setting("expire_scope", "none") == "none":
+        flash("Nothing was removed: the setting is \"Never delete\", so closed listings stay online. "
+              "Choose another option below to delete them.", "success")
+        return redirect(url_for("admin.automation"))
     n = AI.prune_expired()
     audit("prune", "automation", None, f"{n} deleted")
     flash(f"{n} expired listing{'s' if n != 1 else ''} deleted.", "success")

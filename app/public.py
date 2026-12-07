@@ -217,6 +217,47 @@ def archive():
     return redirect(url_for("public.scholarships", state="closed"))
 
 
+# Categories that are real employment vacancies. "internship" (summer schools, student fellowships, research
+# programmes for students) is deliberately absent: Google's job-posting rules are for jobs, not for programmes.
+JOBPOSTING_CATEGORIES = {"faculty", "postdoc", "research_software", "technical", "administration", "other"}
+
+
+def _job_posting(opp):
+    """schema.org JobPosting for a genuine, open, verified employment vacancy, else None.
+
+    Every value comes from the listing: nothing is invented. A post needs a verified publication date
+    (datePosted), a deadline (validThrough), a country, a verified status and a vacancy category."""
+    if (opp["kind"] != "job" or opp["job_category"] not in JOBPOSTING_CATEGORIES or opp["state"] == "closed"
+            or opp["verification_status"] != "verified" or not (opp["published_date"] and opp["deadline_utc"] and opp["country_code"])):
+        return None
+    address = {"@type": "PostalAddress", "addressCountry": opp["country_code"]}
+    if opp["city"]:
+        address["addressLocality"] = opp["city"]
+    posting = {
+        "@type": "JobPosting",
+        "title": opp["title"],
+        "description": opp["overview"] or opp["summary"],
+        "datePosted": opp["published_date"],
+        "validThrough": opp["deadline_utc"],
+        "hiringOrganization": {"@type": "Organization", "name": opp["organization"]},
+        "jobLocation": {"@type": "Place", "address": address},
+    }
+    types = {"full_time": "FULL_TIME", "part_time": "PART_TIME", "contract": "TEMPORARY"}
+    emp = [types[t] for t in T.split_multi(opp["employment_types"]) if t in types]
+    if emp:
+        posting["employmentType"] = emp
+    return posting
+
+
+def _detail_description(opp):
+    """Meta description of a listing page. A recurring programme that has closed says so and, when known,
+    when the next call is expected, instead of repeating text that invites people to apply now."""
+    if opp["state"] == "closed" and opp["recurring"]:
+        note = opp["next_cycle_note"] or "Check the official page for the next call."
+        return f"The call with the deadline {opp['deadline_human']} has closed. {note} {opp['summary']}".strip()
+    return opp["meta_description"] or opp["summary"] or opp["overview"]
+
+
 def _detail(kind, slug):
     opp = O.get_by_slug(kind, slug)
     if not opp:
@@ -233,22 +274,8 @@ def _detail(kind, slug):
             {"@type": "ListItem", "position": 3, "name": opp["title"], "item": site + opp["path"]},
         ],
     }]
-    # JobPosting markup only when the required facts are verified (no invented values).
-    if kind == "job" and opp["published_date"] and opp["deadline_utc"] and opp["state"] != "closed" and opp["country_code"]:
-        posting = {
-            "@type": "JobPosting",
-            "title": opp["title"],
-            "description": opp["overview"] or opp["summary"],
-            "datePosted": opp["published_date"],
-            "validThrough": opp["deadline_utc"],
-            "hiringOrganization": {"@type": "Organization", "name": opp["organization"]},
-            "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress",
-                            "addressLocality": opp["city"] or "", "addressCountry": opp["country_code"]}},
-        }
-        types = {"full_time": "FULL_TIME", "part_time": "PART_TIME", "contract": "TEMPORARY", "internship": "INTERN"}
-        emp = [types[t] for t in T.split_multi(opp["employment_types"]) if t in types]
-        if emp:
-            posting["employmentType"] = emp
+    posting = _job_posting(opp)
+    if posting:
         graph.append(posting)
     if opp["faqs"]:
         graph.append({"@type": "FAQPage", "mainEntity": [
@@ -270,8 +297,9 @@ def _detail(kind, slug):
         og_image=url_for("public.og_image", kind=opp["kind"], slug=opp["slug"]),
         report_reasons=REPORT_REASONS,
         ld=ld,
-        meta=page_meta(title, opp["meta_description"] or opp["summary"] or opp["overview"],
-                       noindex=opp["state"] == "closed" or unchecked, og_type="article", fit=not opp["meta_title"]),
+        meta=page_meta(title, _detail_description(opp),
+                       noindex=(opp["state"] == "closed" and not opp["recurring"]) or unchecked, og_type="article",
+                       fit=not opp["meta_title"]),
     )
 
 
