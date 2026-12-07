@@ -1,7 +1,7 @@
 """Weekly email alerts: new opportunities for each subscriber, sent over SMTP.
 
 Configure with environment variables (any SMTP provider works, e.g. Brevo, Mailgun, Zoho, Gmail SMTP):
-  SMTP_HOST, SMTP_PORT (default 587), SMTP_USER, SMTP_PASSWORD, ALERTS_FROM ("Career Scholar <alerts@yourdomain>")
+  SMTP_HOST, SMTP_PORT (default 587), SMTP_USER, SMTP_PASSWORD, ALERTS_FROM ("Scholar Career <alerts@yourdomain>")
 Then run `flask --app wsgi send-alerts` once a week (Railway: a cron service with that command).
 Every email has a one-click unsubscribe link; nothing is sent without SMTP settings.
 """
@@ -48,7 +48,7 @@ def new_items_since(since_iso):
 
 
 def _render(items, unsub_url, site):
-    lines = ["New opportunities on Career Scholar this week:", ""]
+    lines = ["New opportunities on Scholar Career this week:", ""]
     html = ['<div style="font-family:Arial,sans-serif;color:#14213D;max-width:600px">',
             '<h2 style="color:#10233F;margin:0 0 6px">New opportunities this week</h2>',
             '<p style="color:#64748B;margin:0 0 18px">Each one links to its official source. Always confirm details before you apply.</p>']
@@ -60,7 +60,7 @@ def _render(items, unsub_url, site):
                     f'<a href="{site}{o["path"]}" style="color:#10233F;font-weight:bold;text-decoration:none">{_esc(o["title"])}</a>'
                     f'<div style="color:#64748B;font-size:13px;margin-top:4px">{_esc(o["organization"])} · {_esc(where)} · {_esc(dl)}</div></div>')
     lines += ["", f"Unsubscribe: {unsub_url}"]
-    html.append(f'<p style="color:#64748B;font-size:12px;margin-top:18px">You get this because you joined the alert list on Career Scholar. '
+    html.append(f'<p style="color:#64748B;font-size:12px;margin-top:18px">You get this because you joined the alert list on Scholar Career. '
                 f'<a href="{unsub_url}" style="color:#047857">Unsubscribe</a></p></div>')
     return "\n".join(lines), "".join(html)
 
@@ -99,7 +99,7 @@ def send_weekly(dry_run=False, echo=print):
                 echo(f"would send {len(mine)} items to {s['email']}")
             else:
                 msg = EmailMessage()
-                msg["Subject"] = f"{len(mine)} new opportunit{'y' if len(mine) == 1 else 'ies'} on Career Scholar"
+                msg["Subject"] = f"{len(mine)} new opportunit{'y' if len(mine) == 1 else 'ies'} on Scholar Career"
                 msg["From"] = os.environ["ALERTS_FROM"]
                 msg["To"] = s["email"]
                 msg["Message-ID"] = make_msgid()
