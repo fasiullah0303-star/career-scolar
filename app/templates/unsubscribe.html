@@ -4,7 +4,7 @@
   {% if done %}
     <h1>You're unsubscribed</h1>
     <p class="muted">We've removed your email address from the alert list. You won't get any more opportunity emails from us.</p>
-    <div class="form-actions center"><a class="btn btn-primary" href="{{ url_for('public.home') }}">Back to Career Scholar</a></div>
+    <div class="form-actions center"><a class="btn btn-primary" href="{{ url_for('public.home') }}">Back to Scholar Career</a></div>
   {% elif sub %}
     <h1>Stop opportunity emails?</h1>
     <p class="muted">This removes {{ sub.email }} from the weekly alert list.</p>
