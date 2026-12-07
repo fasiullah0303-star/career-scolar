@@ -56,7 +56,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <div class="sb-head">
     <a class="brand sb-brand" href="{{ url_for('public.home') }}" aria-label="{{ settings.site_name }} home">
       <span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
-      <span class="brand-word" aria-hidden="true">Career <b>Scholar</b></span>
+      <span class="brand-word" aria-hidden="true">Scholar <b>Career</b></span>
     </a>
     <button class="icon-btn sb-close" type="button" data-sidebar-close aria-label="Close menu">{{ icon('x') }}</button>
   </div>
@@ -88,7 +88,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <button class="theme-switch" type="button" data-theme-toggle role="switch" aria-checked="false">
       <span class="ts-label">{{ icon('moon') }}Dark mode</span><span class="ts-track" aria-hidden="true"><span class="ts-knob"></span></span>
     </button>
-    <p class="sb-copy">© {{ now_year }} Career Scholar<br>All rights reserved.</p>
+    <p class="sb-copy">© {{ now_year }} Scholar Career<br>All rights reserved.</p>
     {% if settings.whatsapp_url or settings.telegram_url or settings.facebook_url %}
     <div class="sb-social">
       {% if settings.whatsapp_url %}<a href="{{ settings.whatsapp_url }}" target="_blank" rel="noopener" aria-label="WhatsApp channel"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg></a>{% endif %}
@@ -105,7 +105,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <button class="icon-btn tb-menu" type="button" data-sidebar-open aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">{{ icon('menu') }}</button>
   <a class="brand tb-brand" href="{{ url_for('public.home') }}" aria-label="{{ settings.site_name }} home">
     <span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
-    <span class="brand-word" aria-hidden="true">Career <b>Scholar</b></span>
+    <span class="brand-word" aria-hidden="true">Scholar <b>Career</b></span>
   </a>
   <form class="tb-search" action="{{ url_for('public.site_search') }}" method="get" role="search" data-suggest>
     <label class="sr-only" for="tb-q">Search scholarships, jobs or universities</label>
@@ -132,7 +132,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-about">
-        <a class="brand" href="{{ url_for('public.home') }}" aria-label="{{ settings.site_name }} home"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><span class="brand-word" aria-hidden="true">Career <b>Scholar</b></span></a>
+        <a class="brand" href="{{ url_for('public.home') }}" aria-label="{{ settings.site_name }} home"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><span class="brand-word" aria-hidden="true">Scholar <b>Career</b></span></a>
         <p>{{ settings.tagline or 'Scholarships. Jobs. Your Next Opportunity.' }}</p>
         <p class="foot-desc">Scholarships, university jobs and research internships from official sources around the world{% if settings.owner_name %}, collected by {{ settings.owner_name }}{% endif %}. Free to use, no sign-up.</p>
       </div>
@@ -164,7 +164,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </ul></div>
     </div>
     <div class="foot-bottom">
-      <span>© {{ now_year }} Career Scholar{% if settings.owner_name %} · {{ settings.owner_name }}{% endif %}. All rights reserved.</span>
+      <span>© {{ now_year }} Scholar Career{% if settings.owner_name %} · {{ settings.owner_name }}{% endif %}. All rights reserved.</span>
       {% if settings.whatsapp_url or settings.telegram_url or settings.facebook_url %}
       <span class="foot-social">
         {% if settings.whatsapp_url %}<a href="{{ settings.whatsapp_url }}" target="_blank" rel="noopener" aria-label="WhatsApp channel"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg></a>{% endif %}
