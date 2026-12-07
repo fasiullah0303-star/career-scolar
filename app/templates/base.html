@@ -56,7 +56,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <div class="sb-head">
     <a class="brand sb-brand" href="{{ url_for('public.home') }}" aria-label="{{ settings.site_name }} home">
       <span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
-      <span class="brand-word" aria-hidden="true">Career<b>Scholar</b></span>
+      <span class="brand-word" aria-hidden="true">Career <b>Scholar</b></span>
     </a>
     <button class="icon-btn sb-close" type="button" data-sidebar-close aria-label="Close menu">{{ icon('x') }}</button>
   </div>
@@ -105,7 +105,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <button class="icon-btn tb-menu" type="button" data-sidebar-open aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">{{ icon('menu') }}</button>
   <a class="brand tb-brand" href="{{ url_for('public.home') }}" aria-label="{{ settings.site_name }} home">
     <span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
-    <span class="brand-word" aria-hidden="true">Career<b>Scholar</b></span>
+    <span class="brand-word" aria-hidden="true">Career <b>Scholar</b></span>
   </a>
   <form class="tb-search" action="{{ url_for('public.site_search') }}" method="get" role="search" data-suggest>
     <label class="sr-only" for="tb-q">Search scholarships, jobs or universities</label>
@@ -132,7 +132,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-about">
-        <a class="brand" href="{{ url_for('public.home') }}" aria-label="{{ settings.site_name }} home"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><span class="brand-word" aria-hidden="true">Career<b>Scholar</b></span></a>
+        <a class="brand" href="{{ url_for('public.home') }}" aria-label="{{ settings.site_name }} home"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><span class="brand-word" aria-hidden="true">Career <b>Scholar</b></span></a>
         <p>{{ settings.tagline or 'Scholarships. Jobs. Your Next Opportunity.' }}</p>
         <p class="foot-desc">Scholarships, university jobs and research internships from official sources around the world{% if settings.owner_name %}, collected by {{ settings.owner_name }}{% endif %}. Free to use, no sign-up.</p>
       </div>
