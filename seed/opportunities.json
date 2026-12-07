@@ -41,7 +41,11 @@
     "verification_status": "verified",
     "verification_notes": "Dates checked on the Gates Cambridge timeline page on 30 Nov 2026.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "Gates Cambridge Scholarship 2027–28 | Cambridge, UK",
+    "meta_description": "Full-cost postgraduate scholarships at Cambridge for applicants from outside the UK. Funding deadlines: 8 Dec 2026 or 6 Jan 2027, by course.",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -80,7 +84,11 @@
     "verification_status": "partially_verified",
     "verification_notes": "Eligibility and coverage checked on ox.ac.uk/clarendon. The exact deadline varies by course, so no single date is shown.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "Clarendon Scholarships 2027–28 | University of Oxford",
+    "meta_description": "Oxford's largest graduate scholarship has no separate form: apply for your master's or DPhil by the Dec 2026 or Jan 2027 course deadline.",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -120,7 +128,11 @@
     "verification_status": "verified",
     "verification_notes": "Round dates checked on KAUST's official admission timeline. Funding amounts were not confirmed on an official page, so none are shown.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "KAUST Fellowship for MS and PhD, Fall 2027 | Saudi Arabia",
+    "meta_description": "KAUST Fellowship for MS, MS/PhD and PhD applicants, Fall 2027 entry. Apply by 3 Jan 2027; the funding package is confirmed in the admission offer.",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -158,7 +170,11 @@
     "verification_status": "verified",
     "verification_notes": "Deadlines and eligibility checked on EPFL's official pages on 30 Nov 2026. Fellowship amount not copied because it was not shown on the pages we checked.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "EPFL Master's Excellence Fellowships 2027 | Switzerland",
+    "meta_description": "Merit fellowships with guaranteed housing for outstanding students starting a master's at EPFL. Application paid and validated by 15 Dec 2026.",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -206,7 +222,9 @@
     "verification_status": "partially_verified",
     "verification_notes": "Official pages disagree on the closing time. Flagged for manual review.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "Erasmus Mundus Journalism, Media and Globalisation 2027–29",
+    "meta_description": "Two-year joint master's starting in Aarhus. One application covers a place and an Erasmus Mundus scholarship (€1,400 a month). Deadline 10 Jan 2027."
   },
   {
     "kind": "scholarship",
@@ -252,7 +270,9 @@
     "verification_status": "verified",
     "verification_notes": "Dates checked on Palacký University Olomouc's official Euroculture page.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "Euroculture Erasmus Mundus Joint Master 2027–2029",
+    "meta_description": "Two-year joint master's across European universities. Apply by 15 Jan 2027 to be considered for an Erasmus Mundus scholarship."
   },
   {
     "kind": "scholarship",
@@ -299,7 +319,9 @@
     "verification_status": "verified",
     "verification_notes": "Deadline and documents checked on the official GLOCAL site on 30 Nov 2026.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "GLOCAL Erasmus Mundus Master 2027–2029 | Global Markets",
+    "meta_description": "Two-year master's across seven universities in Europe, Colombia and Japan. Erasmus Mundus scholarship applications close 14 Jan 2027, 13:00 UK time."
   },
   {
     "kind": "scholarship",
@@ -335,7 +357,9 @@
     "verification_status": "verified",
     "verification_notes": "Batch and deadline checked on HEC's official page on 30 Nov 2026. Age and marks limits are in the advertisement and are not repeated here.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "HEC Undergraduate Scholarships: Balochistan and FATA",
+    "meta_description": "HEC undergraduate scholarships in all disciplines for students with a Balochistan or Erstwhile FATA domicile. Apply online by 14 Dec 2026."
   },
   {
     "kind": "scholarship",
@@ -373,7 +397,11 @@
     "verification_status": "partially_verified",
     "verification_notes": "Deadline day confirmed on mitadmissions.org; the page does not name the year. Aid deadlines confirmed on sfs.mit.edu.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "MIT Need-Based Financial Aid for First-Year Students",
+    "meta_description": "How first-year applicants apply for MIT need-based aid: Regular Action by 4 Jan 2027, aid forms by 15 Feb. Same deadlines for international students.",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -409,7 +437,11 @@
     "verification_status": "verified",
     "verification_notes": "Checked on the Humboldt Foundation's official page on 30 Nov 2026.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "Humboldt Research Fellowship for Postdocs | Germany",
+    "meta_description": "Postdoctoral fellowships for research in Germany with a host you choose: €3,000 a month plus benefits. Current call full; next opens 15 Mar 2027.",
+    "recurring": 1,
+    "next_cycle_note": "The current call is full; the next call opens on 15 March 2027."
   },
   {
     "kind": "scholarship",
@@ -445,7 +477,11 @@
     "verification_status": "partially_verified",
     "verification_notes": "Only the opening-soon announcement is confirmed. Dates and eligible countries for 2027/28 are not yet published.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "Stipendium Hungaricum Scholarship 2027/28 | Hungary",
+    "meta_description": "Hungary's government scholarship for students from partner countries. The 2027/28 call was announced as opening soon; no deadline is published yet.",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "job",
@@ -479,7 +515,9 @@
     "verification_status": "verified",
     "verification_notes": "Checked on IIT Bombay's official vacancy page on 30 Nov 2026. Publication date not shown on the page.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "IIT Bombay Faculty Positions (Rolling Advertisement)",
+    "meta_description": "IIT Bombay is hiring assistant professors, associate professors and professors across departments through a rolling advertisement open until 31 Dec 2026."
   },
   {
     "kind": "job",
@@ -512,7 +550,9 @@
     "verification_status": "verified",
     "verification_notes": "Title, closing date, term and start checked on the Mathematical Institute vacancies page on 30 Nov 2026. Salary not shown on that page.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "Postdoc in Interacting Particle Systems | Oxford Maths",
+    "meta_description": "24-month postdoc in large-scale dynamics of strongly interacting particle systems at Oxford's Mathematical Institute. Closes 7 Dec 2026, 12:00 UK time."
   },
   {
     "kind": "job",
@@ -543,7 +583,9 @@
     "verification_status": "verified",
     "verification_notes": "Checked on the Mathematical Institute vacancies page on 30 Nov 2026. Salary not shown on that page.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "Postdoc in Additive Number Theory | Oxford Mathematics",
+    "meta_description": "Four-year postdoc in additive number theory at Oxford's Mathematical Institute, from 1 Aug 2027 at the earliest. Closes 11 Dec 2026, 12:00 UK time."
   },
   {
     "kind": "job",
@@ -574,7 +616,9 @@
     "verification_status": "verified",
     "verification_notes": "Checked on the Mathematical Institute vacancies page on 30 Nov 2026.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "Two Postdocs in Number Theory Statistics | Oxford Maths",
+    "meta_description": "Two three-year postdoctoral posts in universal statistics in number theory at Oxford's Mathematical Institute, flexible starts in 2027. Closes 11 Dec 2026."
   },
   {
     "kind": "job",
@@ -605,7 +649,9 @@
     "verification_status": "verified",
     "verification_notes": "Checked on the Mathematical Institute vacancies page on 30 Nov 2026.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "Postdoc in Algebraic Topology | Oxford Mathematics",
+    "meta_description": "Four-year postdoctoral post in algebraic topology at Oxford's Mathematical Institute, starting 1 Oct 2027 or soon after. Closes 14 Dec 2026, 12:00 UK time."
   },
   {
     "kind": "job",
@@ -643,7 +689,9 @@
     "verification_status": "verified",
     "verification_notes": "Checked on ETH Zurich's official how-to-apply page on 30 Nov 2026.",
     "last_verified_at": "2026-11-30T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "ETH Zurich Student Summer Research Fellowship 2027 (CS)",
+    "meta_description": "Paid two-month research placement in ETH Zurich computer science labs for bachelor's and master's students, 2 Jul to 27 Aug 2027. Apply by 16 Dec 2026."
   },
   {
     "kind": "job",
@@ -676,7 +724,9 @@
     "verification_status": "verified",
     "verification_notes": "Closing date (21 Jan 2027, 23:59 Geneva time) and allowance read on the official CERN posting on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "CERN Summer Student Programme 2027 | Geneva",
+    "meta_description": "Summer placement of 8 to 13 weeks at CERN for physics, engineering, computer science and maths students. Apply by 21 Jan 2027."
   },
   {
     "kind": "scholarship",
@@ -720,7 +770,11 @@
     "verification_status": "verified",
     "verification_notes": "Eligibility, coverage and the 2027-28 dates were read on the official NOP pages on 1 December 2026. The pages give no deadline time, so treat the whole day as the limit and submit early.",
     "last_verified_at": "2026-12-01T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "LUMS National Outreach Programme (NOP) 2027–28",
+    "meta_description": "Need-based, fully funded route into LUMS for Pakistani students in first-year Intermediate or A-Levels with 80%+ in Matric. Apply by 23 Feb 2027.",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -762,7 +816,11 @@
     "verification_status": "verified",
     "verification_notes": "Windows, eligibility and benefits were read on the official World Bank pages on 1 December 2026. Pakistan and India confirmed on the eligible countries list. No time of day is given for the deadline.",
     "last_verified_at": "2026-12-01T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "Joint Japan/World Bank Graduate Scholarship 2027",
+    "meta_description": "Fully funded master's scholarship for mid-career professionals from developing countries, including Pakistan and India. Window 1: 18 Jan to 26 Feb 2027.",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -804,7 +862,11 @@
     "verification_status": "partially_verified",
     "verification_notes": "Calendar, criteria, documents and benefits were read on the official Türkiye Scholarships pages on 1 December 2026. The calendar gives no year, so the 2027 dates are not yet confirmed by a 2027 call.",
     "last_verified_at": "2026-12-01T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "Türkiye Scholarships (Türkiye Bursları) 2027",
+    "meta_description": "Turkish government scholarship for bachelor's, master's and PhD study, open to citizens of all countries. General application period: 10 Jan to 20 Feb.",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -852,7 +914,11 @@
     "verification_status": "partially_verified",
     "verification_notes": "Eligibility, countries and the grant/loan structure were read on the official page on 1 December 2026. The 2027-28 dates are not yet published.",
     "last_verified_at": "2026-12-01T00:00:00Z",
-    "status": "published"
+    "status": "published",
+    "meta_title": "Aga Khan Foundation International Scholarship 2027–28",
+    "meta_description": "Aga Khan Foundation need-based postgraduate award, half grant and half loan, for students from selected countries incl. Pakistan, India. Opens early 2027.",
+    "recurring": 1,
+    "next_cycle_note": "The 2026-27 cycle is closed; the next cycle opens in early 2027."
   },
   {
     "kind": "job",
@@ -887,7 +953,8 @@
     "verification_notes": "Deadline and key details read on the official page (ds.mpg.de) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Postdoctoral Researcher positions - Statistical Physics and Active Matter (Job Code: MPIDS-W092) at Max Planck Institute for Dynamics and Self-Organization…"
+    "meta_description": "Postdoc positions in statistical physics and active matter at the Max Planck Institute for Dynamics and Self-Organization, Göttingen. Apply by 10 Jan 2027.",
+    "meta_title": "Postdoc in Statistical Physics and Active Matter | MPI-DS"
   },
   {
     "kind": "job",
@@ -920,7 +987,8 @@
     "verification_notes": "Deadline and key details read on the official page (mpg.de) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Postdoctoral Researcher (m/f/d) | Developmental Biology at Max Planck Institute for Plant Breeding Research, Department of Comparative Development and…"
+    "meta_description": "Postdoctoral researcher in developmental biology at the Max Planck Institute for Plant Breeding Research, Cologne, Germany. Apply by 4 Jan 2027.",
+    "meta_title": "Postdoc in Developmental Biology | MPI Plant Breeding"
   },
   {
     "kind": "job",
@@ -953,7 +1021,8 @@
     "verification_notes": "Deadline and key details read on the official page (psi.ch) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Postdoctoral Fellow in Zinc Water Chemistry and NobleChem Effects on the Degradation of Light Water Reactor Structural and Fuel Cladding Materials at Paul…"
+    "meta_description": "Postdoctoral fellow at PSI on zinc water chemistry and NobleChem effects on reactor structural and fuel cladding materials. Apply by 4 Jan 2027.",
+    "meta_title": "Postdoc in Zinc Water Chemistry and NobleChem | PSI"
   },
   {
     "kind": "job",
@@ -986,7 +1055,8 @@
     "verification_notes": "Deadline and key details read on the official page (careers.epfl.ch) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "PostDoctoral researcher in Geometry (Reference: 2416) at EPFL, AnSur project in Lausanne, Switzerland. Apply by 31 January 2027."
+    "meta_description": "Postdoctoral researcher in geometry on the AnSur project at EPFL, Lausanne, Switzerland (Reference 2416). Apply by 31 Jan 2027.",
+    "meta_title": "Postdoctoral Researcher in Geometry | EPFL, Lausanne"
   },
   {
     "kind": "job",
@@ -1021,7 +1091,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.pse.kit.edu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Postdoctoral Researcher (f/m/d) Algorithm-Hardware Co-Design for Real-Time AI in Particle Physics at Karlsruhe Institute of Technology (KIT), Institute of…"
+    "meta_description": "Postdoc on algorithm-hardware co-design for real-time AI in particle physics at KIT's Institute of Experimental Particle Physics. Apply by 15 Dec 2026.",
+    "meta_title": "Postdoc in AI for Particle Physics Hardware | KIT"
   },
   {
     "kind": "job",
@@ -1056,7 +1127,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.pse.kit.edu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Physics laboratory technician (f/m/d) at Karlsruhe Institute of Technology (KIT), Institute for Astroparticle Physics (IAP), KATRIN Experiment in…"
+    "meta_description": "Physics laboratory technician for the KATRIN experiment at KIT's Institute for Astroparticle Physics, Eggenstein-Leopoldshafen. Apply by 31 Dec 2026.",
+    "meta_title": "Physics Laboratory Technician, KATRIN | KIT"
   },
   {
     "kind": "job",
@@ -1091,7 +1163,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.univie.ac.at) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Senior Scientist for Data Analytics at the Competence Centre Scientific Computing (CCS) at University of Vienna, Faculty of Earth Sciences, Geography and…"
+    "meta_description": "Senior scientist for data analytics at the Competence Centre Scientific Computing, Faculty of Earth Sciences, University of Vienna. Apply by 10 Jan 2027.",
+    "meta_title": "Senior Scientist, Data Analytics | University of Vienna"
   },
   {
     "kind": "job",
@@ -1126,7 +1199,8 @@
     "verification_notes": "Deadline and key details read on the official page (careers.tudelft.nl) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Assistant Professor of Digital Design & Construction at Delft University of Technology (TU Delft), Faculty of Civil Engineering and Geosciences, Structural…"
+    "meta_description": "Assistant professor of digital design and construction in the Structural Design & Building Engineering group, TU Delft. Apply by 17 Jan 2027.",
+    "meta_title": "Digital Design & Construction Assistant Professor | TU Delft"
   },
   {
     "kind": "job",
@@ -1159,7 +1233,8 @@
     "verification_notes": "Deadline and key details read on the official page (tue.nl) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Assistant Professor In Ultra-Low Latency Hybrid Neuromorphic Photonics at Eindhoven University of Technology (TU/e), Department of Electrical Engineering in…"
+    "meta_description": "Assistant professor in ultra-low latency hybrid neuromorphic photonics, Department of Electrical Engineering, TU Eindhoven. Apply by 8 Jan 2027.",
+    "meta_title": "Assistant Professor, Neuromorphic Photonics | TU Eindhoven"
   },
   {
     "kind": "job",
@@ -1193,7 +1268,8 @@
     "verification_notes": "Deadline and key details read on the official page (lu.varbi.com) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Postdoctoral position in symbolic automated reasoning and/or theoretical computer science at Lund University, Department of Computer Science in Lund…"
+    "meta_description": "Postdoc in symbolic automated reasoning and/or theoretical computer science at Lund University's Department of Computer Science. Apply by 22 Jan 2027.",
+    "meta_title": "Postdoc in Symbolic Automated Reasoning | Lund University"
   },
   {
     "kind": "job",
@@ -1227,7 +1303,8 @@
     "verification_notes": "Deadline and key details read on the official page (lu.varbi.com) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Research Engineer to The Department of Electrical and Information Technology at Lund University, LTH, Department of Electrical and Information Technology in…"
+    "meta_description": "Research engineer post at the Department of Electrical and Information Technology, LTH, Lund University, Sweden. Apply by 21 Dec 2026.",
+    "meta_title": "Research Engineer, Electrical and IT | Lund University"
   },
   {
     "kind": "job",
@@ -1259,7 +1336,8 @@
     "verification_notes": "Deadline and key details read on the official page (aalto.fi) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Assistant Professor, Finance (Tenure Track) at Aalto University, School of Business, Department of Finance in Espoo, Finland. Apply by 20 December 2026."
+    "meta_description": "Tenure-track assistant professor in finance at the Aalto University School of Business, Department of Finance, Espoo, Finland. Apply by 20 Dec 2026.",
+    "meta_title": "Assistant Professor in Finance (Tenure Track) | Aalto"
   },
   {
     "kind": "job",
@@ -1294,7 +1372,8 @@
     "verification_notes": "Deadline and key details read on the official page (aalto.fi) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Staff Scientist at Aalto University, School of Engineering, Department of Energy and Mechanical Engineering in Espoo, Finland. Apply by 16 December 2026."
+    "meta_description": "Staff scientist at the Aalto University Rotor Laboratory, Department of Energy and Mechanical Engineering, Espoo, Finland. Apply by 16 Dec 2026.",
+    "meta_title": "Staff Scientist, Rotor Laboratory | Aalto University"
   },
   {
     "kind": "job",
@@ -1327,7 +1406,8 @@
     "verification_notes": "Deadline and key details read on the official page (uu.varbi.com) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "ERC-Funded Postdoctoral Positions in Geomechanics and Geohazards (2 positions) at Uppsala University, Department of Earth Sciences in Uppsala, Sweden. Apply…"
+    "meta_description": "Two ERC-funded postdoctoral positions in geomechanics and geohazards at the Department of Earth Sciences, Uppsala University, Sweden. Apply by 4 Jan 2027.",
+    "meta_title": "Two ERC Postdocs in Geomechanics and Geohazards | Uppsala"
   },
   {
     "kind": "job",
@@ -1360,7 +1440,8 @@
     "verification_notes": "Deadline and key details read on the official page (employment.ku.dk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "14 postdoctoral fellowships to the BRIDGE - Translational Excellence Programme at University of Copenhagen in Copenhagen, Denmark. Apply by 9 February 2027."
+    "meta_description": "Fourteen postdoctoral fellowships in the BRIDGE – Translational Excellence Programme at the University of Copenhagen, Denmark. Apply by 9 Feb 2027.",
+    "meta_title": "14 BRIDGE Postdoctoral Fellowships | Univ. of Copenhagen"
   },
   {
     "kind": "scholarship",
@@ -1399,7 +1480,10 @@
     "verification_notes": "Deadline and key details read on the official page (utwente.nl) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from University of Twente in Netherlands: € 5,000 only for the first year of your studies. Apply by 1 April 2027."
+    "meta_description": "NL Scholarship of €5,000 for the first year of your master's studies at the University of Twente, Netherlands. Apply by 1 Apr 2027.",
+    "meta_title": "NL Scholarship at the University of Twente 2027–28",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -1437,7 +1521,10 @@
     "verification_notes": "Deadline and key details read on the official page (ru.nl) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Radboud University in Nijmegen, Netherlands: The scholarship amounts to €5,000. Apply by 31 January 2027."
+    "meta_description": "NL Scholarship of €5,000 for master's study at Radboud University, Nijmegen, Netherlands. Apply by 31 Jan 2027.",
+    "meta_title": "NL Scholarship at Radboud University 2027–28",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -1474,7 +1561,10 @@
     "verification_notes": "Deadline and key details read on the official page (rug.nl) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from University of Groningen in Netherlands: The scholarship amounts to €5,000. Apply by 1 February 2027."
+    "meta_description": "NL Scholarship of €5,000 for master's study at the University of Groningen, Netherlands. Apply by 1 Feb 2027.",
+    "meta_title": "NL Scholarship at the University of Groningen 2027–28",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -1510,7 +1600,10 @@
     "verification_notes": "Deadline and key details read on the official page (wur.nl) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Wageningen University & Research in Wageningen, Netherlands: one NL Scholarship of €5,000 (maximum of three awards per student…"
+    "meta_description": "NL Scholarship of €5,000 for master's study at Wageningen University & Research; some students receive up to €15,000. Apply by 1 May 2027.",
+    "meta_title": "NL Scholarship at Wageningen University & Research 2027",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -1547,7 +1640,10 @@
     "verification_notes": "Deadline and key details read on the official page (vu.nl) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from VU Amsterdam in Amsterdam, Netherlands. Apply by 1 February 2027."
+    "meta_description": "VU Fellowship Programme for master's study at VU Amsterdam, Netherlands. Apply by 1 Feb 2027; the official page lists amounts and eligibility.",
+    "meta_title": "VU Fellowship Programme (VUFP) 2027 | VU Amsterdam",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -1584,7 +1680,10 @@
     "verification_notes": "Deadline and key details read on the official page (uu.nl) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Utrecht University in Utrecht, Netherlands: €5,000, €10,000 or €15,000. Apply by 1 February 2027."
+    "meta_description": "NL Scholarship of €5,000, €10,000 or €15,000 for master's study at Utrecht University, Netherlands. Apply by 1 Feb 2027.",
+    "meta_title": "NL Scholarship at Utrecht University (Master's, 2027)",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "job",
@@ -1618,7 +1717,8 @@
     "verification_notes": "Deadline and key details read on the official page (uwaterloo.ca) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "USEQIP 2027 (Undergraduate School on Experimental Quantum Information Processing) at Institute for Quantum Computing (IQC), University of Waterloo in…"
+    "meta_description": "Undergraduate school on experimental quantum information processing at the Institute for Quantum Computing, Waterloo, Canada. Apply by 3 Jan 2027.",
+    "meta_title": "USEQIP 2027: Quantum Information Summer School | Waterloo"
   },
   {
     "kind": "job",
@@ -1650,7 +1750,8 @@
     "verification_notes": "Deadline and key details read on the official page (sfp.caltech.edu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Summer Undergraduate Research Fellowships (SURF) 2027 at California Institute of Technology (Caltech), Student-Faculty Programs in Pasadena, United States.…"
+    "meta_description": "Summer research fellowships for undergraduates at Caltech, Pasadena, run by Student-Faculty Programs. Apply by 22 Feb 2027.",
+    "meta_title": "Caltech Summer Undergraduate Research Fellowships 2027"
   },
   {
     "kind": "job",
@@ -1684,7 +1785,8 @@
     "verification_notes": "Deadline and key details read on the official page (engineering.purdue.edu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Summer Undergraduate Research Fellowships (SURF) 2027 at Purdue University, College of Engineering, Engineering Undergraduate Research Office in West…"
+    "meta_description": "Summer Undergraduate Research Fellowships (SURF) at Purdue's College of Engineering, West Lafayette and Indianapolis, USA. Apply by 15 Dec 2026.",
+    "meta_title": "Purdue Engineering Summer Research Fellowships 2027"
   },
   {
     "kind": "job",
@@ -1718,7 +1820,8 @@
     "verification_notes": "Deadline and key details read on the official page (rockefeller.edu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Chemers Neustein Summer Undergraduate Research Fellowship (SURF) 2027 at The Rockefeller University in New York, United States. Apply by 1 February 2027."
+    "meta_description": "Chemers Neustein Summer Undergraduate Research Fellowship (SURF) at The Rockefeller University, New York, USA. Apply by 1 Feb 2027.",
+    "meta_title": "Rockefeller University Summer Research Fellowship 2027"
   },
   {
     "kind": "job",
@@ -1751,7 +1854,8 @@
     "verification_notes": "Deadline and key details read on the official page (lu.varbi.com) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Postdoc in Cognitive Science: Extending Human Thinking through AI Collaboration at Lund University, Faculties of Humanities and Theology in Lund, Sweden.…"
+    "meta_description": "Postdoc on extending human thinking through AI collaboration at Lund University's Faculties of Humanities and Theology, Sweden. Apply by 31 Jan 2027.",
+    "meta_title": "Postdoc in Cognitive Science and AI | Lund University"
   },
   {
     "kind": "job",
@@ -1784,7 +1888,8 @@
     "verification_notes": "Deadline and key details read on the official page (lu.varbi.com) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Assistant Professor in Fire Safety Engineering focusing on fire dynamics and material behaviour at Lund University, Department of Building and Environmental…"
+    "meta_description": "Assistant professor in fire safety engineering, focusing on fire dynamics and material behaviour, at LTH, Lund University, Sweden. Apply by 6 Jan 2027.",
+    "meta_title": "Assistant Professor, Fire Safety Engineering | LTH Lund"
   },
   {
     "kind": "job",
@@ -1819,7 +1924,8 @@
     "verification_notes": "Deadline and key details read on the official page (careers.tudelft.nl) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Assistant Professor in Gravimetry and Physical Geodesy at TU Delft, Faculty of Civil Engineering and Geosciences, Department of Geoscience and Remote…"
+    "meta_description": "Assistant professor in gravimetry and physical geodesy at TU Delft's Department of Geoscience and Remote Sensing, Netherlands. Apply by 10 Jan 2027.",
+    "meta_title": "Assistant Professor, Gravimetry and Geodesy | TU Delft"
   },
   {
     "kind": "job",
@@ -1854,7 +1960,8 @@
     "verification_notes": "Deadline and key details read on the official page (emploi.cnrs.fr) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Postdoc (H/F) sur le projet Mathematicae Lingua Franca (Malinca) at CNRS, Laboratoire Jean-Alexandre Dieudonné (UMR7351) in Nice, France. Apply by 23…"
+    "meta_description": "Postdoc on the Mathematicae Lingua Franca (Malinca) project at CNRS, Laboratoire Jean-Alexandre Dieudonné, Nice. Apply by 23 Dec 2026.",
+    "meta_title": "Postdoc on Mathematicae Lingua Franca | CNRS Nice"
   },
   {
     "kind": "job",
@@ -1889,7 +1996,8 @@
     "verification_notes": "Deadline and key details read on the official page (emploi.cnrs.fr) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Chercheur postdoctoral en science de données (H/F) at CNRS, Laboratoire d'Informatique de Grenoble (UMR5217), DAISY team in Saint-Martin-d'Hères, France.…"
+    "meta_description": "Postdoctoral researcher in data science (provenance) in the DAISY team, Laboratoire d'Informatique de Grenoble (CNRS), France. Apply by 22 Dec 2026.",
+    "meta_title": "Postdoc in Data Science (Provenance) | CNRS Grenoble"
   },
   {
     "kind": "job",
@@ -1923,7 +2031,8 @@
     "verification_notes": "Deadline and key details read on the official page (employment.ku.dk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Assistant Professor (fixed-term) in Experimental Nanophotonics and Quantum Optics at University of Copenhagen, Niels Bohr Institute (Faculty of Science) in…"
+    "meta_description": "Fixed-term assistant professor in experimental nanophotonics and quantum optics at the Niels Bohr Institute, University of Copenhagen. Apply by 5 Jan 2027.",
+    "meta_title": "Assistant Professor, Nanophotonics | Niels Bohr Institute"
   },
   {
     "kind": "job",
@@ -1959,7 +2068,8 @@
     "verification_notes": "Deadline and key details read on the official page (aalto.fi) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Postdoctoral Researcher in Biodiversity Economics at Aalto University, School of Business in Espoo, Finland. Apply by 31 January 2027."
+    "meta_description": "Postdoctoral researcher in biodiversity economics at the Aalto University School of Business, Espoo, Finland. Apply by 31 Jan 2027.",
+    "meta_title": "Postdoc in Biodiversity Economics | Aalto University"
   },
   {
     "kind": "scholarship",
@@ -1995,7 +2105,10 @@
     "verification_notes": "Deadline and key details read on the official page (campusfrance.org) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Campus France. Apply by 6 January 2027."
+    "meta_description": "Eiffel Scholarship Program of Excellence, 2027 campaign, run by Campus France. Deadline 6 Jan 2027; see the official page for eligibility and who applies.",
+    "meta_title": "France Excellence Eiffel Scholarship 2027 | Campus France",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -2033,7 +2146,10 @@
     "verification_notes": "Deadline and key details read on the official page (kuleuven.be) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from KU Leuven in Leuven, Belgium: Scholarship of €10,750 to cover the full programme at KU Leuven. Apply by 15 January 2027."
+    "meta_description": "Scholarship of €10,750 to cover the full programme at KU Leuven, Belgium, for master's students. Apply by 15 Jan 2027.",
+    "meta_title": "KU Leuven Master Mind Scholarship 2027–2028",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -2071,7 +2187,10 @@
     "verification_notes": "Deadline and key details read on the official page (kuleuven.be) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from KU Leuven in Leuven, Belgium: € 13,200 per academic year; tuition fully waived, so you pay only a yearly administration fee of…"
+    "meta_description": "€13,200 per academic year with tuition fully waived (about €140 yearly administration fee) for master's study at KU Leuven, Belgium. Apply by 15 Jan 2027.",
+    "meta_title": "KU Leuven Inspiring the Outstanding Scholarship 2027–28",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -2107,7 +2226,10 @@
     "verification_notes": "Deadline and key details read on the official page (kuleuven.be) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from KU Leuven, Faculty of Science in Leuven, Belgium: Allowance of €12,000 per academic year, for up to two consecutive years. Apply…"
+    "meta_description": "Allowance of €12,000 a year, for up to two consecutive years, for master's students in the Faculty of Science at KU Leuven. Apply by 15 Feb 2027.",
+    "meta_title": "KU Leuven Science@Leuven Scholarship 2027–2028",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -2142,7 +2264,8 @@
     "verification_notes": "Deadline and key details read on the official page (polito.it) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Politecnico di Torino in Turin, Italy: €16,000.00 gross per scholarship, net of any charges borne by the University. Apply by 29…"
+    "meta_description": "€16,000 gross scholarships for the master's in Mathematical Engineering at Politecnico di Torino, foreign-qualification students. Apply by 29 Jan 2027.",
+    "meta_title": "Politecnico di Torino Mathematical Engineering Scholarships"
   },
   {
     "kind": "scholarship",
@@ -2178,7 +2301,8 @@
     "verification_notes": "Deadline and key details read on the official page (polito.it) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "PhD scholarship from Politecnico di Torino in Turin, Italy. Apply by 15 February 2027."
+    "meta_description": "PhD scholarships, 42nd cycle, third session, at Politecnico di Torino, Italy. Call for applications closes 15 Feb 2027.",
+    "meta_title": "Politecnico di Torino PhD Scholarships, 42nd Cycle"
   },
   {
     "kind": "scholarship",
@@ -2221,7 +2345,8 @@
     "verification_notes": "Deadline and key details read on the official page (fipdes.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from FIPDes consortium in Secretariat in Palaiseau, France: Subsistence allowance 1.400€ /month (maximum 33.600€ over the programme).…"
+    "meta_description": "Erasmus Mundus joint master in food innovation and product design: €1,400 a month, up to €33,600 in total. Apply by 25 Jan 2027.",
+    "meta_title": "Erasmus Mundus FIPDes: Food Innovation and Product Design"
   },
   {
     "kind": "scholarship",
@@ -2259,7 +2384,8 @@
     "verification_notes": "Deadline and key details read on the official page (multidiverse.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from MultiDiverse consortium: a monthly allowance of EUR 1.400 to cover travel, visa, installation, and subsistence costs. Apply by 15…"
+    "meta_description": "Erasmus Mundus joint master in multilingualism and cultural diversity, applications via the University of Konstanz. €1,400 a month. Apply by 15 Jan 2027.",
+    "meta_title": "Erasmus Mundus MultiDiverse Joint Master 2027–2029"
   },
   {
     "kind": "scholarship",
@@ -2300,7 +2426,8 @@
     "verification_notes": "Deadline and key details read on the official page (infectious-diseases-one-health.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from IDOHNext consortium in Tours, France: Scholarship amount NOT SHOWN. Apply by 15 January 2027."
+    "meta_description": "Erasmus Mundus master in infectious diseases and One Health across Tours, Barcelona and Hannover, 2027–2029. Apply by 15 Jan 2027.",
+    "meta_title": "Erasmus Mundus IDOHNext: Infectious Diseases and One Health"
   },
   {
     "kind": "scholarship",
@@ -2338,7 +2465,8 @@
     "verification_notes": "Deadline and key details read on the official page (relic-ma.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from RELIC consortium, represented by the University of Groningen in Groningen, Netherlands. Apply by 28 February 2027."
+    "meta_description": "Erasmus Mundus joint master in responsible leadership in cultural and religious heritage, coordinated by the University of Groningen. Apply by 28 Feb 2027.",
+    "meta_title": "Erasmus Mundus RELIC: Cultural and Religious Heritage"
   },
   {
     "kind": "scholarship",
@@ -2382,7 +2510,8 @@
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "deadline_note": "This is the Erasmus Mundus scholarship deadline. Self-funded applicants have a later deadline of 1 April 2027.",
-    "meta_description": "Master's scholarship from NOHA consortium in Cities not listed on the page, France: Scholarship calculated as 1.400€ per month x 24 covering travel, visa…"
+    "meta_description": "Erasmus Mundus joint master in international humanitarian action across eight European universities. €1,400 a month. Apply by 15 Dec 2026.",
+    "meta_title": "Erasmus Mundus NOHA: International Humanitarian Action"
   },
   {
     "kind": "scholarship",
@@ -2424,7 +2553,8 @@
     "verification_notes": "Deadline and key details read on the official page (emabg.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from EMABG consortium in Göttingen, Germany: EMJM Scholarship – 1400€ per month (for 24 months) (limited to around 15 per intake).…"
+    "meta_description": "EMJM scholarship of €1,400 a month for 24 months, around 15 per intake, for the European Master in Animal Biodiversity and Genomics. Apply by 15 Jan 2027.",
+    "meta_title": "European Master in Animal Biodiversity and Genomics (EMABG)"
   },
   {
     "kind": "scholarship",
@@ -2467,7 +2597,8 @@
     "verification_notes": "Deadline and key details read on the official page (telme.hypotheses.org) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from TeMe consortium, coordinated by Rennes 2 Université in Rennes, France. Apply by 10 January 2027."
+    "meta_description": "Erasmus Mundus joint master in teaching, designing and managing foreign language learning (September 2027), coordinated by Rennes 2. Apply by 10 Jan 2027.",
+    "meta_title": "Erasmus Mundus TeMe: Foreign Language Learning, 2027"
   },
   {
     "kind": "scholarship",
@@ -2505,7 +2636,8 @@
     "verification_notes": "Deadline and key details read on the official page (lawgid.ius.bg.ac.rs) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from LAWGID consortium in Belgrade, Serbia. Apply by 15 February 2027."
+    "meta_description": "Erasmus Mundus joint master in law and gender, intersectionality and diversity, with Belgrade, LUMSA Rome and Örebro as partners. Apply by 15 Feb 2027.",
+    "meta_title": "Erasmus Mundus LAWGID: Law, Gender and Diversity"
   },
   {
     "kind": "scholarship",
@@ -2544,7 +2676,10 @@
     "verification_notes": "Deadline and key details read on the official page (aalto.fi) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Aalto University in Espoo, Finland: Tuition fee waiver, available in very limited numbers. Apply by 5 January 2027."
+    "meta_description": "Tuition fee waiver, available in very limited numbers, for master's admission at Aalto University, Finland, autumn 2027. Apply by 5 Jan 2027.",
+    "meta_title": "Aalto University Excellence Scholarship, Autumn 2027",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -2581,7 +2716,10 @@
     "verification_notes": "Deadline and key details read on the official page (helsinki.fi) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from University of Helsinki in Helsinki, Finland: Waivers of 50% or 100% of the tuition fee (most are 50%). Apply by 19 January 2027."
+    "meta_description": "Waivers of 50% or 100% of the tuition fee (most are 50%) for master's study at the University of Helsinki, autumn 2027. Apply by 19 Jan 2027.",
+    "meta_title": "University of Helsinki Scholarship Programme, Autumn 2027",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -2617,7 +2755,8 @@
     "verification_notes": "Deadline and key details read on the official page (uio.no) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from University of Oslo, International Summer School in Oslo, Norway: No amounts given. Basic Fee Scholarship covers tuition and…"
+    "meta_description": "Basic Fee Scholarship covering tuition and participation fee for master's courses at the Oslo International Summer School. Apply by 25 Jan 2027.",
+    "meta_title": "Oslo International Summer School Scholarship 2027"
   },
   {
     "kind": "scholarship",
@@ -2653,7 +2792,10 @@
     "verification_notes": "Deadline and key details read on the official page (chalmers.se) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Chalmers University of Technology in Gothenburg, Sweden. Apply by 1 February 2027."
+    "meta_description": "Scholarships for fee-paying master's students at Chalmers University of Technology, Gothenburg, 2027 admission round. Apply by 1 Feb 2027.",
+    "meta_title": "Chalmers Scholarships for Fee-Paying Master's Students",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -2690,7 +2832,8 @@
     "verification_notes": "Deadline and key details read on the official page (bristol.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from University of Bristol in Bristol, United Kingdom: Funding towards tuition fees; specific amount NOT SHOWN. Apply by 19 March 2027."
+    "meta_description": "Funding towards tuition fees for master's students at the University of Bristol, September 2027 entry. Amount on the official page. Apply by 19 Mar 2027.",
+    "meta_title": "Think Big Scholarships | University of Bristol, Sept 2027"
   },
   {
     "kind": "scholarship",
@@ -2727,7 +2870,10 @@
     "verification_notes": "Deadline and key details read on the official page (uu.se) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Uppsala University in Uppsala, Sweden. Apply by 1 February 2027."
+    "meta_description": "Scholarship for master's students at Uppsala University, Sweden, autumn 2027 admission. Apply by 1 Feb 2027; see the official page for the terms.",
+    "meta_title": "Uppsala University Global Scholarship, Autumn 2027",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "job",
@@ -2762,7 +2908,8 @@
     "verification_notes": "Deadline and key details read on the official page (aalto.fi) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Aalto University Science Institute (AScI) International Summer Research Programme at Aalto University in Espoo / Helsinki, Finland. Apply by 31 January 2027."
+    "meta_description": "AScI International Summer Research Programme at Aalto University, Espoo and Helsinki, Finland. Apply by 31 Jan 2027.",
+    "meta_title": "Aalto Science Institute International Summer Research"
   },
   {
     "kind": "job",
@@ -2799,7 +2946,8 @@
     "verification_notes": "Deadline and key details read on the official page (hzdr.de) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "HZDR Summer Student Program 2027 at Helmholtz-Zentrum Dresden-Rossendorf (HZDR) in Dresden, Germany. Apply by 24 January 2027."
+    "meta_description": "Summer student programme at Helmholtz-Zentrum Dresden-Rossendorf (HZDR), Dresden, Germany. Apply by 24 Jan 2027.",
+    "meta_title": "HZDR Summer Student Program 2027 | Dresden"
   },
   {
     "kind": "job",
@@ -2834,7 +2982,8 @@
     "verification_notes": "Deadline and key details read on the official page (openlab.cern) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "CERN openlab Summer Student Programme 2027 at CERN openlab in Geneva, Switzerland. Apply by 21 January 2027."
+    "meta_description": "CERN openlab summer student programme in Geneva, Switzerland, 2027. Apply by 21 Jan 2027.",
+    "meta_title": "CERN openlab Summer Student Programme 2027"
   },
   {
     "kind": "job",
@@ -2870,7 +3019,8 @@
     "verification_notes": "Deadline and key details read on the official page (training.vbc.ac.at) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Vienna BioCenter (VBC) Summer School 2027 (Open Program and Talents for Future) at Vienna BioCenter in Vienna, Austria. Apply by 11 January 2027."
+    "meta_description": "Vienna BioCenter Summer School 2027 with the Open Program and Talents for Future tracks. Apply by 11 Jan 2027.",
+    "meta_title": "Vienna BioCenter Summer School 2027 | Austria"
   },
   {
     "kind": "job",
@@ -2906,7 +3056,8 @@
     "verification_notes": "Deadline and key details read on the official page (astron.nl) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "2027 Summer Research Programme (ASTRON/JIVE Summer Research Programme) at ASTRON and JIVE in Dwingeloo area, Netherlands. Apply by 24 January 2027."
+    "meta_description": "Summer research programme at ASTRON and JIVE in the Dwingeloo area, Netherlands, 2027. Apply by 24 Jan 2027.",
+    "meta_title": "ASTRON/JIVE Summer Research Programme 2027 | Netherlands"
   },
   {
     "kind": "job",
@@ -2941,7 +3092,8 @@
     "verification_notes": "Deadline and key details read on the official page (psi.ch) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Summer student programme (PSI Summer Student Programme 2027) at Paul Scherrer Institute (PSI) in Switzerland. Apply by 31 January 2027."
+    "meta_description": "Summer student programme at the Paul Scherrer Institute (PSI), Switzerland, 2027. Apply by 31 Jan 2027.",
+    "meta_title": "PSI Summer Student Programme 2027 | Switzerland"
   },
   {
     "kind": "scholarship",
@@ -2982,7 +3134,8 @@
     "verification_notes": "Deadline and key details read on the official page (quanteem.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Université Bourgogne Europe (UBE), RPTU Kaiserslautern-Landau, Aarhus Universitet (AU) in Dijon, France: Approximatively twenty…"
+    "meta_description": "Erasmus Mundus master in quantum technologies and engineering, 2027–2029, with around twenty scholarships of €1,400 a month (net). Apply by 4 Apr 2027.",
+    "meta_title": "Erasmus Mundus QuanTEEM: Quantum Technologies 2027–29"
   },
   {
     "kind": "scholarship",
@@ -3021,7 +3174,8 @@
     "verification_notes": "Deadline and key details read on the official page (eu-conexus.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from EU-CONEXUS in Spain: Scholarship amount NOT SHOWN. Apply by 31 January 2027."
+    "meta_description": "Erasmus Mundus joint master in marine biotechnology, 2027/28, run by EU-CONEXUS partner universities. Apply by 31 Jan 2027.",
+    "meta_title": "Erasmus Mundus Marine Biotechnology (JMPMB) 2027/28"
   },
   {
     "kind": "scholarship",
@@ -3058,7 +3212,8 @@
     "verification_notes": "Deadline and key details read on the official page (microscom.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from University College Dublin; Universidad de Castilla-La Mancha; University of Glasgow: 16 Erasmus Mundus scholarships per intake…"
+    "meta_description": "Erasmus Mundus joint master in advanced microscopy with AI: 16 fully covered scholarships per intake. Apply by 15 Mar 2027.",
+    "meta_title": "Erasmus Mundus MICROSCOM: Advanced Microscopy and AI"
   },
   {
     "kind": "scholarship",
@@ -3099,7 +3254,8 @@
     "verification_notes": "Deadline and key details read on the official page (msc-waves.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from University of Twente (Faculty ITC), University of Padova, University of Ljubljana in Enschede, Netherlands: Full scholarship pays…"
+    "meta_description": "Erasmus Mundus MSc in water vulnerability engineering in spatial sciences; the full scholarship pays tuition and participation costs. Apply by 15 Jan 2027.",
+    "meta_title": "Erasmus Mundus WAVES: Water Vulnerability Engineering"
   },
   {
     "kind": "scholarship",
@@ -3135,7 +3291,8 @@
     "verification_notes": "Deadline and key details read on the official page (emildai.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Dublin City University; partners incl. Avignon Université, Erasmus University Rotterdam, Fundação Getulio Vargas (Rio)…"
+    "meta_description": "European master in law, data and AI (2027–2029), coordinated by Dublin City University; partners include Avignon, Rotterdam and Pisa. Apply by 17 Jan 2027.",
+    "meta_title": "European Master in Law, Data and AI (EMILDAI) 2027–29"
   },
   {
     "kind": "scholarship",
@@ -3177,7 +3334,8 @@
     "verification_notes": "Deadline and key details read on the official page (emmir.org) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from EMMIR consortium of 8 partner institutions; application process coordinated by UOL in Oldenburg, Germany. Apply by 20 December 2026."
+    "meta_description": "EMMIR, Edition 14 (2027–2029): eight partner institutions, application process coordinated by the University of Oldenburg. Apply by 20 Dec 2026.",
+    "meta_title": "European Master in Migration and Intercultural Relations"
   },
   {
     "kind": "scholarship",
@@ -3214,7 +3372,8 @@
     "verification_notes": "Deadline and key details read on the official page (master-egei.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from EGEI consortium in Lille, France: 10 Full Scholarship to cover subsistence, installation and travel + fee waiver (EUR 1400 per…"
+    "meta_description": "Erasmus Mundus joint master in economics of globalisation and European integration: 10 full scholarships of €1,400 a month. Apply by 28 Feb 2027.",
+    "meta_title": "Erasmus Mundus EGEI: Economics of Globalisation"
   },
   {
     "kind": "job",
@@ -3248,7 +3407,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.leeds.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Lecturer in Plant Science at University of Leeds, Faculty of Biological Sciences, School of Biology in Leeds, United Kingdom. Apply by 3 January 2027."
+    "meta_description": "Lecturer in plant science at the School of Biology, Faculty of Biological Sciences, University of Leeds, UK. Apply by 3 Jan 2027.",
+    "meta_title": "Lecturer in Plant Science | University of Leeds"
   },
   {
     "kind": "job",
@@ -3282,7 +3442,8 @@
     "verification_notes": "Deadline and key details read on the official page (cam.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Research Associate in Deep Learning for Population genomics and biodiversity Forecasting (Fixed Term) at University of Cambridge, Department of Zoology in…"
+    "meta_description": "Fixed-term research associate in deep learning for population genomics and biodiversity forecasting, Zoology, Cambridge. Apply by 20 Dec 2026.",
+    "meta_title": "Research Associate, Population Genomics AI | Cambridge"
   },
   {
     "kind": "job",
@@ -3314,7 +3475,8 @@
     "verification_notes": "Deadline and key details read on the official page (cam.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "University Assistant/Associate Professor in Artificial Intelligence and Machine Learning at University of Cambridge, Department of Computer Science and…"
+    "meta_description": "University assistant or associate professor in AI and machine learning, Department of Computer Science and Technology, Cambridge. Apply by 15 Dec 2026.",
+    "meta_title": "Assistant/Associate Professor in AI and ML | Cambridge"
   },
   {
     "kind": "job",
@@ -3349,7 +3511,8 @@
     "verification_notes": "Closing date (Sunday 03 January 2027, 11.59 pm UK time) read on the official Southampton vacancy page on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Research Integrity and Compliance Officer at University of Southampton, Research and Innovation Services in Highfield Campus, United Kingdom. Apply by 23…"
+    "meta_description": "Research integrity and compliance officer in Research and Innovation Services at the University of Southampton, UK. Apply by 3 Jan 2027.",
+    "meta_title": "Research Integrity and Compliance Officer | Southampton"
   },
   {
     "kind": "job",
@@ -3384,7 +3547,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.soton.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Nanofabrication Technician at University of Southampton, Optoelectronics Research Centre in Highfield Campus, United Kingdom. Apply by 21 December 2026."
+    "meta_description": "Nanofabrication technician at the Optoelectronics Research Centre, University of Southampton, UK. Apply by 21 Dec 2026.",
+    "meta_title": "Nanofabrication Technician | University of Southampton"
   },
   {
     "kind": "job",
@@ -3418,7 +3582,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.nottingham.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Research Associate/Fellow in Condensed Matter Theory (Fixed Term) at University of Nottingham, School of Physics and Astronomy in University Park, United…"
+    "meta_description": "Fixed-term research associate or fellow in condensed matter theory, School of Physics and Astronomy, University of Nottingham. Apply by 6 Jan 2027.",
+    "meta_title": "Research Associate, Condensed Matter Theory | Nottingham"
   },
   {
     "kind": "job",
@@ -3452,7 +3617,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.gla.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Realtime Software Developer at University of Glasgow, Realities and Immersion Glasgow (RIG) in Glasgow, United Kingdom. Apply by 5 January 2027."
+    "meta_description": "Realtime software developer at Realities and Immersion Glasgow (RIG), University of Glasgow, UK. Apply by 5 Jan 2027.",
+    "meta_title": "Realtime Software Developer | University of Glasgow"
   },
   {
     "kind": "job",
@@ -3486,7 +3652,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.gla.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Lecturer in History of Art (Asia and/or Middle East) (R&T Track) at University of Glasgow in Glasgow, United Kingdom. Apply by 13 January 2027."
+    "meta_description": "Lecturer in history of art with a focus on Asia and/or the Middle East, research and teaching track, University of Glasgow. Apply by 13 Jan 2027.",
+    "meta_title": "Lecturer in History of Art (Asia/Middle East) | Glasgow"
   },
   {
     "kind": "job",
@@ -3521,7 +3688,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.itu.int) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Unpaid Internship: AI and Smart Sustainable Cities Communications Intern (Vacancy notice no. 2391, TSB/SPD) at International Telecommunication Union (ITU)…"
+    "meta_description": "Unpaid communications internship on AI and smart sustainable cities at the ITU Telecommunication Standardization Bureau, Geneva. Apply by 8 Jan 2027.",
+    "meta_title": "Unpaid Internship: AI and Smart Cities Communications | ITU"
   },
   {
     "kind": "job",
@@ -3555,7 +3723,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.hku.hk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Post-doctoral Fellow at The University of Hong Kong, Department of Microbiology, School of Clinical Medicine (Ref. 538087). Apply by 8 January 2027."
+    "meta_description": "Post-doctoral fellow in the Department of Microbiology, School of Clinical Medicine, The University of Hong Kong (Ref. 538087). Apply by 8 Jan 2027.",
+    "meta_title": "Post-doctoral Fellow in Microbiology | HKU (Ref. 538087)"
   },
   {
     "kind": "job",
@@ -3589,7 +3758,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.hku.hk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Professor/Associate Professor on Tenure Terms or Tenure-Track Assistant Professor in Language and Healthcare Communications at The University of Hong Kong…"
+    "meta_description": "Professor or associate professor (tenure), or tenure-track assistant professor, in language and healthcare communication, HKU. Apply by 15 Feb 2027.",
+    "meta_title": "Professor, Language and Healthcare Communication | HKU"
   },
   {
     "kind": "job",
@@ -3624,7 +3794,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.hku.hk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Research Officer / Assistant Research Officer at The University of Hong Kong, Department of Pharmacology and Pharmacy (Ref. 538105). Apply by 31 January 2027."
+    "meta_description": "Research officer or assistant research officer, Department of Pharmacology and Pharmacy, The University of Hong Kong (Ref. 538105). Apply by 31 Jan 2027.",
+    "meta_title": "Research Officer, Pharmacology and Pharmacy | HKU"
   },
   {
     "kind": "job",
@@ -3655,7 +3826,8 @@
     "verification_notes": "Deadline and key details read on the official page (academicjobsonline.org) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Tenure-track Faculty Position at Institute of Earth Sciences at Academia Sinica, Institute of Earth Sciences in Taipei, Taiwan. Apply by 23 January 2027."
+    "meta_description": "Tenure-track faculty position at the Institute of Earth Sciences, Academia Sinica, Taipei, Taiwan. Apply by 23 Jan 2027.",
+    "meta_title": "Tenure-Track Faculty, Earth Sciences | Academia Sinica"
   },
   {
     "kind": "job",
@@ -3688,7 +3860,8 @@
     "verification_notes": "Deadline and key details read on the official page (academicjobsonline.org) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Postdoctoral position in Theoretical Nuclear and Particle Astrophysics at Academia Sinica, Institute of Physics in Taipei, Taiwan. Apply by 31 December 2026."
+    "meta_description": "Postdoctoral position in theoretical nuclear and particle astrophysics at the Institute of Physics, Academia Sinica, Taipei. Apply by 31 Dec 2026.",
+    "meta_title": "Postdoc in Nuclear & Particle Astrophysics | Academia Sinica"
   },
   {
     "kind": "job",
@@ -3720,7 +3893,8 @@
     "verification_notes": "Deadline and key details read on the official page (mathjobs.org) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Faculty Positions in Mathematics (Assistant Professor) at American University of Sharjah, College of Arts & Sciences, Department of Mathematics and…"
+    "meta_description": "Assistant professor positions in mathematics at the American University of Sharjah, UAE, Department of Mathematics and Statistics. Apply by 15 Dec 2026.",
+    "meta_title": "Assistant Professor, Mathematics | American Univ. of Sharjah"
   },
   {
     "kind": "job",
@@ -3751,7 +3925,8 @@
     "verification_notes": "Deadline and key details read on the official page (academicjobsonline.org) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Postdoctoral Researcher (Position ID #33102) at Argonne National Laboratory, Condensed Matter Theory Group, Materials Science Division in Lemont, United…"
+    "meta_description": "Postdoctoral researcher (Position ID #33102) in the Condensed Matter Theory Group, Materials Science Division, Argonne National Lab. Apply by 31 Dec 2026.",
+    "meta_title": "Postdoc, Condensed Matter Theory | Argonne National Lab"
   },
   {
     "kind": "job",
@@ -3786,7 +3961,8 @@
     "verification_notes": "Deadline and key details read on the official page (oist.jp) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Open Postdoc Positions in the Many-Body Open Quantum Systems (MB-OpenQS) Unit at Okinawa Institute of Science and Technology (OIST), MB-OpenQS Unit (PI…"
+    "meta_description": "Open postdoc positions in the Many-Body Open Quantum Systems Unit at the Okinawa Institute of Science and Technology (OIST), Japan. Apply by 24 Dec 2026.",
+    "meta_title": "Postdoc, Many-Body Open Quantum Systems | OIST Japan"
   },
   {
     "kind": "job",
@@ -3820,7 +3996,8 @@
     "verification_notes": "Deadline and key details read on the official page (ntu.edu.sg) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Lee Kuan Yew Postdoctoral Fellowship (LKY PDF) at Nanyang Technological University (NTU) in Singapore. Apply by 10 February 2027."
+    "meta_description": "Lee Kuan Yew Postdoctoral Fellowship (LKY PDF) at Nanyang Technological University, Singapore. Apply by 10 Feb 2027.",
+    "meta_title": "Lee Kuan Yew Postdoctoral Fellowship (LKY PDF) | NTU"
   },
   {
     "kind": "scholarship",
@@ -3859,7 +4036,8 @@
     "verification_notes": "Deadline and key details read on the official page (fytgs.hkust.edu.hk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from The Hong Kong University of Science and Technology (HKUST), with the Bai Xian Asia Institute (BXAI). Apply by 24 January 2027."
+    "meta_description": "Master's scholarship at the Hong Kong University of Science and Technology, offered with the Bai Xian Asia Institute. Apply by 24 Jan 2027.",
+    "meta_title": "Asian Future Leaders Scholarship Program (AFLSP) | HKUST"
   },
   {
     "kind": "scholarship",
@@ -3896,7 +4074,10 @@
     "verification_notes": "Deadline and key details read on the official page (admission.kaist.ac.kr) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Korea Advanced Institute of Science and Technology (KAIST) in Daejeon, Korea (South). Apply by 5 February 2027."
+    "meta_description": "KAIST Global Presidential Scholarship for master's and KAIST Prestige Scholarship for PhD, Fall 2027 entry, Daejeon, South Korea. Apply by 5 Feb 2027.",
+    "meta_title": "KAIST International Graduate Scholarships, Fall 2027",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -3939,7 +4120,8 @@
     "verification_notes": "Deadline and key details read on the official page (master-radmep.org) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from RADMEP+ Consortium in Finland: EMJM scholarship Up to 1400€/month for 2 years, total up to 33,600€, 100% fee-waivers covered by…"
+    "meta_description": "Erasmus Mundus joint master in radiation effects on microelectronics and photonics: up to €1,400 a month for 2 years plus fee waivers. Apply by 9 Feb 2027.",
+    "meta_title": "Erasmus Mundus RADMEP+: Radiation Effects 2027–2029"
   },
   {
     "kind": "scholarship",
@@ -3976,7 +4158,8 @@
     "verification_notes": "Deadline and key details read on the official page (master-ediss.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from EDISS consortium. Apply by 12 January 2027."
+    "meta_description": "Erasmus Mundus joint master in engineering data-intensive intelligent software systems, 2027–2029; apply through Studyinfo.fi by 12 Jan 2027.",
+    "meta_title": "Erasmus Mundus EDISS: Data-Intensive Software Systems"
   },
   {
     "kind": "scholarship",
@@ -4020,7 +4203,8 @@
     "verification_notes": "Deadline and key details read on the official page (cybersure-master.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from NTNU (year 1) with Aalto University, KTH, DTU, University of Tartu, EURECOM, Graz University of Technology (year 2 options) in…"
+    "meta_description": "Erasmus Mundus master in cybersecurity and assurance: year 1 at NTNU, year 2 at Aalto, KTH, DTU, Tartu, EURECOM or TU Graz. Apply by 4 Jan 2027.",
+    "meta_title": "Erasmus Mundus CYBERSURE: Cybersecurity and Assurance"
   },
   {
     "kind": "scholarship",
@@ -4062,7 +4246,8 @@
     "verification_notes": "Deadline and key details read on the official page (master-lascala.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from LASCALA consortium in France: 1400€/month x 24 months + fee waiving (full scholarship 33 600 €, about 12 per year). Apply by 17…"
+    "meta_description": "Erasmus Mundus joint master in large scale accelerators and lasers, 2027–2029; about 12 full scholarships a year at €1,400 a month. Apply by 17 Feb 2027.",
+    "meta_title": "Erasmus Mundus LASCALA: Accelerators and Lasers"
   },
   {
     "kind": "scholarship",
@@ -4100,7 +4285,8 @@
     "verification_notes": "Deadline and key details read on the official page (intermaths.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from InterMaths consortium in L'Aquila: Numbers: 18. Apply by 17 February 2027."
+    "meta_description": "Erasmus Mundus joint master in interdisciplinary mathematics, led by the University of L'Aquila with four partner universities. Apply by 17 Feb 2027.",
+    "meta_title": "Erasmus Mundus InterMaths: Interdisciplinary Mathematics"
   },
   {
     "kind": "scholarship",
@@ -4141,7 +4327,8 @@
     "verification_notes": "Deadline and key details read on the official page (emm-nucphys.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from NucPhys consortium in Seville, Spain. Apply by 15 January 2027."
+    "meta_description": "Erasmus Mundus joint master in nuclear physics across Sevilla, Barcelona, Caen, Madrid, Padova and Catania, 2027–2029. Apply by 15 Jan 2027.",
+    "meta_title": "Erasmus Mundus NucPhys: Nuclear Physics 2027–2029"
   },
   {
     "kind": "scholarship",
@@ -4178,7 +4365,8 @@
     "verification_notes": "Deadline and key details read on the official page (emjmdstepsrock.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from University of Oviedo (lead) with University of Kiel, Sapienza University of Rome, Polytechnic Institute of Coimbra. Apply by 8…"
+    "meta_description": "Erasmus Mundus joint master in sustainable transportation and electric power systems, led by the University of Oviedo, 2027. Apply by 8 Jan 2027.",
+    "meta_title": "Erasmus Mundus STEPS: Sustainable Transport and Power"
   },
   {
     "kind": "job",
@@ -4215,7 +4403,8 @@
     "verification_notes": "Deadline and key details read on the official page (s.u-tokyo.ac.jp) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "UTRIP (The University of Tokyo Research Internship Program) - Apply Now at School of Science, The University of Tokyo in Tokyo, Japan. Apply by 25 December…"
+    "meta_description": "University of Tokyo Research Internship Program (UTRIP) at the School of Science, Tokyo, Japan. Apply by 25 Dec 2026.",
+    "meta_title": "UTRIP: University of Tokyo Research Internship 2027"
   },
   {
     "kind": "job",
@@ -4251,7 +4440,8 @@
     "verification_notes": "Deadline and key details read on the official page (oist.jp) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Apply to Research Internship (Fall 2027 round) at Okinawa Institute of Science and Technology (OIST) Graduate School in Onna-son, Japan. Apply by 15 April…"
+    "meta_description": "Research internship at the Okinawa Institute of Science and Technology (OIST) Graduate School, Fall 2027 round. Apply by 15 Apr 2027.",
+    "meta_title": "OIST Research Internship, Fall 2027 Round | Japan"
   },
   {
     "kind": "job",
@@ -4288,7 +4478,8 @@
     "verification_notes": "Deadline and key details read on the official page (cbs.riken.jp) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "RIKEN CBS Summer Program 2027 - Apply at RIKEN Center for Brain Science (CBS) in Wako, Japan. Apply by 8 January 2027."
+    "meta_description": "Summer programme at the RIKEN Center for Brain Science (CBS), Wako, Japan, 2027. Apply by 8 Jan 2027.",
+    "meta_title": "RIKEN CBS Summer Program 2027 | Japan"
   },
   {
     "kind": "job",
@@ -4321,7 +4512,8 @@
     "verification_notes": "Deadline and key details read on the official page (comp.nus.edu.sg) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "SoC Summer Research Internship 2027 at School of Computing, National University of Singapore (NUS). Apply by 15 January 2027."
+    "meta_description": "Summer research internship at the National University of Singapore's School of Computing, 2027. Apply by 15 Jan 2027.",
+    "meta_title": "NUS School of Computing Summer Research Internship 2027"
   },
   {
     "kind": "job",
@@ -4356,7 +4548,8 @@
     "verification_notes": "Deadline and key details read on the official page (info.weizmann.ac.il) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Kupcinet-Getz International Summer Program at Weizmann Institute of Science in Rehovot, Israel. Apply by 20 January 2027."
+    "meta_description": "Kupcinet-Getz International Summer Program at the Weizmann Institute of Science, Rehovot, Israel, 2027. Apply by 20 Jan 2027.",
+    "meta_title": "Kupcinet-Getz International Summer Program 2027 | Weizmann"
   },
   {
     "kind": "job",
@@ -4391,7 +4584,8 @@
     "verification_notes": "Deadline and key details read on the official page (tsinghua.edu.cn) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "2027 Tsinghua University Global Research Program at Tsinghua University, Office of International Affairs in Beijing, China. Apply by 31 March 2027."
+    "meta_description": "Tsinghua University Global Research Program 2027, run by the Office of International Affairs, Beijing, China. Apply by 31 Mar 2027.",
+    "meta_title": "Tsinghua University Global Research Program 2027"
   },
   {
     "kind": "job",
@@ -4426,7 +4620,8 @@
     "verification_notes": "Deadline and key details read on the official page (r-ccs.riken.jp) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "2027 R-CCS International HPC Computational Science Internship Program (Kobe/Tokyo/Wako) - Term 2 at RIKEN Center for Computational Science (R-CCS) in Kobe /…"
+    "meta_description": "International HPC computational science internship at RIKEN R-CCS (Kobe, Tokyo or Wako), 2027 Term 2. Apply by 8 Feb 2027.",
+    "meta_title": "RIKEN R-CCS HPC Internship 2027 (Term 2) | Japan"
   },
   {
     "kind": "job",
@@ -4461,7 +4656,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.utoronto.ca) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Assistant Professor - Genotype-to-Phenotype Biology (Canada Impact+ Emerging Leaders Award), Req ID 50843 at University of Toronto, Temerty Faculty of…"
+    "meta_description": "Assistant professor (Canada Impact+ Emerging Leaders Award) in genotype-to-phenotype biology, Temerty Faculty of Medicine, Toronto. Apply by 8 Jan 2027.",
+    "meta_title": "Assistant Professor, Genotype-to-Phenotype Biology | U of T"
   },
   {
     "kind": "job",
@@ -4496,7 +4692,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.anu.edu.au) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Lecturer in Medical Science (Academic Level B) at The Australian National University, School of Medicine and Psychology, ANU College of Science and Medicine…"
+    "meta_description": "Lecturer (Academic Level B) in medical science, School of Medicine and Psychology, The Australian National University, Canberra. Apply by 5 Jan 2027.",
+    "meta_title": "Lecturer in Medical Science | Australian National University"
   },
   {
     "kind": "job",
@@ -4532,7 +4729,8 @@
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "rolling": 1,
-    "meta_description": "Postdoctoral Researcher, Abdulla Unit at Okinawa Institute of Science and Technology (OIST), Analysis and Partial Differential Equations unit led by…"
+    "meta_description": "Postdoctoral researcher in the Analysis and Partial Differential Equations unit led by Professor Ugur G. Abdulla at OIST, Okinawa. Apply by 28 Feb 2027.",
+    "meta_title": "Postdoc, Analysis and PDE (Abdulla Unit) | OIST"
   },
   {
     "kind": "job",
@@ -4566,7 +4764,8 @@
     "verification_notes": "Deadline and key details read on the official page (ntu.edu.sg) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "SP Group-NTU Presidential Postdoctoral Fellowship (2027 call) at Nanyang Technological University (NTU Singapore). Apply by 31 January 2027."
+    "meta_description": "SP Group-NTU Presidential Postdoctoral Fellowship, 2027 call, at Nanyang Technological University, Singapore. Apply by 31 Jan 2027.",
+    "meta_title": "SP Group-NTU Presidential Postdoctoral Fellowship 2027"
   },
   {
     "kind": "job",
@@ -4597,7 +4796,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.hku.hk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Fellowship in the Society of Fellows in the Humanities (Ref. 537376), Research Assistant Professor rank at The University of Hong Kong, Faculty of Arts.…"
+    "meta_description": "Fellowship in the Society of Fellows in the Humanities (Ref. 537376), research assistant professor rank, Faculty of Arts, HKU. Apply by 15 Dec 2026.",
+    "meta_title": "Society of Fellows in the Humanities Fellowship | HKU"
   },
   {
     "kind": "job",
@@ -4632,7 +4832,8 @@
     "verification_notes": "Deadline and key details read on the official page (academicpositions.harvard.edu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Postdoctoral Fellowship in History at Harvard University, Faculty of Arts and Sciences. Apply by 6 January 2027."
+    "meta_description": "Postdoctoral fellowship in history at the Davis Center, Harvard University, Faculty of Arts and Sciences. Apply by 6 Jan 2027.",
+    "meta_title": "Postdoctoral Fellowship in History | Harvard Davis Center"
   },
   {
     "kind": "job",
@@ -4666,7 +4867,8 @@
     "verification_notes": "Deadline and key details read on the official page (tigpsip.apps.sinica.edu.tw) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Taiwan International Graduate Program International Internship Program (TIGP-IIP-2027), summer internship at Academia Sinica, Taiwan International Graduate…"
+    "meta_description": "Summer internship through the Taiwan International Graduate Program (TIGP-IIP 2027) at Academia Sinica, Taiwan. Apply by 15 Jan 2027.",
+    "meta_title": "TIGP International Internship 2027 | Academia Sinica"
   },
   {
     "kind": "job",
@@ -4703,7 +4905,8 @@
     "verification_notes": "Deadline and key details read on the official page (sci.osaka-u.ac.jp) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "International Summer Program (ISP) 2027 at Graduate School of Science, The University of Osaka in Osaka, Japan. Apply by 8 January 2027."
+    "meta_description": "International Summer Program (ISP) 2027 at the Graduate School of Science, The University of Osaka, Japan. Apply by 8 Jan 2027.",
+    "meta_title": "University of Osaka International Summer Program 2027"
   },
   {
     "kind": "job",
@@ -4738,7 +4941,8 @@
     "verification_notes": "Deadline and key details read on the official page (amgenscholars.iiit.ac.in) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Amgen Scholars Program at IIIT Hyderabad (Summer 2027) at International Institute of Information Technology Hyderabad (IIIT-H), Amgen Scholars Asia in…"
+    "meta_description": "Amgen Scholars summer 2027 research programme at IIIT Hyderabad, India, with Amgen Scholars Asia. Apply by 1 Feb 2027.",
+    "meta_title": "Amgen Scholars Program at IIIT Hyderabad | Summer 2027"
   },
   {
     "kind": "job",
@@ -4773,7 +4977,8 @@
     "verification_notes": "Deadline and key details read on the official page (careers.unesco.org) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "INTERNSHIP: All Sectors/Bureaus at UNESCO in Headquarters, France. Apply by 31 December 2026."
+    "meta_description": "Internships across all UNESCO sectors and bureaus at its headquarters in Paris, France. Apply by 31 Dec 2026.",
+    "meta_title": "UNESCO Internship Programme: All Sectors and Bureaus"
   },
   {
     "kind": "scholarship",
@@ -4809,7 +5014,8 @@
     "verification_notes": "Deadline and key details read on the official page (oead.at) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Bachelor's scholarship from OeAD in Austria. Apply by 1 February 2027."
+    "meta_description": "Ernst Mach Grant from OeAD for study at an Austrian university of applied sciences (Fachhochschule). Apply by 1 Feb 2027.",
+    "meta_title": "Ernst Mach Grant: Austrian Universities of Applied Sciences"
   },
   {
     "kind": "scholarship",
@@ -4847,7 +5053,10 @@
     "verification_notes": "Deadline and key details read on the official page (graduateinstitute.ch) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Geneva Graduate Institute (IHEID) in Geneva, Switzerland. Apply by 14 January 2027."
+    "meta_description": "Financial aid and PhD funding at the Geneva Graduate Institute (IHEID) for September 2027 entry. Apply by 14 Jan 2027.",
+    "meta_title": "Geneva Graduate Institute Financial Aid, Sept 2027 Entry",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -4884,7 +5093,8 @@
     "verification_notes": "Deadline and key details read on the official page (uc3m.es) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Universidad Carlos III de Madrid (uc3m) in Madrid / Getafe, Spain. Apply by 19 April 2027."
+    "meta_description": "Tuition grants for the Master in Business and Finance (MRes), 2027/2028, at Universidad Carlos III de Madrid. Apply by 19 Apr 2027.",
+    "meta_title": "uc3m Tuition Grants, Master in Business and Finance 2027–28"
   },
   {
     "kind": "scholarship",
@@ -4922,7 +5132,10 @@
     "verification_notes": "Deadline and key details read on the official page (ceu.edu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Central European University (CEU) in Vienna, Austria. Apply by 2 February 2027."
+    "meta_description": "Master's Tuition Award and Master's Stipend Award at Central European University, Vienna, 2027 entry, round 2. Apply by 2 Feb 2027.",
+    "meta_title": "CEU Master's Financial Aid, 2027 Entry (Round 2)",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -4960,7 +5173,10 @@
     "verification_notes": "Deadline and key details read on the official page (ceu.edu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "PhD scholarship from Central European University (CEU) in Vienna, Austria: (from https://www.ceu.edu/admissions/financial-aid) full tuition cost plus a…"
+    "meta_description": "Full tuition plus a stipend of €2,002 gross per month for doctoral students at Central European University, Vienna, Fall 2027 entry. Apply by 15 Jan 2027.",
+    "meta_title": "CEU Doctoral Scholarship, Fall 2027 Entry | Vienna",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -4996,7 +5212,10 @@
     "verification_notes": "Deadline and key details read on the official page (kth.se) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from KTH Royal Institute of Technology in Stockholm, Sweden. Apply by 15 January 2027."
+    "meta_description": "KTH Royal Institute of Technology scholarship for master's students, Stockholm, Sweden. Apply by 15 Jan 2027.",
+    "meta_title": "KTH Scholarship for Master's Students | Sweden",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "job",
@@ -5032,7 +5251,8 @@
     "verification_notes": "Deadline and key details read on the official page (careers.cern) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Theoretical Physicist (TH-SP-2026-68-LD) at CERN in Geneva, Switzerland. Apply by 31 December 2026."
+    "meta_description": "Staff post for a theoretical physicist in the CERN Theoretical Physics Department, Geneva (TH-SP-2026-68-LD). Apply by 31 Dec 2026.",
+    "meta_title": "Theoretical Physicist (Staff Post, TH-SP-2026-68-LD) | CERN"
   },
   {
     "kind": "job",
@@ -5068,7 +5288,8 @@
     "verification_notes": "Deadline and key details read on the official page (recruitment.eso.org) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Mechanical Engineer (Advert no. 2026_0079) at European Southern Observatory (ESO), Mechanical Engineering Department, Directorate of Engineering in Garching…"
+    "meta_description": "Mechanical engineer in the Mechanical Engineering Department, Directorate of Engineering, European Southern Observatory, Garching. Apply by 10 Jan 2027.",
+    "meta_title": "Mechanical Engineer (Advert 2026_0079) | ESO"
   },
   {
     "kind": "job",
@@ -5104,7 +5325,8 @@
     "verification_notes": "Deadline and key details read on the official page (careers.unesco.org) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Associate Coordination Officer (P-2, position CPE/PA 003) at UNESCO, Division for Communications and Public Engagement in Paris, France. Apply by 15…"
+    "meta_description": "P-2 associate coordination officer (position CPE/PA 003) in UNESCO's Division for Communications and Public Engagement, Paris. Apply by 15 Dec 2026.",
+    "meta_title": "Associate Coordination Officer (P-2) | UNESCO"
   },
   {
     "kind": "job",
@@ -5138,7 +5360,8 @@
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "deadline_note": "Applications received by this date receive full consideration.",
-    "meta_description": "Fellows (early-career theoretical particle physics fellowship, DESY Theory Group) at Deutsches Elektronen-Synchrotron DESY, Theory Group in Hamburg…"
+    "meta_description": "Fellowship for early-career researchers in theoretical particle physics in the DESY Theory Group, Hamburg, Germany. Apply by 15 Dec 2026.",
+    "meta_title": "DESY Theory Group Fellowship, Early-Career Physicists"
   },
   {
     "kind": "scholarship",
@@ -5175,7 +5398,8 @@
     "verification_notes": "Deadline and key details read on the official page (cgis.kfupm.edu.sa) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from King Fahd University of Petroleum and Minerals (KFUPM), College of Graduate and Interdisciplinary Studies in Dhahran, Saudi…"
+    "meta_description": "Full scholarship for thesis-based MS and PhD programmes at King Fahd University of Petroleum and Minerals, Dhahran. Apply by 15 Dec 2026.",
+    "meta_title": "KFUPM Full Scholarship: Thesis MS and PhD | Saudi Arabia"
   },
   {
     "kind": "scholarship",
@@ -5212,7 +5436,8 @@
     "verification_notes": "Deadline and key details read on the official page (ku.ac.ae) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "PhD scholarship from Khalifa University in Abu Dhabi, United Arab Emirates. Apply by 1 February 2027."
+    "meta_description": "PhD programmes at Khalifa University, Abu Dhabi, Fall 2027: a scholarship is considered automatically at admission. Apply by 1 Feb 2027.",
+    "meta_title": "Khalifa University PhD Programmes, Fall 2027 | UAE"
   },
   {
     "kind": "scholarship",
@@ -5251,7 +5476,10 @@
     "verification_notes": "Deadline and key details read on the official page (hbku.edu.qa) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Hamad Bin Khalifa University (HBKU) in Doha, Qatar. Apply by 1 February 2027."
+    "meta_description": "Tuition waiver and stipend for MA, MS and PhD programmes at Hamad Bin Khalifa University, Doha, Qatar. Apply by 1 Feb 2027.",
+    "meta_title": "HBKU Graduate Scholarships: Tuition Waiver and Stipend",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -5288,7 +5516,10 @@
     "verification_notes": "Deadline and key details read on the official page (sydney.edu.au) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Bachelor's scholarship from The University of Sydney in Sydney, Australia. Apply by 15 February 2027."
+    "meta_description": "Vice-Chancellor's International Scholarships Scheme at The University of Sydney, Australia. Apply by 15 Feb 2027.",
+    "meta_title": "Vice-Chancellor's International Scholarships | Sydney",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -5323,7 +5554,8 @@
     "verification_notes": "Deadline and key details read on the official page (twas.org) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "PhD scholarship from TWAS with ANSO, CAS and UNESCO; hosted at USTC or UCAS in China: Tuition waiver. Apply by 28 February 2027."
+    "meta_description": "PhD scholarship with tuition waiver from TWAS with ANSO, CAS and UNESCO, hosted at USTC or UCAS in China. Apply by 28 Feb 2027.",
+    "meta_title": "ANSO-CAS-TWAS/UNESCO PhD Scholarship | China"
   },
   {
     "kind": "scholarship",
@@ -5359,7 +5591,10 @@
     "verification_notes": "Deadline and key details read on the official page (ictp.it) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from ICTP in Trieste, Italy: About 10 scholarships per subject area covering travel and living expenses (no amounts shown); programme…"
+    "meta_description": "ICTP postgraduate diploma in Trieste, Italy: about 10 scholarships per subject cover travel and living costs. Tuition-free. Apply by 28 Feb 2027.",
+    "meta_title": "ICTP Postgraduate Diploma Programme 2027–2028 | Italy",
+    "recurring": 1,
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
   },
   {
     "kind": "scholarship",
@@ -5395,7 +5630,8 @@
     "verification_notes": "Deadline and key details read on the official page (ictp.it) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "PhD scholarship from ICTP with IAEA in Trieste, Italy: EUR 1,400 per month stipend during each stay at the host institute; travel and medical insurance…"
+    "meta_description": "ICTP/IAEA PhD sandwich training: €1,400 monthly stipend during each stay at the host institute; travel and medical insurance covered. Apply by 28 Feb 2027.",
+    "meta_title": "ICTP/IAEA Sandwich Training Education Programme (STEP)"
   },
   {
     "kind": "scholarship",
@@ -5431,7 +5667,8 @@
     "verification_notes": "Deadline and key details read on the official page (ictp.it) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from ICTP in Trieste, Italy. Apply by 31 December 2027."
+    "meta_description": "Training and Research in Italian Laboratories (TRIL), an ICTP programme in Trieste, Italy. Apply by 31 Dec 2027.",
+    "meta_title": "ICTP Training and Research in Italian Laboratories (TRIL)"
   },
   {
     "kind": "scholarship",
@@ -5469,7 +5706,8 @@
     "verification_notes": "Deadline and key details read on the official page (admission.whu.edu.cn) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Wuhan University in Wuhan, China: Tuition and application fee waiver, free accommodation, living allowance (no RMB amount shown)…"
+    "meta_description": "High-Level Postgraduate Program (Type B) at Wuhan University: tuition waiver, free housing, living allowance, medical insurance. Apply by 25 Feb 2027.",
+    "meta_title": "Chinese Government Scholarship: Wuhan University 2027"
   },
   {
     "kind": "scholarship",
@@ -5507,7 +5745,8 @@
     "verification_notes": "Deadline and key details read on the official page (sie.tju.edu.cn) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Tianjin University in Tianjin, China: Monthly living allowance of 3,000 RMB (Master's) and 3,500 RMB (PhD). Apply by 15 January…"
+    "meta_description": "High-Level Postgraduate Program (Type B) at Tianjin University: monthly living allowance of 3,000 RMB (master's) and 3,500 RMB (PhD). Apply by 15 Jan 2027.",
+    "meta_title": "Chinese Government Scholarship: Tianjin University 2027"
   },
   {
     "kind": "scholarship",
@@ -5544,7 +5783,8 @@
     "verification_notes": "Deadline and key details read on the official page (studyabroad.jiangnan.edu.cn) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Master's scholarship from Jiangnan University in Wuxi, China: Monthly stipend CNY 3,000 (master's) and CNY 3,500 (doctoral). Apply by 14 February 2027."
+    "meta_description": "CSC scholarship at Jiangnan University, Wuxi: monthly stipend of CNY 3,000 (master's) or CNY 3,500 (doctoral), 2027 intake. Apply by 14 Feb 2027.",
+    "meta_title": "CSC High-Level Postgraduate Program | Jiangnan University"
   },
   {
     "kind": "job",
@@ -5578,7 +5818,8 @@
     "verification_notes": "Deadline and key details read on the official page (int.technion.ac.il) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Summer Research Program in Science and Engineering (2027) at Technion International, Technion - Israel Institute of Technology in Haifa, Israel. Apply by 22…"
+    "meta_description": "Summer research programme in science and engineering at Technion – Israel Institute of Technology, Haifa, 2027. Apply by 22 Feb 2027.",
+    "meta_title": "Technion Summer Research Program in Science and Engineering"
   },
   {
     "kind": "job",
@@ -5613,7 +5854,8 @@
     "verification_notes": "Deadline and key details read on the official page (amgenscholars.com) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "2027 Tsinghua Amgen Scholars Programme at Tsinghua University, Amgen Scholars Program (Amgen Foundation) in Beijing, China. Apply by 1 February 2027."
+    "meta_description": "Amgen Scholars summer research programme at Tsinghua University, Beijing, China, 2027. Apply by 1 Feb 2027.",
+    "meta_title": "Tsinghua Amgen Scholars Programme 2027 | Beijing"
   },
   {
     "kind": "job",
@@ -5647,7 +5889,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.leeds.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Research Fellow in Atomic-Scale Simulation in Planetary Cores at University of Leeds, School of Earth, Environment and Sustainability in Leeds, United…"
+    "meta_description": "Research fellow in atomic-scale simulation of planetary cores, School of Earth, Environment and Sustainability, University of Leeds. Apply by 3 Jan 2027.",
+    "meta_title": "Research Fellow, Atomic-Scale Simulation | Leeds"
   },
   {
     "kind": "job",
@@ -5681,7 +5924,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.leeds.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Lecturer in Architecture (Teaching and Scholarship) at University of Leeds, School of Civil Engineering in Leeds, United Kingdom. Apply by 4 January 2027."
+    "meta_description": "Lecturer in architecture (teaching and scholarship) at the School of Civil Engineering, University of Leeds, UK. Apply by 4 Jan 2027.",
+    "meta_title": "Lecturer in Architecture | University of Leeds"
   },
   {
     "kind": "job",
@@ -5716,7 +5960,8 @@
     "verification_notes": "Deadline and key details read on the official page (cardiffuniweb.eploy.net) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Research Associate in Synthetic Organic Chemistry at Cardiff University, Department of Chemistry, School of Physical, Chemical and Environmental Sciences in…"
+    "meta_description": "Research associate in synthetic organic chemistry at the Department of Chemistry, Cardiff University, UK. Apply by 4 Jan 2027.",
+    "meta_title": "Research Associate, Synthetic Organic Chemistry | Cardiff"
   },
   {
     "kind": "job",
@@ -5750,7 +5995,8 @@
     "verification_notes": "Deadline and key details read on the official page (cardiffuniweb.eploy.net) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Technician at Cardiff University, School of Medicine in Cardiff, United Kingdom. Apply by 18 December 2026."
+    "meta_description": "Technician post in the School of Medicine at Cardiff University, UK. Apply by 18 Dec 2026.",
+    "meta_title": "Technician, School of Medicine | Cardiff University"
   },
   {
     "kind": "job",
@@ -5785,7 +6031,8 @@
     "verification_notes": "Deadline and key details read on the official page (external-careers.jobs.unsw.edu.au) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Post-doctoral Fellow, School of Photovoltaic and Renewable Energy Engineering (UNSW Sydney) at UNSW Sydney, School of Photovoltaic and Renewable Energy…"
+    "meta_description": "Post-doctoral fellow in the School of Photovoltaic and Renewable Energy Engineering at UNSW Sydney, Australia. Apply by 13 Jan 2027.",
+    "meta_title": "Post-doctoral Fellow, Photovoltaics | UNSW Sydney"
   },
   {
     "kind": "job",
@@ -5818,7 +6065,8 @@
     "verification_notes": "Deadline and key details read on the official page (external-careers.jobs.unsw.edu.au) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Lecturer / Senior Lecturer - School of Risk & Actuarial Studies at UNSW Sydney, UNSW Business School in Kensington, Australia. Apply by 17 January 2027."
+    "meta_description": "Lecturer or senior lecturer in the School of Risk & Actuarial Studies, UNSW Business School, Sydney, Australia. Apply by 17 Jan 2027.",
+    "meta_title": "Lecturer/Senior Lecturer, Risk and Actuarial Studies | UNSW"
   },
   {
     "kind": "job",
@@ -5853,7 +6101,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.gla.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Reader/Senior Lecturer/Lecturer (Research & Teaching Track) at University of Glasgow, School of Psychology & Neuroscience in Glasgow, United Kingdom. Apply…"
+    "meta_description": "Reader, senior lecturer or lecturer (research and teaching track) in the School of Psychology & Neuroscience, University of Glasgow. Apply by 18 Jan 2027.",
+    "meta_title": "Reader/Senior Lecturer/Lecturer, Psychology | Glasgow"
   },
   {
     "kind": "job",
@@ -5888,7 +6137,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.gla.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Network Manager - Cardiovascular Academic Network of Scotland (CLANS) at University of Glasgow in Glasgow, United Kingdom. Apply by 5 January 2027."
+    "meta_description": "Network manager for the Cardiovascular Academic Network of Scotland (CLANS) at the University of Glasgow, UK. Apply by 5 Jan 2027.",
+    "meta_title": "Network Manager, Cardiovascular Network (CLANS) | Glasgow"
   },
   {
     "kind": "job",
@@ -5923,7 +6173,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.soton.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Engineer in Seabed Instrumentation (Software Systems) at University of Southampton in National Oceanography Centre Southampton, United Kingdom. Apply by 4…"
+    "meta_description": "Engineer in seabed instrumentation (software systems) at the National Oceanography Centre Southampton, University of Southampton. Apply by 4 Jan 2027.",
+    "meta_title": "Engineer in Seabed Instrumentation Software | Southampton"
   },
   {
     "kind": "job",
@@ -5958,7 +6209,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.utoronto.ca) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Assistant Professor - Integrated Circuits and Systems at University of Toronto, Edward S. Rogers Sr. Department of Electrical and Computer Engineering in…"
+    "meta_description": "Assistant professor in integrated circuits and systems, Department of Electrical and Computer Engineering, University of Toronto. Apply by 4 Mar 2027.",
+    "meta_title": "Assistant Professor, Integrated Circuits | U of Toronto"
   },
   {
     "kind": "job",
@@ -5993,7 +6245,8 @@
     "verification_notes": "Deadline and key details read on the official page (jobs.utoronto.ca) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Assistant Professor - Urban Environmental Remote Sensing at University of Toronto, Department of Geography & Planning in Toronto, Canada. Apply by 11…"
+    "meta_description": "Assistant professor in urban environmental remote sensing at the Department of Geography & Planning, University of Toronto. Apply by 11 Jan 2027.",
+    "meta_title": "Assistant Professor, Urban Remote Sensing | U of Toronto"
   },
   {
     "kind": "job",
@@ -6030,7 +6283,8 @@
     "verification_notes": "Deadline and key details read on the official page (kugd.k.kyoto-u.ac.jp) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "2027 Kyoto University Amgen Scholars Program at Kyoto University in Kyoto, Japan. Apply by 1 February 2027."
+    "meta_description": "Amgen Scholars summer 2027 research programme at Kyoto University, Japan. Apply by 1 Feb 2027.",
+    "meta_title": "Kyoto University Amgen Scholars Program 2027"
   },
   {
     "kind": "job",
@@ -6062,7 +6316,8 @@
     "verification_notes": "Deadline and key details read on the official page (amgenscholars.com) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Amgen Scholars Program, The University of Tokyo (2027) at The University of Tokyo in Tokyo, Japan. Apply by 1 February 2027."
+    "meta_description": "Amgen Scholars summer 2027 research programme at The University of Tokyo, Japan. Apply by 1 Feb 2027.",
+    "meta_title": "Amgen Scholars Program 2027 | University of Tokyo"
   },
   {
     "kind": "job",
@@ -6095,7 +6350,8 @@
     "verification_notes": "Deadline and key details read on the official page (amgenscholars.com) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Amgen Scholars Program, National University of Singapore (2027) at National University of Singapore. Apply by 1 February 2027."
+    "meta_description": "Amgen Scholars summer 2027 research programme at the National University of Singapore. Apply by 1 Feb 2027.",
+    "meta_title": "Amgen Scholars 2027 | National University of Singapore"
   },
   {
     "kind": "job",
@@ -6129,7 +6385,8 @@
     "verification_notes": "Deadline and key details read on the official page (k.u-tokyo.ac.jp) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Calling for applications: UTSIP Kashiwa 2027 - Summer Program for Undergraduate Students from Overseas University at Graduate School of Frontier Sciences…"
+    "meta_description": "UTSIP Kashiwa 2027: summer programme for overseas undergraduates, Graduate School of Frontier Sciences, University of Tokyo. Apply by 13 Jan 2027.",
+    "meta_title": "UTSIP Kashiwa 2027 Summer Program | University of Tokyo"
   },
   {
     "kind": "job",
@@ -6165,7 +6422,8 @@
     "verification_notes": "Deadline and key details read on the official page (mpia.de) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "MPIA Summer Internship 2027 at Max Planck Institute for Astronomy (MPIA) in Heidelberg, Germany. Apply by 14 January 2027."
+    "meta_description": "Summer internship 2027 at the Max Planck Institute for Astronomy (MPIA), Heidelberg, Germany. Apply by 14 Jan 2027.",
+    "meta_title": "MPIA Summer Internship 2027 | Heidelberg"
   },
   {
     "kind": "job",
@@ -6201,6 +6459,7 @@
     "verification_notes": "Deadline and key details read on the official page (incubator.demogr.mpg.de) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
-    "meta_description": "Summer Incubator Program 2027 at Max Planck Institute for Demographic Research (MPIDR) in Rostock, Germany. Apply by 4 January 2027."
+    "meta_description": "Summer Incubator Program 2027 at the Max Planck Institute for Demographic Research (MPIDR), Rostock, Germany. Apply by 4 Jan 2027.",
+    "meta_title": "MPIDR Summer Incubator Program 2027 | Rostock"
   }
 ]

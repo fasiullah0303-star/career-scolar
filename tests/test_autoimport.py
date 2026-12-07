@@ -125,7 +125,7 @@ def test_expired_listings_are_deleted_by_scope(app):
         def clone(src, slug, deadline, created="2026-01-01T00:00:00Z", **kw):
             cols = [c for c in base.keys() if c not in ("id",)]
             vals = [base[c] for c in cols]
-            d = dict(zip(cols, vals)); d.update(slug=slug, dedupe_key=slug, deadline_utc=deadline, source_type=src, created_at=created, **kw)
+            d = dict(zip(cols, vals)); d.update(slug=slug, dedupe_key=slug, deadline_utc=deadline, source_type=src, created_at=created, recurring=0, next_cycle_note="", **kw)
             execute(f"INSERT INTO opportunities ({','.join(d)}) VALUES ({','.join('?' * len(d))})", list(d.values()))
         clone("import", "imp-old", old)
         clone("import", "imp-recent", soon)                    # closed yesterday: kept for 3 days

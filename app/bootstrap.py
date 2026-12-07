@@ -122,6 +122,48 @@ def top_up_listings(logger):
         logger.warning("Added %s new listings.", added)
 
 
+SEO_PACK = "1"  # raise this when the titles/descriptions in seed/opportunities.json are rewritten
+
+
+def apply_seo_wording():
+    """Copy the SEO title, description and "repeats every cycle" note from seed/opportunities.json onto
+    listings that are already in the database. Only blank fields are filled: a title or description that was
+    typed in the admin panel is never replaced, and no listing's visible text, URL, dates or timestamps change.
+    Returns how many listings were updated. Needs an app context."""
+    n = 0
+    for item in json.loads((SEED_DIR / "opportunities.json").read_text(encoding="utf-8")):
+        row = query("SELECT id, meta_title, meta_description, recurring, next_cycle_note FROM opportunities WHERE slug = ?",
+                    (item.get("slug", ""),), one=True)
+        if not row:
+            continue
+        sets, args = [], []
+        if item.get("meta_title") and not row["meta_title"]:
+            sets.append("meta_title = ?")
+            args.append(item["meta_title"])
+        if item.get("meta_description") and not row["meta_description"]:
+            sets.append("meta_description = ?")
+            args.append(item["meta_description"])
+        if item.get("recurring") and not row["recurring"] and not row["next_cycle_note"]:
+            sets += ["recurring = 1", "next_cycle_note = ?"]
+            args.append(item.get("next_cycle_note", ""))
+        if sets:
+            execute(f"UPDATE opportunities SET {', '.join(sets)} WHERE id = ?", (*args, row["id"]))
+            n += 1
+    return n
+
+
+def apply_seo_pack(logger):
+    """Run apply_seo_wording once per SEO_PACK value, so a title you later clear on purpose stays cleared."""
+    done = query("SELECT value FROM settings WHERE key = 'seed_seo_pack'", one=True)
+    if done and done["value"] == SEO_PACK:
+        return
+    n = apply_seo_wording()
+    execute("INSERT INTO settings (key, value) VALUES ('seed_seo_pack', ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (SEO_PACK,))
+    if n:
+        logger.warning("Added SEO titles and descriptions to %s listings.", n)
+
+
 def _body_hash(text):
     # Line endings and outer blank space differ after a form is saved, so ignore them.
     return hashlib.sha256((text or "").replace("\r\n", "\n").strip().encode("utf-8")).hexdigest()
@@ -222,4 +264,5 @@ def run(app, countries):
             if not app.config.get("TESTING") and os.environ.get("SEED_ON_START", "1") == "1":
                 top_up_guides(app.logger)
                 top_up_listings(app.logger)
+                apply_seo_pack(app.logger)
             bootstrap_admin(app.logger)

@@ -41,6 +41,10 @@ def fit_title(title, brand="Scholar Career"):
         return f"{head} | {brand}"
     if len(head) <= TITLE_MAX:
         return head
+    window = head[:TITLE_MAX]
+    breaks = [window.rfind(sep) for sep in (": ", " \u2013 ", " - ", ", ")]
+    if max(breaks) >= 28:  # a natural break keeps the name whole and needs no ellipsis
+        return window[:max(breaks)]
     cut = head[:TITLE_MAX - 1].rsplit(" ", 1)[0].rstrip(" ,;:-|(")
     return cut + "\u2026"
 

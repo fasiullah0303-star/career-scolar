@@ -59,6 +59,7 @@ def add_closed_listing(app, slug="lester-b-pearson-international-scholarship-202
         d = {c: base[c] for c in base.keys() if c != "id"}
         closed = utcnow() - timedelta(days=5)
         d.update(slug=slug, dedupe_key=slug, title="Lester B. Pearson International Scholarship 2027 (closed)", source_type="manual",
+                 meta_title="", meta_description="", recurring=0, next_cycle_note="",  # a one-off closed listing, not a copy of the base row's SEO text
                  deadline_date=closed.date().isoformat(), deadline_time="", deadline_tz="", deadline_utc=closed.strftime("%Y-%m-%dT%H:%M:%SZ"))
         execute(f"INSERT INTO opportunities ({','.join(d)}) VALUES ({','.join('?' * len(d))})", list(d.values()))
 

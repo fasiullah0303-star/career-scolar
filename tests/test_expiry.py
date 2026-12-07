@@ -14,7 +14,7 @@ def make_listing(app, slug, deadline, source="manual"):
         base = query("SELECT * FROM opportunities WHERE status = 'published' LIMIT 1", one=True)
         cols = [c for c in base.keys() if c != "id"]
         d = {c: base[c] for c in cols}
-        d.update(slug=slug, dedupe_key=slug, deadline_utc=deadline, source_type=source)
+        d.update(slug=slug, dedupe_key=slug, deadline_utc=deadline, source_type=source, recurring=0, next_cycle_note="")
         execute(f"INSERT INTO opportunities ({','.join(d)}) VALUES ({','.join('?' * len(d))})", list(d.values()))
 
 
