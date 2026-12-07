@@ -20,7 +20,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta property="og:description" content="{{ meta.description }}">
 <meta property="og:url" content="{{ meta.canonical }}">
 <meta property="og:site_name" content="{{ settings.site_name }}">
-<meta property="og:image" content="{{ site_url }}{{ og_image or url_for('static', filename='img/og-default.png') }}">
+<meta property="og:image" content="{{ site_url }}{{ og_image or url_for('static', filename='img/og-default.png', v=None) }}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ meta.title }}">
@@ -30,11 +30,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="google-adsense-account" content="ca-pub-6620264685340583">
 <meta name="theme-color" content="#070B14">
 <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin-var.woff2', v=None) }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
-<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+{% if theme_js %}<script>{{ theme_js|safe }}</script>{% else %}<script src="{{ url_for('static', filename='js/theme.js') }}"></script>{% endif %}
 {% if ld %}<script type="application/ld+json">{{ ld }}</script>{% endif %}
 <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
 {% block head_scripts %}{% endblock %}

@@ -5,7 +5,7 @@
 {% if credits %}
 <ul class="credits">
   {% for c in credits %}
-  <li><img src="{{ url_for('static', filename='photos/' + c.file) }}" alt="{{ c.alt }}" width="160" height="107" loading="lazy">
+  <li><picture><source type="image/webp" srcset="{{ url_for('static', filename='photos/' + c.file[:-4] + '-320.webp') }}"><img src="{{ url_for('static', filename='photos/' + c.file) }}" alt="{{ c.alt }}" width="160" height="107" loading="lazy" decoding="async"></picture>
     <div><strong>{{ c.title }}</strong><br>By {{ c.author }}. Licence: {{ c.license }}. <a href="{{ c.source }}" rel="noopener" target="_blank">Source on Wikimedia Commons</a>.</div></li>
   {% endfor %}
 </ul>

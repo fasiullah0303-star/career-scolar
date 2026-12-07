@@ -11,7 +11,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from . import countries as C
 from . import taxonomy as T
 from .db import close_db, connect, query
-from .security import apply_security_headers, check_csrf, csp_nonce, csrf_token, current_admin, gtm_container_id
+from .security import THEME_JS, apply_security_headers, check_csrf, csp_nonce, csrf_token, current_admin, gtm_container_id
 from .utils import human_date, iso_utc, normalize_site_url, render_text
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -96,6 +96,40 @@ def create_app(test_config=None):
     def _before():
         check_csrf()
 
+    # Static files: URLs built with url_for('static', ...) get ?v=<content hash>, so they can be cached for a year
+    # and still update the moment a file changes. Unversioned static URLs (fonts, images named in CSS) get a shorter life.
+    _static_versions = {}
+
+    @app.url_defaults
+    def _version_static(endpoint, values):
+        if endpoint != "static" or "v" in values or not values.get("filename"):
+            return
+        name = values["filename"]
+        full = os.path.join(app.static_folder, name)
+        try:
+            st = os.stat(full)
+        except OSError:
+            return
+        key = (name, st.st_mtime_ns, st.st_size)
+        ver = _static_versions.get(key)
+        if ver is None:
+            import hashlib
+            with open(full, "rb") as fh:
+                ver = hashlib.md5(fh.read()).hexdigest()[:10]
+            _static_versions[key] = ver
+        values["v"] = ver
+
+    @app.after_request
+    def _static_cache(response):
+        if request.endpoint == "static" and response.status_code in (200, 304):
+            if request.args.get("v"):
+                response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+            elif request.path.startswith("/static/fonts/"):
+                response.headers["Cache-Control"] = "public, max-age=31536000"
+            else:
+                response.headers["Cache-Control"] = "public, max-age=86400"
+        return response
+
     @app.after_request
     def _after(response):
         try:
@@ -126,6 +160,7 @@ def create_app(test_config=None):
             now_year=iso_utc()[:4],
             alerts_on=_alerts_on(),
             gtm_id=gtm_container_id(),
+            theme_js=THEME_JS,
             csp_nonce=csp_nonce() if gtm_container_id() else "",
         )
 
