@@ -1,4 +1,4 @@
-/* Career Scholar CV builder. Runs only on /cv-builder. Everything stays in this browser: the draft, the chosen
+/* Scholar Career CV builder. Runs only on /cv-builder. Everything stays in this browser: the draft, the chosen
    theme and the (resized) photo are kept in localStorage and never sent anywhere.
 
    One renderer builds the same semantic HTML for every theme (name, contact, sections, entries); the layout
