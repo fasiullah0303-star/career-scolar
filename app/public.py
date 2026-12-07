@@ -85,7 +85,7 @@ def home():
     prefer = ["scholarship-types-fully-funded-partial-and-more", "writing-a-motivation-letter-that-answers-the-question",
               "scholarship-document-checklist", "language-tests-ielts-toefl-and-alternatives",
               "writing-a-statement-of-purpose", "how-to-check-a-scholarship-is-real"]
-    rows = query("SELECT slug, title, summary, category, body FROM guides WHERE status = 'published'")
+    rows = query("SELECT slug, title, summary, category, LENGTH(body) AS body_len FROM guides WHERE status = 'published'")
     order = {slug: i for i, slug in enumerate(prefer)}
     guides = sorted(rows, key=lambda g: (order.get(g["slug"], 99), g["title"]))[:6]
     photo = os.path.exists(os.path.join(current_app.static_folder, "img", "editor.jpg"))
@@ -98,7 +98,7 @@ def home():
         countries=GR.country_breakdown()[:8],
         landing_links=GR.landing_links(),
         guides=guides,
-        n_guides=query("SELECT COUNT(*) AS n FROM guides WHERE status = 'published'", one=True)["n"],
+        n_guides=len(rows),
         alerts_on=smtp_configured(),
         editor_photo=photo,
         ld=ld,

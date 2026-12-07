@@ -33,3 +33,17 @@ def test_inline_theme_script_is_allowed_by_the_csp(client):
     inline = re.search(r"<script>(.*?)</script>", html, re.S).group(1)
     digest = base64.b64encode(hashlib.sha256(inline.encode()).digest()).decode()
     assert "'sha256-%s'" % digest in r.headers["Content-Security-Policy"]
+
+
+def test_landing_counts_match_the_listings_they_summarise(app):
+    from app import growth as GR
+    with app.test_request_context("/"):
+        for spec in GR.LANDINGS.values():
+            assert GR.landing_count(spec) == len(GR.landing_items(spec))
+        assert [n for _t, _p, n in GR.landing_links()] == [len(GR.landing_items(s)) for s in GR.LANDINGS.values()
+                                                            if GR.landing_items(s)]
+
+
+def test_home_guide_read_times_still_render(client):
+    html = client.get("/").get_data(as_text=True)
+    assert re.search(r"\d+ min read", html)
