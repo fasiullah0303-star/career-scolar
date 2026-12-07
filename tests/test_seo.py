@@ -28,23 +28,23 @@ def mark_import(app, status="awaiting"):
 
 
 def test_fit_title_keeps_short_titles_untouched():
-    assert fit_title("Scholarships | Career Scholar") == "Scholarships | Career Scholar"
+    assert fit_title("Scholarships | Scholar Career") == "Scholarships | Scholar Career"
 
 
 def test_fit_title_swaps_a_long_organisation_for_the_site_name():
     t = fit_title("Gates Cambridge Scholarship 2027–28 | Gates Cambridge Trust, University of Cambridge")
-    assert t == "Gates Cambridge Scholarship 2027–28 | Career Scholar"
+    assert t == "Gates Cambridge Scholarship 2027–28 | Scholar Career"
 
 
 def test_fit_title_drops_the_tail_when_the_name_alone_is_long():
     head = "Scholarships and university jobs in United Kingdom (10 open)"
-    t = fit_title(head + " | Career Scholar")
+    t = fit_title(head + " | Scholar Career")
     assert t == head and len(t) <= TITLE_MAX
 
 
 def test_fit_title_drops_a_long_bracket_before_cutting_words():
     t = fit_title("CERN Summer Student Programme 2027 (Member and Non-Member State) | CERN")
-    assert t == "CERN Summer Student Programme 2027 | Career Scholar"
+    assert t == "CERN Summer Student Programme 2027 | Scholar Career"
 
 
 def test_fit_title_cuts_a_very_long_name_at_a_word():
