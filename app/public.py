@@ -294,6 +294,7 @@ def _detail(kind, slug):
         "detail.html",
         opp=opp,
         related=O.related(opp),
+        hubs=GR.hubs_for(opp),
         guides_for=GR.related_guides(opp),
         gcal=GR.google_calendar_url(opp, site) if can_remind else "",
         can_remind=can_remind,
@@ -475,12 +476,17 @@ def guide(slug):
     from . import load_settings
     editor = (load_settings().get("editor_name") or "").strip()
     image = site + url_for("public.og_image", kind="guide", slug=row["slug"])
-    ld = json_ld({"@context": "https://schema.org", "@type": "Article", "headline": row["title"],
-                  "description": row["summary"], "image": image, "inLanguage": row["lang"],
-                  "datePublished": (row["published_at"] or "")[:10], "dateModified": row["updated_at"][:10],
-                  "author": {"@type": "Person", "name": editor} if editor else {"@type": "Organization", "name": "Scholar Career"},
-                  "publisher": {"@type": "Organization", "name": "Scholar Career", "url": site + "/"},
-                  "mainEntityOfPage": site + f"/guides/{row['slug']}"})
+    article = {"@type": "Article", "headline": row["title"],
+               "description": row["summary"], "image": image, "inLanguage": row["lang"],
+               "datePublished": (row["published_at"] or "")[:10], "dateModified": row["updated_at"][:10],
+               "author": {"@type": "Person", "name": editor} if editor else {"@type": "Organization", "name": "Scholar Career"},
+               "publisher": {"@type": "Organization", "name": "Scholar Career", "url": site + "/"},
+               "mainEntityOfPage": site + f"/guides/{row['slug']}"}
+    crumbs = {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": site + "/"},
+        {"@type": "ListItem", "position": 2, "name": "Guides", "item": site + "/guides"},
+        {"@type": "ListItem", "position": 3, "name": row["title"], "item": site + f"/guides/{row['slug']}"}]}
+    ld = json_ld({"@context": "https://schema.org", "@graph": [article, crumbs]})
     return render_template("guide.html", guide=row, others=others, ld=ld, listings_for=GR.related_listings(row),
                            share_url=site + f"/guides/{row['slug']}", og_image=url_for("public.og_image", kind="guide", slug=row["slug"]),
                            meta=page_meta(f"{row['title']} | Scholar Career", row["meta_description"] or row["summary"], og_type="article"))
@@ -546,7 +552,7 @@ def _landing(spec, items, path, extra=None):
     return render_template("landing.html", spec=spec, items=items, guides=guides, extra=extra or {},
                            countries=GR.countries_with_listings(), links=[l for l in GR.landing_links() if l[1] != path],
                            ld=json_ld({"@context": "https://schema.org", "@graph": graph}),
-                           meta=page_meta(f"{spec['title']} ({len(items)} open) | Scholar Career", spec["meta"], path, noindex=not indexable))
+                           meta=page_meta(f"{spec['title']} | Scholar Career", spec["meta"], path, noindex=not indexable))
 
 
 def _landing_view(slug):

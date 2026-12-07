@@ -186,6 +186,7 @@ def robots_txt(site):
             "Disallow: /api/\n"
             "Disallow: /saved\n"
             "Disallow: /unsubscribe/\n"  # personal links from alert emails
+            "Disallow: /calendar/\n"     # .ics downloads: files for calendar apps, not pages to index
             "Allow: /\n"
             "\n"
             f"Sitemap: {site}/sitemap.xml\n")

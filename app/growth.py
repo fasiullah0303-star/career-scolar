@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 
 from . import countries as C
 from . import opportunities as O
+from . import taxonomy as T
 from .db import query
 from .utils import iso_utc, parse_date, utcnow
 
@@ -317,16 +318,24 @@ def landing_links():
     return out
 
 
-def country_breakdown():
-    """Countries with open listings, with separate scholarship and job counts."""
-    rows = query("SELECT country_code, kind, COUNT(*) AS n FROM opportunities WHERE status = 'published' AND country_code IS NOT NULL "
-                 "AND (deadline_utc IS NULL OR deadline_utc >= ?) GROUP BY country_code, kind", (iso_utc(),))
+def _open_country_counts():
+    """{country code: counts} for every country that has a page. A listing counts for its own country and for
+    each "other country" it names, exactly like country_items() and the sitemap do, so a country that has a page
+    can never be missing from the lists that link to it."""
+    rows = query("SELECT country_code, other_countries, kind FROM opportunities WHERE status = 'published' "
+                 "AND (deadline_utc IS NULL OR deadline_utc >= ?)", (iso_utc(),))
     by = {}
     for r in rows:
-        c = by.setdefault(r["country_code"], {"code": r["country_code"], "name": C.name(r["country_code"]),
-                                                "slug": country_slug(r["country_code"]), "scholarship": 0, "job": 0})
-        c[r["kind"]] = r["n"]
-    return sorted(by.values(), key=lambda c: (-(c["scholarship"] + c["job"]), c["name"]))
+        for code in {r["country_code"], *T.split_multi(r["other_countries"])}:
+            if code and C.valid(code) and country_from_slug(country_slug(code)) == code:
+                c = by.setdefault(code, {"code": code, "name": C.name(code), "slug": country_slug(code), "scholarship": 0, "job": 0})
+                c[r["kind"]] += 1
+    return by
+
+
+def country_breakdown():
+    """Countries with open listings, with separate scholarship and job counts."""
+    return sorted(_open_country_counts().values(), key=lambda c: (-(c["scholarship"] + c["job"]), c["name"]))
 
 
 # Countries counted as "Europe" for the Europe page (geographic Europe, including the UK and Switzerland).
@@ -387,9 +396,41 @@ def country_items(code, limit=60):
 
 
 def countries_with_listings():
-    rows = query("SELECT country_code, COUNT(*) AS n FROM opportunities WHERE status = 'published' AND country_code IS NOT NULL "
-                 "AND (deadline_utc IS NULL OR deadline_utc >= ?) GROUP BY country_code ORDER BY n DESC", (iso_utc(),))
-    return [{"code": r["country_code"], "name": C.name(r["country_code"]), "slug": country_slug(r["country_code"]), "n": r["n"]} for r in rows]
+    return [{"code": c["code"], "name": c["name"], "slug": c["slug"], "n": c["scholarship"] + c["job"]} for c in country_breakdown()]
 
 
 MIN_INDEXABLE = 3  # pages with fewer open listings are shown to visitors but kept out of search engines
+
+
+def hubs_for(opp, limit=6):
+    """Hub pages a listing belongs to, as (label, path): its countries, level, funding and the other landing
+    pages it fits. Only hubs with enough open listings to be indexed are returned, so a listing never links to a
+    thin page."""
+    out = []
+    codes = list(dict.fromkeys(c for c in [opp["country_code"], *T.split_multi(opp["other_countries"])] if c))
+    counts = _open_country_counts()
+    for code in codes[:2]:
+        c = counts.get(code)
+        if c and c["scholarship"] + c["job"] >= MIN_INDEXABLE:
+            out.append((f"Opportunities in {c['name']}", f"/opportunities-in/{c['slug']}"))
+    wanted = []
+    if opp["kind"] == "scholarship":
+        levels, funding = set(T.split_multi(opp["education_levels"])), set(T.split_multi(opp["funding_types"]))
+        if levels & {"masters", "ms", "mphil"}:
+            wanted.append("masters-scholarships")
+        if "phd" in levels:
+            wanted.append("phd-scholarships")
+        if levels & {"undergrad", "bs"}:
+            wanted.append("undergraduate-scholarships")
+        if "fully_funded" in funding:
+            wanted.append("fully-funded-scholarships")
+        if set(codes) & set(EUROPE):
+            wanted.append("scholarships-in-europe")
+        if opp["language_req"] in ("ielts_not_required", "none"):
+            wanted.append("scholarships-without-ielts")
+        if opp["international_eligible"] == "yes":
+            wanted.append("scholarships-for-international-students")
+    for slug in wanted:
+        if landing_count(LANDINGS[slug]) >= MIN_INDEXABLE:
+            out.append((LANDINGS[slug]["title"], "/" + slug))
+    return out[:limit]

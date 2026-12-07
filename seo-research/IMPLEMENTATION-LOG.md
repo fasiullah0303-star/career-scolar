@@ -14,7 +14,7 @@ protected by `tests/test_google_integrations.py`, which compares every phase's o
 
 ## Phase B: a written title and description for every listing
 * All 171 seed listings now carry a hand-written `meta_title` (≤ 60 characters) and `meta_description` (≤ 155), using only facts the listing states (name, place, deadline, funding amounts). Nothing is cut with "…".
-* 31 programmes that repeat every year are marked `recurring` with a plain note ("offered in annual rounds; check the official page"). Humboldt and Aga Khan carry the dates their listings state.
+* 33 programmes that repeat every year are marked `recurring` with a plain note ("offered in annual rounds; check the official page"). Humboldt and Aga Khan carry the dates their listings state.
 * Databases seeded earlier receive the wording through `bootstrap.apply_seo_pack` (once per `SEO_PACK`): only **blank** fields are filled, so anything typed in the admin panel is kept; no visible text, URL, deadline or `updated_at` changes.
 * `plain_text` ends on a full sentence when one finishes in the last 45% of the allowance; `fit_title` cuts at a natural break (colon, dash, comma) before it cuts a word. Both affect only generated text (hubs, imported listings).
 * Generator and wording: `seo-research/tools/build_meta_pack.py`, `seo-research/tools/meta_hand.py`.
@@ -29,3 +29,20 @@ protected by `tests/test_google_integrations.py`, which compares every phase's o
 
 * Tests: `tests/test_phase_b_meta.py` (14). Google check: listing pages carry exactly the baseline Tag Manager, AdSense and CSP fingerprint; script hosts unchanged.
 * Full suite: 276 passed.
+
+## Phase C: internal linking and hygiene
+* Every listing page now ends with "Browse similar opportunities": links to its country hub(s) and to the level, funding, Europe, no-IELTS and international hubs it fits. A hub is linked only when it has at least 3 open listings, i.e. when it is in the sitemap and indexable (`growth.hubs_for`); thin pages are never linked.
+* Country lists (`/countries`, home, hub sidebars) count a listing for its own country **and** for each "other country" it names, the same rule `country_items` and the sitemap use. Before, a country whose page was in the sitemap could be missing from `/countries` (Czechia was).
+* Hub and country titles no longer carry a changing "(N open)" count; the title is the stable "Name | Scholar Career" and still fits in 60 characters.
+* `robots.txt`: added `Disallow: /calendar/` (.ics downloads). Every earlier rule and the `Sitemap:` line are unchanged; the downloads still work for visitors.
+* Guide pages emit `Article` + `BreadcrumbList` in one JSON-LD graph (Home › Guides › title), matching the visible breadcrumb.
+* Files: `app/growth.py`, `app/public.py`, `app/seo.py`, `app/templates/detail.html`, `app/static/css/site.css` (two small rules), `tests/test_phase_c_linking.py` (13 tests; 8 of them fail on the pre-SEO code).
+* Google check: `base.html`, `security.py`, `site.js`, `_macros.html`, `/ads.txt` untouched; the changed pages carry exactly the baseline Tag Manager / AdSense / CSP fingerprint; `robots.txt` keeps the `Sitemap:` line.
+
+| Measured on a fresh database (170 listing pages, 25 indexable country pages) | Before | After |
+|---|---|---|
+| Indexable country pages not linked from `/countries` | 1 (Czechia) | **0** |
+| Links from a listing page body to hub pages (average) | 0 | **2.25** |
+| Hub titles carrying a changing "(N open)" | 31 | **0** |
+| `/calendar/*.ics` blocked for crawlers | no | yes |
+| Guide pages with BreadcrumbList data | no | yes |

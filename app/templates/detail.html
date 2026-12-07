@@ -225,4 +225,12 @@
   </div>
 </section>
 {% endif %}
+{% if hubs %}
+<section class="hub-links" aria-labelledby="hub-links-title">
+  <div class="wrap">
+    <h2 id="hub-links-title" class="hub-links-title">Browse similar opportunities</h2>
+    <div class="chip-grid">{% for label, path in hubs %}<a class="chip-link" href="{{ path }}">{{ label }}</a>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
 {% endblock %}
