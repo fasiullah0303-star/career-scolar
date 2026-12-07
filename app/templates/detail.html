@@ -17,7 +17,8 @@
       <li aria-current="page">{{ opp.title|truncate(60) }}</li>
     </ol></nav>
 
-    {% if opp.state == 'closed' %}<div class="closed-banner">{{ icon('info') }}This opportunity has closed. It is kept for reference so you can plan for the next round.</div>{% endif %}
+    {% if opp.state == 'closed' and opp.recurring %}<div class="closed-banner">{{ icon('info') }}This call has closed. {{ opp.next_cycle_note or 'This programme repeats, so check the official page for the next call.' }}{% if alerts_on %} <a href="{{ url_for('public.home') }}#alerts">Get an email when new calls open.</a>{% endif %}</div>
+    {% elif opp.state == 'closed' %}<div class="closed-banner">{{ icon('info') }}This opportunity has closed. It is kept for reference so you can plan for the next round.</div>{% endif %}
 
     <header class="detail-head">
       <div class="detail-kicker">
@@ -57,6 +58,7 @@
         {% if opp.salary_verified and opp.salary_text %}<div><dt>{{ icon('money', 'icon-sm') }}Salary or stipend</dt><dd>{{ opp.salary_text }}</dd></div>{% endif %}
         {% endif %}
         <div><dt>{{ icon('pin', 'icon-sm') }}Country</dt><dd>{{ flag(opp.country_code) }} {{ opp.country_name or 'Any country' }}{% if opp.city %}, {{ opp.city }}{% endif %}</dd></div>
+        {% if opp.eligible_all or opp.eligible_names %}<div><dt>{{ icon('globe', 'icon-sm') }}Open to</dt><dd>{% if opp.eligible_all %}All nationalities (see eligibility for any exception){% else %}{{ opp.eligible_names|join(', ') }}{% endif %} <span class="muted">(as the official page states)</span></dd></div>{% endif %}
         <div><dt>{{ icon('globe', 'icon-sm') }}Official source</dt><dd><a href="{{ opp.official_source_url }}" rel="nofollow noopener" target="_blank">{{ domain(opp.official_source_url) }}<span class="sr-only"> (opens in a new tab)</span></a></dd></div>
       </dl>
       <div class="ap-actions">
@@ -221,6 +223,14 @@
     <div class="block-head"><div><h2 id="related-title">Related {{ 'scholarships' if is_s else ('internships' if is_i else 'jobs') }}</h2><p>{{ 'Open scholarships with the same country, level or funding.' if is_s else 'Open posts in the same country or category.' }}</p></div>
       <a class="link-arrow" href="{{ section_url }}">View all{{ icon('arrow') }}</a></div>
     <div class="cards">{% for o in related %}{{ card(o) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% if hubs %}
+<section class="hub-links" aria-labelledby="hub-links-title">
+  <div class="wrap">
+    <h2 id="hub-links-title" class="hub-links-title">Browse similar opportunities</h2>
+    <div class="chip-grid">{% for label, path in hubs %}<a class="chip-link" href="{{ path }}">{{ label }}</a>{% endfor %}</div>
   </div>
 </section>
 {% endif %}

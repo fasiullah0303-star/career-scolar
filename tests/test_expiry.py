@@ -1,6 +1,5 @@
-"""Expired listings: they are deleted by default, once at the next start, and never seeded again."""
+"""Expired listings are kept by default (closed pages stay online), recurring ones are never deleted, and a closed seed entry is never added."""
 import json
-import logging
 from datetime import timedelta
 
 from app import autoimport as AI
@@ -15,7 +14,7 @@ def make_listing(app, slug, deadline, source="manual"):
         base = query("SELECT * FROM opportunities WHERE status = 'published' LIMIT 1", one=True)
         cols = [c for c in base.keys() if c != "id"]
         d = {c: base[c] for c in cols}
-        d.update(slug=slug, dedupe_key=slug, deadline_utc=deadline, source_type=source)
+        d.update(slug=slug, dedupe_key=slug, deadline_utc=deadline, source_type=source, recurring=0, next_cycle_note="")
         execute(f"INSERT INTO opportunities ({','.join(d)}) VALUES ({','.join('?' * len(d))})", list(d.values()))
 
 
@@ -24,30 +23,60 @@ def slugs(app):
         return {r["slug"] for r in query("SELECT slug FROM opportunities")}
 
 
-def test_by_default_every_expired_listing_is_deleted_straight_away(app):
+def test_by_default_nothing_is_deleted_when_a_deadline_passes(app):
     with app.app_context():
-        assert AI.setting("expire_scope") == "all" and AI.setting("expire_delete_days") == "0"
+        assert AI.setting("expire_scope") == "none" and AI.setting("expire_delete_days") == "3"
     make_listing(app, "hand-closed-yesterday", iso_utc(utcnow() - timedelta(days=1)))
-    make_listing(app, "hand-closed-an-hour-ago", iso_utc(utcnow() - timedelta(hours=1)))
+    make_listing(app, "import-closed-long-ago", iso_utc(utcnow() - timedelta(days=90)), source="import")
     make_listing(app, "hand-open", iso_utc(utcnow() + timedelta(days=5)))
-    make_listing(app, "hand-no-deadline", None)
     with app.app_context():
-        assert AI.prune_expired() == 2
+        before = len(slugs_of(app))
+        assert AI.prune_expired() == 0
+    assert len(slugs(app)) == before
+    assert {"hand-closed-yesterday", "import-closed-long-ago", "hand-open"} <= slugs(app)
+
+
+def slugs_of(app):
+    return slugs(app)
+
+
+def test_there_is_no_start_up_purge_any_more():
+    assert not hasattr(B, "purge_expired_listings") and not hasattr(B, "EXPIRED_PURGE")
+
+
+def test_the_owner_can_still_choose_to_delete_but_recurring_listings_are_never_deleted(app):
+    make_listing(app, "once-closed", iso_utc(utcnow() - timedelta(days=10)))
+    make_listing(app, "cycle-closed", iso_utc(utcnow() - timedelta(days=10)))
+    with app.app_context():
+        execute("UPDATE opportunities SET recurring = 1 WHERE slug = 'cycle-closed'")
+        AI.put_setting("expire_scope", "all")
+        assert AI.prune_expired() == 1
     s = slugs(app)
-    assert {"hand-open", "hand-no-deadline"} <= s and not {"hand-closed-yesterday", "hand-closed-an-hour-ago"} & s
+    assert "once-closed" not in s and "cycle-closed" in s
 
 
-def test_the_one_time_purge_removes_closed_listings_and_runs_once(app):
-    make_listing(app, "old-a", iso_utc(utcnow() - timedelta(days=30)))
-    make_listing(app, "old-b", iso_utc(utcnow() - timedelta(days=2)), source="import")
-    make_listing(app, "still-open", iso_utc(utcnow() + timedelta(days=2)))
-    with app.app_context():
-        assert B.purge_expired_listings(logging.getLogger("t")) == 2
-    assert "old-a" not in slugs(app) and "old-b" not in slugs(app) and "still-open" in slugs(app)
-    make_listing(app, "old-c", iso_utc(utcnow() - timedelta(days=3)))
-    with app.app_context():
-        assert B.purge_expired_listings(logging.getLogger("t")) == 0  # once per EXPIRED_PURGE value
-    assert "old-c" in slugs(app)
+def test_migration_keeps_an_owners_own_choice_and_only_replaces_the_008_defaults(tmp_path):
+    import sqlite3
+    from app import db as D
+    conn = sqlite3.connect(tmp_path / "m.db")
+    conn.row_factory = sqlite3.Row
+    files = sorted(D.MIGRATIONS_DIR.glob("*.sql"))
+    for f in files:
+        if f.stem >= "010":
+            break
+        conn.executescript(f.read_text(encoding="utf-8"))
+    conn.execute("UPDATE settings SET value = 'imported' WHERE key = 'expire_scope'")
+    conn.execute("UPDATE settings SET value = '14' WHERE key = 'expire_delete_days'")
+    sql = (D.MIGRATIONS_DIR / "010_keep_closed_pages.sql").read_text(encoding="utf-8")
+    settings_part = sql.split("ALTER TABLE")[0]       # the same statements again; the ALTERs can only run once
+    conn.executescript(sql)
+    got = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM settings WHERE key LIKE 'expire_%'")}
+    assert got == {"expire_scope": "imported", "expire_delete_days": "14"}   # untouched: the owner chose these
+    conn.execute("UPDATE settings SET value = 'all' WHERE key = 'expire_scope'")
+    conn.execute("UPDATE settings SET value = '0' WHERE key = 'expire_delete_days'")
+    conn.executescript(settings_part)
+    got = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM settings WHERE key LIKE 'expire_%'")}
+    assert got == {"expire_scope": "none", "expire_delete_days": "3"}        # the untouched 008 defaults are replaced
 
 
 def test_a_closed_listing_in_the_seed_is_never_added(app, tmp_path, monkeypatch):

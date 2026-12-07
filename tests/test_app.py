@@ -59,6 +59,7 @@ def add_closed_listing(app, slug="lester-b-pearson-international-scholarship-202
         d = {c: base[c] for c in base.keys() if c != "id"}
         closed = utcnow() - timedelta(days=5)
         d.update(slug=slug, dedupe_key=slug, title="Lester B. Pearson International Scholarship 2027 (closed)", source_type="manual",
+                 meta_title="", meta_description="", recurring=0, next_cycle_note="",  # a one-off closed listing, not a copy of the base row's SEO text
                  deadline_date=closed.date().isoformat(), deadline_time="", deadline_tz="", deadline_utc=closed.strftime("%Y-%m-%dT%H:%M:%SZ"))
         execute(f"INSERT INTO opportunities ({','.join(d)}) VALUES ({','.join('?' * len(d))})", list(d.values()))
 
@@ -189,8 +190,10 @@ def test_closed_detail_is_labelled_and_noindexed(app, client):
 
 
 def test_jobposting_markup_only_with_verified_dates(client):
+    vacancy = client.get("/jobs/assistant-professor-finance-tenure-track").get_data(as_text=True)
+    assert '"JobPosting"' in vacancy                    # a genuine, verified vacancy with a verified posting date
     eth = client.get("/jobs/eth-zurich-student-summer-research-fellowship-2027").get_data(as_text=True)
-    assert '"JobPosting"' in eth
+    assert '"JobPosting"' not in eth                    # a student programme is not a job
     iitb = client.get("/jobs/iit-bombay-faculty-positions-rolling-l-10-25-26").get_data(as_text=True)
     assert '"JobPosting"' not in iitb  # no verified publication date, so no structured data
 
@@ -382,13 +385,14 @@ def test_first_start_loads_content_and_creates_admin(tmp_path, monkeypatch):
     from app.utils import deadline_to_utc, iso_utc
     seeded = sum(1 for x in json.loads((B.SEED_DIR / "opportunities.json").read_text(encoding="utf-8"))
                  if not (deadline_to_utc(x.get("deadline_date"), x.get("deadline_time", ""), x.get("deadline_tz", "")) or "9") < iso_utc())
-    assert opps == seeded and guides == 27 and admins == 1
+    seed_guides = len(json.loads((B.SEED_DIR / "guides.json").read_text(encoding="utf-8")))
+    assert opps == seeded and guides == seed_guides == 33 and admins == 1
 
     # A restart adds nothing twice and never replaces the existing admin.
     monkeypatch.setenv("ADMIN_EMAIL", "someone-else@example.com")
     monkeypatch.setenv("ADMIN_PASSWORD", "another-long-password")
     app = create_app()
-    assert _counts(db) == (seeded, 27, 1)
+    assert _counts(db) == (seeded, 33, 1)
     client = app.test_client()
     page = client.get("/admin/login").get_data(as_text=True)
     resp = client.post("/admin/login", data={"_csrf": csrf_from(page), "email": "owner@example.com",
@@ -408,14 +412,14 @@ def test_new_guides_are_added_once_to_an_older_database(tmp_path, monkeypatch):
     conn.commit()
     conn.close()
     create_app()
-    assert _counts(db)[1] == 27
+    assert _counts(db)[1] == 33
     # A guide deleted afterwards stays deleted on the next start.
     conn = sqlite3.connect(db)
     conn.execute("DELETE FROM guides WHERE id = (SELECT MAX(id) FROM guides)")
     conn.commit()
     conn.close()
     create_app()
-    assert _counts(db)[1] == 26
+    assert _counts(db)[1] == 32
 
 
 def test_first_start_rules(tmp_path, monkeypatch):

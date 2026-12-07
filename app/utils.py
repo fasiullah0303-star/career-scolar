@@ -174,12 +174,21 @@ def render_text(text):
     return Markup("\n".join(html))
 
 
+_NOT_A_SENTENCE_END = {"e.g", "i.e", "etc", "vs", "no", "dr", "st", "mr", "mrs", "prof", "approx", "incl", "est", "ref", "ca", "cf"}
+
+
 def plain_text(text, limit=160):
     t = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text or "")
     t = re.sub(r"[#*>`_]", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
     if len(t) <= limit:
         return t
+    # Prefer to stop at the end of a sentence when one finishes in the last part of the allowance;
+    # otherwise stop at a word and mark the cut.
+    ends = [m.end() for m in re.finditer(r"[.!?](?=\s|$)", t[:limit + 1])
+            if t[:m.end() - 1].rsplit(" ", 1)[-1].lower() not in _NOT_A_SENTENCE_END]
+    if ends and ends[-1] >= limit * 0.55:
+        return t[:ends[-1]]
     return t[:limit].rsplit(" ", 1)[0] + "…"
 
 

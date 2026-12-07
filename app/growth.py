@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 
 from . import countries as C
 from . import opportunities as O
+from . import taxonomy as T
 from .db import query
 from .utils import iso_utc, parse_date, utcnow
 
@@ -289,6 +290,48 @@ LANDINGS = {
         "guides": ["writing-a-statement-of-purpose", "scholarship-document-checklist", "first-month-abroad-checklist"],
         "kind": "scholarship",
     },
+    # Audience pages. They exist only while enough open, checked listings state who may apply: below
+    # "min_open" the address redirects to the international students page (the old behaviour), and the page is
+    # left out of the sitemap and the internal links. Eligibility comes from eligible_countries, which is filled
+    # only from the official page's own wording.
+    "scholarships-for-pakistani-students": {
+        "title": "Scholarships for Pakistani students",
+        "h1": "Scholarships Pakistani students can apply for",
+        "meta": "Open scholarships whose official page names Pakistan, or says applicants of all nationalities may apply, with deadlines and official links.",
+        "where": lambda: ("(eligible_countries LIKE ? OR eligible_countries LIKE ?) AND verification_status IN ('verified', 'partially_verified')",
+                          ["%,PK,%", "%,ALL,%"]),
+        "min_open": 8, "fallback": "scholarships-for-international-students",
+        "intro": [
+            "Every scholarship below has an official page that either names Pakistan among the eligible countries or says that applicants of all nationalities may apply. A listing whose official page is silent about nationality is not shown here, so this page is shorter than the list of scholarships for international students.",
+            "Eligible on nationality does not mean you will qualify: degree level, grades, field, age and the host country's visa rules still apply. Open the eligibility section of each listing, then confirm everything on the official page before you start your documents.",
+        ],
+        "faq": [
+            ("What does \"all nationalities\" mean?", "It means the official page does not limit the award by nationality. You still have to meet the other conditions, such as degree level, grades and field, and some awards exclude citizens of the host country or of the EU."),
+            ("Why is a scholarship I know about not on this page?", "It may be closed, not added yet, or its official page may not say which nationalities can apply. We do not guess eligibility, so a listing joins this page only after its official page names Pakistan or all nationalities."),
+            ("Are all of these awards free of repayment?", "No. Some awards are partly loans, for example half grant and half loan. The funding section of each listing says what the official source states about repayment."),
+        ],
+        "guides": ["scholarships-for-pakistani-students-how-to-plan", "scholarship-document-checklist", "language-tests-ielts-toefl-and-alternatives"],
+        "kind": "scholarship",
+    },
+    "scholarships-for-indian-students": {
+        "title": "Scholarships for Indian students",
+        "h1": "Scholarships Indian students can apply for",
+        "meta": "Open scholarships whose official page names India, or says applicants of all nationalities may apply, with deadlines and official links.",
+        "where": lambda: ("(eligible_countries LIKE ? OR eligible_countries LIKE ?) AND verification_status IN ('verified', 'partially_verified')",
+                          ["%,IN,%", "%,ALL,%"]),
+        "min_open": 8, "fallback": "scholarships-for-international-students",
+        "intro": [
+            "Every scholarship below has an official page that either names India among the eligible countries or says that applicants of all nationalities may apply. A listing whose official page is silent about nationality is not shown here, so this page is shorter than the list of scholarships for international students.",
+            "Eligible on nationality does not mean you will qualify: degree level, grades, field, age and the host country's visa rules still apply. Open the eligibility section of each listing, then confirm everything on the official page before you start your documents.",
+        ],
+        "faq": [
+            ("What does \"all nationalities\" mean?", "It means the official page does not limit the award by nationality. You still have to meet the other conditions, such as degree level, grades and field, and some awards exclude citizens of the host country or of the EU."),
+            ("Why is a scholarship I know about not on this page?", "It may be closed, not added yet, or its official page may not say which nationalities can apply. We do not guess eligibility, so a listing joins this page only after its official page names India or all nationalities."),
+            ("Are all of these awards free of repayment?", "No. Some awards are partly loans, for example half grant and half loan. The funding section of each listing says what the official source states about repayment."),
+        ],
+        "guides": ["scholarship-document-checklist", "how-to-check-a-scholarship-is-real", "language-tests-ielts-toefl-and-alternatives"],
+        "kind": "scholarship",
+    },
     "scholarships-without-ielts": {
         "title": "Scholarships without IELTS",
         "h1": "Scholarships where IELTS is not required",
@@ -312,21 +355,34 @@ def landing_links():
     out = []
     for slug, spec in LANDINGS.items():
         n = landing_count(spec)
-        if n:
+        if n and n >= spec.get("min_open", 1):
             out.append((spec["title"], "/" + slug, n))
     return out
 
 
-def country_breakdown():
-    """Countries with open listings, with separate scholarship and job counts."""
-    rows = query("SELECT country_code, kind, COUNT(*) AS n FROM opportunities WHERE status = 'published' AND country_code IS NOT NULL "
-                 "AND (deadline_utc IS NULL OR deadline_utc >= ?) GROUP BY country_code, kind", (iso_utc(),))
+def landing_min(spec):
+    """Open listings a landing page needs before it is shown to search engines (country pages use the default)."""
+    return spec.get("min_open", MIN_INDEXABLE)
+
+
+def _open_country_counts():
+    """{country code: counts} for every country that has a page. A listing counts for its own country and for
+    each "other country" it names, exactly like country_items() and the sitemap do, so a country that has a page
+    can never be missing from the lists that link to it."""
+    rows = query("SELECT country_code, other_countries, kind FROM opportunities WHERE status = 'published' "
+                 "AND (deadline_utc IS NULL OR deadline_utc >= ?)", (iso_utc(),))
     by = {}
     for r in rows:
-        c = by.setdefault(r["country_code"], {"code": r["country_code"], "name": C.name(r["country_code"]),
-                                                "slug": country_slug(r["country_code"]), "scholarship": 0, "job": 0})
-        c[r["kind"]] = r["n"]
-    return sorted(by.values(), key=lambda c: (-(c["scholarship"] + c["job"]), c["name"]))
+        for code in {r["country_code"], *T.split_multi(r["other_countries"])}:
+            if code and C.valid(code) and country_from_slug(country_slug(code)) == code:
+                c = by.setdefault(code, {"code": code, "name": C.name(code), "slug": country_slug(code), "scholarship": 0, "job": 0})
+                c[r["kind"]] += 1
+    return by
+
+
+def country_breakdown():
+    """Countries with open listings, with separate scholarship and job counts."""
+    return sorted(_open_country_counts().values(), key=lambda c: (-(c["scholarship"] + c["job"]), c["name"]))
 
 
 # Countries counted as "Europe" for the Europe page (geographic Europe, including the UK and Switzerland).
@@ -387,9 +443,47 @@ def country_items(code, limit=60):
 
 
 def countries_with_listings():
-    rows = query("SELECT country_code, COUNT(*) AS n FROM opportunities WHERE status = 'published' AND country_code IS NOT NULL "
-                 "AND (deadline_utc IS NULL OR deadline_utc >= ?) GROUP BY country_code ORDER BY n DESC", (iso_utc(),))
-    return [{"code": r["country_code"], "name": C.name(r["country_code"]), "slug": country_slug(r["country_code"]), "n": r["n"]} for r in rows]
+    return [{"code": c["code"], "name": c["name"], "slug": c["slug"], "n": c["scholarship"] + c["job"]} for c in country_breakdown()]
 
 
 MIN_INDEXABLE = 3  # pages with fewer open listings are shown to visitors but kept out of search engines
+
+
+def hubs_for(opp, limit=8):
+    """Hub pages a listing belongs to, as (label, path): its countries, level, funding and the other landing
+    pages it fits. Only hubs with enough open listings to be indexed are returned, so a listing never links to a
+    thin page."""
+    out = []
+    codes = list(dict.fromkeys(c for c in [opp["country_code"], *T.split_multi(opp["other_countries"])] if c))
+    counts = _open_country_counts()
+    for code in codes[:2]:
+        c = counts.get(code)
+        if c and c["scholarship"] + c["job"] >= MIN_INDEXABLE:
+            out.append((f"Opportunities in {c['name']}", f"/opportunities-in/{c['slug']}"))
+    wanted = []
+    if opp["kind"] == "scholarship":
+        eligible = set(T.split_multi(opp.get("eligible_countries")))
+        if opp["verification_status"] in ("verified", "partially_verified"):  # audience pages first: they answer the most specific search
+            if eligible & {"PK", "ALL"}:
+                wanted.append("scholarships-for-pakistani-students")
+            if eligible & {"IN", "ALL"}:
+                wanted.append("scholarships-for-indian-students")
+        levels, funding = set(T.split_multi(opp["education_levels"])), set(T.split_multi(opp["funding_types"]))
+        if levels & {"masters", "ms", "mphil"}:
+            wanted.append("masters-scholarships")
+        if "phd" in levels:
+            wanted.append("phd-scholarships")
+        if levels & {"undergrad", "bs"}:
+            wanted.append("undergraduate-scholarships")
+        if "fully_funded" in funding:
+            wanted.append("fully-funded-scholarships")
+        if set(codes) & set(EUROPE):
+            wanted.append("scholarships-in-europe")
+        if opp["language_req"] in ("ielts_not_required", "none"):
+            wanted.append("scholarships-without-ielts")
+        if opp["international_eligible"] == "yes":
+            wanted.append("scholarships-for-international-students")
+    for slug in wanted:
+        if landing_count(LANDINGS[slug]) >= landing_min(LANDINGS[slug]):
+            out.append((LANDINGS[slug]["title"], "/" + slug))
+    return out[:limit]

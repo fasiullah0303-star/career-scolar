@@ -102,7 +102,7 @@ def seed_content(guides_only=False, listings_only=False):
     return added, skipped, guides_added
 
 
-GUIDE_PACK = "5"  # raise this when guides are added to or rewritten in seed/guides.json
+GUIDE_PACK = "6"  # raise this when guides are added to or rewritten in seed/guides.json
 LISTING_PACK = "4"  # raise this when new listings are added to seed/opportunities.json
 
 
@@ -120,6 +120,51 @@ def top_up_listings(logger):
             "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (LISTING_PACK,))
     if added:
         logger.warning("Added %s new listings.", added)
+
+
+SEO_PACK = "2"  # raise this when the titles, descriptions or eligibility in seed/opportunities.json are rewritten
+
+
+def apply_seo_wording():
+    """Copy the SEO title, description, "repeats every cycle" note and the nationalities the official page names
+    from seed/opportunities.json onto listings that are already in the database. Only blank fields are filled: a title or description that was
+    typed in the admin panel is never replaced, and no listing's visible text, URL, dates or timestamps change.
+    Returns how many listings were updated. Needs an app context."""
+    n = 0
+    for item in json.loads((SEED_DIR / "opportunities.json").read_text(encoding="utf-8")):
+        row = query("SELECT id, meta_title, meta_description, recurring, next_cycle_note, eligible_countries FROM opportunities WHERE slug = ?",
+                    (item.get("slug", ""),), one=True)
+        if not row:
+            continue
+        sets, args = [], []
+        if item.get("meta_title") and not row["meta_title"]:
+            sets.append("meta_title = ?")
+            args.append(item["meta_title"])
+        if item.get("meta_description") and not row["meta_description"]:
+            sets.append("meta_description = ?")
+            args.append(item["meta_description"])
+        if item.get("eligible_countries") and not row["eligible_countries"]:
+            sets.append("eligible_countries = ?")
+            args.append(item["eligible_countries"])
+        if item.get("recurring") and not row["recurring"] and not row["next_cycle_note"]:
+            sets += ["recurring = 1", "next_cycle_note = ?"]
+            args.append(item.get("next_cycle_note", ""))
+        if sets:
+            execute(f"UPDATE opportunities SET {', '.join(sets)} WHERE id = ?", (*args, row["id"]))
+            n += 1
+    return n
+
+
+def apply_seo_pack(logger):
+    """Run apply_seo_wording once per SEO_PACK value, so a title you later clear on purpose stays cleared."""
+    done = query("SELECT value FROM settings WHERE key = 'seed_seo_pack'", one=True)
+    if done and done["value"] == SEO_PACK:
+        return
+    n = apply_seo_wording()
+    execute("INSERT INTO settings (key, value) VALUES ('seed_seo_pack', ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (SEO_PACK,))
+    if n:
+        logger.warning("Added SEO titles and descriptions to %s listings.", n)
 
 
 def _body_hash(text):
@@ -143,26 +188,6 @@ def refresh_guides():
         if row and _body_hash(row["body"]) == previous:
             execute("UPDATE guides SET body = ?, updated_at = ? WHERE id = ?", (g["body"], iso_utc(), row["id"]))
             n += 1
-    return n
-
-
-EXPIRED_PURGE = "1"  # raise this to delete every expired listing once more at the next start
-
-
-def purge_expired_listings(logger):
-    """Delete every listing whose deadline has passed, once per EXPIRED_PURGE value.
-
-    The daily pass (Admin > Automatic import) keeps doing this afterwards. Needs an app context."""
-    done = query("SELECT value FROM settings WHERE key = 'expired_purge'", one=True)
-    if done and done["value"] == EXPIRED_PURGE:
-        return 0
-    now = iso_utc()
-    n = len(query("SELECT id FROM opportunities WHERE deadline_utc IS NOT NULL AND deadline_utc < ?", (now,)))
-    execute("DELETE FROM opportunities WHERE deadline_utc IS NOT NULL AND deadline_utc < ?", (now,))
-    execute("INSERT INTO settings (key, value) VALUES ('expired_purge', ?) "
-            "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (EXPIRED_PURGE,))
-    if n:
-        logger.warning("Deleted %s expired listings.", n)
     return n
 
 
@@ -242,6 +267,5 @@ def run(app, countries):
             if not app.config.get("TESTING") and os.environ.get("SEED_ON_START", "1") == "1":
                 top_up_guides(app.logger)
                 top_up_listings(app.logger)
-            if not app.config.get("TESTING"):
-                purge_expired_listings(app.logger)
+                apply_seo_pack(app.logger)
             bootstrap_admin(app.logger)

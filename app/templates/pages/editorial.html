@@ -1,5 +1,5 @@
 {% extends "pages/_page.html" %}
-{% block lede %}<p>How listings and guides are written, checked and corrected.</p>{% endblock %}
+{% block lede %}<p>Last updated: 7 December 2026. How listings and guides are written, checked and corrected.</p>{% endblock %}
 {% block body %}
 <p>People use these pages to make decisions about their studies, money and careers, so here is exactly how the content is made{% if settings.owner_name %} by {{ settings.owner_name }}{% endif %}.</p>
 <h2>Listings</h2>
@@ -10,6 +10,19 @@
   <li>No one can pay to have a listing added, ranked or promoted.</li>
   <li>Opportunities that ask applicants to pay a third party for an award or job are not listed.</li>
 </ul>
+<h2>How often listings are checked, and what happens after a deadline</h2>
+<ul>
+  <li>The "last checked" date on a listing is the date it was last compared with the official page. We do not claim that every open listing is re-checked every day, so always confirm the deadline and rules on the official page before you apply.</li>
+  <li>A listing stays online after its deadline. It is marked as closed and kept for reference, so you can plan for the next round.</li>
+  <li>When a programme repeats each cycle, its closed page stays online and open to search engines, with a plain note that the call has closed and, when the official page says so, when the next one is expected. We do not guess the date of the next call.</li>
+  <li>A listing is removed only if it was wrong, a duplicate or a scam. A mistaken date is corrected in place, and the "last checked" date moves with it.</li>
+</ul>
+<h2>How we label "no IELTS" and who may apply</h2>
+<ul>
+  <li>A listing is described as not needing IELTS, or a language test, only when its official source says so. We never infer it from a country, a university or an earlier year. If the source is unclear, the language section of the listing says that.</li>
+  <li>"Open to" lines and the pages for <a href="/scholarships-for-pakistani-students">Pakistani students</a> and <a href="/scholarships-for-indian-students">Indian students</a> use only nationalities the official page names, or the official page's statement that all nationalities may apply. "International students" does not mean every country, and an empty field means "not recorded", never "not eligible".</li>
+  <li>Eligibility on nationality is not a promise that you qualify: level, grades, field, age and visa rules still apply, and the official page decides.</li>
+</ul>
 <h2>Guides</h2>
 <ul>
   <li>Guides are written for this site. They give general advice, not legal, visa, financial or professional advice.</li>
@@ -19,6 +32,8 @@
 </ul>
 <h2>Corrections</h2>
 <p>If you find a mistake, use "Report a problem" on a listing or the <a href="{{ url_for('public.contact') }}">contact form</a>. Reports are checked against the official source, confirmed mistakes are corrected, and the "last checked" date is updated.</p>
+<h3>Corrections log</h3>
+<p>When a confirmed mistake changes a deadline, an amount or who may apply, the date and the change are recorded here. Nothing has been corrected since this log started on 7 December 2026.</p>
 <h2>Advertising</h2>
 <p>Adverts, if shown, are clearly marked. Advertisers have no say in which opportunities are listed or what the guides say. Adverts are not placed next to apply buttons. See the <a href="{{ url_for('public.privacy') }}">Privacy Policy</a> and <a href="{{ url_for('public.cookies') }}">Cookie Policy</a>.</p>
 <p>More about who runs the site: <a href="{{ url_for('public.about') }}">About</a>.</p>

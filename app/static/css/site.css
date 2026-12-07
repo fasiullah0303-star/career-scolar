@@ -352,6 +352,8 @@ html[data-theme="dark"] .feat .feat-visual { background: var(--surface-2); }
 @media (max-width: 520px) { .row-item { grid-template-columns: auto minmax(0, 1fr); } .row-item .end { grid-column: 2; text-align: left; } .row-item .end b { display: inline; margin-right: 6px; } }
 
 /* ---------------------------------------------------------------- browse */
+.hub-links { padding: 4px 0 32px; }
+.hub-links-title { font-size: 1.05rem; margin: 0 0 12px; }
 .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip-link { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 6px 14px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface);
   color: var(--ink); text-decoration: none; font-size: .9375rem; font-weight: 550; transition: border-color var(--t), background var(--t); }
