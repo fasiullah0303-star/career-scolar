@@ -1,0 +1,17 @@
+import json,time,urllib.parse,urllib.request,concurrent.futures as cf,sys
+seeds=["fully funded scholarships","undergraduate scholarships","masters scholarships","phd scholarships","scholarships without ielts","scholarships for pakistani students","scholarships for indian students","international scholarships","government scholarships","university scholarships","scholarships for international students","research internships","international internships","remote internships","paid internships","fellowships","graduate jobs","university jobs","research assistant jobs","jobs for fresh graduates","international job opportunities","how to apply for scholarship","how to get a scholarship abroad","scholarships in germany","scholarships in uk","scholarships in usa","scholarships in canada","scholarships in australia","scholarships in turkey","scholarships in china","scholarships in japan","scholarships in europe","chevening scholarship","daad scholarship","fulbright scholarship","commonwealth scholarship","erasmus mundus","chinese government scholarship","turkiye burslari","stipendium hungaricum","hec scholarship","lums scholarship","aga khan scholarship","gates cambridge scholarship","summer research internship","research internship for undergraduate students","internships for pakistani students","internships for indian students","postdoc positions","phd positions fully funded","assistant professor jobs","lecturer jobs","research fellow jobs","jobs in germany for international students","scholarship deadlines","scholarships 2027","scholarships 2028","scholarship for masters 2027","phd scholarships 2027","internships 2027","summer internships 2027","scholarship essay","motivation letter for scholarship","statement of purpose","scholarship documents required","ielts waiver","scholarship without application fee","study abroad scholarships","scholarships for women","scholarships for engineering students","scholarships for computer science","medical scholarships abroad","scholarships for developing countries","scholarship for bachelor in germany","scholarships for masters in uk","free education abroad","scholarship portal","how to find scholarships","is scholarship real or fake","fake scholarship scams","how to write cv for scholarship","cv for jobs abroad","jobs abroad for fresh graduates","university jobs in germany","university jobs in canada","jobs in uk for international students","visa sponsorship jobs","research jobs abroad","internship with stipend abroad","fully funded internships abroad","fully funded masters scholarships","fully funded phd scholarships","fully funded undergraduate scholarships","scholarships for pakistani students in usa","scholarships for pakistani students in germany","scholarships for indian students in germany","scholarships for indian students in usa"]
+geos=['us','pk','in','gb']
+def get(a):
+    q,g=a
+    u="https://suggestqueries.google.com/complete/search?client=firefox&hl=en&gl=%s&q=%s"%(g,urllib.parse.quote(q))
+    for _ in range(3):
+        try:
+            return (q,g,json.loads(urllib.request.urlopen(u,timeout=15).read().decode('utf8','replace'))[1])
+        except Exception as e: time.sleep(1.5)
+    return (q,g,None)
+jobs=[(q,g) for q in seeds for g in geos]
+with cf.ThreadPoolExecutor(4) as ex:
+    res=[]
+    for r in ex.map(get,jobs): res.append(r); time.sleep(0.15)
+json.dump(res,open('ac.json','w'))
+print(len(res),sum(1 for r in res if r[2] is None),'failed')

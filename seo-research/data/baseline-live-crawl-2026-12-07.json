@@ -1,0 +1,6699 @@
+[
+{
+"url": "https://scholarcareer.com/",
+"code": 200,
+"loc": null,
+"ms": 355,
+"title": "Scholar Career: Scholarships, Jobs and Research Internships",
+"tlen": 59,
+"desc": "Find scholarships, university jobs and research internships from official sources around the world. Filter by country, degree and funding, see real\u2026",
+"dlen": 148,
+"canon": "https://scholarcareer.com/",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Scholar Career"
+],
+"h2": 5,
+"h3": 25,
+"words": 1664,
+"ld": [
+"Organization",
+"WebSite"
+],
+"hre": [],
+"og": "Scholar Career: Scholarships, Jobs and Research Internships",
+"imgs": 21,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships",
+"code": 200,
+"loc": null,
+"ms": 755,
+"title": "Scholarships from official sources | Scholar Career",
+"tlen": 51,
+"desc": "Find open scholarships for intermediate, bachelor's, master's and PhD students, with deadlines, eligibility and language requirements checked against\u2026",
+"dlen": 150,
+"canon": "https://scholarcareer.com/scholarships",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Scholarships"
+],
+"h2": 1,
+"h3": 16,
+"words": 1257,
+"ld": [],
+"hre": [],
+"og": "Scholarships from official sources | Scholar Career",
+"imgs": 12,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs",
+"code": 200,
+"loc": null,
+"ms": 603,
+"title": "University jobs: faculty, postdoc and research posts",
+"tlen": 52,
+"desc": "Find university jobs, postdoctoral posts and technical roles with closing dates and official application links.",
+"dlen": 111,
+"canon": "https://scholarcareer.com/jobs",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Jobs"
+],
+"h2": 1,
+"h3": 16,
+"words": 1246,
+"ld": [],
+"hre": [],
+"og": "University jobs: faculty, postdoc and research posts",
+"imgs": 12,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/research-internships",
+"code": 200,
+"loc": null,
+"ms": 863,
+"title": "Research internships for students | Scholar Career",
+"tlen": 50,
+"desc": "Summer research fellowships and student programmes at universities and research centres, with deadlines and official application links.",
+"dlen": 135,
+"canon": "https://scholarcareer.com/research-internships",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Internships"
+],
+"h2": 1,
+"h3": 16,
+"words": 1145,
+"ld": [],
+"hre": [],
+"og": "Research internships for students | Scholar Career",
+"imgs": 12,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides",
+"code": 200,
+"loc": null,
+"ms": 582,
+"title": "Guides | Scholar Career",
+"tlen": 23,
+"desc": "Practical, original guides on finding scholarships, preparing applications and applying for university jobs.",
+"dlen": 108,
+"canon": "https://scholarcareer.com/guides",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Guides"
+],
+"h2": 0,
+"h3": 4,
+"words": 1094,
+"ld": [],
+"hre": [],
+"og": "Guides | Scholar Career",
+"imgs": 0,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/deadlines",
+"code": 200,
+"loc": null,
+"ms": 426,
+"title": "Scholarship and university job deadlines calendar",
+"tlen": 49,
+"desc": "Every open scholarship, university job and research internship on Scholar Career, grouped by deadline month, with days left and official links.",
+"dlen": 143,
+"canon": "https://scholarcareer.com/deadlines",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Deadlines calendar"
+],
+"h2": 8,
+"h3": 174,
+"words": 3866,
+"ld": [],
+"hre": [],
+"og": "Scholarship and university job deadlines calendar",
+"imgs": 168,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/countries",
+"code": 200,
+"loc": null,
+"ms": 501,
+"title": "Scholarships and university jobs by country | Scholar Career",
+"tlen": 60,
+"desc": "Browse open scholarships, university jobs and research internships by the country where you would study or work.",
+"dlen": 112,
+"canon": "https://scholarcareer.com/countries",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Browse by country"
+],
+"h2": 0,
+"h3": 4,
+"words": 329,
+"ld": [],
+"hre": [],
+"og": "Scholarships and university jobs by country | Scholar Career",
+"imgs": 32,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/contact",
+"code": 200,
+"loc": null,
+"ms": 200,
+"title": "Contact Scholar Career",
+"tlen": 22,
+"desc": "Send a question, a correction or a partnership enquiry to Scholar Career.",
+"dlen": 73,
+"canon": "https://scholarcareer.com/contact",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Contact us"
+],
+"h2": 1,
+"h3": 4,
+"words": 220,
+"ld": [],
+"hre": [],
+"og": "Contact Scholar Career",
+"imgs": 0,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/cv-builder",
+"code": 200,
+"loc": null,
+"ms": 142,
+"title": "Free CV builder with 10 professional themes | Scholar Career",
+"tlen": 60,
+"desc": "Build a clean CV in your browser, pick one of 10 professional themes including an ATS-friendly one, and save it as an A4 PDF. Nothing you type is uploaded.",
+"dlen": 155,
+"canon": "https://scholarcareer.com/cv-builder",
+"robots": null,
+"xrobots": null,
+"h1": [
+"CV builder"
+],
+"h2": 1,
+"h3": 15,
+"words": 586,
+"ld": [],
+"hre": [],
+"og": "Free CV builder with 10 professional themes | Scholar Career",
+"imgs": 0,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/photo-credits",
+"code": 200,
+"loc": null,
+"ms": 271,
+"title": "Photo credits | Scholar Career",
+"tlen": 30,
+"desc": "Authors, licences and sources of the photographs used on Scholar Career.",
+"dlen": 72,
+"canon": "https://scholarcareer.com/photo-credits",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Photo credits"
+],
+"h2": 0,
+"h3": 4,
+"words": 349,
+"ld": [],
+"hre": [],
+"og": "Photo credits | Scholar Career",
+"imgs": 7,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/about",
+"code": 200,
+"loc": null,
+"ms": 209,
+"title": "About Scholar Career | Scholar Career",
+"tlen": 37,
+"desc": "Who runs Scholar Career, how listings are checked, and what the site does and does not do.",
+"dlen": 90,
+"canon": "https://scholarcareer.com/about",
+"robots": null,
+"xrobots": null,
+"h1": [
+"About Scholar Career"
+],
+"h2": 5,
+"h3": 4,
+"words": 453,
+"ld": [],
+"hre": [],
+"og": "About Scholar Career | Scholar Career",
+"imgs": 0,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/faq",
+"code": 200,
+"loc": null,
+"ms": 223,
+"title": "Frequently asked questions | Scholar Career",
+"tlen": 43,
+"desc": "Answers about how Scholar Career checks listings, applying, deadlines and costs.",
+"dlen": 80,
+"canon": "https://scholarcareer.com/faq",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Frequently asked questions"
+],
+"h2": 8,
+"h3": 4,
+"words": 457,
+"ld": [],
+"hre": [],
+"og": "Frequently asked questions | Scholar Career",
+"imgs": 0,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/privacy",
+"code": 200,
+"loc": null,
+"ms": 159,
+"title": "Privacy Policy | Scholar Career",
+"tlen": 31,
+"desc": "What Scholar Career collects, why, how long it is kept and your rights.",
+"dlen": 71,
+"canon": "https://scholarcareer.com/privacy",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Privacy Policy"
+],
+"h2": 8,
+"h3": 4,
+"words": 509,
+"ld": [],
+"hre": [],
+"og": "Privacy Policy | Scholar Career",
+"imgs": 0,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/terms",
+"code": 200,
+"loc": null,
+"ms": 145,
+"title": "Terms and Conditions | Scholar Career",
+"tlen": 37,
+"desc": "The terms for using Scholar Career.",
+"dlen": 35,
+"canon": "https://scholarcareer.com/terms",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Terms and Conditions"
+],
+"h2": 9,
+"h3": 4,
+"words": 410,
+"ld": [],
+"hre": [],
+"og": "Terms and Conditions | Scholar Career",
+"imgs": 0,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/disclaimer",
+"code": 200,
+"loc": null,
+"ms": 184,
+"title": "Disclaimer | Scholar Career",
+"tlen": 27,
+"desc": "Scholar Career lists opportunities from official sources but does not award scholarships or jobs.",
+"dlen": 97,
+"canon": "https://scholarcareer.com/disclaimer",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Disclaimer"
+],
+"h2": 0,
+"h3": 4,
+"words": 264,
+"ld": [],
+"hre": [],
+"og": "Disclaimer | Scholar Career",
+"imgs": 0,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/cookies",
+"code": 200,
+"loc": null,
+"ms": 106,
+"title": "Cookie Policy | Scholar Career",
+"tlen": 30,
+"desc": "Which cookies and similar technologies Scholar Career uses.",
+"dlen": 59,
+"canon": "https://scholarcareer.com/cookies",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Cookie Policy"
+],
+"h2": 3,
+"h3": 4,
+"words": 244,
+"ld": [],
+"hre": [],
+"og": "Cookie Policy | Scholar Career",
+"imgs": 0,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/editorial",
+"code": 200,
+"loc": null,
+"ms": 131,
+"title": "How listings are checked | Scholar Career",
+"tlen": 41,
+"desc": "How Scholar Career researches, writes, checks and corrects its listings and guides, and how advertising is kept separate.",
+"dlen": 121,
+"canon": "https://scholarcareer.com/editorial",
+"robots": null,
+"xrobots": null,
+"h1": [
+"How listings are checked"
+],
+"h2": 4,
+"h3": 4,
+"words": 438,
+"ld": [],
+"hre": [],
+"og": "How listings are checked | Scholar Career",
+"imgs": 0,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/copyright",
+"code": 200,
+"loc": null,
+"ms": 101,
+"title": "Copyright Policy | Scholar Career",
+"tlen": 33,
+"desc": "How Scholar Career handles copyright, images and takedown requests.",
+"dlen": 67,
+"canon": "https://scholarcareer.com/copyright",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Copyright Policy"
+],
+"h2": 4,
+"h3": 4,
+"words": 304,
+"ld": [],
+"hre": [],
+"og": "Copyright Policy | Scholar Career",
+"imgs": 0,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships-for-international-students",
+"code": 200,
+"loc": null,
+"ms": 192,
+"title": "Scholarships for international students (25 open)",
+"tlen": 49,
+"desc": "Open scholarships that accept applicants from other countries, with deadlines, funding and official links to apply.",
+"dlen": 115,
+"canon": "https://scholarcareer.com/scholarships-for-international-students",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Scholarships open to international students"
+],
+"h2": 3,
+"h3": 29,
+"words": 1883,
+"ld": [
+"ItemList",
+"BreadcrumbList",
+"FAQPage"
+],
+"hre": [],
+"og": "Scholarships for international students (25 open)",
+"imgs": 56,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/fully-funded-scholarships",
+"code": 200,
+"loc": null,
+"ms": 202,
+"title": "Fully funded scholarships (39 open) | Scholar Career",
+"tlen": 52,
+"desc": "Open fully funded scholarships for bachelor's, master's and PhD study, with what each one covers, deadlines and official links.",
+"dlen": 127,
+"canon": "https://scholarcareer.com/fully-funded-scholarships",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Fully funded scholarships"
+],
+"h2": 3,
+"h3": 43,
+"words": 2643,
+"ld": [
+"ItemList",
+"BreadcrumbList",
+"FAQPage"
+],
+"hre": [],
+"og": "Fully funded scholarships (39 open) | Scholar Career",
+"imgs": 70,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/masters-scholarships",
+"code": 200,
+"loc": null,
+"ms": 244,
+"title": "Master's scholarships (60 open) | Scholar Career",
+"tlen": 48,
+"desc": "Open scholarships for master's, MS and MPhil study, with deadlines, funding and official application links.",
+"dlen": 107,
+"canon": "https://scholarcareer.com/masters-scholarships",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Scholarships for master's degrees"
+],
+"h2": 3,
+"h3": 64,
+"words": 3668,
+"ld": [
+"ItemList",
+"BreadcrumbList",
+"FAQPage"
+],
+"hre": [],
+"og": "Master's scholarships (60 open) | Scholar Career",
+"imgs": 91,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/phd-scholarships",
+"code": 200,
+"loc": null,
+"ms": 191,
+"title": "PhD scholarships (14 open) | Scholar Career",
+"tlen": 43,
+"desc": "Open PhD scholarships and doctoral fellowships with deadlines, funding and official links, plus guidance on supervisors and research proposals.",
+"dlen": 143,
+"canon": "https://scholarcareer.com/phd-scholarships",
+"robots": null,
+"xrobots": null,
+"h1": [
+"PhD scholarships and fellowships"
+],
+"h2": 3,
+"h3": 18,
+"words": 1195,
+"ld": [
+"ItemList",
+"BreadcrumbList",
+"FAQPage"
+],
+"hre": [],
+"og": "PhD scholarships (14 open) | Scholar Career",
+"imgs": 45,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/undergraduate-scholarships",
+"code": 200,
+"loc": null,
+"ms": 170,
+"title": "Undergraduate scholarships (7 open) | Scholar Career",
+"tlen": 52,
+"desc": "Open scholarships for undergraduate, bachelor's and BS study, with deadlines and official links.",
+"dlen": 96,
+"canon": "https://scholarcareer.com/undergraduate-scholarships",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Scholarships for bachelor's degrees"
+],
+"h2": 3,
+"h3": 11,
+"words": 778,
+"ld": [
+"ItemList",
+"BreadcrumbList",
+"FAQPage"
+],
+"hre": [],
+"og": "Undergraduate scholarships (7 open) | Scholar Career",
+"imgs": 39,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships-in-europe",
+"code": 200,
+"loc": null,
+"ms": 210,
+"title": "Scholarships in Europe (57 open) | Scholar Career",
+"tlen": 49,
+"desc": "Open scholarships at universities and programmes in Europe, including joint master's degrees that run in several countries, with deadlines and official links.",
+"dlen": 158,
+"canon": "https://scholarcareer.com/scholarships-in-europe",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Scholarships to study in Europe"
+],
+"h2": 3,
+"h3": 61,
+"words": 3452,
+"ld": [
+"ItemList",
+"BreadcrumbList",
+"FAQPage"
+],
+"hre": [],
+"og": "Scholarships in Europe (57 open) | Scholar Career",
+"imgs": 89,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/united-kingdom",
+"code": 200,
+"loc": null,
+"ms": 152,
+"title": "Scholarships and university jobs in United Kingdom (23 open)",
+"tlen": 60,
+"desc": "Open scholarships, university jobs and research internships based in United Kingdom, with deadlines and official application links.",
+"dlen": 131,
+"canon": "https://scholarcareer.com/opportunities-in/united-kingdom",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in United Kingdom"
+],
+"h2": 2,
+"h3": 27,
+"words": 1675,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in United Kingdom (23 open)",
+"imgs": 56,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/germany",
+"code": 200,
+"loc": null,
+"ms": 143,
+"title": "Scholarships and university jobs in Germany (18 open)",
+"tlen": 53,
+"desc": "Open scholarships, university jobs and research internships based in Germany, with deadlines and official application links.",
+"dlen": 124,
+"canon": "https://scholarcareer.com/opportunities-in/germany",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Germany"
+],
+"h2": 2,
+"h3": 22,
+"words": 1436,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Germany (18 open)",
+"imgs": 51,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/india",
+"code": 200,
+"loc": null,
+"ms": 139,
+"title": "Scholarships and university jobs in India (3 open)",
+"tlen": 50,
+"desc": "Open scholarships, university jobs and research internships based in India, with deadlines and official application links.",
+"dlen": 122,
+"canon": "https://scholarcareer.com/opportunities-in/india",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in India"
+],
+"h2": 2,
+"h3": 7,
+"words": 559,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in India (3 open)",
+"imgs": 35,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/pakistan",
+"code": 200,
+"loc": null,
+"ms": 164,
+"title": "Scholarships and university jobs in Pakistan (3 open)",
+"tlen": 53,
+"desc": "Open scholarships, university jobs and research internships based in Pakistan, with deadlines and official application links.",
+"dlen": 125,
+"canon": "https://scholarcareer.com/opportunities-in/pakistan",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Pakistan"
+],
+"h2": 2,
+"h3": 7,
+"words": 564,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Pakistan (3 open)",
+"imgs": 35,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/france",
+"code": 200,
+"loc": null,
+"ms": 144,
+"title": "Scholarships and university jobs in France (16 open)",
+"tlen": 52,
+"desc": "Open scholarships, university jobs and research internships based in France, with deadlines and official application links.",
+"dlen": 123,
+"canon": "https://scholarcareer.com/opportunities-in/france",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in France"
+],
+"h2": 2,
+"h3": 20,
+"words": 1241,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in France (16 open)",
+"imgs": 49,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/netherlands",
+"code": 200,
+"loc": null,
+"ms": 139,
+"title": "Scholarships and university jobs in Netherlands (17 open)",
+"tlen": 57,
+"desc": "Open scholarships, university jobs and research internships based in Netherlands, with deadlines and official application links.",
+"dlen": 128,
+"canon": "https://scholarcareer.com/opportunities-in/netherlands",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Netherlands"
+],
+"h2": 2,
+"h3": 21,
+"words": 1335,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Netherlands (17 open)",
+"imgs": 50,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/switzerland",
+"code": 200,
+"loc": null,
+"ms": 110,
+"title": "Scholarships and university jobs in Switzerland (10 open)",
+"tlen": 57,
+"desc": "Open scholarships, university jobs and research internships based in Switzerland, with deadlines and official application links.",
+"dlen": 128,
+"canon": "https://scholarcareer.com/opportunities-in/switzerland",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Switzerland"
+],
+"h2": 2,
+"h3": 14,
+"words": 921,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Switzerland (10 open)",
+"imgs": 43,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/united-states",
+"code": 200,
+"loc": null,
+"ms": 126,
+"title": "Scholarships and university jobs in United States (6 open)",
+"tlen": 58,
+"desc": "Open scholarships, university jobs and research internships based in United States, with deadlines and official application links.",
+"dlen": 130,
+"canon": "https://scholarcareer.com/opportunities-in/united-states",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in United States"
+],
+"h2": 2,
+"h3": 10,
+"words": 751,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in United States (6 open)",
+"imgs": 39,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/hong-kong",
+"code": 200,
+"loc": null,
+"ms": 113,
+"title": "Scholarships and university jobs in Hong Kong (5 open)",
+"tlen": 54,
+"desc": "Open scholarships, university jobs and research internships based in Hong Kong, with deadlines and official application links.",
+"dlen": 126,
+"canon": "https://scholarcareer.com/opportunities-in/hong-kong",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Hong Kong"
+],
+"h2": 2,
+"h3": 9,
+"words": 719,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Hong Kong (5 open)",
+"imgs": 38,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/finland",
+"code": 200,
+"loc": null,
+"ms": 408,
+"title": "Scholarships and university jobs in Finland (9 open)",
+"tlen": 52,
+"desc": "Open scholarships, university jobs and research internships based in Finland, with deadlines and official application links.",
+"dlen": 124,
+"canon": "https://scholarcareer.com/opportunities-in/finland",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Finland"
+],
+"h2": 2,
+"h3": 13,
+"words": 846,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Finland (9 open)",
+"imgs": 42,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/norway",
+"code": 200,
+"loc": null,
+"ms": 108,
+"title": "Scholarships and university jobs in Norway (3 open)",
+"tlen": 51,
+"desc": "Open scholarships, university jobs and research internships based in Norway, with deadlines and official application links.",
+"dlen": 123,
+"canon": "https://scholarcareer.com/opportunities-in/norway",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Norway"
+],
+"h2": 2,
+"h3": 7,
+"words": 549,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Norway (3 open)",
+"imgs": 36,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/czechia",
+"code": 200,
+"loc": null,
+"ms": 119,
+"title": "Scholarships and university jobs in Czechia (3 open)",
+"tlen": 52,
+"desc": "Open scholarships, university jobs and research internships based in Czechia, with deadlines and official application links.",
+"dlen": 124,
+"canon": "https://scholarcareer.com/opportunities-in/czechia",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Czechia"
+],
+"h2": 2,
+"h3": 7,
+"words": 534,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Czechia (3 open)",
+"imgs": 36,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/sweden",
+"code": 200,
+"loc": null,
+"ms": 128,
+"title": "Scholarships and university jobs in Sweden (14 open)",
+"tlen": 52,
+"desc": "Open scholarships, university jobs and research internships based in Sweden, with deadlines and official application links.",
+"dlen": 123,
+"canon": "https://scholarcareer.com/opportunities-in/sweden",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Sweden"
+],
+"h2": 2,
+"h3": 18,
+"words": 1152,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Sweden (14 open)",
+"imgs": 47,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/japan",
+"code": 200,
+"loc": null,
+"ms": 298,
+"title": "Scholarships and university jobs in Japan (11 open)",
+"tlen": 51,
+"desc": "Open scholarships, university jobs and research internships based in Japan, with deadlines and official application links.",
+"dlen": 122,
+"canon": "https://scholarcareer.com/opportunities-in/japan",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Japan"
+],
+"h2": 2,
+"h3": 15,
+"words": 1005,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Japan (11 open)",
+"imgs": 44,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/taiwan",
+"code": 200,
+"loc": null,
+"ms": 142,
+"title": "Scholarships and university jobs in Taiwan (3 open)",
+"tlen": 51,
+"desc": "Open scholarships, university jobs and research internships based in Taiwan, with deadlines and official application links.",
+"dlen": 123,
+"canon": "https://scholarcareer.com/opportunities-in/taiwan",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Taiwan"
+],
+"h2": 2,
+"h3": 7,
+"words": 524,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Taiwan (3 open)",
+"imgs": 36,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/canada",
+"code": 200,
+"loc": null,
+"ms": 113,
+"title": "Scholarships and university jobs in Canada (4 open)",
+"tlen": 51,
+"desc": "Open scholarships, university jobs and research internships based in Canada, with deadlines and official application links.",
+"dlen": 123,
+"canon": "https://scholarcareer.com/opportunities-in/canada",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Canada"
+],
+"h2": 2,
+"h3": 8,
+"words": 630,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Canada (4 open)",
+"imgs": 37,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/denmark",
+"code": 200,
+"loc": null,
+"ms": 117,
+"title": "Scholarships and university jobs in Denmark (5 open)",
+"tlen": 52,
+"desc": "Open scholarships, university jobs and research internships based in Denmark, with deadlines and official application links.",
+"dlen": 124,
+"canon": "https://scholarcareer.com/opportunities-in/denmark",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Denmark"
+],
+"h2": 2,
+"h3": 9,
+"words": 691,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Denmark (5 open)",
+"imgs": 38,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/australia",
+"code": 200,
+"loc": null,
+"ms": 114,
+"title": "Scholarships and university jobs in Australia (4 open)",
+"tlen": 54,
+"desc": "Open scholarships, university jobs and research internships based in Australia, with deadlines and official application links.",
+"dlen": 126,
+"canon": "https://scholarcareer.com/opportunities-in/australia",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Australia"
+],
+"h2": 2,
+"h3": 8,
+"words": 596,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Australia (4 open)",
+"imgs": 37,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/china",
+"code": 200,
+"loc": null,
+"ms": 125,
+"title": "Scholarships and university jobs in China (10 open)",
+"tlen": 51,
+"desc": "Open scholarships, university jobs and research internships based in China, with deadlines and official application links.",
+"dlen": 122,
+"canon": "https://scholarcareer.com/opportunities-in/china",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in China"
+],
+"h2": 2,
+"h3": 14,
+"words": 933,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in China (10 open)",
+"imgs": 43,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/spain",
+"code": 200,
+"loc": null,
+"ms": 127,
+"title": "Scholarships and university jobs in Spain (8 open)",
+"tlen": 50,
+"desc": "Open scholarships, university jobs and research internships based in Spain, with deadlines and official application links.",
+"dlen": 122,
+"canon": "https://scholarcareer.com/opportunities-in/spain",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Spain"
+],
+"h2": 2,
+"h3": 12,
+"words": 793,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Spain (8 open)",
+"imgs": 41,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/austria",
+"code": 200,
+"loc": null,
+"ms": 165,
+"title": "Scholarships and university jobs in Austria (6 open)",
+"tlen": 52,
+"desc": "Open scholarships, university jobs and research internships based in Austria, with deadlines and official application links.",
+"dlen": 124,
+"canon": "https://scholarcareer.com/opportunities-in/austria",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Austria"
+],
+"h2": 2,
+"h3": 10,
+"words": 696,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Austria (6 open)",
+"imgs": 39,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/ireland",
+"code": 200,
+"loc": null,
+"ms": 129,
+"title": "Scholarships and university jobs in Ireland (4 open)",
+"tlen": 52,
+"desc": "Open scholarships, university jobs and research internships based in Ireland, with deadlines and official application links.",
+"dlen": 124,
+"canon": "https://scholarcareer.com/opportunities-in/ireland",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Ireland"
+],
+"h2": 2,
+"h3": 8,
+"words": 612,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Ireland (4 open)",
+"imgs": 37,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/belgium",
+"code": 200,
+"loc": null,
+"ms": 122,
+"title": "Scholarships and university jobs in Belgium (4 open)",
+"tlen": 52,
+"desc": "Open scholarships, university jobs and research internships based in Belgium, with deadlines and official application links.",
+"dlen": 124,
+"canon": "https://scholarcareer.com/opportunities-in/belgium",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Belgium"
+],
+"h2": 2,
+"h3": 8,
+"words": 585,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Belgium (4 open)",
+"imgs": 37,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/italy",
+"code": 200,
+"loc": null,
+"ms": 245,
+"title": "Scholarships and university jobs in Italy (11 open)",
+"tlen": 51,
+"desc": "Open scholarships, university jobs and research internships based in Italy, with deadlines and official application links.",
+"dlen": 122,
+"canon": "https://scholarcareer.com/opportunities-in/italy",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Italy"
+],
+"h2": 2,
+"h3": 15,
+"words": 950,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Italy (11 open)",
+"imgs": 44,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/opportunities-in/singapore",
+"code": 200,
+"loc": null,
+"ms": 142,
+"title": "Scholarships and university jobs in Singapore (4 open)",
+"tlen": 54,
+"desc": "Open scholarships, university jobs and research internships based in Singapore, with deadlines and official application links.",
+"dlen": 126,
+"canon": "https://scholarcareer.com/opportunities-in/singapore",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Opportunities in Singapore"
+],
+"h2": 2,
+"h3": 8,
+"words": 554,
+"ld": [
+"ItemList",
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Scholarships and university jobs in Singapore (4 open)",
+"imgs": 37,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/clarendon-scholarships-oxford-2027-28",
+"code": 200,
+"loc": null,
+"ms": 216,
+"title": "Clarendon Scholarships 2027\u201328, University of Oxford",
+"tlen": 52,
+"desc": "Oxford's largest graduate scholarship. There is no separate form: apply for your Master's or DPhil by your course's December 2026 or January 2027 deadline\u2026",
+"dlen": 155,
+"canon": "https://scholarcareer.com/scholarships/clarendon-scholarships-oxford-2027-28",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Clarendon Scholarships 2027\u201328, University of Oxford"
+],
+"h2": 12,
+"h3": 10,
+"words": 895,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Clarendon Scholarships 2027\u201328, University of Oxford",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/humboldt-research-fellowship-postdoc",
+"code": 200,
+"loc": null,
+"ms": 210,
+"title": "Humboldt Research Fellowship for Postdocs | Scholar Career",
+"tlen": 58,
+"desc": "Postdoctoral fellowships for research in Germany with a host you choose. The current call is full; the next call opens on 15 March 2027.",
+"dlen": 136,
+"canon": "https://scholarcareer.com/scholarships/humboldt-research-fellowship-postdoc",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Humboldt Research Fellowship for Postdocs"
+],
+"h2": 12,
+"h3": 10,
+"words": 879,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Humboldt Research Fellowship for Postdocs | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/stipendium-hungaricum-2027-28",
+"code": 200,
+"loc": null,
+"ms": 170,
+"title": "Stipendium Hungaricum Scholarship 2027/28 | Scholar Career",
+"tlen": 58,
+"desc": "Hungary's government scholarship for students from partner countries. The official site announced on 26 November 2026 that 2027/28 applications will open\u2026",
+"dlen": 154,
+"canon": "https://scholarcareer.com/scholarships/stipendium-hungaricum-2027-28",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Stipendium Hungaricum Scholarship 2027/28"
+],
+"h2": 11,
+"h3": 10,
+"words": 811,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Stipendium Hungaricum Scholarship 2027/28 | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/aga-khan-foundation-international-scholarship-programme-2027-28",
+"code": 200,
+"loc": null,
+"ms": 162,
+"title": "Aga Khan Foundation International Scholarship Programme",
+"tlen": 55,
+"desc": "Need-based postgraduate award for outstanding students from selected countries, including Pakistan and India. Half grant, half loan. The 2026-27 cycle is\u2026",
+"dlen": 154,
+"canon": "https://scholarcareer.com/scholarships/aga-khan-foundation-international-scholarship-programme-2027-28",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Aga Khan Foundation International Scholarship Programme (ISP) 2027-28"
+],
+"h2": 13,
+"h3": 10,
+"words": 1202,
+"ld": [
+"BreadcrumbList",
+"FAQPage"
+],
+"hre": [],
+"og": "Aga Khan Foundation International Scholarship Programme",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/gates-cambridge-scholarship-2027-28",
+"code": 200,
+"loc": null,
+"ms": 129,
+"title": "Gates Cambridge Scholarship 2027\u201328 | Scholar Career",
+"tlen": 52,
+"desc": "Full-cost postgraduate scholarships at the University of Cambridge for applicants from outside the UK. Most international applicants must apply by their\u2026",
+"dlen": 153,
+"canon": "https://scholarcareer.com/scholarships/gates-cambridge-scholarship-2027-28",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Gates Cambridge Scholarship 2027\u201328"
+],
+"h2": 12,
+"h3": 10,
+"words": 1004,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Gates Cambridge Scholarship 2027\u201328 | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/oxford-postdoc-additive-number-theory",
+"code": 200,
+"loc": null,
+"ms": 137,
+"title": "Postdoctoral Research Associate in Additive Number Theory",
+"tlen": 57,
+"desc": "A four-year fixed-term postdoctoral post in additive number theory at Oxford, starting from 1 August 2027 at the earliest. Closes at 12:00 UK time on 11\u2026",
+"dlen": 153,
+"canon": "https://scholarcareer.com/jobs/oxford-postdoc-additive-number-theory",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoctoral Research Associate in Additive Number Theory"
+],
+"h2": 9,
+"h3": 10,
+"words": 731,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Postdoctoral Research Associate in Additive Number Theory",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/oxford-postdocs-universal-statistics-number-theory",
+"code": 200,
+"loc": null,
+"ms": 138,
+"title": "Postdoctoral Research Associates in Universal Statistics\u2026",
+"tlen": 57,
+"desc": "Two three-year postdoctoral posts in universal statistics in number theory at Oxford, with flexible starts between January and October 2027. Closes 11\u2026",
+"dlen": 151,
+"canon": "https://scholarcareer.com/jobs/oxford-postdocs-universal-statistics-number-theory",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoctoral Research Associates in Universal Statistics in Number Theory (two posts)"
+],
+"h2": 9,
+"h3": 10,
+"words": 727,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Postdoctoral Research Associates in Universal Statistics\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/oxford-postdoc-algebraic-topology",
+"code": 200,
+"loc": null,
+"ms": 132,
+"title": "Postdoctoral Research Associate in Algebraic Topology",
+"tlen": 53,
+"desc": "A four-year postdoctoral post in algebraic topology at Oxford, starting on 1 October 2027 or soon after. Closes 14 December 2026 at 12:00 UK time.",
+"dlen": 146,
+"canon": "https://scholarcareer.com/jobs/oxford-postdoc-algebraic-topology",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoctoral Research Associate in Algebraic Topology"
+],
+"h2": 9,
+"h3": 10,
+"words": 733,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Postdoctoral Research Associate in Algebraic Topology",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/hec-undergraduate-scholarships-balochistan-fata-batch-v",
+"code": 200,
+"loc": null,
+"ms": 192,
+"title": "HEC Undergraduate Scholarships for Students of Balochistan\u2026",
+"tlen": 59,
+"desc": "Undergraduate scholarships in all disciplines for students with a Balochistan or Erstwhile FATA domicile. Apply online by Monday 14 December 2026.",
+"dlen": 146,
+"canon": "https://scholarcareer.com/scholarships/hec-undergraduate-scholarships-balochistan-fata-batch-v",
+"robots": null,
+"xrobots": null,
+"h1": [
+"HEC Undergraduate Scholarships for Students of Balochistan and Erstwhile FATA (Phase-III, Batch-V)"
+],
+"h2": 12,
+"h3": 10,
+"words": 858,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "HEC Undergraduate Scholarships for Students of Balochistan\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/associate-coordination-officer-p-2-unesco-communications-and-public-en",
+"code": 200,
+"loc": null,
+"ms": 132,
+"title": "Associate Coordination Officer | Scholar Career",
+"tlen": 47,
+"desc": "Associate Coordination Officer (P-2, position CPE/PA 003) at UNESCO, Division for Communications and Public Engagement in Paris, France. Apply by 15\u2026",
+"dlen": 149,
+"canon": "https://scholarcareer.com/jobs/associate-coordination-officer-p-2-unesco-communications-and-public-en",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Associate Coordination Officer (P-2), UNESCO Communications and Public Engagement"
+],
+"h2": 10,
+"h3": 10,
+"words": 843,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Associate Coordination Officer | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/desy-theory-group-fellowship-early-career-theoretical-particle-physics",
+"code": 200,
+"loc": null,
+"ms": 127,
+"title": "DESY Theory Group Fellowship | Scholar Career",
+"tlen": 45,
+"desc": "Fellows (early-career theoretical particle physics fellowship, DESY Theory Group) at Deutsches Elektronen-Synchrotron DESY, Theory Group in Hamburg\u2026",
+"dlen": 148,
+"canon": "https://scholarcareer.com/jobs/desy-theory-group-fellowship-early-career-theoretical-particle-physics",
+"robots": null,
+"xrobots": null,
+"h1": [
+"DESY Theory Group Fellowship (early-career theoretical particle physics)"
+],
+"h2": 10,
+"h3": 10,
+"words": 832,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "DESY Theory Group Fellowship | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-international-humanitarian-action-noha",
+"code": 200,
+"loc": null,
+"ms": 142,
+"title": "Erasmus Mundus Joint Master in International Humanitarian\u2026",
+"tlen": 58,
+"desc": "Master's scholarship from NOHA consortium in Cities not listed on the page, France: Scholarship calculated as 1.400\u20ac per month x 24 covering travel, visa\u2026",
+"dlen": 154,
+"canon": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-international-humanitarian-action-noha",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Erasmus Mundus Joint Master in International Humanitarian Action (NOHA), 2027\u20132029"
+],
+"h2": 12,
+"h3": 10,
+"words": 929,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Erasmus Mundus Joint Master in International Humanitarian\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/epfl-master-excellence-fellowships-2027",
+"code": 200,
+"loc": null,
+"ms": 122,
+"title": "EPFL Master's Excellence Fellowships 2027 | Scholar Career",
+"tlen": 58,
+"desc": "Merit fellowships for outstanding students starting a Master's at EPFL. Tick the fellowship box in your Master's application, which must be paid and\u2026",
+"dlen": 149,
+"canon": "https://scholarcareer.com/scholarships/epfl-master-excellence-fellowships-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"EPFL Master's Excellence Fellowships 2027"
+],
+"h2": 12,
+"h3": 10,
+"words": 895,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "EPFL Master's Excellence Fellowships 2027 | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/eth-zurich-student-summer-research-fellowship-2027",
+"code": 200,
+"loc": null,
+"ms": 137,
+"title": "ETH Zurich Student Summer Research Fellowship 2027",
+"tlen": 50,
+"desc": "A two-month paid research placement in ETH Zurich's computer science labs for bachelor's and master's students, 2 July to 27 August 2027. Apply by 16\u2026",
+"dlen": 150,
+"canon": "https://scholarcareer.com/jobs/eth-zurich-student-summer-research-fellowship-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"ETH Zurich Student Summer Research Fellowship 2027 (computer science)"
+],
+"h2": 10,
+"h3": 10,
+"words": 863,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "ETH Zurich Student Summer Research Fellowship 2027",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/postdoctoral-researcher-f-m-d-algorithm-hardware-co-design-for-real-ti",
+"code": 200,
+"loc": null,
+"ms": 139,
+"title": "Postdoctoral Researcher | Scholar Career",
+"tlen": 40,
+"desc": "Postdoctoral Researcher (f/m/d) Algorithm-Hardware Co-Design for Real-Time AI in Particle Physics at Karlsruhe Institute of Technology (KIT), Institute of\u2026",
+"dlen": 155,
+"canon": "https://scholarcareer.com/jobs/postdoctoral-researcher-f-m-d-algorithm-hardware-co-design-for-real-ti",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoctoral Researcher (f/m/d) Algorithm-Hardware Co-Design for Real-Time AI in Particle Physics"
+],
+"h2": 10,
+"h3": 10,
+"words": 866,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Postdoctoral Researcher | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/purdue-summer-undergraduate-research-fellowship-surf-2027",
+"code": 200,
+"loc": null,
+"ms": 124,
+"title": "Purdue Summer Undergraduate Research Fellowship (SURF) 2027",
+"tlen": 59,
+"desc": "Summer Undergraduate Research Fellowships (SURF) 2027 at Purdue University, College of Engineering, Engineering Undergraduate Research Office in West\u2026",
+"dlen": 150,
+"canon": "https://scholarcareer.com/jobs/purdue-summer-undergraduate-research-fellowship-surf-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Purdue Summer Undergraduate Research Fellowship (SURF) 2027"
+],
+"h2": 10,
+"h3": 10,
+"words": 849,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Purdue Summer Undergraduate Research Fellowship (SURF) 2027",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/university-assistant-associate-professor-in-artificial-intelligence-an",
+"code": 200,
+"loc": null,
+"ms": 129,
+"title": "University Assistant/Associate Professor in Artificial\u2026",
+"tlen": 55,
+"desc": "University Assistant/Associate Professor in Artificial Intelligence and Machine Learning at University of Cambridge, Department of Computer Science and\u2026",
+"dlen": 152,
+"canon": "https://scholarcareer.com/jobs/university-assistant-associate-professor-in-artificial-intelligence-an",
+"robots": null,
+"xrobots": null,
+"h1": [
+"University Assistant/Associate Professor in Artificial Intelligence and Machine Learning"
+],
+"h2": 10,
+"h3": 10,
+"words": 823,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "University Assistant/Associate Professor in Artificial\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/faculty-positions-in-mathematics-assistant-professor",
+"code": 200,
+"loc": null,
+"ms": 136,
+"title": "Faculty Positions in Mathematics (Assistant Professor)",
+"tlen": 54,
+"desc": "Faculty Positions in Mathematics (Assistant Professor) at American University of Sharjah, College of Arts & Sciences, Department of Mathematics and\u2026",
+"dlen": 148,
+"canon": "https://scholarcareer.com/jobs/faculty-positions-in-mathematics-assistant-professor",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Faculty Positions in Mathematics (Assistant Professor)"
+],
+"h2": 10,
+"h3": 10,
+"words": 868,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "Faculty Positions in Mathematics (Assistant Professor)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/fellowship-in-the-society-of-fellows-in-the-humanities-ref-537376-rese",
+"code": 200,
+"loc": null,
+"ms": 136,
+"title": "Fellowship in the Society of Fellows in the Humanities",
+"tlen": 54,
+"desc": "Fellowship in the Society of Fellows in the Humanities (Ref. 537376), Research Assistant Professor rank at The University of Hong Kong, Faculty of Arts.\u2026",
+"dlen": 153,
+"canon": "https://scholarcareer.com/jobs/fellowship-in-the-society-of-fellows-in-the-humanities-ref-537376-rese",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Fellowship in the Society of Fellows in the Humanities (Ref. 537376), Research Assistant Professor rank"
+],
+"h2": 10,
+"h3": 10,
+"words": 851,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Fellowship in the Society of Fellows in the Humanities",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/kfupm-scholarship-full-scholarship-for-ms-thesis-based-and-phd-program",
+"code": 200,
+"loc": null,
+"ms": 132,
+"title": "KFUPM Scholarship | Scholar Career",
+"tlen": 34,
+"desc": "Master's scholarship from King Fahd University of Petroleum and Minerals (KFUPM), College of Graduate and Interdisciplinary Studies in Dhahran, Saudi\u2026",
+"dlen": 150,
+"canon": "https://scholarcareer.com/scholarships/kfupm-scholarship-full-scholarship-for-ms-thesis-based-and-phd-program",
+"robots": null,
+"xrobots": null,
+"h1": [
+"KFUPM Scholarship (full scholarship for MS Thesis-Based and PhD programmes)"
+],
+"h2": 11,
+"h3": 10,
+"words": 981,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "KFUPM Scholarship | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/staff-scientist-aalto-university-rotor-laboratory",
+"code": 200,
+"loc": null,
+"ms": 122,
+"title": "Staff Scientist, Aalto University Rotor Laboratory",
+"tlen": 50,
+"desc": "Staff Scientist at Aalto University, School of Engineering, Department of Energy and Mechanical Engineering in Espoo, Finland. Apply by 16 December 2026.",
+"dlen": 153,
+"canon": "https://scholarcareer.com/jobs/staff-scientist-aalto-university-rotor-laboratory",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Staff Scientist, Aalto University Rotor Laboratory"
+],
+"h2": 10,
+"h3": 10,
+"words": 823,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "Staff Scientist, Aalto University Rotor Laboratory",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/technician-school-of-medicine-cardiff-university",
+"code": 200,
+"loc": null,
+"ms": 149,
+"title": "Technician, School of Medicine (Cardiff University)",
+"tlen": 51,
+"desc": "Technician at Cardiff University, School of Medicine in Cardiff, United Kingdom. Apply by 18 December 2026.",
+"dlen": 107,
+"canon": "https://scholarcareer.com/jobs/technician-school-of-medicine-cardiff-university",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Technician, School of Medicine (Cardiff University)"
+],
+"h2": 10,
+"h3": 10,
+"words": 795,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Technician, School of Medicine (Cardiff University)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/assistant-professor-finance-tenure-track",
+"code": 200,
+"loc": null,
+"ms": 119,
+"title": "Assistant Professor, Finance (Tenure Track) | Scholar Career",
+"tlen": 60,
+"desc": "Assistant Professor, Finance (Tenure Track) at Aalto University, School of Business, Department of Finance in Espoo, Finland. Apply by 20 December 2026.",
+"dlen": 152,
+"canon": "https://scholarcareer.com/jobs/assistant-professor-finance-tenure-track",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Assistant Professor, Finance (Tenure Track)"
+],
+"h2": 10,
+"h3": 10,
+"words": 830,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "Assistant Professor, Finance (Tenure Track) | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/european-master-in-migration-and-intercultural-relations-emmir-edition",
+"code": 200,
+"loc": null,
+"ms": 128,
+"title": "European Master in Migration and Intercultural Relations\u2026",
+"tlen": 57,
+"desc": "Master's scholarship from EMMIR consortium of 8 partner institutions; application process coordinated by UOL in Oldenburg, Germany. Apply by 20 December 2026.",
+"dlen": 158,
+"canon": "https://scholarcareer.com/scholarships/european-master-in-migration-and-intercultural-relations-emmir-edition",
+"robots": null,
+"xrobots": null,
+"h1": [
+"European Master in Migration and Intercultural Relations (EMMIR), Edition 14 (2027\u20132029)"
+],
+"h2": 11,
+"h3": 10,
+"words": 883,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "European Master in Migration and Intercultural Relations\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/research-associate-in-deep-learning-for-population-genomics-and-biodiv",
+"code": 200,
+"loc": null,
+"ms": 136,
+"title": "Research Associate in Deep Learning for Population\u2026",
+"tlen": 51,
+"desc": "Research Associate in Deep Learning for Population genomics and biodiversity Forecasting (Fixed Term) at University of Cambridge, Department of Zoology in\u2026",
+"dlen": 155,
+"canon": "https://scholarcareer.com/jobs/research-associate-in-deep-learning-for-population-genomics-and-biodiv",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Research Associate in Deep Learning for Population genomics and biodiversity Forecasting (Fixed Term)"
+],
+"h2": 10,
+"h3": 10,
+"words": 822,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Research Associate in Deep Learning for Population\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/nanofabrication-technician",
+"code": 200,
+"loc": null,
+"ms": 121,
+"title": "Nanofabrication Technician | Scholar Career",
+"tlen": 43,
+"desc": "Nanofabrication Technician at University of Southampton, Optoelectronics Research Centre in Highfield Campus, United Kingdom. Apply by 21 December 2026.",
+"dlen": 152,
+"canon": "https://scholarcareer.com/jobs/nanofabrication-technician",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Nanofabrication Technician"
+],
+"h2": 10,
+"h3": 10,
+"words": 792,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Nanofabrication Technician | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/research-engineer-department-of-electrical-and-information-technology",
+"code": 200,
+"loc": null,
+"ms": 133,
+"title": "Research Engineer, Department of Electrical and\u2026",
+"tlen": 48,
+"desc": "Research Engineer to The Department of Electrical and Information Technology at Lund University, LTH, Department of Electrical and Information Technology in\u2026",
+"dlen": 157,
+"canon": "https://scholarcareer.com/jobs/research-engineer-department-of-electrical-and-information-technology",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Research Engineer, Department of Electrical and Information Technology (Lund University)"
+],
+"h2": 10,
+"h3": 10,
+"words": 867,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "Research Engineer, Department of Electrical and\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/postdoctoral-researcher-in-data-science-provenance-cnrs-lig-grenoble",
+"code": 200,
+"loc": null,
+"ms": 139,
+"title": "Postdoctoral researcher in data science | Scholar Career",
+"tlen": 56,
+"desc": "Chercheur postdoctoral en science de donn\u00e9es (H/F) at CNRS, Laboratoire d'Informatique de Grenoble (UMR5217), DAISY team in Saint-Martin-d'H\u00e8res, France.\u2026",
+"dlen": 154,
+"canon": "https://scholarcareer.com/jobs/postdoctoral-researcher-in-data-science-provenance-cnrs-lig-grenoble",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoctoral researcher in data science (provenance), CNRS LIG Grenoble"
+],
+"h2": 10,
+"h3": 10,
+"words": 810,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Postdoctoral researcher in data science | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/postdoc-on-the-mathematicae-lingua-franca-malinca-project-cnrs-nice",
+"code": 200,
+"loc": null,
+"ms": 133,
+"title": "Postdoc on the Mathematicae Lingua Franca | Scholar Career",
+"tlen": 58,
+"desc": "Postdoc (H/F) sur le projet Mathematicae Lingua Franca (Malinca) at CNRS, Laboratoire Jean-Alexandre Dieudonn\u00e9 (UMR7351) in Nice, France. Apply by 23\u2026",
+"dlen": 150,
+"canon": "https://scholarcareer.com/jobs/postdoc-on-the-mathematicae-lingua-franca-malinca-project-cnrs-nice",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoc on the Mathematicae Lingua Franca (Malinca) project, CNRS Nice"
+],
+"h2": 10,
+"h3": 10,
+"words": 806,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Postdoc on the Mathematicae Lingua Franca | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/utrip-university-of-tokyo-research-internship-program-2027",
+"code": 200,
+"loc": null,
+"ms": 176,
+"title": "UTRIP: University of Tokyo Research Internship Program",
+"tlen": 54,
+"desc": "UTRIP (The University of Tokyo Research Internship Program) - Apply Now at School of Science, The University of Tokyo in Tokyo, Japan. Apply by 25 December\u2026",
+"dlen": 156,
+"canon": "https://scholarcareer.com/jobs/utrip-university-of-tokyo-research-internship-program-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"UTRIP: University of Tokyo Research Internship Program (2027)"
+],
+"h2": 10,
+"h3": 10,
+"words": 981,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "UTRIP: University of Tokyo Research Internship Program",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/open-postdoc-positions-in-the-many-body-open-quantum-systems-mb-openqs",
+"code": 200,
+"loc": null,
+"ms": 164,
+"title": "Open Postdoc Positions in the Many-Body Open Quantum Systems",
+"tlen": 60,
+"desc": "Open Postdoc Positions in the Many-Body Open Quantum Systems (MB-OpenQS) Unit at Okinawa Institute of Science and Technology (OIST), MB-OpenQS Unit (PI\u2026",
+"dlen": 152,
+"canon": "https://scholarcareer.com/jobs/open-postdoc-positions-in-the-many-body-open-quantum-systems-mb-openqs",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Open Postdoc Positions in the Many-Body Open Quantum Systems (MB-OpenQS) Unit"
+],
+"h2": 10,
+"h3": 10,
+"words": 894,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Open Postdoc Positions in the Many-Body Open Quantum Systems",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/iit-bombay-faculty-positions-rolling-l-10-25-26",
+"code": 200,
+"loc": null,
+"ms": 183,
+"title": "Faculty positions: Assistant Professor, Associate\u2026",
+"tlen": 50,
+"desc": "IIT Bombay is hiring faculty across departments, centres and schools through a rolling advertisement. Applications are processed periodically until 31\u2026",
+"dlen": 151,
+"canon": "https://scholarcareer.com/jobs/iit-bombay-faculty-positions-rolling-l-10-25-26",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Faculty positions: Assistant Professor, Associate Professor and Professor (rolling advertisement L-10/25-26)"
+],
+"h2": 10,
+"h3": 10,
+"words": 856,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Faculty positions: Assistant Professor, Associate\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/theoretical-physicist-cern-theoretical-physics-department-staff-post",
+"code": 200,
+"loc": null,
+"ms": 136,
+"title": "Theoretical Physicist | Scholar Career",
+"tlen": 38,
+"desc": "Theoretical Physicist (TH-SP-2026-68-LD) at CERN in Geneva, Switzerland. Apply by 31 December 2026.",
+"dlen": 99,
+"canon": "https://scholarcareer.com/jobs/theoretical-physicist-cern-theoretical-physics-department-staff-post",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Theoretical Physicist (CERN Theoretical Physics Department, staff post)"
+],
+"h2": 10,
+"h3": 10,
+"words": 833,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Theoretical Physicist | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/physics-laboratory-technician-f-m-d",
+"code": 200,
+"loc": null,
+"ms": 146,
+"title": "Physics laboratory technician (f/m/d) | Scholar Career",
+"tlen": 54,
+"desc": "Physics laboratory technician (f/m/d) at Karlsruhe Institute of Technology (KIT), Institute for Astroparticle Physics (IAP), KATRIN Experiment in\u2026",
+"dlen": 146,
+"canon": "https://scholarcareer.com/jobs/physics-laboratory-technician-f-m-d",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Physics laboratory technician (f/m/d)"
+],
+"h2": 10,
+"h3": 10,
+"words": 849,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Physics laboratory technician (f/m/d) | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/postdoctoral-position-in-theoretical-nuclear-and-particle-astrophysics",
+"code": 200,
+"loc": null,
+"ms": 128,
+"title": "Postdoctoral position in Theoretical Nuclear and Particle\u2026",
+"tlen": 58,
+"desc": "Postdoctoral position in Theoretical Nuclear and Particle Astrophysics at Academia Sinica, Institute of Physics in Taipei, Taiwan. Apply by 31 December 2026.",
+"dlen": 157,
+"canon": "https://scholarcareer.com/jobs/postdoctoral-position-in-theoretical-nuclear-and-particle-astrophysics",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoctoral position in Theoretical Nuclear and Particle Astrophysics"
+],
+"h2": 10,
+"h3": 10,
+"words": 804,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "Postdoctoral position in Theoretical Nuclear and Particle\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/postdoctoral-researcher-in-condensed-matter-theory-argonne-national-la",
+"code": 200,
+"loc": null,
+"ms": 193,
+"title": "Postdoctoral Researcher in condensed matter theory",
+"tlen": 50,
+"desc": "Postdoctoral Researcher (Position ID 33102) at Argonne National Laboratory, Condensed Matter Theory Group, Materials Science Division in Lemont, United\u2026",
+"dlen": 152,
+"canon": "https://scholarcareer.com/jobs/postdoctoral-researcher-in-condensed-matter-theory-argonne-national-la",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoctoral Researcher in condensed matter theory (Argonne National Laboratory)"
+],
+"h2": 10,
+"h3": 10,
+"words": 786,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "Postdoctoral Researcher in condensed matter theory",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/unesco-internship-programme-all-sectors-and-bureaus",
+"code": 200,
+"loc": null,
+"ms": 172,
+"title": "UNESCO internship programme (all sectors and bureaus)",
+"tlen": 53,
+"desc": "INTERNSHIP: All Sectors/Bureaus at UNESCO in Headquarters, France. Apply by 31 December 2026.",
+"dlen": 93,
+"canon": "https://scholarcareer.com/jobs/unesco-internship-programme-all-sectors-and-bureaus",
+"robots": null,
+"xrobots": null,
+"h1": [
+"UNESCO internship programme (all sectors and bureaus)"
+],
+"h2": 10,
+"h3": 10,
+"words": 855,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "UNESCO internship programme (all sectors and bureaus)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/research-integrity-and-compliance-officer",
+"code": 200,
+"loc": null,
+"ms": 145,
+"title": "Research Integrity and Compliance Officer | Scholar Career",
+"tlen": 58,
+"desc": "Research Integrity and Compliance Officer at University of Southampton, Research and Innovation Services in Highfield Campus, United Kingdom. Apply by 23\u2026",
+"dlen": 154,
+"canon": "https://scholarcareer.com/jobs/research-integrity-and-compliance-officer",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Research Integrity and Compliance Officer"
+],
+"h2": 10,
+"h3": 10,
+"words": 788,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Research Integrity and Compliance Officer | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/kaust-fellowship-fall-2027",
+"code": 200,
+"loc": null,
+"ms": 166,
+"title": "KAUST Fellowship for MS, MS/PhD and PhD (Fall 2027 entry)",
+"tlen": 57,
+"desc": "KAUST's Fall 2027 round for MS, MS/PhD and PhD applicants closes on 3 January 2027. Funding comes through the KAUST Fellowship for admitted students.",
+"dlen": 149,
+"canon": "https://scholarcareer.com/scholarships/kaust-fellowship-fall-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"KAUST Fellowship for MS, MS/PhD and PhD (Fall 2027 entry)"
+],
+"h2": 12,
+"h3": 10,
+"words": 876,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "KAUST Fellowship for MS, MS/PhD and PhD (Fall 2027 entry)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/useqip-2027-undergraduate-school-on-experimental-quantum-information-p",
+"code": 200,
+"loc": null,
+"ms": 129,
+"title": "USEQIP 2027: Undergraduate School on Experimental Quantum\u2026",
+"tlen": 58,
+"desc": "USEQIP 2027 (Undergraduate School on Experimental Quantum Information Processing) at Institute for Quantum Computing (IQC), University of Waterloo in\u2026",
+"dlen": 150,
+"canon": "https://scholarcareer.com/jobs/useqip-2027-undergraduate-school-on-experimental-quantum-information-p",
+"robots": null,
+"xrobots": null,
+"h1": [
+"USEQIP 2027: Undergraduate School on Experimental Quantum Information Processing"
+],
+"h2": 10,
+"h3": 10,
+"words": 919,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "USEQIP 2027: Undergraduate School on Experimental Quantum\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/lecturer-in-plant-science",
+"code": 200,
+"loc": null,
+"ms": 135,
+"title": "Lecturer in Plant Science | Scholar Career",
+"tlen": 42,
+"desc": "Lecturer in Plant Science at University of Leeds, Faculty of Biological Sciences, School of Biology in Leeds, United Kingdom. Apply by 3 January 2027.",
+"dlen": 150,
+"canon": "https://scholarcareer.com/jobs/lecturer-in-plant-science",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Lecturer in Plant Science"
+],
+"h2": 10,
+"h3": 10,
+"words": 836,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Lecturer in Plant Science | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/research-fellow-in-atomic-scale-simulation-in-planetary-cores",
+"code": 200,
+"loc": null,
+"ms": 147,
+"title": "Research Fellow in Atomic-Scale Simulation in Planetary\u2026",
+"tlen": 56,
+"desc": "Research Fellow in Atomic-Scale Simulation in Planetary Cores at University of Leeds, School of Earth, Environment and Sustainability in Leeds, United\u2026",
+"dlen": 151,
+"canon": "https://scholarcareer.com/jobs/research-fellow-in-atomic-scale-simulation-in-planetary-cores",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Research Fellow in Atomic-Scale Simulation in Planetary Cores"
+],
+"h2": 10,
+"h3": 10,
+"words": 848,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Research Fellow in Atomic-Scale Simulation in Planetary\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/cybersure-erasmus-mundus-master-in-cybersecurity-and-assurance",
+"code": 200,
+"loc": null,
+"ms": 167,
+"title": "CYBERSURE Erasmus Mundus Master in Cybersecurity and\u2026",
+"tlen": 53,
+"desc": "Master's scholarship from NTNU (year 1) with Aalto University, KTH, DTU, University of Tartu, EURECOM, Graz University of Technology (year 2 options) in\u2026",
+"dlen": 153,
+"canon": "https://scholarcareer.com/scholarships/cybersure-erasmus-mundus-master-in-cybersecurity-and-assurance",
+"robots": null,
+"xrobots": null,
+"h1": [
+"CYBERSURE Erasmus Mundus Master in Cybersecurity and Assurance"
+],
+"h2": 11,
+"h3": 10,
+"words": 905,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "CYBERSURE Erasmus Mundus Master in Cybersecurity and\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/summer-incubator-program-2027",
+"code": 200,
+"loc": null,
+"ms": 120,
+"title": "Summer Incubator Program 2027 | Scholar Career",
+"tlen": 46,
+"desc": "Summer Incubator Program 2027 at Max Planck Institute for Demographic Research (MPIDR) in Rostock, Germany. Apply by 4 January 2027.",
+"dlen": 132,
+"canon": "https://scholarcareer.com/jobs/summer-incubator-program-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Summer Incubator Program 2027"
+],
+"h2": 10,
+"h3": 10,
+"words": 809,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Summer Incubator Program 2027 | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/engineer-in-seabed-instrumentation-software-systems",
+"code": 200,
+"loc": null,
+"ms": 137,
+"title": "Engineer in Seabed Instrumentation (Software Systems)",
+"tlen": 53,
+"desc": "Engineer in Seabed Instrumentation (Software Systems) at University of Southampton in National Oceanography Centre Southampton, United Kingdom. Apply by 4\u2026",
+"dlen": 155,
+"canon": "https://scholarcareer.com/jobs/engineer-in-seabed-instrumentation-software-systems",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Engineer in Seabed Instrumentation (Software Systems)"
+],
+"h2": 10,
+"h3": 10,
+"words": 786,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Engineer in Seabed Instrumentation (Software Systems)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/mit-undergraduate-financial-aid-regular-action-2027",
+"code": 200,
+"loc": null,
+"ms": 147,
+"title": "MIT need-based financial aid for first-year students",
+"tlen": 52,
+"desc": "For students in their final school year: apply to MIT by the Regular Action deadline on January 4, then apply for need-based aid by February 15. Aid\u2026",
+"dlen": 149,
+"canon": "https://scholarcareer.com/scholarships/mit-undergraduate-financial-aid-regular-action-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"MIT need-based financial aid for first-year students (Regular Action)"
+],
+"h2": 12,
+"h3": 10,
+"words": 833,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "MIT need-based financial aid for first-year students",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/postdoctoral-researcher-m-f-d-developmental-biology",
+"code": 200,
+"loc": null,
+"ms": 146,
+"title": "Postdoctoral Researcher (m/f/d) | Developmental Biology",
+"tlen": 55,
+"desc": "Postdoctoral Researcher (m/f/d) | Developmental Biology at Max Planck Institute for Plant Breeding Research, Department of Comparative Development and\u2026",
+"dlen": 151,
+"canon": "https://scholarcareer.com/jobs/postdoctoral-researcher-m-f-d-developmental-biology",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoctoral Researcher (m/f/d) | Developmental Biology"
+],
+"h2": 10,
+"h3": 10,
+"words": 887,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Postdoctoral Researcher (m/f/d) | Developmental Biology",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/postdoctoral-fellow-in-zinc-water-chemistry-and-noblechem-effects-on-t",
+"code": 200,
+"loc": null,
+"ms": 144,
+"title": "Postdoctoral Fellow in Zinc Water Chemistry and NobleChem\u2026",
+"tlen": 58,
+"desc": "Postdoctoral Fellow in Zinc Water Chemistry and NobleChem Effects on the Degradation of Light Water Reactor Structural and Fuel Cladding Materials at Paul\u2026",
+"dlen": 155,
+"canon": "https://scholarcareer.com/jobs/postdoctoral-fellow-in-zinc-water-chemistry-and-noblechem-effects-on-t",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoctoral Fellow in Zinc Water Chemistry and NobleChem Effects on the Degradation of Light Water Reactor Structural and Fuel Cladding Materials"
+],
+"h2": 10,
+"h3": 10,
+"words": 805,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Postdoctoral Fellow in Zinc Water Chemistry and NobleChem\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/erc-funded-postdoctoral-positions-in-geomechanics-and-geohazards-2-pos",
+"code": 200,
+"loc": null,
+"ms": 123,
+"title": "ERC-Funded Postdoctoral Positions in Geomechanics and\u2026",
+"tlen": 54,
+"desc": "ERC-Funded Postdoctoral Positions in Geomechanics and Geohazards (2 positions) at Uppsala University, Department of Earth Sciences in Uppsala, Sweden. Apply\u2026",
+"dlen": 157,
+"canon": "https://scholarcareer.com/jobs/erc-funded-postdoctoral-positions-in-geomechanics-and-geohazards-2-pos",
+"robots": null,
+"xrobots": null,
+"h1": [
+"ERC-Funded Postdoctoral Positions in Geomechanics and Geohazards (2 positions)"
+],
+"h2": 10,
+"h3": 10,
+"words": 855,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "ERC-Funded Postdoctoral Positions in Geomechanics and\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/lecturer-in-architecture-teaching-and-scholarship",
+"code": 200,
+"loc": null,
+"ms": 165,
+"title": "Lecturer in Architecture (Teaching and Scholarship)",
+"tlen": 51,
+"desc": "Lecturer in Architecture (Teaching and Scholarship) at University of Leeds, School of Civil Engineering in Leeds, United Kingdom. Apply by 4 January 2027.",
+"dlen": 154,
+"canon": "https://scholarcareer.com/jobs/lecturer-in-architecture-teaching-and-scholarship",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Lecturer in Architecture (Teaching and Scholarship)"
+],
+"h2": 10,
+"h3": 10,
+"words": 820,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Lecturer in Architecture (Teaching and Scholarship)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/research-associate-in-synthetic-organic-chemistry",
+"code": 200,
+"loc": null,
+"ms": 125,
+"title": "Research Associate in Synthetic Organic Chemistry",
+"tlen": 49,
+"desc": "Research Associate in Synthetic Organic Chemistry at Cardiff University, Department of Chemistry, School of Physical, Chemical and Environmental Sciences in\u2026",
+"dlen": 157,
+"canon": "https://scholarcareer.com/jobs/research-associate-in-synthetic-organic-chemistry",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Research Associate in Synthetic Organic Chemistry"
+],
+"h2": 10,
+"h3": 10,
+"words": 864,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Research Associate in Synthetic Organic Chemistry",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/lecturer-in-medical-science-academic-level-b",
+"code": 200,
+"loc": null,
+"ms": 152,
+"title": "Lecturer in Medical Science (Academic Level B)",
+"tlen": 46,
+"desc": "Lecturer in Medical Science (Academic Level B) at The Australian National University, School of Medicine and Psychology, ANU College of Science and Medicine\u2026",
+"dlen": 157,
+"canon": "https://scholarcareer.com/jobs/lecturer-in-medical-science-academic-level-b",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Lecturer in Medical Science (Academic Level B)"
+],
+"h2": 10,
+"h3": 10,
+"words": 847,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Lecturer in Medical Science (Academic Level B)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/aalto-university-excellence-scholarship-master-s-admission-autumn-2027",
+"code": 200,
+"loc": null,
+"ms": 127,
+"title": "Aalto University Excellence Scholarship | Scholar Career",
+"tlen": 56,
+"desc": "Master's scholarship from Aalto University in Espoo, Finland: Tuition fee waiver, available in very limited numbers. Apply by 5 January 2027.",
+"dlen": 141,
+"canon": "https://scholarcareer.com/scholarships/aalto-university-excellence-scholarship-master-s-admission-autumn-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Aalto University Excellence Scholarship (master's admission, autumn 2027)"
+],
+"h2": 11,
+"h3": 10,
+"words": 883,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Aalto University Excellence Scholarship | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/assistant-professor-fixed-term-in-experimental-nanophotonics-and-quant",
+"code": 200,
+"loc": null,
+"ms": 140,
+"title": "Assistant Professor | Scholar Career",
+"tlen": 36,
+"desc": "Assistant Professor (fixed-term) in Experimental Nanophotonics and Quantum Optics at University of Copenhagen, Niels Bohr Institute (Faculty of Science) in\u2026",
+"dlen": 156,
+"canon": "https://scholarcareer.com/jobs/assistant-professor-fixed-term-in-experimental-nanophotonics-and-quant",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Assistant Professor (fixed-term) in Experimental Nanophotonics and Quantum Optics"
+],
+"h2": 10,
+"h3": 10,
+"words": 844,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Assistant Professor | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/network-manager-cardiovascular-academic-network-of-scotland-clans",
+"code": 200,
+"loc": null,
+"ms": 143,
+"title": "Network Manager - Cardiovascular Academic Network of\u2026",
+"tlen": 53,
+"desc": "Network Manager - Cardiovascular Academic Network of Scotland (CLANS) at University of Glasgow in Glasgow, United Kingdom. Apply by 5 January 2027.",
+"dlen": 147,
+"canon": "https://scholarcareer.com/jobs/network-manager-cardiovascular-academic-network-of-scotland-clans",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Network Manager - Cardiovascular Academic Network of Scotland (CLANS)"
+],
+"h2": 10,
+"h3": 10,
+"words": 814,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Network Manager - Cardiovascular Academic Network of\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/realtime-software-developer",
+"code": 200,
+"loc": null,
+"ms": 133,
+"title": "Realtime Software Developer | Scholar Career",
+"tlen": 44,
+"desc": "Realtime Software Developer at University of Glasgow, Realities and Immersion Glasgow (RIG) in Glasgow, United Kingdom. Apply by 5 January 2027.",
+"dlen": 144,
+"canon": "https://scholarcareer.com/jobs/realtime-software-developer",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Realtime Software Developer"
+],
+"h2": 10,
+"h3": 10,
+"words": 796,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Realtime Software Developer | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/assistant-professor-in-fire-safety-engineering-focusing-on-fire-dynami",
+"code": 200,
+"loc": null,
+"ms": 132,
+"title": "Assistant Professor in Fire Safety Engineering focusing on\u2026",
+"tlen": 59,
+"desc": "Assistant Professor in Fire Safety Engineering focusing on fire dynamics and material behaviour at Lund University, Department of Building and Environmental\u2026",
+"dlen": 157,
+"canon": "https://scholarcareer.com/jobs/assistant-professor-in-fire-safety-engineering-focusing-on-fire-dynami",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Assistant Professor in Fire Safety Engineering focusing on fire dynamics and material behaviour"
+],
+"h2": 10,
+"h3": 10,
+"words": 862,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Assistant Professor in Fire Safety Engineering focusing on\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/france-excellence-eiffel-scholarship-program-of-excellence-2027-campai",
+"code": 200,
+"loc": null,
+"ms": 133,
+"title": "France Excellence Eiffel Scholarship Program of Excellence",
+"tlen": 58,
+"desc": "Master's scholarship from Campus France. Apply by 6 January 2027.",
+"dlen": 65,
+"canon": "https://scholarcareer.com/scholarships/france-excellence-eiffel-scholarship-program-of-excellence-2027-campai",
+"robots": null,
+"xrobots": null,
+"h1": [
+"France Excellence Eiffel Scholarship Program of Excellence (2027 campaign)"
+],
+"h2": 10,
+"h3": 10,
+"words": 789,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "France Excellence Eiffel Scholarship Program of Excellence",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/research-associate-fellow-in-condensed-matter-theory-fixed-term",
+"code": 200,
+"loc": null,
+"ms": 136,
+"title": "Research Associate/Fellow in Condensed Matter Theory",
+"tlen": 52,
+"desc": "Research Associate/Fellow in Condensed Matter Theory (Fixed Term) at University of Nottingham, School of Physics and Astronomy in University Park, United\u2026",
+"dlen": 154,
+"canon": "https://scholarcareer.com/jobs/research-associate-fellow-in-condensed-matter-theory-fixed-term",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Research Associate/Fellow in Condensed Matter Theory (Fixed Term)"
+],
+"h2": 10,
+"h3": 10,
+"words": 859,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Research Associate/Fellow in Condensed Matter Theory",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/postdoctoral-fellowship-in-history-davis-center-harvard-university",
+"code": 200,
+"loc": null,
+"ms": 122,
+"title": "Postdoctoral Fellowship in History | Scholar Career",
+"tlen": 51,
+"desc": "Postdoctoral Fellowship in History at Harvard University, Faculty of Arts and Sciences. Apply by 6 January 2027.",
+"dlen": 112,
+"canon": "https://scholarcareer.com/jobs/postdoctoral-fellowship-in-history-davis-center-harvard-university",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoctoral Fellowship in History (Davis Center, Harvard University)"
+],
+"h2": 10,
+"h3": 10,
+"words": 863,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Postdoctoral Fellowship in History | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/riken-cbs-summer-program-2027",
+"code": 200,
+"loc": null,
+"ms": 171,
+"title": "RIKEN CBS Summer Program 2027 | Scholar Career",
+"tlen": 46,
+"desc": "RIKEN CBS Summer Program 2027 - Apply at RIKEN Center for Brain Science (CBS) in Wako, Japan. Apply by 8 January 2027.",
+"dlen": 118,
+"canon": "https://scholarcareer.com/jobs/riken-cbs-summer-program-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"RIKEN CBS Summer Program 2027"
+],
+"h2": 10,
+"h3": 10,
+"words": 964,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "RIKEN CBS Summer Program 2027 | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/university-of-osaka-international-summer-program-isp-2027",
+"code": 200,
+"loc": null,
+"ms": 156,
+"title": "University of Osaka International Summer Program (ISP) 2027",
+"tlen": 59,
+"desc": "International Summer Program (ISP) 2027 at Graduate School of Science, The University of Osaka in Osaka, Japan. Apply by 8 January 2027.",
+"dlen": 136,
+"canon": "https://scholarcareer.com/jobs/university-of-osaka-international-summer-program-isp-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"University of Osaka International Summer Program (ISP) 2027"
+],
+"h2": 10,
+"h3": 10,
+"words": 982,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "University of Osaka International Summer Program (ISP) 2027",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/assistant-professor-genotype-to-phenotype-biology-canada-impact-emergi",
+"code": 200,
+"loc": null,
+"ms": 128,
+"title": "Assistant Professor - Genotype-to-Phenotype Biology",
+"tlen": 51,
+"desc": "Assistant Professor - Genotype-to-Phenotype Biology (Canada Impact+ Emerging Leaders Award), Req ID 50843 at University of Toronto, Temerty Faculty of\u2026",
+"dlen": 151,
+"canon": "https://scholarcareer.com/jobs/assistant-professor-genotype-to-phenotype-biology-canada-impact-emergi",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Assistant Professor - Genotype-to-Phenotype Biology (Canada Impact+ Emerging Leaders Award), Req ID 50843"
+],
+"h2": 10,
+"h3": 10,
+"words": 848,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Assistant Professor - Genotype-to-Phenotype Biology",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/assistant-professor-in-ultra-low-latency-hybrid-neuromorphic-photonics",
+"code": 200,
+"loc": null,
+"ms": 155,
+"title": "Assistant Professor In Ultra-Low Latency Hybrid\u2026",
+"tlen": 48,
+"desc": "Assistant Professor In Ultra-Low Latency Hybrid Neuromorphic Photonics at Eindhoven University of Technology (TU/e), Department of Electrical Engineering in\u2026",
+"dlen": 157,
+"canon": "https://scholarcareer.com/jobs/assistant-professor-in-ultra-low-latency-hybrid-neuromorphic-photonics",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Assistant Professor In Ultra-Low Latency Hybrid Neuromorphic Photonics"
+],
+"h2": 10,
+"h3": 10,
+"words": 882,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Assistant Professor In Ultra-Low Latency Hybrid\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/unpaid-internship-ai-and-smart-sustainable-cities-communications-inter",
+"code": 200,
+"loc": null,
+"ms": 143,
+"title": "Unpaid Internship: AI and Smart Sustainable Cities\u2026",
+"tlen": 51,
+"desc": "Unpaid Internship: AI and Smart Sustainable Cities Communications Intern (Vacancy notice no. 2391, TSB/SPD) at International Telecommunication Union (ITU)\u2026",
+"dlen": 155,
+"canon": "https://scholarcareer.com/jobs/unpaid-internship-ai-and-smart-sustainable-cities-communications-inter",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Unpaid Internship: AI and Smart Sustainable Cities Communications Intern (Vacancy notice no. 2391, TSB/SPD)"
+],
+"h2": 10,
+"h3": 10,
+"words": 914,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Unpaid Internship: AI and Smart Sustainable Cities\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/post-doctoral-fellow-department-of-microbiology-hku",
+"code": 200,
+"loc": null,
+"ms": 215,
+"title": "Post-doctoral Fellow, Department of Microbiology (HKU)",
+"tlen": 54,
+"desc": "Post-doctoral Fellow at The University of Hong Kong, Department of Microbiology, School of Clinical Medicine (Ref. 538087). Apply by 8 January 2027.",
+"dlen": 148,
+"canon": "https://scholarcareer.com/jobs/post-doctoral-fellow-department-of-microbiology-hku",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Post-doctoral Fellow, Department of Microbiology (HKU)"
+],
+"h2": 10,
+"h3": 10,
+"words": 878,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Post-doctoral Fellow, Department of Microbiology (HKU)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-sustainable-transportation-and-electric",
+"code": 200,
+"loc": null,
+"ms": 190,
+"title": "Erasmus Mundus Joint Master in Sustainable Transportation\u2026",
+"tlen": 58,
+"desc": "Master's scholarship from University of Oviedo (lead) with University of Kiel, Sapienza University of Rome, Polytechnic Institute of Coimbra. Apply by 8\u2026",
+"dlen": 153,
+"canon": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-sustainable-transportation-and-electric",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Erasmus Mundus Joint Master in Sustainable Transportation and Electric Power Systems (STEPS), 2027"
+],
+"h2": 12,
+"h3": 10,
+"words": 877,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Erasmus Mundus Joint Master in Sustainable Transportation\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/mundus-journalism-erasmus-mundus-2027-2029",
+"code": 200,
+"loc": null,
+"ms": 190,
+"title": "Erasmus Mundus Master's in Journalism, Media and\u2026",
+"tlen": 49,
+"desc": "Two-year joint Master's starting in Aarhus, with one application for both a place and an Erasmus Mundus scholarship. Applications close on 10 January 2027.",
+"dlen": 155,
+"canon": "https://scholarcareer.com/scholarships/mundus-journalism-erasmus-mundus-2027-2029",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Erasmus Mundus Master's in Journalism, Media and Globalisation 2027\u20132029"
+],
+"h2": 12,
+"h3": 10,
+"words": 884,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Erasmus Mundus Master's in Journalism, Media and\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/postdoctoral-researcher-positions-statistical-physics-and-active-matte",
+"code": 200,
+"loc": null,
+"ms": 153,
+"title": "Postdoctoral Researcher positions - Statistical Physics\u2026",
+"tlen": 56,
+"desc": "Postdoctoral Researcher positions - Statistical Physics and Active Matter (Job Code: MPIDS-W092) at Max Planck Institute for Dynamics and Self-Organization\u2026",
+"dlen": 156,
+"canon": "https://scholarcareer.com/jobs/postdoctoral-researcher-positions-statistical-physics-and-active-matte",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoctoral Researcher positions - Statistical Physics and Active Matter (Job Code: MPIDS-W092)"
+],
+"h2": 10,
+"h3": 10,
+"words": 877,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Postdoctoral Researcher positions - Statistical Physics\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/senior-scientist-for-data-analytics-at-the-competence-centre-scientifi",
+"code": 200,
+"loc": null,
+"ms": 153,
+"title": "Senior Scientist for Data Analytics at the Competence\u2026",
+"tlen": 54,
+"desc": "Senior Scientist for Data Analytics at the Competence Centre Scientific Computing (CCS) at University of Vienna, Faculty of Earth Sciences, Geography and\u2026",
+"dlen": 154,
+"canon": "https://scholarcareer.com/jobs/senior-scientist-for-data-analytics-at-the-competence-centre-scientifi",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Senior Scientist for Data Analytics at the Competence Centre Scientific Computing (CCS)"
+],
+"h2": 10,
+"h3": 10,
+"words": 910,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Senior Scientist for Data Analytics at the Competence\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/assistant-professor-in-gravimetry-and-physical-geodesy",
+"code": 200,
+"loc": null,
+"ms": 165,
+"title": "Assistant Professor in Gravimetry and Physical Geodesy",
+"tlen": 54,
+"desc": "Assistant Professor in Gravimetry and Physical Geodesy at TU Delft, Faculty of Civil Engineering and Geosciences, Department of Geoscience and Remote\u2026",
+"dlen": 150,
+"canon": "https://scholarcareer.com/jobs/assistant-professor-in-gravimetry-and-physical-geodesy",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Assistant Professor in Gravimetry and Physical Geodesy"
+],
+"h2": 10,
+"h3": 10,
+"words": 910,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Assistant Professor in Gravimetry and Physical Geodesy",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-teme-teaching-designing-managing-foreign-l",
+"code": 200,
+"loc": null,
+"ms": 137,
+"title": "Erasmus Mundus Joint Master TeMe: Teaching, Designing\u2026",
+"tlen": 54,
+"desc": "Master's scholarship from TeMe consortium, coordinated by Rennes 2 Universit\u00e9 in Rennes, France. Apply by 10 January 2027.",
+"dlen": 122,
+"canon": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-teme-teaching-designing-managing-foreign-l",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Erasmus Mundus Joint Master TeMe: Teaching, Designing, Managing Foreign Language Learning for a Multicultural and Inclusive Environment (September 2027)"
+],
+"h2": 12,
+"h3": 10,
+"words": 915,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Erasmus Mundus Joint Master TeMe: Teaching, Designing\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/mechanical-engineer-eso-advert-2026-0079",
+"code": 200,
+"loc": null,
+"ms": 411,
+"title": "Mechanical Engineer (ESO, advert 2026_0079) | Scholar Career",
+"tlen": 60,
+"desc": "Mechanical Engineer (Advert no. 2026 0079) at European Southern Observatory (ESO), Mechanical Engineering Department, Directorate of Engineering in Garching\u2026",
+"dlen": 157,
+"canon": "https://scholarcareer.com/jobs/mechanical-engineer-eso-advert-2026-0079",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Mechanical Engineer (ESO, advert 2026_0079)"
+],
+"h2": 10,
+"h3": 10,
+"words": 868,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Mechanical Engineer (ESO, advert 2026_0079) | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/vienna-biocenter-vbc-summer-school-2027-open-program-and-talents-for-f",
+"code": 200,
+"loc": null,
+"ms": 157,
+"title": "Vienna BioCenter (VBC) Summer School 2027 | Scholar Career",
+"tlen": 58,
+"desc": "Vienna BioCenter (VBC) Summer School 2027 (Open Program and Talents for Future) at Vienna BioCenter in Vienna, Austria. Apply by 11 January 2027.",
+"dlen": 145,
+"canon": "https://scholarcareer.com/jobs/vienna-biocenter-vbc-summer-school-2027-open-program-and-talents-for-f",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Vienna BioCenter (VBC) Summer School 2027 (Open Program and Talents for Future)"
+],
+"h2": 10,
+"h3": 10,
+"words": 881,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "Vienna BioCenter (VBC) Summer School 2027 | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/assistant-professor-urban-environmental-remote-sensing",
+"code": 200,
+"loc": null,
+"ms": 140,
+"title": "Assistant Professor - Urban Environmental Remote Sensing",
+"tlen": 56,
+"desc": "Assistant Professor - Urban Environmental Remote Sensing at University of Toronto, Department of Geography & Planning in Toronto, Canada. Apply by 11\u2026",
+"dlen": 150,
+"canon": "https://scholarcareer.com/jobs/assistant-professor-urban-environmental-remote-sensing",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Assistant Professor - Urban Environmental Remote Sensing"
+],
+"h2": 10,
+"h3": 10,
+"words": 829,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Assistant Professor - Urban Environmental Remote Sensing",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/calling-for-applications-utsip-kashiwa-2027-summer-program-for-undergr",
+"code": 200,
+"loc": null,
+"ms": 121,
+"title": "Calling for applications: UTSIP Kashiwa 2027 - Summer\u2026",
+"tlen": 54,
+"desc": "Calling for applications: UTSIP Kashiwa 2027 - Summer Program for Undergraduate Students from Overseas University at Graduate School of Frontier Sciences\u2026",
+"dlen": 154,
+"canon": "https://scholarcareer.com/jobs/calling-for-applications-utsip-kashiwa-2027-summer-program-for-undergr",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Calling for applications: UTSIP Kashiwa 2027 - Summer Program for Undergraduate Students from Overseas University"
+],
+"h2": 10,
+"h3": 10,
+"words": 779,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "Calling for applications: UTSIP Kashiwa 2027 - Summer\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-the-engineering-of-data-intensive-intel",
+"code": 200,
+"loc": null,
+"ms": 150,
+"title": "Erasmus Mundus Joint Master in the Engineering of\u2026",
+"tlen": 50,
+"desc": "Master's scholarship from EDISS consortium. Apply by 12 January 2027.",
+"dlen": 69,
+"canon": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-the-engineering-of-data-intensive-intel",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Erasmus Mundus Joint Master in the Engineering of Data-intensive Intelligent Software Systems (EDISS), 2027\u20132029"
+],
+"h2": 12,
+"h3": 10,
+"words": 870,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Erasmus Mundus Joint Master in the Engineering of\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/post-doctoral-fellow-school-of-photovoltaic-and-renewable-energy-engin",
+"code": 200,
+"loc": null,
+"ms": 131,
+"title": "Post-doctoral Fellow, School of Photovoltaic and Renewable\u2026",
+"tlen": 59,
+"desc": "Post-doctoral Fellow, School of Photovoltaic and Renewable Energy Engineering (UNSW Sydney) at UNSW Sydney, School of Photovoltaic and Renewable Energy\u2026",
+"dlen": 152,
+"canon": "https://scholarcareer.com/jobs/post-doctoral-fellow-school-of-photovoltaic-and-renewable-energy-engin",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Post-doctoral Fellow, School of Photovoltaic and Renewable Energy Engineering (UNSW Sydney)"
+],
+"h2": 10,
+"h3": 10,
+"words": 824,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Post-doctoral Fellow, School of Photovoltaic and Renewable\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/lecturer-in-history-of-art-asia-and-or-middle-east-r-and-t-track",
+"code": 200,
+"loc": null,
+"ms": 139,
+"title": "Lecturer in History of Art (Asia and/or Middle East)",
+"tlen": 52,
+"desc": "Lecturer in History of Art (Asia and/or Middle East) (R&T Track) at University of Glasgow in Glasgow, United Kingdom. Apply by 13 January 2027.",
+"dlen": 143,
+"canon": "https://scholarcareer.com/jobs/lecturer-in-history-of-art-asia-and-or-middle-east-r-and-t-track",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Lecturer in History of Art (Asia and/or Middle East) (R&T Track)"
+],
+"h2": 10,
+"h3": 10,
+"words": 794,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Lecturer in History of Art (Asia and/or Middle East)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/glocal-erasmus-mundus-2027-2029",
+"code": 200,
+"loc": null,
+"ms": 139,
+"title": "GLOCAL Erasmus Mundus Master: Global Markets, Local\u2026",
+"tlen": 52,
+"desc": "Two-year international Master's across seven universities in Europe, Colombia and Japan. Scholarship applications close on 14 January 2027 at 13:00 UK time.",
+"dlen": 156,
+"canon": "https://scholarcareer.com/scholarships/glocal-erasmus-mundus-2027-2029",
+"robots": null,
+"xrobots": null,
+"h1": [
+"GLOCAL Erasmus Mundus Master: Global Markets, Local Creativities 2027\u20132029"
+],
+"h2": 12,
+"h3": 10,
+"words": 879,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "GLOCAL Erasmus Mundus Master: Global Markets, Local\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/mpia-summer-internship-2027",
+"code": 200,
+"loc": null,
+"ms": 138,
+"title": "MPIA Summer Internship 2027 | Scholar Career",
+"tlen": 44,
+"desc": "MPIA Summer Internship 2027 at Max Planck Institute for Astronomy (MPIA) in Heidelberg, Germany. Apply by 14 January 2027.",
+"dlen": 122,
+"canon": "https://scholarcareer.com/jobs/mpia-summer-internship-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"MPIA Summer Internship 2027"
+],
+"h2": 10,
+"h3": 10,
+"words": 804,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "MPIA Summer Internship 2027 | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/geneva-graduate-institute-financial-aid-and-phd-funding-september-2027",
+"code": 200,
+"loc": null,
+"ms": 122,
+"title": "Geneva Graduate Institute financial aid and PhD funding",
+"tlen": 55,
+"desc": "Master's scholarship from Geneva Graduate Institute (IHEID) in Geneva, Switzerland. Apply by 14 January 2027.",
+"dlen": 109,
+"canon": "https://scholarcareer.com/scholarships/geneva-graduate-institute-financial-aid-and-phd-funding-september-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Geneva Graduate Institute financial aid and PhD funding (September 2027 entry)"
+],
+"h2": 12,
+"h3": 10,
+"words": 977,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Geneva Graduate Institute financial aid and PhD funding",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/tigp-international-internship-program-tigp-iip-2027-academia-sinica",
+"code": 200,
+"loc": null,
+"ms": 126,
+"title": "TIGP International Internship Program | Scholar Career",
+"tlen": 54,
+"desc": "Taiwan International Graduate Program International Internship Program (TIGP-IIP-2027), summer internship at Academia Sinica, Taiwan International Graduate\u2026",
+"dlen": 156,
+"canon": "https://scholarcareer.com/jobs/tigp-international-internship-program-tigp-iip-2027-academia-sinica",
+"robots": null,
+"xrobots": null,
+"h1": [
+"TIGP International Internship Program (TIGP-IIP) 2027, Academia Sinica"
+],
+"h2": 10,
+"h3": 10,
+"words": 797,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "TIGP International Internship Program | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/the-master-mind-scholarship-2027-2028",
+"code": 200,
+"loc": null,
+"ms": 139,
+"title": "The Master Mind Scholarship (2027-2028) | KU Leuven",
+"tlen": 51,
+"desc": "Master's scholarship from KU Leuven in Leuven, Belgium: Scholarship of \u20ac10,750 to cover the full programme at KU Leuven. Apply by 15 January 2027.",
+"dlen": 146,
+"canon": "https://scholarcareer.com/scholarships/the-master-mind-scholarship-2027-2028",
+"robots": null,
+"xrobots": null,
+"h1": [
+"The Master Mind Scholarship (2027-2028)"
+],
+"h2": 12,
+"h3": 10,
+"words": 949,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "The Master Mind Scholarship (2027-2028) | KU Leuven",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/the-inspiring-the-outstanding-scholarship-2027-2028",
+"code": 200,
+"loc": null,
+"ms": 125,
+"title": "The Inspiring the Outstanding Scholarship (2027-2028)",
+"tlen": 53,
+"desc": "Master's scholarship from KU Leuven in Leuven, Belgium: \u20ac 13,200 per academic year; tuition fully waived, so you pay only a yearly administration fee of\u2026",
+"dlen": 153,
+"canon": "https://scholarcareer.com/scholarships/the-inspiring-the-outstanding-scholarship-2027-2028",
+"robots": null,
+"xrobots": null,
+"h1": [
+"The Inspiring the Outstanding Scholarship (2027-2028)"
+],
+"h2": 12,
+"h3": 10,
+"words": 881,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "The Inspiring the Outstanding Scholarship (2027-2028)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/erasmus-mundus-msc-waves-water-vulnerability-engineering-in-spatial-sc",
+"code": 200,
+"loc": null,
+"ms": 132,
+"title": "Erasmus Mundus MSc WAVES: Water Vulnerability Engineering\u2026",
+"tlen": 58,
+"desc": "Master's scholarship from University of Twente (Faculty ITC), University of Padova, University of Ljubljana in Enschede, Netherlands: Full scholarship pays\u2026",
+"dlen": 156,
+"canon": "https://scholarcareer.com/scholarships/erasmus-mundus-msc-waves-water-vulnerability-engineering-in-spatial-sc",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Erasmus Mundus MSc WAVES: Water Vulnerability Engineering in Spatial Sciences (2027 intake)"
+],
+"h2": 11,
+"h3": 10,
+"words": 838,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Erasmus Mundus MSc WAVES: Water Vulnerability Engineering\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/ceu-doctoral-scholarship-fall-2027-entry",
+"code": 200,
+"loc": null,
+"ms": 132,
+"title": "CEU Doctoral Scholarship (Fall 2027 entry) | Scholar Career",
+"tlen": 59,
+"desc": "PhD scholarship from Central European University (CEU) in Vienna, Austria: (from https://www.ceu.edu/admissions/financial-aid) full tuition cost plus a\u2026",
+"dlen": 152,
+"canon": "https://scholarcareer.com/scholarships/ceu-doctoral-scholarship-fall-2027-entry",
+"robots": null,
+"xrobots": null,
+"h1": [
+"CEU Doctoral Scholarship (Fall 2027 entry)"
+],
+"h2": 12,
+"h3": 10,
+"words": 844,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "CEU Doctoral Scholarship (Fall 2027 entry) | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/euroculture-erasmus-mundus-2027-2029",
+"code": 200,
+"loc": null,
+"ms": 130,
+"title": "Euroculture Erasmus Mundus Joint Master 2027\u20132029",
+"tlen": 49,
+"desc": "Two-year joint Master's across European universities. Apply by 15 January 2027 to be considered for an Erasmus Mundus scholarship; self-funded places stay\u2026",
+"dlen": 155,
+"canon": "https://scholarcareer.com/scholarships/euroculture-erasmus-mundus-2027-2029",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Euroculture Erasmus Mundus Joint Master 2027\u20132029"
+],
+"h2": 12,
+"h3": 10,
+"words": 867,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Euroculture Erasmus Mundus Joint Master 2027\u20132029",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-multilingualism-and-cultural-diversity",
+"code": 200,
+"loc": null,
+"ms": 127,
+"title": "Erasmus Mundus Joint Master in Multilingualism and\u2026",
+"tlen": 51,
+"desc": "Master's scholarship from MultiDiverse consortium: a monthly allowance of EUR 1.400 to cover travel, visa, installation, and subsistence costs. Apply by 15\u2026",
+"dlen": 156,
+"canon": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-multilingualism-and-cultural-diversity",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Erasmus Mundus Joint Master in Multilingualism and Cultural Diversity (MultiDiverse), 2027\u20132029"
+],
+"h2": 12,
+"h3": 10,
+"words": 916,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Erasmus Mundus Joint Master in Multilingualism and\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/erasmus-mundus-master-in-infectious-diseases-and-one-health-idohnext-2",
+"code": 200,
+"loc": null,
+"ms": 144,
+"title": "Erasmus Mundus Master in Infectious Diseases and One Health",
+"tlen": 59,
+"desc": "Master's scholarship from IDOHNext consortium in Tours, France: Scholarship amount NOT SHOWN. Apply by 15 January 2027.",
+"dlen": 119,
+"canon": "https://scholarcareer.com/scholarships/erasmus-mundus-master-in-infectious-diseases-and-one-health-idohnext-2",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Erasmus Mundus Master in Infectious Diseases and One Health (IDOHNext), 2027\u20132029"
+],
+"h2": 12,
+"h3": 10,
+"words": 842,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Erasmus Mundus Master in Infectious Diseases and One Health",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/european-master-in-animal-biodiversity-and-genomics-emabg-3rd-intake",
+"code": 200,
+"loc": null,
+"ms": 150,
+"title": "European Master in Animal Biodiversity and Genomics",
+"tlen": 51,
+"desc": "Master's scholarship from EMABG consortium in G\u00f6ttingen, Germany: EMJM Scholarship \u2013 1400\u20ac per month (for 24 months) (limited to around 15 per intake).\u2026",
+"dlen": 152,
+"canon": "https://scholarcareer.com/scholarships/european-master-in-animal-biodiversity-and-genomics-emabg-3rd-intake",
+"robots": null,
+"xrobots": null,
+"h1": [
+"European Master in Animal Biodiversity and Genomics (EMABG), 3rd intake"
+],
+"h2": 12,
+"h3": 10,
+"words": 889,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "European Master in Animal Biodiversity and Genomics",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-nuclear-physics-nucphys-2027-2029",
+"code": 200,
+"loc": null,
+"ms": 137,
+"title": "Erasmus Mundus Joint Master in Nuclear Physics",
+"tlen": 46,
+"desc": "Master's scholarship from NucPhys consortium in Seville, Spain. Apply by 15 January 2027.",
+"dlen": 89,
+"canon": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-nuclear-physics-nucphys-2027-2029",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Erasmus Mundus Joint Master in Nuclear Physics (NucPhys), 2027\u20132029"
+],
+"h2": 11,
+"h3": 10,
+"words": 762,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Erasmus Mundus Joint Master in Nuclear Physics",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/nus-school-of-computing-summer-research-internship-2027",
+"code": 200,
+"loc": null,
+"ms": 145,
+"title": "NUS School of Computing Summer Research Internship 2027",
+"tlen": 55,
+"desc": "SoC Summer Research Internship 2027 at School of Computing, National University of Singapore (NUS). Apply by 15 January 2027.",
+"dlen": 125,
+"canon": "https://scholarcareer.com/jobs/nus-school-of-computing-summer-research-internship-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"NUS School of Computing Summer Research Internship 2027"
+],
+"h2": 10,
+"h3": 10,
+"words": 831,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "NUS School of Computing Summer Research Internship 2027",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/kth-scholarship",
+"code": 200,
+"loc": null,
+"ms": 125,
+"title": "KTH Scholarship | KTH Royal Institute of Technology",
+"tlen": 51,
+"desc": "Master's scholarship from KTH Royal Institute of Technology in Stockholm, Sweden. Apply by 15 January 2027.",
+"dlen": 107,
+"canon": "https://scholarcareer.com/scholarships/kth-scholarship",
+"robots": null,
+"xrobots": null,
+"h1": [
+"KTH Scholarship"
+],
+"h2": 11,
+"h3": 10,
+"words": 772,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "KTH Scholarship | KTH Royal Institute of Technology",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/chinese-government-scholarship-high-level-postgraduate-program-tianjin",
+"code": 200,
+"loc": null,
+"ms": 135,
+"title": "Chinese Government Scholarship-High Level Postgraduate\u2026",
+"tlen": 55,
+"desc": "Master's scholarship from Tianjin University in Tianjin, China: Monthly living allowance of 3,000 RMB (Master's) and 3,500 RMB (PhD). Apply by 15 January\u2026",
+"dlen": 154,
+"canon": "https://scholarcareer.com/scholarships/chinese-government-scholarship-high-level-postgraduate-program-tianjin",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Chinese Government Scholarship-High Level Postgraduate Program, Tianjin University 2027 (Type B)"
+],
+"h2": 12,
+"h3": 10,
+"words": 874,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Chinese Government Scholarship-High Level Postgraduate\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/lecturer-senior-lecturer-school-of-risk-and-actuarial-studies",
+"code": 200,
+"loc": null,
+"ms": 401,
+"title": "Lecturer / Senior Lecturer - School of Risk & Actuarial\u2026",
+"tlen": 56,
+"desc": "Lecturer / Senior Lecturer - School of Risk & Actuarial Studies at UNSW Sydney, UNSW Business School in Kensington, Australia. Apply by 17 January 2027.",
+"dlen": 152,
+"canon": "https://scholarcareer.com/jobs/lecturer-senior-lecturer-school-of-risk-and-actuarial-studies",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Lecturer / Senior Lecturer - School of Risk & Actuarial Studies"
+],
+"h2": 10,
+"h3": 10,
+"words": 858,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Lecturer / Senior Lecturer - School of Risk & Actuarial\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/assistant-professor-of-digital-design-and-construction",
+"code": 200,
+"loc": null,
+"ms": 129,
+"title": "Assistant Professor of Digital Design & Construction",
+"tlen": 52,
+"desc": "Assistant Professor of Digital Design & Construction at Delft University of Technology (TU Delft), Faculty of Civil Engineering and Geosciences, Structural\u2026",
+"dlen": 156,
+"canon": "https://scholarcareer.com/jobs/assistant-professor-of-digital-design-and-construction",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Assistant Professor of Digital Design & Construction"
+],
+"h2": 10,
+"h3": 10,
+"words": 929,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Assistant Professor of Digital Design & Construction",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/european-master-in-law-data-and-artificial-intelligence-emildai-2027-2",
+"code": 200,
+"loc": null,
+"ms": 138,
+"title": "European Master in Law, Data and Artificial Intelligence",
+"tlen": 56,
+"desc": "Master's scholarship from Dublin City University; partners incl. Avignon Universit\u00e9, Erasmus University Rotterdam, Funda\u00e7\u00e3o Getulio Vargas (Rio)\u2026",
+"dlen": 145,
+"canon": "https://scholarcareer.com/scholarships/european-master-in-law-data-and-artificial-intelligence-emildai-2027-2",
+"robots": null,
+"xrobots": null,
+"h1": [
+"European Master in Law, Data and Artificial Intelligence (EMILDAI), 2027\u20132029"
+],
+"h2": 11,
+"h3": 10,
+"words": 876,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "European Master in Law, Data and Artificial Intelligence",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/reader-senior-lecturer-lecturer-research-and-teaching-track",
+"code": 200,
+"loc": null,
+"ms": 140,
+"title": "Reader/Senior Lecturer/Lecturer (Research & Teaching Track)",
+"tlen": 59,
+"desc": "Reader/Senior Lecturer/Lecturer (Research & Teaching Track) at University of Glasgow, School of Psychology & Neuroscience in Glasgow, United Kingdom. Apply\u2026",
+"dlen": 156,
+"canon": "https://scholarcareer.com/jobs/reader-senior-lecturer-lecturer-research-and-teaching-track",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Reader/Senior Lecturer/Lecturer (Research & Teaching Track)"
+],
+"h2": 10,
+"h3": 10,
+"words": 823,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Reader/Senior Lecturer/Lecturer (Research & Teaching Track)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/university-of-helsinki-scholarship-programme-tuition-fee-waiver-master",
+"code": 200,
+"loc": null,
+"ms": 121,
+"title": "University of Helsinki Scholarship Programme",
+"tlen": 44,
+"desc": "Master's scholarship from University of Helsinki in Helsinki, Finland: Waivers of 50% or 100% of the tuition fee (most are 50%). Apply by 19 January 2027.",
+"dlen": 154,
+"canon": "https://scholarcareer.com/scholarships/university-of-helsinki-scholarship-programme-tuition-fee-waiver-master",
+"robots": null,
+"xrobots": null,
+"h1": [
+"University of Helsinki Scholarship Programme (tuition fee waiver, master's, autumn 2027)"
+],
+"h2": 11,
+"h3": 10,
+"words": 867,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "University of Helsinki Scholarship Programme",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/kupcinet-getz-international-summer-program-2027",
+"code": 200,
+"loc": null,
+"ms": 117,
+"title": "Kupcinet-Getz International Summer Program (2027)",
+"tlen": 49,
+"desc": "Kupcinet-Getz International Summer Program at Weizmann Institute of Science in Rehovot, Israel. Apply by 20 January 2027.",
+"dlen": 121,
+"canon": "https://scholarcareer.com/jobs/kupcinet-getz-international-summer-program-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Kupcinet-Getz International Summer Program (2027)"
+],
+"h2": 10,
+"h3": 10,
+"words": 899,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Kupcinet-Getz International Summer Program (2027)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/cern-summer-student-programme-2027",
+"code": 200,
+"loc": null,
+"ms": 120,
+"title": "CERN Summer Student Programme 2027 | Scholar Career",
+"tlen": 51,
+"desc": "An 8 to 13 week summer placement at CERN for physics, engineering, computer science and mathematics students, open to Member and Non-Member State nationals.",
+"dlen": 156,
+"canon": "https://scholarcareer.com/jobs/cern-summer-student-programme-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"CERN Summer Student Programme 2027 (Member and Non-Member State)"
+],
+"h2": 9,
+"h3": 10,
+"words": 759,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "CERN Summer Student Programme 2027 | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/cern-openlab-summer-student-programme-2027",
+"code": 200,
+"loc": null,
+"ms": 123,
+"title": "CERN openlab Summer Student Programme 2027 | CERN openlab",
+"tlen": 57,
+"desc": "CERN openlab Summer Student Programme 2027 at CERN openlab in Geneva, Switzerland. Apply by 21 January 2027.",
+"dlen": 108,
+"canon": "https://scholarcareer.com/jobs/cern-openlab-summer-student-programme-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"CERN openlab Summer Student Programme 2027"
+],
+"h2": 10,
+"h3": 10,
+"words": 833,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "CERN openlab Summer Student Programme 2027 | CERN openlab",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/postdoctoral-position-in-symbolic-automated-reasoning-and-or-theoretic",
+"code": 200,
+"loc": null,
+"ms": 127,
+"title": "Postdoctoral position in symbolic automated reasoning\u2026",
+"tlen": 54,
+"desc": "Postdoctoral position in symbolic automated reasoning and/or theoretical computer science at Lund University, Department of Computer Science in Lund\u2026",
+"dlen": 149,
+"canon": "https://scholarcareer.com/jobs/postdoctoral-position-in-symbolic-automated-reasoning-and-or-theoretic",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoctoral position in symbolic automated reasoning and/or theoretical computer science"
+],
+"h2": 10,
+"h3": 10,
+"words": 847,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "Postdoctoral position in symbolic automated reasoning\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/tenure-track-faculty-position-institute-of-earth-sciences-academia-sin",
+"code": 200,
+"loc": null,
+"ms": 122,
+"title": "Tenure-track Faculty Position, Institute of Earth\u2026",
+"tlen": 50,
+"desc": "Tenure-track Faculty Position at Institute of Earth Sciences at Academia Sinica, Institute of Earth Sciences in Taipei, Taiwan. Apply by 23 January 2027.",
+"dlen": 153,
+"canon": "https://scholarcareer.com/jobs/tenure-track-faculty-position-institute-of-earth-sciences-academia-sin",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Tenure-track Faculty Position, Institute of Earth Sciences, Academia Sinica"
+],
+"h2": 10,
+"h3": 10,
+"words": 786,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "Tenure-track Faculty Position, Institute of Earth\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/hzdr-summer-student-program-2027",
+"code": 200,
+"loc": null,
+"ms": 139,
+"title": "HZDR Summer Student Program 2027 | Scholar Career",
+"tlen": 49,
+"desc": "HZDR Summer Student Program 2027 at Helmholtz-Zentrum Dresden-Rossendorf (HZDR) in Dresden, Germany. Apply by 24 January 2027.",
+"dlen": 126,
+"canon": "https://scholarcareer.com/jobs/hzdr-summer-student-program-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"HZDR Summer Student Program 2027"
+],
+"h2": 10,
+"h3": 10,
+"words": 813,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "HZDR Summer Student Program 2027 | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/astron-jive-summer-research-programme-2027",
+"code": 200,
+"loc": null,
+"ms": 137,
+"title": "ASTRON/JIVE Summer Research Programme 2027 | ASTRON and JIVE",
+"tlen": 60,
+"desc": "2027 Summer Research Programme (ASTRON/JIVE Summer Research Programme) at ASTRON and JIVE in Dwingeloo area, Netherlands. Apply by 24 January 2027.",
+"dlen": 147,
+"canon": "https://scholarcareer.com/jobs/astron-jive-summer-research-programme-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"ASTRON/JIVE Summer Research Programme 2027"
+],
+"h2": 10,
+"h3": 10,
+"words": 865,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "ASTRON/JIVE Summer Research Programme 2027 | ASTRON and JIVE",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/asian-future-leaders-scholarship-program-aflsp",
+"code": 200,
+"loc": null,
+"ms": 135,
+"title": "Asian Future Leaders Scholarship Program (AFLSP)",
+"tlen": 48,
+"desc": "Master's scholarship from The Hong Kong University of Science and Technology (HKUST), with the Bai Xian Asia Institute (BXAI). Apply by 24 January 2027.",
+"dlen": 152,
+"canon": "https://scholarcareer.com/scholarships/asian-future-leaders-scholarship-program-aflsp",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Asian Future Leaders Scholarship Program (AFLSP)"
+],
+"h2": 12,
+"h3": 10,
+"words": 1008,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Asian Future Leaders Scholarship Program (AFLSP)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-food-innovation-and-product-design-fipd",
+"code": 200,
+"loc": null,
+"ms": 147,
+"title": "Erasmus Mundus Joint Master in Food Innovation and Product\u2026",
+"tlen": 59,
+"desc": "Master's scholarship from FIPDes consortium in Secretariat in Palaiseau, France: Subsistence allowance 1.400\u20ac /month (maximum 33.600\u20ac over the programme).\u2026",
+"dlen": 155,
+"canon": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-food-innovation-and-product-design-fipd",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Erasmus Mundus Joint Master in Food Innovation and Product Design (FIPDes)"
+],
+"h2": 12,
+"h3": 10,
+"words": 864,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Erasmus Mundus Joint Master in Food Innovation and Product\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/university-of-oslo-international-summer-school-scholarship-master-s-co",
+"code": 200,
+"loc": null,
+"ms": 134,
+"title": "University of Oslo International Summer School scholarship",
+"tlen": 58,
+"desc": "Master's scholarship from University of Oslo, International Summer School in Oslo, Norway: No amounts given. Basic Fee Scholarship covers tuition and\u2026",
+"dlen": 150,
+"canon": "https://scholarcareer.com/scholarships/university-of-oslo-international-summer-school-scholarship-master-s-co",
+"robots": null,
+"xrobots": null,
+"h1": [
+"University of Oslo International Summer School scholarship (master's courses, summer 2027)"
+],
+"h2": 11,
+"h3": 10,
+"words": 901,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "University of Oslo International Summer School scholarship",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/politecnico-di-torino-scholarships-for-the-master-s-in-mathematical-en",
+"code": 200,
+"loc": null,
+"ms": 130,
+"title": "Politecnico di Torino scholarships for the Master's in\u2026",
+"tlen": 55,
+"desc": "Master's scholarship from Politecnico di Torino in Turin, Italy: \u20ac16,000.00 gross per scholarship, net of any charges borne by the University. Apply by 29\u2026",
+"dlen": 155,
+"canon": "https://scholarcareer.com/scholarships/politecnico-di-torino-scholarships-for-the-master-s-in-mathematical-en",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Politecnico di Torino scholarships for the Master's in Mathematical Engineering (foreign-qualification students, 2027/28)"
+],
+"h2": 10,
+"h3": 10,
+"words": 776,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Politecnico di Torino scholarships for the Master's in\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/sp-group-ntu-presidential-postdoctoral-fellowship-2027-call",
+"code": 200,
+"loc": null,
+"ms": 131,
+"title": "SP Group-NTU Presidential Postdoctoral Fellowship",
+"tlen": 49,
+"desc": "SP Group-NTU Presidential Postdoctoral Fellowship (2027 call) at Nanyang Technological University (NTU Singapore). Apply by 31 January 2027.",
+"dlen": 140,
+"canon": "https://scholarcareer.com/jobs/sp-group-ntu-presidential-postdoctoral-fellowship-2027-call",
+"robots": null,
+"xrobots": null,
+"h1": [
+"SP Group-NTU Presidential Postdoctoral Fellowship (2027 call)"
+],
+"h2": 10,
+"h3": 10,
+"words": 799,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "SP Group-NTU Presidential Postdoctoral Fellowship",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/postdoctoral-researcher-in-biodiversity-economics",
+"code": 200,
+"loc": null,
+"ms": 162,
+"title": "Postdoctoral Researcher in Biodiversity Economics",
+"tlen": 49,
+"desc": "Postdoctoral Researcher in Biodiversity Economics at Aalto University, School of Business in Espoo, Finland. Apply by 31 January 2027.",
+"dlen": 134,
+"canon": "https://scholarcareer.com/jobs/postdoctoral-researcher-in-biodiversity-economics",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoctoral Researcher in Biodiversity Economics"
+],
+"h2": 10,
+"h3": 10,
+"words": 802,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Postdoctoral Researcher in Biodiversity Economics",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/aalto-university-science-institute-asci-international-summer-research",
+"code": 200,
+"loc": null,
+"ms": 127,
+"title": "Aalto University Science Institute | Scholar Career",
+"tlen": 51,
+"desc": "Aalto University Science Institute (AScI) International Summer Research Programme at Aalto University in Espoo / Helsinki, Finland. Apply by 31 January 2027.",
+"dlen": 157,
+"canon": "https://scholarcareer.com/jobs/aalto-university-science-institute-asci-international-summer-research",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Aalto University Science Institute (AScI) International Summer Research Programme"
+],
+"h2": 10,
+"h3": 10,
+"words": 754,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Aalto University Science Institute | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/nl-scholarship-at-radboud-university-2027-28",
+"code": 200,
+"loc": null,
+"ms": 168,
+"title": "NL Scholarship at Radboud University (2027\u201328)",
+"tlen": 46,
+"desc": "Master's scholarship from Radboud University in Nijmegen, Netherlands: The scholarship amounts to \u20ac5,000. Apply by 31 January 2027.",
+"dlen": 131,
+"canon": "https://scholarcareer.com/scholarships/nl-scholarship-at-radboud-university-2027-28",
+"robots": null,
+"xrobots": null,
+"h1": [
+"NL Scholarship at Radboud University (2027\u201328)"
+],
+"h2": 12,
+"h3": 10,
+"words": 838,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "NL Scholarship at Radboud University (2027\u201328)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/2027-kyoto-university-amgen-scholars-program",
+"code": 200,
+"loc": null,
+"ms": 153,
+"title": "2027 Kyoto University Amgen Scholars Program",
+"tlen": 44,
+"desc": "2027 Kyoto University Amgen Scholars Program at Kyoto University in Kyoto, Japan. Apply by 1 February 2027.",
+"dlen": 107,
+"canon": "https://scholarcareer.com/jobs/2027-kyoto-university-amgen-scholars-program",
+"robots": null,
+"xrobots": null,
+"h1": [
+"2027 Kyoto University Amgen Scholars Program"
+],
+"h2": 10,
+"h3": 10,
+"words": 862,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "2027 Kyoto University Amgen Scholars Program",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/postdoctoral-researcher-in-geometry-reference-2416",
+"code": 200,
+"loc": null,
+"ms": 138,
+"title": "PostDoctoral researcher in Geometry (Reference: 2416)",
+"tlen": 53,
+"desc": "PostDoctoral researcher in Geometry (Reference: 2416) at EPFL, AnSur project in Lausanne, Switzerland. Apply by 31 January 2027.",
+"dlen": 128,
+"canon": "https://scholarcareer.com/jobs/postdoctoral-researcher-in-geometry-reference-2416",
+"robots": null,
+"xrobots": null,
+"h1": [
+"PostDoctoral researcher in Geometry (Reference: 2416)"
+],
+"h2": 10,
+"h3": 10,
+"words": 824,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "PostDoctoral researcher in Geometry (Reference: 2416)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/postdoc-in-cognitive-science-extending-human-thinking-through-ai-colla",
+"code": 200,
+"loc": null,
+"ms": 125,
+"title": "Postdoc in Cognitive Science: Extending Human Thinking\u2026",
+"tlen": 55,
+"desc": "Postdoc in Cognitive Science: Extending Human Thinking through AI Collaboration at Lund University, Faculties of Humanities and Theology in Lund, Sweden.\u2026",
+"dlen": 154,
+"canon": "https://scholarcareer.com/jobs/postdoc-in-cognitive-science-extending-human-thinking-through-ai-colla",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoc in Cognitive Science: Extending Human Thinking through AI Collaboration"
+],
+"h2": 10,
+"h3": 10,
+"words": 845,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Postdoc in Cognitive Science: Extending Human Thinking\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/psi-summer-student-programme-2027",
+"code": 200,
+"loc": null,
+"ms": 124,
+"title": "PSI Summer Student Programme 2027 | Scholar Career",
+"tlen": 50,
+"desc": "Summer student programme (PSI Summer Student Programme 2027) at Paul Scherrer Institute (PSI) in Switzerland. Apply by 31 January 2027.",
+"dlen": 135,
+"canon": "https://scholarcareer.com/jobs/psi-summer-student-programme-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"PSI Summer Student Programme 2027"
+],
+"h2": 10,
+"h3": 10,
+"words": 882,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "PSI Summer Student Programme 2027 | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-marine-biotechnology-jmpmb-2027-28",
+"code": 200,
+"loc": null,
+"ms": 129,
+"title": "Erasmus Mundus Joint Master in Marine Biotechnology",
+"tlen": 51,
+"desc": "Master's scholarship from EU-CONEXUS in Spain: Scholarship amount NOT SHOWN. Apply by 31 January 2027.",
+"dlen": 102,
+"canon": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-marine-biotechnology-jmpmb-2027-28",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Erasmus Mundus Joint Master in Marine Biotechnology (JMPMB), 2027/28"
+],
+"h2": 12,
+"h3": 10,
+"words": 835,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Erasmus Mundus Joint Master in Marine Biotechnology",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/research-officer-assistant-research-officer",
+"code": 200,
+"loc": null,
+"ms": 123,
+"title": "Research Officer / Assistant Research Officer",
+"tlen": 45,
+"desc": "Research Officer / Assistant Research Officer at The University of Hong Kong, Department of Pharmacology and Pharmacy (Ref. 538105). Apply by 31 January 2027.",
+"dlen": 158,
+"canon": "https://scholarcareer.com/jobs/research-officer-assistant-research-officer",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Research Officer / Assistant Research Officer"
+],
+"h2": 10,
+"h3": 10,
+"words": 867,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Research Officer / Assistant Research Officer",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/nl-scholarship-at-the-university-of-groningen-2027-28",
+"code": 200,
+"loc": null,
+"ms": 122,
+"title": "NL Scholarship at the University of Groningen (2027\u201328)",
+"tlen": 55,
+"desc": "Master's scholarship from University of Groningen in Netherlands: The scholarship amounts to \u20ac5,000. Apply by 1 February 2027.",
+"dlen": 126,
+"canon": "https://scholarcareer.com/scholarships/nl-scholarship-at-the-university-of-groningen-2027-28",
+"robots": null,
+"xrobots": null,
+"h1": [
+"NL Scholarship at the University of Groningen (2027\u201328)"
+],
+"h2": 11,
+"h3": 10,
+"words": 787,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "NL Scholarship at the University of Groningen (2027\u201328)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/vu-fellowship-programme-vufp-at-vu-amsterdam-2027",
+"code": 200,
+"loc": null,
+"ms": 125,
+"title": "VU Fellowship Programme (VUFP) at VU Amsterdam, 2027",
+"tlen": 52,
+"desc": "Master's scholarship from VU Amsterdam in Amsterdam, Netherlands. Apply by 1 February 2027.",
+"dlen": 91,
+"canon": "https://scholarcareer.com/scholarships/vu-fellowship-programme-vufp-at-vu-amsterdam-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"VU Fellowship Programme (VUFP) at VU Amsterdam, 2027"
+],
+"h2": 11,
+"h3": 10,
+"words": 845,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "VU Fellowship Programme (VUFP) at VU Amsterdam, 2027",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/nl-scholarship-at-utrecht-university-master-s-2027",
+"code": 200,
+"loc": null,
+"ms": 130,
+"title": "NL Scholarship at Utrecht University (master's, 2027)",
+"tlen": 53,
+"desc": "Master's scholarship from Utrecht University in Utrecht, Netherlands: \u20ac5,000, \u20ac10,000 or \u20ac15,000. Apply by 1 February 2027.",
+"dlen": 123,
+"canon": "https://scholarcareer.com/scholarships/nl-scholarship-at-utrecht-university-master-s-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"NL Scholarship at Utrecht University (master's, 2027)"
+],
+"h2": 11,
+"h3": 10,
+"words": 745,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "NL Scholarship at Utrecht University (master's, 2027)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/ernst-mach-grant-for-studying-at-an-austrian-university-of-applied-sci",
+"code": 200,
+"loc": null,
+"ms": 125,
+"title": "Ernst Mach Grant for Studying at an Austrian University of\u2026",
+"tlen": 59,
+"desc": "Bachelor's scholarship from OeAD in Austria. Apply by 1 February 2027.",
+"dlen": 70,
+"canon": "https://scholarcareer.com/scholarships/ernst-mach-grant-for-studying-at-an-austrian-university-of-applied-sci",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Ernst Mach Grant for Studying at an Austrian University of Applied Sciences (Fachhochschule)"
+],
+"h2": 12,
+"h3": 10,
+"words": 870,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Ernst Mach Grant for Studying at an Austrian University of\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/rockefeller-university-summer-undergraduate-research-fellowship-surf-2",
+"code": 200,
+"loc": null,
+"ms": 165,
+"title": "Rockefeller University Summer Undergraduate Research\u2026",
+"tlen": 53,
+"desc": "Chemers Neustein Summer Undergraduate Research Fellowship (SURF) 2027 at The Rockefeller University in New York, United States. Apply by 1 February 2027.",
+"dlen": 153,
+"canon": "https://scholarcareer.com/jobs/rockefeller-university-summer-undergraduate-research-fellowship-surf-2",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Rockefeller University Summer Undergraduate Research Fellowship (SURF) 2027"
+],
+"h2": 10,
+"h3": 10,
+"words": 796,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Rockefeller University Summer Undergraduate Research\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/chalmers-scholarships-for-fee-paying-master-s-students-2027-admission",
+"code": 200,
+"loc": null,
+"ms": 122,
+"title": "Chalmers scholarships for fee-paying master's students",
+"tlen": 54,
+"desc": "Master's scholarship from Chalmers University of Technology in Gothenburg, Sweden. Apply by 1 February 2027.",
+"dlen": 108,
+"canon": "https://scholarcareer.com/scholarships/chalmers-scholarships-for-fee-paying-master-s-students-2027-admission",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Chalmers scholarships for fee-paying master's students (2027 admission round)"
+],
+"h2": 11,
+"h3": 10,
+"words": 779,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Chalmers scholarships for fee-paying master's students",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/uppsala-university-global-scholarship-autumn-2027",
+"code": 200,
+"loc": null,
+"ms": 130,
+"title": "Uppsala University Global Scholarship (autumn 2027)",
+"tlen": 51,
+"desc": "Master's scholarship from Uppsala University in Uppsala, Sweden. Apply by 1 February 2027.",
+"dlen": 90,
+"canon": "https://scholarcareer.com/scholarships/uppsala-university-global-scholarship-autumn-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Uppsala University Global Scholarship (autumn 2027)"
+],
+"h2": 10,
+"h3": 10,
+"words": 830,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Uppsala University Global Scholarship (autumn 2027)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/amgen-scholars-program-at-iiit-hyderabad-summer-2027",
+"code": 200,
+"loc": null,
+"ms": 120,
+"title": "Amgen Scholars Program at IIIT Hyderabad (summer 2027)",
+"tlen": 54,
+"desc": "Amgen Scholars Program at IIIT Hyderabad (Summer 2027) at International Institute of Information Technology Hyderabad (IIIT-H), Amgen Scholars Asia in\u2026",
+"dlen": 151,
+"canon": "https://scholarcareer.com/jobs/amgen-scholars-program-at-iiit-hyderabad-summer-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Amgen Scholars Program at IIIT Hyderabad (summer 2027)"
+],
+"h2": 10,
+"h3": 10,
+"words": 886,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "Amgen Scholars Program at IIIT Hyderabad (summer 2027)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/phd-programmes-fall-2027-scholarship-considered-automatically-at-admis",
+"code": 200,
+"loc": null,
+"ms": 139,
+"title": "PhD programmes, Fall 2027 | Scholar Career",
+"tlen": 42,
+"desc": "PhD scholarship from Khalifa University in Abu Dhabi, United Arab Emirates. Apply by 1 February 2027.",
+"dlen": 101,
+"canon": "https://scholarcareer.com/scholarships/phd-programmes-fall-2027-scholarship-considered-automatically-at-admis",
+"robots": null,
+"xrobots": null,
+"h1": [
+"PhD programmes, Fall 2027 (scholarship considered automatically at admission)"
+],
+"h2": 12,
+"h3": 10,
+"words": 1031,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "PhD programmes, Fall 2027 | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/hbku-graduate-scholarships-tuition-waiver-and-stipend-for-ma-ms-and-ph",
+"code": 200,
+"loc": null,
+"ms": 139,
+"title": "HBKU graduate scholarships | Scholar Career",
+"tlen": 43,
+"desc": "Master's scholarship from Hamad Bin Khalifa University (HBKU) in Doha, Qatar. Apply by 1 February 2027.",
+"dlen": 103,
+"canon": "https://scholarcareer.com/scholarships/hbku-graduate-scholarships-tuition-waiver-and-stipend-for-ma-ms-and-ph",
+"robots": null,
+"xrobots": null,
+"h1": [
+"HBKU graduate scholarships (tuition waiver and stipend) for MA, MS and PhD programmes"
+],
+"h2": 12,
+"h3": 10,
+"words": 975,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "HBKU graduate scholarships | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/2027-tsinghua-amgen-scholars-programme",
+"code": 200,
+"loc": null,
+"ms": 117,
+"title": "2027 Tsinghua Amgen Scholars Programme | Scholar Career",
+"tlen": 55,
+"desc": "2027 Tsinghua Amgen Scholars Programme at Tsinghua University, Amgen Scholars Program (Amgen Foundation) in Beijing, China. Apply by 1 February 2027.",
+"dlen": 149,
+"canon": "https://scholarcareer.com/jobs/2027-tsinghua-amgen-scholars-programme",
+"robots": null,
+"xrobots": null,
+"h1": [
+"2027 Tsinghua Amgen Scholars Programme"
+],
+"h2": 10,
+"h3": 10,
+"words": 943,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "2027 Tsinghua Amgen Scholars Programme | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/amgen-scholars-program-the-university-of-tokyo-2027",
+"code": 200,
+"loc": null,
+"ms": 123,
+"title": "Amgen Scholars Program, The University of Tokyo (2027)",
+"tlen": 54,
+"desc": "Amgen Scholars Program, The University of Tokyo (2027) at The University of Tokyo in Tokyo, Japan. Apply by 1 February 2027.",
+"dlen": 124,
+"canon": "https://scholarcareer.com/jobs/amgen-scholars-program-the-university-of-tokyo-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Amgen Scholars Program, The University of Tokyo (2027)"
+],
+"h2": 10,
+"h3": 10,
+"words": 823,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Amgen Scholars Program, The University of Tokyo (2027)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/amgen-scholars-program-national-university-of-singapore-2027",
+"code": 200,
+"loc": null,
+"ms": 122,
+"title": "Amgen Scholars Program, National University of Singapore",
+"tlen": 56,
+"desc": "Amgen Scholars Program, National University of Singapore (2027) at National University of Singapore. Apply by 1 February 2027.",
+"dlen": 126,
+"canon": "https://scholarcareer.com/jobs/amgen-scholars-program-national-university-of-singapore-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Amgen Scholars Program, National University of Singapore (2027)"
+],
+"h2": 10,
+"h3": 10,
+"words": 767,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Amgen Scholars Program, National University of Singapore",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/ceu-master-s-financial-aid-master-s-tuition-award-and-master-s-stipend",
+"code": 200,
+"loc": null,
+"ms": 129,
+"title": "CEU Master's financial aid | Scholar Career",
+"tlen": 43,
+"desc": "Master's scholarship from Central European University (CEU) in Vienna, Austria. Apply by 2 February 2027.",
+"dlen": 105,
+"canon": "https://scholarcareer.com/scholarships/ceu-master-s-financial-aid-master-s-tuition-award-and-master-s-stipend",
+"robots": null,
+"xrobots": null,
+"h1": [
+"CEU Master's financial aid (Master's Tuition Award and Master's Stipend Award), 2027 entry, Round 2"
+],
+"h2": 11,
+"h3": 10,
+"words": 869,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "CEU Master's financial aid | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/kaist-international-graduate-scholarships-kaist-global-presidential-sc",
+"code": 200,
+"loc": null,
+"ms": 128,
+"title": "KAIST International Graduate Scholarships | Scholar Career",
+"tlen": 58,
+"desc": "Master's scholarship from Korea Advanced Institute of Science and Technology (KAIST) in Daejeon, Korea (South). Apply by 5 February 2027.",
+"dlen": 137,
+"canon": "https://scholarcareer.com/scholarships/kaist-international-graduate-scholarships-kaist-global-presidential-sc",
+"robots": null,
+"xrobots": null,
+"h1": [
+"KAIST International Graduate Scholarships (KAIST Global Presidential Scholarship for Master's, KAIST Prestige Scholarship for PhD), Fall 2027 entry"
+],
+"h2": 11,
+"h3": 10,
+"words": 1004,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "KAIST International Graduate Scholarships | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/riken-r-ccs-international-hpc-computational-science-internship-program",
+"code": 200,
+"loc": null,
+"ms": 127,
+"title": "RIKEN R-CCS International HPC Computational Science\u2026",
+"tlen": 52,
+"desc": "2027 R-CCS International HPC Computational Science Internship Program (Kobe/Tokyo/Wako) - Term 2 at RIKEN Center for Computational Science (R-CCS) in Kobe /\u2026",
+"dlen": 157,
+"canon": "https://scholarcareer.com/jobs/riken-r-ccs-international-hpc-computational-science-internship-program",
+"robots": null,
+"xrobots": null,
+"h1": [
+"RIKEN R-CCS International HPC Computational Science Internship Program 2027 (Term 2)"
+],
+"h2": 10,
+"h3": 10,
+"words": 889,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "RIKEN R-CCS International HPC Computational Science\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/radmep-erasmus-mundus-joint-master-in-radiation-effects-on-microelectr",
+"code": 200,
+"loc": null,
+"ms": 133,
+"title": "RADMEP+ Erasmus Mundus Joint Master in radiation effects\u2026",
+"tlen": 57,
+"desc": "Master's scholarship from RADMEP+ Consortium in Finland: EMJM scholarship Up to 1400\u20ac/month for 2 years, total up to 33,600\u20ac, 100% fee-waivers covered by\u2026",
+"dlen": 154,
+"canon": "https://scholarcareer.com/scholarships/radmep-erasmus-mundus-joint-master-in-radiation-effects-on-microelectr",
+"robots": null,
+"xrobots": null,
+"h1": [
+"RADMEP+ Erasmus Mundus Joint Master in radiation effects on microelectronics and photonics, 2027\u20132029"
+],
+"h2": 12,
+"h3": 10,
+"words": 950,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "RADMEP+ Erasmus Mundus Joint Master in radiation effects\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/14-postdoctoral-fellowships-to-the-bridge-translational-excellence-pro",
+"code": 200,
+"loc": null,
+"ms": 127,
+"title": "14 postdoctoral fellowships to the BRIDGE - Translational\u2026",
+"tlen": 58,
+"desc": "14 postdoctoral fellowships to the BRIDGE - Translational Excellence Programme at University of Copenhagen in Copenhagen, Denmark. Apply by 9 February 2027.",
+"dlen": 156,
+"canon": "https://scholarcareer.com/jobs/14-postdoctoral-fellowships-to-the-bridge-translational-excellence-pro",
+"robots": null,
+"xrobots": null,
+"h1": [
+"14 postdoctoral fellowships to the BRIDGE - Translational Excellence Programme"
+],
+"h2": 10,
+"h3": 10,
+"words": 812,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "14 postdoctoral fellowships to the BRIDGE - Translational\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/lee-kuan-yew-postdoctoral-fellowship-lky-pdf",
+"code": 200,
+"loc": null,
+"ms": 134,
+"title": "Lee Kuan Yew Postdoctoral Fellowship (LKY PDF)",
+"tlen": 46,
+"desc": "Lee Kuan Yew Postdoctoral Fellowship (LKY PDF) at Nanyang Technological University (NTU) in Singapore. Apply by 10 February 2027.",
+"dlen": 129,
+"canon": "https://scholarcareer.com/jobs/lee-kuan-yew-postdoctoral-fellowship-lky-pdf",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Lee Kuan Yew Postdoctoral Fellowship (LKY PDF)"
+],
+"h2": 10,
+"h3": 10,
+"words": 805,
+"ld": [
+"BreadcrumbList",
+"JobPosting"
+],
+"hre": [],
+"og": "Lee Kuan Yew Postdoctoral Fellowship (LKY PDF)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/csc-scholarship-high-level-postgraduate-program-jiangnan-university-20",
+"code": 200,
+"loc": null,
+"ms": 121,
+"title": "CSC Scholarship | Scholar Career",
+"tlen": 32,
+"desc": "Master's scholarship from Jiangnan University in Wuxi, China: Monthly stipend CNY 3,000 (master's) and CNY 3,500 (doctoral). Apply by 14 February 2027.",
+"dlen": 151,
+"canon": "https://scholarcareer.com/scholarships/csc-scholarship-high-level-postgraduate-program-jiangnan-university-20",
+"robots": null,
+"xrobots": null,
+"h1": [
+"CSC Scholarship (High-level Postgraduate Program), Jiangnan University, 2027 intake"
+],
+"h2": 12,
+"h3": 10,
+"words": 837,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "CSC Scholarship | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/phd-scholarships-42nd-cycle-third-session-call-for-applications",
+"code": 200,
+"loc": null,
+"ms": 130,
+"title": "PhD scholarships, 42nd cycle, third session | Scholar Career",
+"tlen": 60,
+"desc": "PhD scholarship from Politecnico di Torino in Turin, Italy. Apply by 15 February 2027.",
+"dlen": 86,
+"canon": "https://scholarcareer.com/scholarships/phd-scholarships-42nd-cycle-third-session-call-for-applications",
+"robots": null,
+"xrobots": null,
+"h1": [
+"PhD scholarships, 42nd cycle, third session (call for applications)"
+],
+"h2": 10,
+"h3": 10,
+"words": 739,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "PhD scholarships, 42nd cycle, third session | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/the-science-leuven-scholarship-2027-2028",
+"code": 200,
+"loc": null,
+"ms": 134,
+"title": "The Science@Leuven Scholarship (2027-2028) | Scholar Career",
+"tlen": 59,
+"desc": "Master's scholarship from KU Leuven, Faculty of Science in Leuven, Belgium: Allowance of \u20ac12,000 per academic year, for up to two consecutive years. Apply\u2026",
+"dlen": 155,
+"canon": "https://scholarcareer.com/scholarships/the-science-leuven-scholarship-2027-2028",
+"robots": null,
+"xrobots": null,
+"h1": [
+"The Science@Leuven Scholarship (2027-2028)"
+],
+"h2": 12,
+"h3": 10,
+"words": 942,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "The Science@Leuven Scholarship (2027-2028) | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/law-and-gender-intersectionality-and-diversity-lawgid-erasmus-mundus-j",
+"code": 200,
+"loc": null,
+"ms": 122,
+"title": "Law and Gender, Intersectionality and Diversity",
+"tlen": 47,
+"desc": "Master's scholarship from LAWGID consortium in Belgrade, Serbia. Apply by 15 February 2027.",
+"dlen": 91,
+"canon": "https://scholarcareer.com/scholarships/law-and-gender-intersectionality-and-diversity-lawgid-erasmus-mundus-j",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Law and Gender, Intersectionality and Diversity (LAWGID) Erasmus Mundus Joint Master"
+],
+"h2": 12,
+"h3": 10,
+"words": 877,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Law and Gender, Intersectionality and Diversity",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/professor-associate-professor-on-tenure-terms-or-tenure-track-assistan",
+"code": 200,
+"loc": null,
+"ms": 123,
+"title": "Professor/Associate Professor on Tenure Terms or\u2026",
+"tlen": 49,
+"desc": "Professor/Associate Professor on Tenure Terms or Tenure-Track Assistant Professor in Language and Healthcare Communications at The University of Hong Kong\u2026",
+"dlen": 155,
+"canon": "https://scholarcareer.com/jobs/professor-associate-professor-on-tenure-terms-or-tenure-track-assistan",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Professor/Associate Professor on Tenure Terms or Tenure-Track Assistant Professor in Language and Healthcare Communications"
+],
+"h2": 10,
+"h3": 10,
+"words": 893,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Professor/Associate Professor on Tenure Terms or\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/vice-chancellor-s-international-scholarships-scheme",
+"code": 200,
+"loc": null,
+"ms": 128,
+"title": "Vice-Chancellor's International Scholarships Scheme",
+"tlen": 51,
+"desc": "Bachelor's scholarship from The University of Sydney in Sydney, Australia. Apply by 15 February 2027.",
+"dlen": 101,
+"canon": "https://scholarcareer.com/scholarships/vice-chancellor-s-international-scholarships-scheme",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Vice-Chancellor's International Scholarships Scheme"
+],
+"h2": 11,
+"h3": 10,
+"words": 963,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Vice-Chancellor's International Scholarships Scheme",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-interdisciplinary-mathematics-intermath",
+"code": 200,
+"loc": null,
+"ms": 145,
+"title": "Erasmus Mundus Joint Master in Interdisciplinary Mathematics",
+"tlen": 60,
+"desc": "Master's scholarship from InterMaths consortium in L'Aquila: Numbers: 18. Apply by 17 February 2027.",
+"dlen": 100,
+"canon": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-interdisciplinary-mathematics-intermath",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Erasmus Mundus Joint Master in Interdisciplinary Mathematics (InterMaths), 2027"
+],
+"h2": 12,
+"h3": 10,
+"words": 846,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Erasmus Mundus Joint Master in Interdisciplinary Mathematics",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/lascala-erasmus-mundus-joint-master-in-large-scale-accelerators-and-la",
+"code": 200,
+"loc": null,
+"ms": 132,
+"title": "LASCALA Erasmus Mundus Joint Master in Large Scale\u2026",
+"tlen": 51,
+"desc": "Master's scholarship from LASCALA consortium in France: 1400\u20ac/month x 24 months + fee waiving (full scholarship 33 600 \u20ac, about 12 per year). Apply by 17\u2026",
+"dlen": 154,
+"canon": "https://scholarcareer.com/scholarships/lascala-erasmus-mundus-joint-master-in-large-scale-accelerators-and-la",
+"robots": null,
+"xrobots": null,
+"h1": [
+"LASCALA Erasmus Mundus Joint Master in Large Scale Accelerators and Lasers, 2027\u20132029"
+],
+"h2": 12,
+"h3": 10,
+"words": 892,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "LASCALA Erasmus Mundus Joint Master in Large Scale\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/turkiye-scholarships-turkiye-burslari-2027",
+"code": 200,
+"loc": null,
+"ms": 131,
+"title": "T\u00fcrkiye Scholarships (T\u00fcrkiye Burslar\u0131) 2027",
+"tlen": 44,
+"desc": "Turkish government scholarship for bachelor's, master's and PhD study, open to citizens of all countries. The official calendar gives a general application\u2026",
+"dlen": 156,
+"canon": "https://scholarcareer.com/scholarships/turkiye-scholarships-turkiye-burslari-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"T\u00fcrkiye Scholarships (T\u00fcrkiye Burslar\u0131) 2027"
+],
+"h2": 14,
+"h3": 10,
+"words": 1267,
+"ld": [
+"BreadcrumbList",
+"FAQPage"
+],
+"hre": [],
+"og": "T\u00fcrkiye Scholarships (T\u00fcrkiye Burslar\u0131) 2027",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/caltech-summer-undergraduate-research-fellowships-surf-2027",
+"code": 200,
+"loc": null,
+"ms": 121,
+"title": "Caltech Summer Undergraduate Research Fellowships",
+"tlen": 49,
+"desc": "Summer Undergraduate Research Fellowships (SURF) 2027 at California Institute of Technology (Caltech), Student-Faculty Programs in Pasadena, United States.\u2026",
+"dlen": 156,
+"canon": "https://scholarcareer.com/jobs/caltech-summer-undergraduate-research-fellowships-surf-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Caltech Summer Undergraduate Research Fellowships (SURF) 2027"
+],
+"h2": 10,
+"h3": 10,
+"words": 823,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Caltech Summer Undergraduate Research Fellowships",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/summer-research-program-in-science-and-engineering-2027",
+"code": 200,
+"loc": null,
+"ms": 119,
+"title": "Summer Research Program in Science and Engineering (2027)",
+"tlen": 57,
+"desc": "Summer Research Program in Science and Engineering (2027) at Technion International, Technion - Israel Institute of Technology in Haifa, Israel. Apply by 22\u2026",
+"dlen": 157,
+"canon": "https://scholarcareer.com/jobs/summer-research-program-in-science-and-engineering-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Summer Research Program in Science and Engineering (2027)"
+],
+"h2": 10,
+"h3": 10,
+"words": 946,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Summer Research Program in Science and Engineering (2027)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/lums-national-outreach-programme-nop-2027-28",
+"code": 200,
+"loc": null,
+"ms": 116,
+"title": "LUMS National Outreach Programme (NOP) 2027-28",
+"tlen": 46,
+"desc": "Need-based, fully funded route into LUMS for Pakistani students in first-year Intermediate or A-Levels with at least 80% in Matric. Summer Coaching Session\u2026",
+"dlen": 156,
+"canon": "https://scholarcareer.com/scholarships/lums-national-outreach-programme-nop-2027-28",
+"robots": null,
+"xrobots": null,
+"h1": [
+"LUMS National Outreach Programme (NOP) 2027-28"
+],
+"h2": 13,
+"h3": 10,
+"words": 1373,
+"ld": [
+"BreadcrumbList",
+"FAQPage"
+],
+"hre": [],
+"og": "LUMS National Outreach Programme (NOP) 2027-28",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/chinese-government-scholarship-high-level-postgraduate-program-type-b",
+"code": 200,
+"loc": null,
+"ms": 129,
+"title": "Chinese Government Scholarship, High-Level Postgraduate\u2026",
+"tlen": 56,
+"desc": "Master's scholarship from Wuhan University in Wuhan, China: Tuition and application fee waiver, free accommodation, living allowance (no RMB amount shown)\u2026",
+"dlen": 155,
+"canon": "https://scholarcareer.com/scholarships/chinese-government-scholarship-high-level-postgraduate-program-type-b",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Chinese Government Scholarship, High-Level Postgraduate Program (Type B), Wuhan University, year 2027"
+],
+"h2": 12,
+"h3": 10,
+"words": 892,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Chinese Government Scholarship, High-Level Postgraduate\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/joint-japan-world-bank-graduate-scholarship-jj-wbgsp-2027",
+"code": 200,
+"loc": null,
+"ms": 130,
+"title": "Joint Japan/World Bank Graduate Scholarship Program",
+"tlen": 51,
+"desc": "Fully funded master's scholarship for mid-career professionals from developing countries, including Pakistan and India, admitted to one of 44 participating\u2026",
+"dlen": 156,
+"canon": "https://scholarcareer.com/scholarships/joint-japan-world-bank-graduate-scholarship-jj-wbgsp-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Joint Japan/World Bank Graduate Scholarship Program (JJ/WBGSP) 2027"
+],
+"h2": 14,
+"h3": 10,
+"words": 1388,
+"ld": [
+"BreadcrumbList",
+"FAQPage"
+],
+"hre": [],
+"og": "Joint Japan/World Bank Graduate Scholarship Program",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/relic-erasmus-mundus-joint-master-in-responsible-leadership-in-cultura",
+"code": 200,
+"loc": null,
+"ms": 137,
+"title": "RELIC Erasmus Mundus Joint Master in Responsible\u2026",
+"tlen": 49,
+"desc": "Master's scholarship from RELIC consortium, represented by the University of Groningen in Groningen, Netherlands. Apply by 28 February 2027.",
+"dlen": 140,
+"canon": "https://scholarcareer.com/scholarships/relic-erasmus-mundus-joint-master-in-responsible-leadership-in-cultura",
+"robots": null,
+"xrobots": null,
+"h1": [
+"RELIC Erasmus Mundus Joint Master in Responsible Leadership in Cultural and Religious Heritage, 2027\u20132029"
+],
+"h2": 12,
+"h3": 10,
+"words": 875,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "RELIC Erasmus Mundus Joint Master in Responsible\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-economics-of-globalisation-and-european",
+"code": 200,
+"loc": null,
+"ms": 137,
+"title": "Erasmus Mundus Joint Master in Economics of Globalisation\u2026",
+"tlen": 58,
+"desc": "Master's scholarship from EGEI consortium in Lille, France: 10 Full Scholarship to cover subsistence, installation and travel + fee waiver (EUR 1400 per\u2026",
+"dlen": 153,
+"canon": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-economics-of-globalisation-and-european",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Erasmus Mundus Joint Master in Economics of Globalisation and European Integration (EGEI)"
+],
+"h2": 12,
+"h3": 10,
+"words": 859,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Erasmus Mundus Joint Master in Economics of Globalisation\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/postdoctoral-researcher-abdulla-unit",
+"code": 200,
+"loc": null,
+"ms": 137,
+"title": "Postdoctoral Researcher, Abdulla Unit | Scholar Career",
+"tlen": 54,
+"desc": "Postdoctoral Researcher, Abdulla Unit at Okinawa Institute of Science and Technology (OIST), Analysis and Partial Differential Equations unit led by\u2026",
+"dlen": 149,
+"canon": "https://scholarcareer.com/jobs/postdoctoral-researcher-abdulla-unit",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Postdoctoral Researcher, Abdulla Unit"
+],
+"h2": 10,
+"h3": 10,
+"words": 873,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Postdoctoral Researcher, Abdulla Unit | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/anso-cas-twas-unesco-phd-scholarship",
+"code": 200,
+"loc": null,
+"ms": 130,
+"title": "ANSO-CAS-TWAS/UNESCO PhD Scholarship | Scholar Career",
+"tlen": 53,
+"desc": "PhD scholarship from TWAS with ANSO, CAS and UNESCO; hosted at USTC or UCAS in China: Tuition waiver. Apply by 28 February 2027.",
+"dlen": 128,
+"canon": "https://scholarcareer.com/scholarships/anso-cas-twas-unesco-phd-scholarship",
+"robots": null,
+"xrobots": null,
+"h1": [
+"ANSO-CAS-TWAS/UNESCO PhD Scholarship"
+],
+"h2": 12,
+"h3": 10,
+"words": 908,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "ANSO-CAS-TWAS/UNESCO PhD Scholarship | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/call-for-applications-postgraduate-diploma-programme-2027-2028",
+"code": 200,
+"loc": null,
+"ms": 145,
+"title": "Call for Applications, Postgraduate Diploma Programme",
+"tlen": 53,
+"desc": "Master's scholarship from ICTP in Trieste, Italy: About 10 scholarships per subject area covering travel and living expenses (no amounts shown); programme\u2026",
+"dlen": 155,
+"canon": "https://scholarcareer.com/scholarships/call-for-applications-postgraduate-diploma-programme-2027-2028",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Call for Applications, Postgraduate Diploma Programme (2027-2028)"
+],
+"h2": 12,
+"h3": 10,
+"words": 828,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Call for Applications, Postgraduate Diploma Programme",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/ictp-iaea-sandwich-training-education-programme-step",
+"code": 200,
+"loc": null,
+"ms": 126,
+"title": "ICTP/IAEA Sandwich Training Education Programme (STEP)",
+"tlen": 54,
+"desc": "PhD scholarship from ICTP with IAEA in Trieste, Italy: EUR 1,400 per month stipend during each stay at the host institute; travel and medical insurance\u2026",
+"dlen": 152,
+"canon": "https://scholarcareer.com/scholarships/ictp-iaea-sandwich-training-education-programme-step",
+"robots": null,
+"xrobots": null,
+"h1": [
+"ICTP/IAEA Sandwich Training Education Programme (STEP)"
+],
+"h2": 12,
+"h3": 10,
+"words": 837,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "ICTP/IAEA Sandwich Training Education Programme (STEP)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/assistant-professor-integrated-circuits-and-systems",
+"code": 200,
+"loc": null,
+"ms": 124,
+"title": "Assistant Professor - Integrated Circuits and Systems",
+"tlen": 53,
+"desc": "Assistant Professor - Integrated Circuits and Systems at University of Toronto, Edward S. Rogers Sr. Department of Electrical and Computer Engineering in\u2026",
+"dlen": 154,
+"canon": "https://scholarcareer.com/jobs/assistant-professor-integrated-circuits-and-systems",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Assistant Professor - Integrated Circuits and Systems"
+],
+"h2": 10,
+"h3": 10,
+"words": 853,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Assistant Professor - Integrated Circuits and Systems",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-advanced-microscopy-with-artificial-int",
+"code": 200,
+"loc": null,
+"ms": 126,
+"title": "Erasmus Mundus Joint Master in Advanced Microscopy with\u2026",
+"tlen": 56,
+"desc": "Master's scholarship from University College Dublin; Universidad de Castilla-La Mancha; University of Glasgow: 16 Erasmus Mundus scholarships per intake\u2026",
+"dlen": 153,
+"canon": "https://scholarcareer.com/scholarships/erasmus-mundus-joint-master-in-advanced-microscopy-with-artificial-int",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Erasmus Mundus Joint Master in Advanced Microscopy with Artificial Intelligence (MICROSCOM), 2027\u20132029"
+],
+"h2": 12,
+"h3": 10,
+"words": 864,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Erasmus Mundus Joint Master in Advanced Microscopy with\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/think-big-scholarships-at-the-university-of-bristol-september-2027-ent",
+"code": 200,
+"loc": null,
+"ms": 127,
+"title": "Think Big Scholarships at the University of Bristol",
+"tlen": 51,
+"desc": "Master's scholarship from University of Bristol in Bristol, United Kingdom: Funding towards tuition fees; specific amount NOT SHOWN. Apply by 19 March 2027.",
+"dlen": 156,
+"canon": "https://scholarcareer.com/scholarships/think-big-scholarships-at-the-university-of-bristol-september-2027-ent",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Think Big Scholarships at the University of Bristol (September 2027 entry)"
+],
+"h2": 11,
+"h3": 10,
+"words": 788,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Think Big Scholarships at the University of Bristol",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/tsinghua-university-global-research-program-2027",
+"code": 200,
+"loc": null,
+"ms": 125,
+"title": "Tsinghua University Global Research Program 2027",
+"tlen": 48,
+"desc": "2027 Tsinghua University Global Research Program at Tsinghua University, Office of International Affairs in Beijing, China. Apply by 31 March 2027.",
+"dlen": 147,
+"canon": "https://scholarcareer.com/jobs/tsinghua-university-global-research-program-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Tsinghua University Global Research Program 2027"
+],
+"h2": 10,
+"h3": 10,
+"words": 860,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Tsinghua University Global Research Program 2027",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/nl-scholarship-at-the-university-of-twente-2027-28",
+"code": 200,
+"loc": null,
+"ms": 133,
+"title": "NL Scholarship at the University of Twente (2027\u201328)",
+"tlen": 52,
+"desc": "Master's scholarship from University of Twente in Netherlands: \u20ac 5,000 only for the first year of your studies. Apply by 1 April 2027.",
+"dlen": 134,
+"canon": "https://scholarcareer.com/scholarships/nl-scholarship-at-the-university-of-twente-2027-28",
+"robots": null,
+"xrobots": null,
+"h1": [
+"NL Scholarship at the University of Twente (2027\u201328)"
+],
+"h2": 12,
+"h3": 10,
+"words": 776,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "NL Scholarship at the University of Twente (2027\u201328)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/erasmus-mundus-master-in-quantum-technologies-and-engineering-quanteem",
+"code": 200,
+"loc": null,
+"ms": 171,
+"title": "Erasmus Mundus Master in Quantum Technologies and\u2026",
+"tlen": 50,
+"desc": "Master's scholarship from Universit\u00e9 Bourgogne Europe (UBE), RPTU Kaiserslautern-Landau, Aarhus Universitet (AU) in Dijon, France: Approximatively twenty\u2026",
+"dlen": 154,
+"canon": "https://scholarcareer.com/scholarships/erasmus-mundus-master-in-quantum-technologies-and-engineering-quanteem",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Erasmus Mundus Master in Quantum Technologies and Engineering (QuanTEEM), 2027\u20132029"
+],
+"h2": 12,
+"h3": 10,
+"words": 873,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Erasmus Mundus Master in Quantum Technologies and\u2026",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/jobs/oist-research-internship-fall-2027-round",
+"code": 200,
+"loc": null,
+"ms": 152,
+"title": "OIST Research Internship (Fall 2027 round) | Scholar Career",
+"tlen": 59,
+"desc": "Apply to Research Internship (Fall 2027 round) at Okinawa Institute of Science and Technology (OIST) Graduate School in Onna-son, Japan. Apply by 15 April\u2026",
+"dlen": 155,
+"canon": "https://scholarcareer.com/jobs/oist-research-internship-fall-2027-round",
+"robots": null,
+"xrobots": null,
+"h1": [
+"OIST Research Internship (Fall 2027 round)"
+],
+"h2": 10,
+"h3": 10,
+"words": 922,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "OIST Research Internship (Fall 2027 round) | Scholar Career",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/tuition-grants-master-in-business-and-finance-mres-2027-2028",
+"code": 200,
+"loc": null,
+"ms": 149,
+"title": "Tuition grants, Master in Business and Finance",
+"tlen": 46,
+"desc": "Master's scholarship from Universidad Carlos III de Madrid (uc3m) in Madrid / Getafe, Spain. Apply by 19 April 2027.",
+"dlen": 116,
+"canon": "https://scholarcareer.com/scholarships/tuition-grants-master-in-business-and-finance-mres-2027-2028",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Tuition grants, Master in Business and Finance (MRes), 2027/2028"
+],
+"h2": 12,
+"h3": 10,
+"words": 910,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Tuition grants, Master in Business and Finance",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/nl-scholarship-at-wageningen-university-and-research-2027",
+"code": 200,
+"loc": null,
+"ms": 131,
+"title": "NL Scholarship at Wageningen University & Research (2027)",
+"tlen": 57,
+"desc": "Master's scholarship from Wageningen University & Research in Wageningen, Netherlands: one NL Scholarship of \u20ac5,000 (maximum of three awards per student\u2026",
+"dlen": 153,
+"canon": "https://scholarcareer.com/scholarships/nl-scholarship-at-wageningen-university-and-research-2027",
+"robots": null,
+"xrobots": null,
+"h1": [
+"NL Scholarship at Wageningen University & Research (2027)"
+],
+"h2": 11,
+"h3": 10,
+"words": 835,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "NL Scholarship at Wageningen University & Research (2027)",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/scholarships/training-and-research-in-italian-laboratories-tril",
+"code": 200,
+"loc": null,
+"ms": 144,
+"title": "Training and Research in Italian Laboratories (TRIL) | ICTP",
+"tlen": 59,
+"desc": "Master's scholarship from ICTP in Trieste, Italy. Apply by 31 December 2027.",
+"dlen": 76,
+"canon": "https://scholarcareer.com/scholarships/training-and-research-in-italian-laboratories-tril",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Training and Research in Italian Laboratories (TRIL)"
+],
+"h2": 12,
+"h3": 10,
+"words": 904,
+"ld": [
+"BreadcrumbList"
+],
+"hre": [],
+"og": "Training and Research in Italian Laboratories (TRIL) | ICTP",
+"imgs": 5,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/how-to-check-a-scholarship-is-real",
+"code": 200,
+"loc": null,
+"ms": 220,
+"title": "How to check that a scholarship is real before you apply",
+"tlen": 56,
+"desc": "Five quick checks to tell a genuine scholarship from a scam: official domains, fees, guarantees, contact details and cross-checking with government pages.",
+"dlen": 154,
+"canon": "https://scholarcareer.com/guides/how-to-check-a-scholarship-is-real",
+"robots": null,
+"xrobots": null,
+"h1": [
+"How to check that a scholarship is real before you apply"
+],
+"h2": 16,
+"h3": 8,
+"words": 1544,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "How to check that a scholarship is real before you apply",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/reading-scholarship-deadlines-correctly",
+"code": 200,
+"loc": null,
+"ms": 149,
+"title": "Reading deadlines correctly: time zones, course deadlines\u2026",
+"tlen": 58,
+"desc": "How to read scholarship deadlines: convert time zones, find course-specific funding deadlines, and spot two-step applications with separate cut-offs.",
+"dlen": 149,
+"canon": "https://scholarcareer.com/guides/reading-scholarship-deadlines-correctly",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Reading deadlines correctly: time zones, course deadlines and two-step applications"
+],
+"h2": 15,
+"h3": 8,
+"words": 1445,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Reading deadlines correctly: time zones, course deadlines\u2026",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/writing-a-motivation-letter-that-answers-the-question",
+"code": 200,
+"loc": null,
+"ms": 135,
+"title": "Writing a motivation letter that answers the question",
+"tlen": 53,
+"desc": "A practical structure for scholarship motivation letters: answer the prompt, show evidence, connect to the programme and finish with your plan.",
+"dlen": 143,
+"canon": "https://scholarcareer.com/guides/writing-a-motivation-letter-that-answers-the-question",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Writing a motivation letter that answers the question"
+],
+"h2": 13,
+"h3": 8,
+"words": 1411,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Writing a motivation letter that answers the question",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/applying-for-postdoc-and-faculty-jobs-checklist",
+"code": 200,
+"loc": null,
+"ms": 118,
+"title": "Applying for postdoc and faculty jobs: a practical checklist",
+"tlen": 60,
+"desc": "A checklist for university job applications: read the person specification, map your evidence, tailor your CV and cover letter, brief referees and understand\u2026",
+"dlen": 158,
+"canon": "https://scholarcareer.com/guides/applying-for-postdoc-and-faculty-jobs-checklist",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Applying for postdoc and faculty jobs: a practical checklist"
+],
+"h2": 17,
+"h3": 8,
+"words": 1382,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Applying for postdoc and faculty jobs: a practical checklist",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/building-an-academic-cv-that-is-easy-to-scan",
+"code": 200,
+"loc": null,
+"ms": 130,
+"title": "Building an academic CV that is easy to scan",
+"tlen": 44,
+"desc": "How to structure an academic CV for scholarships and university jobs: order of sections, what to include, formatting rules and common mistakes.",
+"dlen": 143,
+"canon": "https://scholarcareer.com/guides/building-an-academic-cv-that-is-easy-to-scan",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Building an academic CV that is easy to scan"
+],
+"h2": 15,
+"h3": 8,
+"words": 1364,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Building an academic CV that is easy to scan",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/writing-a-statement-of-purpose",
+"code": 200,
+"loc": null,
+"ms": 128,
+"title": "Writing a statement of purpose that a selection committee\u2026",
+"tlen": 58,
+"desc": "How to write a statement of purpose for a scholarship or graduate programme: structure, content, common mistakes and an editing checklist.",
+"dlen": 138,
+"canon": "https://scholarcareer.com/guides/writing-a-statement-of-purpose",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Writing a statement of purpose that a selection committee will finish reading"
+],
+"h2": 15,
+"h3": 8,
+"words": 1612,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Writing a statement of purpose that a selection committee\u2026",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/language-tests-ielts-toefl-and-alternatives",
+"code": 200,
+"loc": null,
+"ms": 137,
+"title": "IELTS, TOEFL and other language tests: what to check\u2026",
+"tlen": 53,
+"desc": "A practical guide to English language requirements for scholarships and universities: IELTS, TOEFL, waivers and what to confirm before you book.",
+"dlen": 144,
+"canon": "https://scholarcareer.com/guides/language-tests-ielts-toefl-and-alternatives",
+"robots": null,
+"xrobots": null,
+"h1": [
+"IELTS, TOEFL and other language tests: what to check before you book"
+],
+"h2": 17,
+"h3": 8,
+"words": 1647,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "IELTS, TOEFL and other language tests: what to check\u2026",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/choosing-referees-and-reference-letters",
+"code": 200,
+"loc": null,
+"ms": 122,
+"title": "Choosing referees and getting strong reference letters",
+"tlen": 54,
+"desc": "How to choose referees and request reference letters for scholarships and jobs: whom to ask, what to send them and how to follow up politely.",
+"dlen": 141,
+"canon": "https://scholarcareer.com/guides/choosing-referees-and-reference-letters",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Choosing referees and getting strong reference letters"
+],
+"h2": 16,
+"h3": 8,
+"words": 1667,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Choosing referees and getting strong reference letters",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/finding-a-phd-supervisor-and-writing-the-first-email",
+"code": 200,
+"loc": null,
+"ms": 148,
+"title": "Finding a PhD supervisor and writing the first email",
+"tlen": 52,
+"desc": "A practical guide to finding a PhD supervisor and writing a first email: how to shortlist, what to include, what to attach and how to follow up.",
+"dlen": 144,
+"canon": "https://scholarcareer.com/guides/finding-a-phd-supervisor-and-writing-the-first-email",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Finding a PhD supervisor and writing the first email"
+],
+"h2": 18,
+"h3": 8,
+"words": 1736,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Finding a PhD supervisor and writing the first email",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/scholarship-types-fully-funded-partial-and-more",
+"code": 200,
+"loc": null,
+"ms": 123,
+"title": "Fully funded, partial, merit-based: what scholarship types\u2026",
+"tlen": 59,
+"desc": "Understand scholarship terms: fully funded, partial, tuition waiver, stipend, merit-based and need-based, and what to check in the fine print.",
+"dlen": 142,
+"canon": "https://scholarcareer.com/guides/scholarship-types-fully-funded-partial-and-more",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Fully funded, partial, merit-based: what scholarship types really mean"
+],
+"h2": 17,
+"h3": 8,
+"words": 1644,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Fully funded, partial, merit-based: what scholarship types\u2026",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/scholarship-document-checklist",
+"code": 200,
+"loc": null,
+"ms": 123,
+"title": "A document checklist for scholarship applications",
+"tlen": 49,
+"desc": "A practical checklist of documents for scholarship and university applications: transcripts, certificates, passport, references and certified translations.",
+"dlen": 155,
+"canon": "https://scholarcareer.com/guides/scholarship-document-checklist",
+"robots": null,
+"xrobots": null,
+"h1": [
+"A document checklist for scholarship applications"
+],
+"h2": 19,
+"h3": 8,
+"words": 1634,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "A document checklist for scholarship applications",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/preparing-for-a-scholarship-or-job-interview",
+"code": 200,
+"loc": null,
+"ms": 119,
+"title": "How to prepare for a scholarship or academic job interview",
+"tlen": 58,
+"desc": "Prepare for a scholarship or academic job interview: research the panel, practise common questions, structure your answers and ask good questions.",
+"dlen": 146,
+"canon": "https://scholarcareer.com/guides/preparing-for-a-scholarship-or-job-interview",
+"robots": null,
+"xrobots": null,
+"h1": [
+"How to prepare for a scholarship or academic job interview"
+],
+"h2": 18,
+"h3": 8,
+"words": 1521,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "How to prepare for a scholarship or academic job interview",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/research-internships-for-students-how-to-find-and-apply",
+"code": 200,
+"loc": null,
+"ms": 159,
+"title": "Research internships for students: where to look and how\u2026",
+"tlen": 57,
+"desc": "A guide to finding and applying for research internships as a student: where to search, what to prepare and how to write the application.",
+"dlen": 137,
+"canon": "https://scholarcareer.com/guides/research-internships-for-students-how-to-find-and-apply",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Research internships for students: where to look and how to apply"
+],
+"h2": 18,
+"h3": 8,
+"words": 1661,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Research internships for students: where to look and how\u2026",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/common-scholarship-application-mistakes",
+"code": 200,
+"loc": null,
+"ms": 119,
+"title": "Ten common scholarship application mistakes and how to\u2026",
+"tlen": 55,
+"desc": "Avoid the most common scholarship application mistakes: missing documents, ignoring eligibility, weak essays, late submission and unchecked details.",
+"dlen": 148,
+"canon": "https://scholarcareer.com/guides/common-scholarship-application-mistakes",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Ten common scholarship application mistakes and how to avoid them"
+],
+"h2": 21,
+"h3": 8,
+"words": 1532,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Ten common scholarship application mistakes and how to\u2026",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/how-to-read-a-call-for-applications",
+"code": 200,
+"loc": null,
+"ms": 116,
+"title": "How to read a call for applications without missing anything",
+"tlen": 60,
+"desc": "Learn to read a scholarship or job call for applications: find eligibility, documents, deadlines and the exact steps, and turn them into a checklist.",
+"dlen": 149,
+"canon": "https://scholarcareer.com/guides/how-to-read-a-call-for-applications",
+"robots": null,
+"xrobots": null,
+"h1": [
+"How to read a call for applications without missing anything"
+],
+"h2": 15,
+"h3": 8,
+"words": 1500,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "How to read a call for applications without missing anything",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/writing-a-research-proposal",
+"code": 200,
+"loc": null,
+"ms": 123,
+"title": "Writing a research proposal: structure, length and common\u2026",
+"tlen": 58,
+"desc": "How to write a research proposal for a PhD or master's application: question, background, methods, timeline and what committees look for.",
+"dlen": 137,
+"canon": "https://scholarcareer.com/guides/writing-a-research-proposal",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Writing a research proposal: structure, length and common problems"
+],
+"h2": 16,
+"h3": 8,
+"words": 1564,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Writing a research proposal: structure, length and common\u2026",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/budgeting-for-study-abroad",
+"code": 200,
+"loc": null,
+"ms": 113,
+"title": "Budgeting for study abroad: costs beyond tuition",
+"tlen": 48,
+"desc": "How to budget for studying abroad: tuition, housing, insurance, visa, travel, setup costs and how to check whether a scholarship will cover them.",
+"dlen": 145,
+"canon": "https://scholarcareer.com/guides/budgeting-for-study-abroad",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Budgeting for study abroad: costs beyond tuition"
+],
+"h2": 19,
+"h3": 8,
+"words": 1541,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Budgeting for study abroad: costs beyond tuition",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/choosing-a-country-and-university-for-masters",
+"code": 200,
+"loc": null,
+"ms": 118,
+"title": "Choosing a country and university for a master's degree",
+"tlen": 55,
+"desc": "How to choose a country and university for a master's degree: funding, programme content, language, costs, visa rules and career prospects.",
+"dlen": 139,
+"canon": "https://scholarcareer.com/guides/choosing-a-country-and-university-for-masters",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Choosing a country and university for a master's degree"
+],
+"h2": 20,
+"h3": 8,
+"words": 1631,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Choosing a country and university for a master's degree",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/writing-a-cover-letter-for-academic-jobs",
+"code": 200,
+"loc": null,
+"ms": 121,
+"title": "Writing a cover letter for lecturer, postdoc and research\u2026",
+"tlen": 58,
+"desc": "How to write an academic cover letter for lecturer, postdoc or research jobs: structure, content, length and tips for tailoring each application.",
+"dlen": 145,
+"canon": "https://scholarcareer.com/guides/writing-a-cover-letter-for-academic-jobs",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Writing a cover letter for lecturer, postdoc and research jobs"
+],
+"h2": 17,
+"h3": 8,
+"words": 1452,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Writing a cover letter for lecturer, postdoc and research\u2026",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/managing-many-applications-without-burnout",
+"code": 200,
+"loc": null,
+"ms": 111,
+"title": "Managing many applications at once without missing deadlines",
+"tlen": 60,
+"desc": "How to manage multiple scholarship and job applications: build a tracker, set priorities, reuse materials wisely and avoid burnout.",
+"dlen": 131,
+"canon": "https://scholarcareer.com/guides/managing-many-applications-without-burnout",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Managing many applications at once without missing deadlines"
+],
+"h2": 18,
+"h3": 8,
+"words": 1530,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Managing many applications at once without missing deadlines",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/after-a-scholarship-rejection",
+"code": 200,
+"loc": null,
+"ms": 135,
+"title": "What to do after a scholarship or job rejection",
+"tlen": 47,
+"desc": "How to respond to a scholarship or job rejection: ask for feedback, review your application, improve it and plan your next applications.",
+"dlen": 136,
+"canon": "https://scholarcareer.com/guides/after-a-scholarship-rejection",
+"robots": null,
+"xrobots": null,
+"h1": [
+"What to do after a scholarship or job rejection"
+],
+"h2": 19,
+"h3": 8,
+"words": 1506,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "What to do after a scholarship or job rejection",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/first-month-abroad-checklist",
+"code": 200,
+"loc": null,
+"ms": 117,
+"title": "Your first month abroad: a practical checklist for new\u2026",
+"tlen": 55,
+"desc": "A checklist for the first month of studying abroad: documents to carry, housing, bank account, registration, health insurance and staying safe.",
+"dlen": 143,
+"canon": "https://scholarcareer.com/guides/first-month-abroad-checklist",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Your first month abroad: a practical checklist for new students"
+],
+"h2": 18,
+"h3": 8,
+"words": 1599,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Your first month abroad: a practical checklist for new\u2026",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/building-a-research-profile-orcid-google-scholar",
+"code": 200,
+"loc": null,
+"ms": 125,
+"title": "Building a research profile: ORCID, Google Scholar and a\u2026",
+"tlen": 57,
+"desc": "How to build a research profile as a student or early-career researcher: ORCID, Google Scholar, a simple website and good practices for authorship.",
+"dlen": 147,
+"canon": "https://scholarcareer.com/guides/building-a-research-profile-orcid-google-scholar",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Building a research profile: ORCID, Google Scholar and a simple website"
+],
+"h2": 20,
+"h3": 8,
+"words": 1536,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Building a research profile: ORCID, Google Scholar and a\u2026",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/spotting-fake-job-and-scholarship-offers",
+"code": 200,
+"loc": null,
+"ms": 123,
+"title": "Spotting fake job and scholarship offers: warning signs\u2026",
+"tlen": 56,
+"desc": "How to spot fake job and scholarship offers: warning signs, verification steps, safe payment rules and what to do if you were targeted.",
+"dlen": 135,
+"canon": "https://scholarcareer.com/guides/spotting-fake-job-and-scholarship-offers",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Spotting fake job and scholarship offers: warning signs and what to do"
+],
+"h2": 17,
+"h3": 8,
+"words": 1587,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Spotting fake job and scholarship offers: warning signs\u2026",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/how-to-write-a-cv-for-a-job-application",
+"code": 200,
+"loc": null,
+"ms": 116,
+"title": "How to write a clear CV for jobs and internships",
+"tlen": 48,
+"desc": "How to write a clear CV for jobs and internships: structure, wording, length, formatting and common mistakes for graduates and early-career applicants.",
+"dlen": 151,
+"canon": "https://scholarcareer.com/guides/how-to-write-a-cv-for-a-job-application",
+"robots": null,
+"xrobots": null,
+"h1": [
+"How to write a clear CV for jobs and internships"
+],
+"h2": 17,
+"h3": 8,
+"words": 1372,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "How to write a clear CV for jobs and internships",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/scholarships-for-pakistani-students-how-to-plan",
+"code": 200,
+"loc": null,
+"ms": 104,
+"title": "Scholarships for Pakistani students: a 12-month plan that\u2026",
+"tlen": 58,
+"desc": "A practical 12-month plan for Pakistani students applying for scholarships abroad and in Pakistan: timelines, HEC documents, tests, choosing programmes and\u2026",
+"dlen": 156,
+"canon": "https://scholarcareer.com/guides/scholarships-for-pakistani-students-how-to-plan",
+"robots": null,
+"xrobots": null,
+"h1": [
+"Scholarships for Pakistani students: a 12-month plan that actually works"
+],
+"h2": 11,
+"h3": 8,
+"words": 1421,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "Scholarships for Pakistani students: a 12-month plan that\u2026",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/hec-degree-attestation-and-documents-for-scholarships",
+"code": 200,
+"loc": null,
+"ms": 117,
+"title": "HEC attestation and documents for scholarships: what to\u2026",
+"tlen": 56,
+"desc": "A plain guide for Pakistani students on degree attestation, transcripts, Matric and Intermediate certificates, translations and document checklists for\u2026",
+"dlen": 152,
+"canon": "https://scholarcareer.com/guides/hec-degree-attestation-and-documents-for-scholarships",
+"robots": null,
+"xrobots": null,
+"h1": [
+"HEC attestation and documents for scholarships: what to prepare and when"
+],
+"h2": 14,
+"h3": 8,
+"words": 1626,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "HEC attestation and documents for scholarships: what to\u2026",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+},
+{
+"url": "https://scholarcareer.com/guides/new-opportunities-2026-12-07",
+"code": 200,
+"loc": null,
+"ms": 149,
+"title": "New scholarships, jobs and internships: week to 7 December\u2026",
+"tlen": 59,
+"desc": "40 scholarships, university jobs and research internships added this week, with deadlines and links to the official pages.",
+"dlen": 122,
+"canon": "https://scholarcareer.com/guides/new-opportunities-2026-12-07",
+"robots": null,
+"xrobots": null,
+"h1": [
+"New scholarships, jobs and internships: week to 7 December 2026"
+],
+"h2": 7,
+"h3": 8,
+"words": 1499,
+"ld": [
+"Article"
+],
+"hre": [],
+"og": "New scholarships, jobs and internships: week to 7 December\u2026",
+"imgs": 3,
+"noalt": 0,
+"cache": null
+}
+]
