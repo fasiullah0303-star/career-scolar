@@ -58,6 +58,7 @@
         {% if opp.salary_verified and opp.salary_text %}<div><dt>{{ icon('money', 'icon-sm') }}Salary or stipend</dt><dd>{{ opp.salary_text }}</dd></div>{% endif %}
         {% endif %}
         <div><dt>{{ icon('pin', 'icon-sm') }}Country</dt><dd>{{ flag(opp.country_code) }} {{ opp.country_name or 'Any country' }}{% if opp.city %}, {{ opp.city }}{% endif %}</dd></div>
+        {% if opp.eligible_all or opp.eligible_names %}<div><dt>{{ icon('globe', 'icon-sm') }}Open to</dt><dd>{% if opp.eligible_all %}All nationalities (see eligibility for any exception){% else %}{{ opp.eligible_names|join(', ') }}{% endif %} <span class="muted">(as the official page states)</span></dd></div>{% endif %}
         <div><dt>{{ icon('globe', 'icon-sm') }}Official source</dt><dd><a href="{{ opp.official_source_url }}" rel="nofollow noopener" target="_blank">{{ domain(opp.official_source_url) }}<span class="sr-only"> (opens in a new tab)</span></a></dd></div>
       </dl>
       <div class="ap-actions">

@@ -127,7 +127,7 @@ def build_entries(static_pages, include_unchecked=False, redirected_guides=()):
     # Landing pages ("fully funded scholarships", "PhD scholarships" ...): only with enough open listings.
     for slug, spec in GR.LANDINGS.items():
         items = GR.landing_items(spec)
-        if len(items) >= GR.MIN_INDEXABLE:
+        if len(items) >= GR.landing_min(spec):
             add("/" + slug, latest(day(i["updated_at"], today) for i in items))
 
     # Country pages. A page lists a country's own listings and those that name it as another location,

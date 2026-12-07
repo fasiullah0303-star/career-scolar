@@ -46,3 +46,22 @@ protected by `tests/test_google_integrations.py`, which compares every phase's o
 | Hub titles carrying a changing "(N open)" | 31 | **0** |
 | `/calendar/*.ics` blocked for crawlers | no | yes |
 | Guide pages with BreadcrumbList data | no | yes |
+
+## Phase D: nationality eligibility and audience pages
+* New column `eligible_countries` (migration 011, additive: one column, blank default, no listing touched). It holds the nationalities a listing's **own official-page wording** names (`,PK,IN,`) or `,ALL,` when the page says every nationality may apply. Empty means "not recorded", never "not eligible". Admin form: new multi-select with that rule in its hint.
+* Filled for 15 of 171 seed listings, each with the exact words that justify it (`seo-research/ELIGIBILITY-EVIDENCE.md`; the generator refuses to write a value whose quoted words are not in the listing). Not inferred: "non-EU/EEA", "countries outside the EU", "visa-sensitive countries", "eligible countries of origin", or a previous cycle's applicants (Uppsala, Twente, Radboud, Aalto, Helsinki, CEU, Ernst Mach, ANSO, Stipendium Hungaricum are left blank).
+* Audience pages `/scholarships-for-pakistani-students` and `/scholarships-for-indian-students` are real pages while **at least 8 open, verified or partially verified listings** state eligibility (`min_open`). Below that, the address redirects to `/scholarships-for-international-students` with a **temporary (302)** redirect, and the page is out of the sitemap and out of every internal link, so the pages never shrink into thin content. Intro, FAQ and guide links say plainly that nationality eligibility is not the same as qualifying and that unclear listings are left out.
+* Listing pages gain an "Open to" line (only when recorded) and link to the audience pages they belong to, first among the hub chips.
+* Existing databases receive the values once, for blank fields only (`SEO_PACK` 2), so an admin's own entry is never replaced.
+* `/scholarships-without-ielts`: no code change was needed beyond the stable title (Phase C). It stays hidden (0 open, `noindex`, not in the sitemap) because **no scholarship states that IELTS is not required**; the one statement in the data (OIST internship) is not a scholarship. The page fills itself and becomes indexable at 3 listings once the owner marks `language_req` from official pages. Nothing was guessed.
+* Files: `app/migrations/011_eligible_countries.sql`, `app/opportunities.py`, `app/admin.py`, `app/templates/admin/opportunity_form.html`, `app/templates/detail.html`, `app/growth.py`, `app/public.py`, `app/seo.py`, `app/bootstrap.py`, `seed/opportunities.json` (the key `eligible_countries`), `seo-research/tools/eligibility_hand.py`, `seo-research/tools/build_eligibility.py`, `tests/test_phase_d_audience_hubs.py` (15), two assertions in `tests/test_growth.py` updated for the pages now being real.
+* Google check: baseline fingerprints equal on both audience pages and a listing page; `/ads.txt` still 404 with an empty setting; `robots.txt` keeps the Sitemap line and every Disallow.
+
+| Measured on a fresh database | Before | After |
+|---|---|---|
+| `/scholarships-for-pakistani-students` | 301, 0 listings | **200, 13 open listings, indexable, in sitemap** |
+| `/scholarships-for-indian-students` | 301, 0 listings | **200, 12 open listings, indexable, in sitemap** |
+| `/scholarships-without-ielts` | 200, 0 open, noindex | unchanged (no scholarship states it; nothing guessed) |
+| URLs in the sitemap | 246 | 248 |
+
+Supply note: most of the 13 and 12 listings close between mid-January and late February, so without new eligible listings the pages return to the 302 in March. Adding verified listings that state eligibility (Admin → "Nationalities the official page says may apply") keeps them live.

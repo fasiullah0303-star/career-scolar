@@ -122,17 +122,17 @@ def top_up_listings(logger):
         logger.warning("Added %s new listings.", added)
 
 
-SEO_PACK = "1"  # raise this when the titles/descriptions in seed/opportunities.json are rewritten
+SEO_PACK = "2"  # raise this when the titles, descriptions or eligibility in seed/opportunities.json are rewritten
 
 
 def apply_seo_wording():
-    """Copy the SEO title, description and "repeats every cycle" note from seed/opportunities.json onto
-    listings that are already in the database. Only blank fields are filled: a title or description that was
+    """Copy the SEO title, description, "repeats every cycle" note and the nationalities the official page names
+    from seed/opportunities.json onto listings that are already in the database. Only blank fields are filled: a title or description that was
     typed in the admin panel is never replaced, and no listing's visible text, URL, dates or timestamps change.
     Returns how many listings were updated. Needs an app context."""
     n = 0
     for item in json.loads((SEED_DIR / "opportunities.json").read_text(encoding="utf-8")):
-        row = query("SELECT id, meta_title, meta_description, recurring, next_cycle_note FROM opportunities WHERE slug = ?",
+        row = query("SELECT id, meta_title, meta_description, recurring, next_cycle_note, eligible_countries FROM opportunities WHERE slug = ?",
                     (item.get("slug", ""),), one=True)
         if not row:
             continue
@@ -143,6 +143,9 @@ def apply_seo_wording():
         if item.get("meta_description") and not row["meta_description"]:
             sets.append("meta_description = ?")
             args.append(item["meta_description"])
+        if item.get("eligible_countries") and not row["eligible_countries"]:
+            sets.append("eligible_countries = ?")
+            args.append(item["eligible_countries"])
         if item.get("recurring") and not row["recurring"] and not row["next_cycle_note"]:
             sets += ["recurring = 1", "next_cycle_note = ?"]
             args.append(item.get("next_cycle_note", ""))

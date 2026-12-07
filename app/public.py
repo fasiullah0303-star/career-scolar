@@ -538,7 +538,7 @@ def calendar_file(opp_id):
 
 def _landing(spec, items, path, extra=None):
     site = current_app.config["SITE_URL"]
-    indexable = len(items) >= GR.MIN_INDEXABLE
+    indexable = len(items) >= GR.landing_min(spec)
     graph = [{"@type": "ItemList", "name": spec["h1"], "numberOfItems": len(items),
               "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": site + o["path"], "name": o["title"]}
                                   for i, o in enumerate(items[:30])]}]
@@ -557,7 +557,12 @@ def _landing(spec, items, path, extra=None):
 
 def _landing_view(slug):
     spec = GR.LANDINGS[slug]
-    return _landing(spec, GR.landing_items(spec), "/" + slug)
+    items = GR.landing_items(spec)
+    if len(items) < spec.get("min_open", 0):
+        # An audience page without enough listings that state eligibility sends visitors to the international students
+        # page. The redirect is temporary (302): the page comes back as soon as enough open listings state eligibility.
+        return redirect("/" + spec["fallback"], 302)
+    return _landing(spec, items, "/" + slug)
 
 
 for _slug in GR.LANDINGS:
@@ -565,10 +570,9 @@ for _slug in GR.LANDINGS:
 
 
 # Pages that were replaced when the site became worldwide; old links keep working.
-MOVED_LANDINGS = {
-    "scholarships-for-pakistani-students": "scholarships-for-international-students",
-    "scholarships-for-indian-students": "scholarships-for-international-students",
-}
+# (The Pakistan and India pages are in GR.LANDINGS now; they redirect to the international page themselves
+# until enough listings state eligibility, see _landing_view.)
+MOVED_LANDINGS = {}
 MOVED_GUIDES = {"pakistan-se-bahar-scholarship-kaise-hasil-karein": "scholarships-for-pakistani-students-how-to-plan"}
 
 for _old, _new in MOVED_LANDINGS.items():

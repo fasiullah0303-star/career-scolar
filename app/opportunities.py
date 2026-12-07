@@ -45,6 +45,9 @@ def enrich(row):
     d["country_name"] = C.name(d["country_code"]) if d["country_code"] else ""
     d["country_flag"] = C.flag(d["country_code"])
     d["other_country_names"] = [C.name(c) for c in T.split_multi(d["other_countries"]) if C.name(c)]
+    eligible = T.split_multi(d.get("eligible_countries"))
+    d["eligible_all"] = "ALL" in eligible
+    d["eligible_names"] = [C.name(c) for c in eligible if c != "ALL" and C.name(c)]
     d["levels"] = [T.label(T.EDU_LEVELS, c) for c in T.split_multi(d["education_levels"])]
     d["funding"] = [T.label(T.FUNDING_TYPES, c) for c in T.split_multi(d["funding_types"])]
     d["employment"] = [T.label(T.EMPLOYMENT_TYPES, c) for c in T.split_multi(d["employment_types"])]
@@ -503,7 +506,7 @@ FIELDS = [
     "deadline_date", "deadline_time", "deadline_tz", "deadline_note", "rolling",
     "verification_status", "verification_notes", "last_verified_at", "status", "source_type",
     "confidence", "meta_title", "meta_description", "applicant_notes", "faq", "featured",
-    "recurring", "next_cycle_note",
+    "recurring", "next_cycle_note", "eligible_countries",
 ]
 
 

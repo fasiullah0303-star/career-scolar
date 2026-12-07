@@ -45,7 +45,8 @@
     "meta_title": "Gates Cambridge Scholarship 2027–28 | Cambridge, UK",
     "meta_description": "Full-cost postgraduate scholarships at Cambridge for applicants from outside the UK. Funding deadlines: 8 Dec 2026 or 6 Jan 2027, by course.",
     "recurring": 1,
-    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates.",
+    "eligible_countries": ",PK,IN,"
   },
   {
     "kind": "scholarship",
@@ -359,7 +360,8 @@
     "last_verified_at": "2026-11-30T00:00:00Z",
     "status": "published",
     "meta_title": "HEC Undergraduate Scholarships: Balochistan and FATA",
-    "meta_description": "HEC undergraduate scholarships in all disciplines for students with a Balochistan or Erstwhile FATA domicile. Apply online by 14 Dec 2026."
+    "meta_description": "HEC undergraduate scholarships in all disciplines for students with a Balochistan or Erstwhile FATA domicile. Apply online by 14 Dec 2026.",
+    "eligible_countries": ",PK,"
   },
   {
     "kind": "scholarship",
@@ -774,7 +776,8 @@
     "meta_title": "LUMS National Outreach Programme (NOP) 2027–28",
     "meta_description": "Need-based, fully funded route into LUMS for Pakistani students in first-year Intermediate or A-Levels with 80%+ in Matric. Apply by 23 Feb 2027.",
     "recurring": 1,
-    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates.",
+    "eligible_countries": ",PK,"
   },
   {
     "kind": "scholarship",
@@ -820,7 +823,8 @@
     "meta_title": "Joint Japan/World Bank Graduate Scholarship 2027",
     "meta_description": "Fully funded master's scholarship for mid-career professionals from developing countries, including Pakistan and India. Window 1: 18 Jan to 26 Feb 2027.",
     "recurring": 1,
-    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates.",
+    "eligible_countries": ",PK,IN,"
   },
   {
     "kind": "scholarship",
@@ -866,7 +870,8 @@
     "meta_title": "Türkiye Scholarships (Türkiye Bursları) 2027",
     "meta_description": "Turkish government scholarship for bachelor's, master's and PhD study, open to citizens of all countries. General application period: 10 Jan to 20 Feb.",
     "recurring": 1,
-    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates.",
+    "eligible_countries": ",ALL,"
   },
   {
     "kind": "scholarship",
@@ -918,7 +923,8 @@
     "meta_title": "Aga Khan Foundation International Scholarship 2027–28",
     "meta_description": "Aga Khan Foundation need-based postgraduate award, half grant and half loan, for students from selected countries incl. Pakistan, India. Opens early 2027.",
     "recurring": 1,
-    "next_cycle_note": "The 2026-27 cycle is closed; the next cycle opens in early 2027."
+    "next_cycle_note": "The 2026-27 cycle is closed; the next cycle opens in early 2027.",
+    "eligible_countries": ",PK,IN,AF,BD,"
   },
   {
     "kind": "job",
@@ -1603,7 +1609,8 @@
     "meta_description": "NL Scholarship of €5,000 for master's study at Wageningen University & Research; some students receive up to €15,000. Apply by 1 May 2027.",
     "meta_title": "NL Scholarship at Wageningen University & Research 2027",
     "recurring": 1,
-    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates.",
+    "eligible_countries": ",IN,JP,MX,ZA,VN,"
   },
   {
     "kind": "scholarship",
@@ -2149,7 +2156,8 @@
     "meta_description": "Scholarship of €10,750 to cover the full programme at KU Leuven, Belgium, for master's students. Apply by 15 Jan 2027.",
     "meta_title": "KU Leuven Master Mind Scholarship 2027–2028",
     "recurring": 1,
-    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates.",
+    "eligible_countries": ",ALL,"
   },
   {
     "kind": "scholarship",
@@ -2190,7 +2198,8 @@
     "meta_description": "€13,200 per academic year with tuition fully waived (about €140 yearly administration fee) for master's study at KU Leuven, Belgium. Apply by 15 Jan 2027.",
     "meta_title": "KU Leuven Inspiring the Outstanding Scholarship 2027–28",
     "recurring": 1,
-    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates.",
+    "eligible_countries": ",ALL,"
   },
   {
     "kind": "scholarship",
@@ -2229,7 +2238,8 @@
     "meta_description": "Allowance of €12,000 a year, for up to two consecutive years, for master's students in the Faculty of Science at KU Leuven. Apply by 15 Feb 2027.",
     "meta_title": "KU Leuven Science@Leuven Scholarship 2027–2028",
     "recurring": 1,
-    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates."
+    "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates.",
+    "eligible_countries": ",ALL,"
   },
   {
     "kind": "scholarship",
@@ -2346,7 +2356,8 @@
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "meta_description": "Erasmus Mundus joint master in food innovation and product design: €1,400 a month, up to €33,600 in total. Apply by 25 Jan 2027.",
-    "meta_title": "Erasmus Mundus FIPDes: Food Innovation and Product Design"
+    "meta_title": "Erasmus Mundus FIPDes: Food Innovation and Product Design",
+    "eligible_countries": ",ALL,"
   },
   {
     "kind": "scholarship",
@@ -2385,7 +2396,8 @@
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "meta_description": "Erasmus Mundus joint master in multilingualism and cultural diversity, applications via the University of Konstanz. €1,400 a month. Apply by 15 Jan 2027.",
-    "meta_title": "Erasmus Mundus MultiDiverse Joint Master 2027–2029"
+    "meta_title": "Erasmus Mundus MultiDiverse Joint Master 2027–2029",
+    "eligible_countries": ",ALL,"
   },
   {
     "kind": "scholarship",
@@ -3255,7 +3267,8 @@
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "meta_description": "Erasmus Mundus MSc in water vulnerability engineering in spatial sciences; the full scholarship pays tuition and participation costs. Apply by 15 Jan 2027.",
-    "meta_title": "Erasmus Mundus WAVES: Water Vulnerability Engineering"
+    "meta_title": "Erasmus Mundus WAVES: Water Vulnerability Engineering",
+    "eligible_countries": ",ALL,"
   },
   {
     "kind": "scholarship",
@@ -3292,7 +3305,8 @@
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "meta_description": "European master in law, data and AI (2027–2029), coordinated by Dublin City University; partners include Avignon, Rotterdam and Pisa. Apply by 17 Jan 2027.",
-    "meta_title": "European Master in Law, Data and AI (EMILDAI) 2027–29"
+    "meta_title": "European Master in Law, Data and AI (EMILDAI) 2027–29",
+    "eligible_countries": ",ALL,"
   },
   {
     "kind": "scholarship",
@@ -4513,7 +4527,8 @@
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "meta_description": "Summer research internship at the National University of Singapore's School of Computing, 2027. Apply by 15 Jan 2027.",
-    "meta_title": "NUS School of Computing Summer Research Internship 2027"
+    "meta_title": "NUS School of Computing Summer Research Internship 2027",
+    "eligible_countries": ",ALL,"
   },
   {
     "kind": "job",

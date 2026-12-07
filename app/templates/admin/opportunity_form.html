@@ -62,6 +62,10 @@
     <div class="field full"><label for="f-other">Other countries (hold Ctrl or Cmd to pick several)</label>
       {% set others = T.split_multi(opp.get('other_countries') or '') %}
       <select class="input" id="f-other" name="other_countries" multiple size="6">{% for c, n in C.ordered() %}<option value="{{ c }}" {{ 'selected' if c in others }}>{{ n }}</option>{% endfor %}</select></div>
+    <div class="field full"><label for="f-eligible">Nationalities the official page says may apply (hold Ctrl or Cmd to pick several)</label>
+      {% set elig = T.split_multi(opp.get('eligible_countries') or '') %}
+      <select class="input" id="f-eligible" name="eligible_countries" multiple size="6"><option value="ALL" {{ 'selected' if 'ALL' in elig }}>All nationalities (the official page says so)</option>{% for c, n in C.ordered() %}<option value="{{ c }}" {{ 'selected' if c in elig }}>{{ n }}</option>{% endfor %}</select>
+      <p class="hint">Only what the official page states. Leave empty when it does not say: empty means "not recorded", not "not eligible". Listings that state Pakistan, India or all nationalities appear on the audience pages.</p></div>
     <div class="field"><label class="check"><input type="checkbox" name="is_worldwide" value="1" {{ 'checked' if opp.get('is_worldwide') }}>Worldwide / any country</label>
       <label class="check"><input type="checkbox" name="is_remote" value="1" {{ 'checked' if opp.get('is_remote') }}>Remote</label></div>
   </div></div>

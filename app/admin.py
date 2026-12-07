@@ -170,6 +170,7 @@ def _form_to_data(form, kind):
     if cc and not C.valid(cc):
         errors["country_code"] = "Choose a country from the list."
     data["other_countries"] = T.join_multi([c.upper() for c in form.getlist("other_countries")], set(C.NAMES))
+    data["eligible_countries"] = T.join_multi([c.upper() for c in form.getlist("eligible_countries")], set(C.NAMES) | {"ALL"})
     data["city"] = g("city", 120)
     data["is_worldwide"] = 1 if form.get("is_worldwide") else 0
     data["is_remote"] = 1 if form.get("is_remote") else 0

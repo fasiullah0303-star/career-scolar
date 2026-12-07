@@ -28,7 +28,8 @@ def test_country_pages_and_unknown_country(client):
 def test_sitemap_lists_indexable_landing_pages(client):
     xml = client.get("/sitemap.xml").get_data(as_text=True)
     assert "/scholarships-for-international-students" in xml and "/deadlines" in xml
-    assert "/scholarships-for-pakistani-students</loc>" not in xml
+    # the Pakistan and India pages are listed only while enough open listings state who may apply (see test_phase_d_audience_hubs.py)
+    assert "/scholarships-for-pakistani-students</loc>" in xml and "/scholarships-for-indian-students</loc>" in xml
 
 
 def test_site_search_finds_listings_and_guides(client):
@@ -79,9 +80,8 @@ def test_site_is_english_and_worldwide(client):
     # the old Urdu guide and the two nationality pages now redirect to their English, worldwide replacements
     r = client.get("/guides/pakistan-se-bahar-scholarship-kaise-hasil-karein")
     assert r.status_code == 301 and r.headers["Location"].endswith("/guides/scholarships-for-pakistani-students-how-to-plan")
-    for old in ("/scholarships-for-pakistani-students", "/scholarships-for-indian-students"):
-        r = client.get(old)
-        assert r.status_code == 301 and r.headers["Location"].endswith("/scholarships-for-international-students")
+    for page in ("/scholarships-for-pakistani-students", "/scholarships-for-indian-students"):
+        assert client.get(page).status_code == 200  # enough listings state eligibility: the audience pages are real pages
     for page in ("/", "/guides", "/about", "/scholarships"):
         html = client.get(page).get_data(as_text=True)
         assert 'dir="rtl"' not in html and "students in Pakistan and India" not in html, page
