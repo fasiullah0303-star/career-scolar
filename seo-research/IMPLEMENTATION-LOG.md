@@ -65,3 +65,17 @@ protected by `tests/test_google_integrations.py`, which compares every phase's o
 | URLs in the sitemap | 246 | 248 |
 
 Supply note: most of the 13 and 12 listings close between mid-January and late February, so without new eligible listings the pages return to the 302 in March. Adding verified listings that state eligibility (Admin → "Nationalities the official page says may apply") keeps them live.
+
+## Phase E: guides and trust text
+* Six new guides (33 in the seed, up from 27), each 820 to 950 words, each built on process knowledge and on facts the listings state, with dated examples that tests check against the listing data:
+  `how-to-apply-for-scholarships-abroad-step-by-step` (with a Pakistan/India section), `scholarships-without-ielts-what-no-ielts-really-means` (five meanings, six dated examples, an email template, our labelling rule), `how-to-find-scholarships-a-method-that-starts-from-official-sources`, `summer-research-internships-abroad-timeline-for-international-students` (14 dated deadlines from the open calls), `admission-offers-and-scholarship-deadlines-how-they-fit-together`, `scholarships-after-intermediate-fsc-a-levels-or-class-12`.
+* Existing databases receive them once (`GUIDE_PACK` 6); a guide the owner later deletes stays deleted.
+* `/editorial` now states: what "last checked" means (and that not every listing is re-checked daily), that closed pages stay online and recurring ones stay open to search engines, that "no IELTS" labels and "Open to" lines come only from the official source, and a corrections log that honestly records that nothing has been corrected since it started on 7 December 2026. Its printed "Last updated" date feeds the sitemap.
+* Not written, on purpose: per-programme "complete guides" (Chevening, DAAD, Fulbright, Türkiye, CSC, Gates Cambridge). They need a fresh check against each official page, which cannot be done honestly from here; a guide with unverified dates would harm trust.
+* Files: `seed/guides.json`, `app/bootstrap.py` (`GUIDE_PACK`), `app/templates/pages/editorial.html`, `tests/test_phase_e_content.py` (9), counts updated in `tests/test_app.py`.
+* Google check: guide and editorial pages carry the baseline Tag Manager / AdSense / CSP fingerprint; `/ads.txt` still 404 with an empty setting.
+
+## Phase F (monitoring plan, re-crawl, final report): skipped at the owner's request.
+
+## Google integrations: result after all phases
+`tests/test_google_integrations.py` (9 tests) compares 15 page types in three setups with the snapshot taken before any SEO change, and hash-locks the source that emits Google code. It passes after every phase: Tag Manager `GTM-PD6ZQF8P` once per page (loader and noscript), no GA4 or other ID added, AdSense meta unchanged, Search Console token still renders when set, `/ads.txt` unchanged, CSP Google tokens unchanged, `robots.txt` keeps `Sitemap:`. `base.html`, `security.py`, `site.js` and `_macros.html` were not edited.
