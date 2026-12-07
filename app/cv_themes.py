@@ -28,7 +28,7 @@ THEMES = [
     {"id": "european", "name": "European Pro",
      "blurb": "International layout with structured personal details and an optional photo."},
     {"id": "academic", "name": "Academic Classic",
-     "blurb": "The original Career Scholar template, kept as it was."},
+     "blurb": "The original Scholar Career template, kept as it was."},
 ]
 
 THEME_IDS = [t["id"] for t in THEMES]
