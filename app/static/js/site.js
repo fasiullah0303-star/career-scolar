@@ -1,4 +1,4 @@
-/* Career Scholar front-end. No framework; every feature degrades to plain HTML. */
+/* Scholar Career front-end. No framework; every feature degrades to plain HTML. */
 (function () {
   "use strict";
   document.documentElement.classList.add("js");
