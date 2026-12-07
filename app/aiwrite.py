@@ -46,7 +46,7 @@ SCHEMA = {
     "additionalProperties": False,
 }
 
-SYSTEM = """You write the details section of a listing on Career Scholar, a free directory of scholarships, university jobs and research internships.
+SYSTEM = """You write the details section of a listing on Scholar Career, a free directory of scholarships, university jobs and research internships.
 
 You are given the text of the official web page for one opportunity. Use ONLY that text.
 - Never add a fact, number, date, amount, requirement or link that is not in the text. If the page does not say something, return an empty string for that field.
@@ -237,7 +237,7 @@ def weekly_digest(echo=None):
         when = f"deadline {o['deadline_human']}" if o["deadline_human"] else "deadline not announced"
         groups[label].append(f"- [{o['title']}]({o['path']}): {o['organization']}, {where}, {when}.")
     day = now.strftime("%-d %B %Y")
-    body = [f"These are the opportunities added to Career Scholar in the week to {day}. Each one links to its own page, which links to the official website where you apply.",
+    body = [f"These are the opportunities added to Scholar Career in the week to {day}. Each one links to its own page, which links to the official website where you apply.",
             "Some were added automatically and are marked **Not checked yet**. Read the official page before you apply, and never pay anyone who promises to guarantee a place."]
     for label, items in groups.items():
         if items:
