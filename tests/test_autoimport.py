@@ -133,7 +133,6 @@ def test_expired_listings_are_deleted_by_scope(app):
         clone("import", "imp-nodate-new", None, created=iso_utc(utcnow() - timedelta(days=2)))
         clone("manual", "man-old", old)
         AI.put_setting("expire_delete_days", "3")
-        AI.put_setting("expire_scope", "imported")
         n = AI.prune_expired()
         slugs = {r["slug"] for r in query("SELECT slug FROM opportunities")}
         assert n == 2 and "imp-old" not in slugs and "imp-nodate" not in slugs

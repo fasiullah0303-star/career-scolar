@@ -8,7 +8,6 @@ import re
 import pytest
 from werkzeug.security import generate_password_hash
 
-from app import bootstrap as B
 from app import create_app
 from app.db import connect
 from app.utils import deadline_to_utc, dedupe_key, iso_utc, render_text
@@ -47,20 +46,6 @@ def csrf_from(html):
 def login(client, password=ADMIN_PASSWORD):
     token = csrf_from(client.get("/admin/login").get_data(as_text=True))
     return client.post("/admin/login", data={"_csrf": token, "email": ADMIN_EMAIL, "password": password})
-
-
-def add_closed_listing(app, slug="lester-b-pearson-international-scholarship-2027"):
-    """The seed no longer holds closed listings, so tests that need one add it themselves."""
-    from datetime import timedelta
-    from app.db import execute, query
-    from app.utils import utcnow
-    with app.app_context():
-        base = query("SELECT * FROM opportunities WHERE kind = 'scholarship' AND status = 'published' ORDER BY id LIMIT 1", one=True)
-        d = {c: base[c] for c in base.keys() if c != "id"}
-        closed = utcnow() - timedelta(days=5)
-        d.update(slug=slug, dedupe_key=slug, title="Lester B. Pearson International Scholarship 2027 (closed)", source_type="manual",
-                 deadline_date=closed.date().isoformat(), deadline_time="", deadline_tz="", deadline_utc=closed.strftime("%Y-%m-%dT%H:%M:%SZ"))
-        execute(f"INSERT INTO opportunities ({','.join(d)}) VALUES ({','.join('?' * len(d))})", list(d.values()))
 
 
 # ---------------------------------------------------------------- public pages
@@ -126,8 +111,7 @@ def test_country_filter_includes_multi_country_programmes(client):
     assert "GLOCAL" in html           # Germany is a partner country
 
 
-def test_closed_listings_hidden_by_default_and_in_archive(app, client):
-    add_closed_listing(app)
+def test_closed_listings_hidden_by_default_and_in_archive(client):
     assert "Lester B. Pearson" not in client.get("/scholarships").get_data(as_text=True)
     archive = client.get("/scholarships?state=closed").get_data(as_text=True)
     assert "Lester B. Pearson" in archive
@@ -183,8 +167,7 @@ def test_unknown_publication_date_is_labelled(client):
     assert "<span>Published</span>" not in html
 
 
-def test_closed_detail_is_labelled_and_noindexed(app, client):
-    add_closed_listing(app)
+def test_closed_detail_is_labelled_and_noindexed(client):
     html = client.get("/scholarships/lester-b-pearson-international-scholarship-2027").get_data(as_text=True)
     assert "This opportunity has closed" in html
     assert 'content="noindex, follow"' in html
@@ -382,14 +365,13 @@ def test_first_start_loads_content_and_creates_admin(tmp_path, monkeypatch):
     monkeypatch.setenv("ADMIN_PASSWORD", "a-long-password-123")
     create_app()
     opps, guides, admins = _counts(db)
-    seeded = len(json.loads((B.SEED_DIR / "opportunities.json").read_text(encoding="utf-8")))
-    assert opps == seeded and guides == 27 and admins == 1
+    assert opps == 27 and guides == 27 and admins == 1
 
     # A restart adds nothing twice and never replaces the existing admin.
     monkeypatch.setenv("ADMIN_EMAIL", "someone-else@example.com")
     monkeypatch.setenv("ADMIN_PASSWORD", "another-long-password")
     app = create_app()
-    assert _counts(db) == (seeded, 27, 1)
+    assert _counts(db) == (27, 27, 1)
     client = app.test_client()
     page = client.get("/admin/login").get_data(as_text=True)
     resp = client.post("/admin/login", data={"_csrf": csrf_from(page), "email": "owner@example.com",

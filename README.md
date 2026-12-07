@@ -439,12 +439,9 @@ Admin > **Automatic import** lets the site add listings by itself and delete the
   right after words like "closing date" or "apply by". Country comes from `country=` or the title; level and "fully funded"
   only when the text says so. Nothing else is guessed, the application link is left empty, and every imported listing is
   labelled "Not checked yet". "Wait for my approval" sends new imports to the review queue instead of publishing.
-* **Expiry:** by default every listing, including the ones added by hand, is deleted as soon as its deadline has passed (the
-  daily pass does it). Both choices can be changed in Admin > Automatic import: how many days to wait after the deadline, and
-  whether only imported listings are deleted. Imported listings with no deadline are removed after 45 days. Addresses are remembered
-  in `import_seen`, so a deleted listing does not come back while it is still in the feed. On the first start after this
-  change, every listing that had already closed is deleted once (`purge_expired_listings`), and `seed/opportunities.json` never
-  adds a listing whose deadline has passed, so a closed listing cannot come back from the seed.
+* **Expiry:** listings are deleted N days after their deadline (default 3). By default only imported listings are deleted;
+  the scope can be set to all listings. Imported listings with no deadline are removed after 45 days. Addresses are remembered
+  in `import_seen`, so a deleted listing does not come back while it is still in the feed.
 * **Search engines:** an imported listing that is still "Not checked yet" opens normally for visitors but carries
   `noindex` and is left out of `sitemap.xml`; it joins both as soon as its status is changed to checked (or partly checked).
   Admin > Automatic import has a switch to list them straight away instead. This keeps large amounts of unchecked,
