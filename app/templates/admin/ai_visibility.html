@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block title %}AI visibility{% endblock %}
+{% block content %}
+<div class="admin-top"><h1>AI visibility</h1>
+  <p class="actions">{% for d in (7, 30, 90) %}<a class="btn btn-sm {{ 'btn-navy' if d == days else 'btn-ghost' }}" href="{{ url_for('admin.ai_visibility', days=d) }}">{{ d }} days</a> {% endfor %}
+  <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.ai_visibility', days=days, format='csv') }}">Download CSV</a></p></div>
+<div class="panel">
+  <p>These are counts this server recorded since {{ data.since }}. They hold no addresses, cookies or user-agent text: only the crawler or assistant name, the page and a count.</p>
+  <p class="muted"><strong>What this cannot tell you:</strong> whether an assistant mentioned or recommended the site (most answers carry no click), visits where the assistant removed the referrer, or crawlers that do not name themselves. A crawler name comes from the request itself, so it shows who a visitor <em>says</em> they are. Nothing on this page is an estimate of AI citations. Search impressions, clicks, CTR and position are in Google Search Console and Bing Webmaster Tools; AI sessions by source are in Google Analytics.</p>
+</div>
+
+<div class="panel table-wrap"><h2>AI crawler visits</h2>
+  {% if data.crawlers %}<table class="data"><thead><tr><th>Crawler</th><th>Visits</th><th>Not successful</th><th>Last seen</th></tr></thead><tbody>
+    {% for c in data.crawlers %}<tr><td>{{ c.source }}</td><td>{{ c.visits }}</td><td>{{ c.errors }}</td><td>{{ c.last_day }}</td></tr>{% endfor %}
+  </tbody></table>{% else %}<p class="muted">No visit by a named AI crawler was recorded in this period. That does not prove they are blocked: it only means none was seen here.</p>{% endif %}
+  {% if data.missed %}<h3>Paths a crawler could not fetch</h3><table class="data"><thead><tr><th>Crawler</th><th>Path</th><th>Times</th></tr></thead><tbody>
+    {% for m in data.missed %}<tr><td>{{ m.source }}</td><td>{{ m.path }}</td><td>{{ m.hits }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+</div>
+
+<div class="panel table-wrap"><h2>Page views that arrived from an AI assistant</h2>
+  {% if data.referrals %}<table class="data"><thead><tr><th>Assistant</th><th>Page views</th></tr></thead><tbody>
+    {% for r in data.referrals %}<tr><td>{{ r.source }}</td><td>{{ r.views }}</td></tr>{% endfor %}</tbody></table>
+  <h3>Landing pages</h3><table class="data"><thead><tr><th>Page</th><th>Assistant</th><th>Page views</th></tr></thead><tbody>
+    {% for l in data.landing %}<tr><td><a href="{{ l.path }}" target="_blank" rel="noopener">{{ l.path }}</a></td><td>{{ l.source }}</td><td>{{ l.views }}</td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="muted">No page view with an AI assistant as its referrer was recorded in this period.</p>{% endif %}
+</div>
+
+<div class="panel table-wrap"><h2>Most viewed listings (all time)</h2>
+  <table class="data"><thead><tr><th>Listing</th><th>Views</th></tr></thead><tbody>
+    {% for o in data.top_viewed %}<tr><td><a href="/{{ 'scholarships' if o.kind == 'scholarship' else 'jobs' }}/{{ o.slug }}" target="_blank" rel="noopener">{{ o.title|truncate(80) }}</a></td><td>{{ o.view_count }}</td></tr>{% endfor %}</tbody></table>
+</div>
+
+<div class="panel"><h2>IndexNow</h2>
+  <p>Status: <strong>{{ 'ON' if indexnow.enabled else 'OFF' }}</strong>.
+  {% if not indexnow.enabled %}It is switched on by setting <code>INDEXNOW_ENABLED=1</code> on the host (the site address must be a public https one). Nothing is sent while it is off.{% else %}Key file: <code>{{ indexnow.key_url }}</code>. At most {{ indexnow.per_hour_cap }} addresses an hour; {{ indexnow.total }} sent so far.{% endif %}</p>
+  {% if indexnow.recent %}<table class="data"><thead><tr><th>Sent (UTC)</th><th>Answer</th><th>Address</th></tr></thead><tbody>
+    {% for r in indexnow.recent %}<tr><td>{{ r.sent_at }}</td><td>HTTP {{ r.http_status }}</td><td>{{ r.url }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+  <p class="muted">IndexNow does not submit anything to Google and does not guarantee indexing.</p>
+</div>
+{% endblock %}

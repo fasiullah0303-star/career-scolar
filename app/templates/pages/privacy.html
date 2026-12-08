@@ -1,11 +1,12 @@
 {% extends "pages/_page.html" %}
-{% block lede %}<p>Last updated: 30 November 2026. This policy explains what {{ settings.site_name }} collects, why, and how long we keep it.</p>{% endblock %}
+{% block lede %}<p>Last updated: 8 December 2026. This policy explains what {{ settings.site_name }} collects, why, and how long we keep it.</p>{% endblock %}
 {% block body %}
 <h2>Who is responsible</h2>
 <p>{{ settings.owner_name or settings.site_name }} runs this website{% if settings.contact_email %} and can be contacted at {{ settings.contact_email }}{% endif %}{% if settings.postal_address %}, {{ settings.postal_address }}{% endif %}.</p>
 <h2>What we collect</h2>
 <ul>
   <li><strong>Browsing the site:</strong> you can search and read without an account. Our hosting provider keeps standard server logs (IP address, browser, pages requested) for security.</li>
+  <li><strong>Visits by search and AI crawlers, and from AI assistants:</strong> we keep daily counts of how many times a known search or AI crawler fetched a page, and how many page views came from an AI assistant such as ChatGPT or Perplexity. A count holds only the crawler or assistant name, the page and a number: no IP address, cookie or other identifier. These counts are kept for 180 days.</li>
   <li><strong>Rate limiting:</strong> when you send a form, we store your IP address for up to 2 days to stop abuse.</li>
   <li><strong>Contact form:</strong> your name, email, subject and message, so we can reply.</li>
   <li><strong>Listing reports:</strong> the reason and details you give, and your email only if you choose to add it.</li>

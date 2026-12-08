@@ -1697,3 +1697,56 @@ h2 { font-size: clamp(1.25rem, 2.4vw, 2rem); }
 /* Short factual summary at the top of a listing page (built from the listing's own fields). */
 .quick-answer { margin: 0 0 18px; padding: 12px 16px; border-left: 3px solid var(--emerald); border-radius: var(--r-md); background: var(--bg); color: var(--ink-2); font-size: .9688rem; line-height: 1.6; }
 .quick-answer strong { color: var(--ink); }
+
+/* ---------------------------------------------------------------- opportunity summary, sources */
+.opp-summary { margin: 0 0 28px; }
+.opp-summary h2 { margin-top: 0; }
+.opp-summary-grid { margin: 0 0 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
+.os-row { padding: 11px 16px; border-bottom: 1px solid var(--line); min-width: 0; }
+.os-row:nth-child(odd) { border-right: 1px solid var(--line); }
+.os-row dt { font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 0 0 2px; }
+.os-row dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.os-row.os-missing dd { color: var(--muted); font-style: italic; }
+.os-note { font-size: .8125rem; color: var(--muted); }
+.opp-summary .verify-box.vs-needs_reverification { border-color: var(--amber-line); background: var(--amber-soft); }
+.opp-summary .verify-box.vs-needs_reverification > .icon { color: var(--amber); }
+.source-box h3 { margin: 6px 0 0; font-size: .9375rem; }
+.source-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.sl-label { display: inline-block; min-width: 9.5em; font-weight: 650; color: var(--ink); }
+@media (max-width: 640px) {
+  .opp-summary-grid { grid-template-columns: minmax(0, 1fr); }
+  .os-row:nth-child(odd) { border-right: 0; }
+  .sl-label { display: block; min-width: 0; }
+}
+@media (max-width: 1199px) { .ap-facts > div:not(.ap-deadline) { display: none; } }
+
+/* ---------------------------------------------------------------- comparison tables */
+.compare-list { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 14px; }
+.compare-list li { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); padding: 14px 18px; }
+.compare-list p { margin: 6px 0 0; color: var(--ink-2); }
+.cmp-wrap { position: relative; overflow-x: auto; margin: 10px 0 18px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.cmp-table { width: 100%; min-width: 60rem; border-collapse: collapse; font-size: .9375rem; overflow-wrap: normal; word-break: normal; }
+.cmp-table th, .cmp-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cmp-table thead th { background: var(--surface-2); font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.cmp-table tbody th { font-weight: 650; min-width: 14em; }
+.cmp-table tbody tr:last-child > * { border-bottom: 0; }
+.cmp-table .ns { color: var(--muted); font-style: italic; }
+.cmp-table td a { overflow-wrap: break-word; }
+.cmp-wrap:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.sort-btn { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; font: inherit; text-transform: inherit; letter-spacing: inherit; color: inherit; text-align: left; }
+.sort-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.sort-ind::after { content: "\2195"; opacity: .45; }
+th[aria-sort="ascending"] .sort-ind::after { content: "\2191"; opacity: 1; }
+th[aria-sort="descending"] .sort-ind::after { content: "\2193"; opacity: 1; }
+@media (max-width: 760px) {
+  .cmp-wrap { border: 0; background: transparent; overflow: visible; }
+  .cmp-table, .cmp-table tbody, .cmp-table tr, .cmp-table th, .cmp-table td { display: block; }
+  .cmp-table { min-width: 0; overflow-wrap: anywhere; }
+  .cmp-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cmp-table tr { margin-bottom: 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
+  .cmp-table td, .cmp-table tbody th { border-bottom: 1px solid var(--line); padding: 8px 14px; min-width: 0; }
+  .cmp-table tbody th { background: var(--surface-2); font-size: 1rem; }
+  .cmp-table td::before { content: attr(data-label); display: block; font-size: .6875rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .cmp-table tbody th::before { content: none; }
+}
+.vlog-title { margin-top: 22px; }

@@ -115,3 +115,55 @@ def register(app):
         click.echo(f"\n{counts[Q.ERROR]} errors, {counts[Q.WARN]} warnings, {counts[Q.REVIEW]} to review, {counts[Q.INFO]} notes.")
         if (fail_on == "error" and counts[Q.ERROR]) or (fail_on == "warning" and (counts[Q.ERROR] or counts[Q.WARN])):
             raise SystemExit(1)
+
+    @app.cli.command("indexnow-status")
+    def indexnow_status():
+        """Show whether IndexNow is on, where the key file is, and the latest addresses sent."""
+        from . import indexnow
+        st = indexnow.status()
+        click.echo(f"IndexNow is {'ON' if st['enabled'] else 'OFF'}"
+                   + ("" if st["enabled"] else " (set INDEXNOW_ENABLED=1 on the host, with a public https SITE_URL, to switch it on)"))
+        click.echo(f"Key file address: {st['key_url']}")
+        click.echo(f"Addresses sent so far: {st['total']} (at most {st['per_hour_cap']} an hour)")
+        for r in st["recent"]:
+            click.echo(f"  {r['sent_at']}  HTTP {r['http_status']}  {r['url']}")
+
+    @app.cli.command("indexnow-submit")
+    @click.option("--all", "everything", is_flag=True, help="Send every public listing and guide, even those already sent in their current state.")
+    @click.option("--dry-run", is_flag=True, help="Only list what would be sent.")
+    def indexnow_submit(everything, dry_run):
+        """Send changed public pages to IndexNow (the catch-up for anything queued but not yet sent)."""
+        from . import indexnow
+        if not indexnow.enabled():
+            raise click.ClickException("IndexNow is off. Set INDEXNOW_ENABLED=1 on the host (the site address must be a public https one).")
+        if everything:
+            paths = [f"/{'scholarships' if r['kind'] == 'scholarship' else 'jobs'}/{r['slug']}" for r in query("SELECT kind, slug FROM opportunities WHERE status = 'published'")]
+            paths += [f"/guides/{r['slug']}" for r in query("SELECT slug FROM guides WHERE status = 'published'")]
+        else:
+            paths = indexnow.pending_urls()
+        click.echo(f"{len(paths)} address(es) {'would be sent' if dry_run else 'to send'}.")
+        if dry_run:
+            for p in paths[:50]:
+                click.echo("  " + p)
+            return
+        result = indexnow.submit(paths, force=everything)
+        click.echo(f"Sent {result['sent']}, skipped {result['skipped']}" + (f", last HTTP status {result['status']}" if result["status"] is not None else "") + ".")
+
+    @app.cli.command("ai-report")
+    @click.option("--days", type=click.Choice(["7", "30", "90"]), default="30")
+    def ai_report(days):
+        """Print the AI crawler and AI referral counters this server recorded (no estimates; see Admin > AI visibility)."""
+        from . import visibility as VIS
+        data = VIS.report(int(days))
+        click.echo(f"Counts since {data['since']} ({days} days)\n")
+        click.echo("AI crawler visits")
+        for c in data["crawlers"] or []:
+            click.echo(f"  {c['source']:18} {c['visits']:>6} visits  {c['errors']:>4} not successful  last seen {c['last_day']}")
+        if not data["crawlers"]:
+            click.echo("  none recorded")
+        click.echo("\nPage views from AI assistants")
+        for r in data["referrals"] or []:
+            click.echo(f"  {r['source']:18} {r['views']:>6}")
+        if not data["referrals"]:
+            click.echo("  none recorded")
+        click.echo("\nThese are counts of what this server saw. They say nothing about whether an assistant mentioned the site.")

@@ -31,6 +31,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 {% if settings.search_console_token %}<meta name="google-site-verification" content="{{ settings.search_console_token }}">{% endif %}
 <meta name="google-adsense-account" content="ca-pub-6620264685340583">
 <meta name="theme-color" content="#070B14">
+{% if settings.bing_verification_token %}<meta name="msvalidate.01" content="{{ settings.bing_verification_token }}">{% endif %}
 <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
 <link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin-var.woff2', v=None) }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
@@ -146,6 +147,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <div><h2>Resources</h2><ul>
         <li><a href="{{ url_for('public.guides') }}">Scholarship guides</a></li>
         <li><a href="{{ url_for('public.deadlines') }}">Deadlines by month</a></li>
+        <li><a href="{{ url_for('public.compare_index') }}">Comparison tables</a></li>
         <li><a href="{{ url_for('public.cv_builder') }}">CV Builder</a></li>
         <li><a href="{{ url_for('public.faq') }}">FAQ</a></li>
       </ul></div>

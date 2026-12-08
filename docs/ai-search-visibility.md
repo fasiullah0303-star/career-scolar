@@ -16,6 +16,14 @@ about how fresh each fact is. This page lists what is built in and the manual st
 | Quality checks | `app/quality.py`, `flask quality-check`, **Admin → Content quality** | Checks every page for title/description length and uniqueness, canonical, robots meta, JSON-LD validity, expired listings marked as active, stale verification dates, bad dates, dead internal links. |
 | Bot visibility | `app/__init__.py` `_ai_bot_log` | One log line per visit of a known AI crawler: `ai_bot_visit bot=<name> status=<code> path=<path>`. No address or cookie is logged. |
 | Referral events | `app/static/js/site.js` `analyticsEvents` | Pushes `ai_referral` (visitor arrived from an AI assistant) and `apply_click` (clicked the official apply link) to the `dataLayer`. Only public facts are sent: page path, listing kind, destination domain, assistant name. |
+| Opportunity summary | `app/opportunities.py` `summary_rows`, `_macros.html` `opportunity_summary` | One box, same rows in the same order on every listing: name, host country / location, organisation, funding, level, eligibility, deadline, status, official source, official application link, last verified. A value the record lacks reads "Not specified". |
+| Verification states | `app/verification.py`, migration `012` | Verified, Needs re-verification (a check older than 45 days), Partly verified, Not verified, Closed. A date is only set when an admin records a check (**Admin → edit listing → Record a verification**); every check is kept in `verification_log`. Editing or re-styling a page never changes the verification date. **Admin → Listings → "Re-verification due"** is the work queue. |
+| Source citation | `app/sources.py`, `_macros.html` `source_list` | "Official sources and application link" section: primary official pages only. Third-party references can be added in the listing form (one `Label | https://…` per line); they are shown as "Other references (not official)" and never described as official. |
+| Answer-first FAQ | `app/opportunities.py` `derived_faqs`, `_macros.html` `faq_block` | Hand-written questions first, then questions built only from fields the listing states (deadline, who can apply, language, pay, documents, how to apply). Nothing is shown for a field that is empty, and the FAQPage markup contains exactly the questions on the page. |
+| Comparison pages | `app/compare.py`, routes `/compare`, `/compare/<slug>` | Tables built from the listing records, sortable, with the date they were built. No rankings and no "best/top". A group with fewer than 3 rows is `noindex` and left out of the sitemap. |
+| Sitemap | `app/seo.py`, `app/public.py` | One file today. If the site ever lists more than 45,000 URLs, `/sitemap.xml` becomes an index and the entries move to `/sitemap-1.xml`, `/sitemap-2.xml`, … automatically. `lastmod` comes from the page's own `updated_at` (or the date printed on a policy page), never from a layout change or a verification entry. |
+| Bing + IndexNow | `app/indexnow.py`, Admin → Settings | See section 6. IndexNow is **off** until the owner switches it on. |
+| AI visibility counters | `app/visibility.py`, **Admin → AI visibility**, `flask ai-report` | Daily counters of AI-crawler visits and of page views that arrived from an AI assistant. Counts of what this server saw; no addresses, no cookies. |
 
 ### Search crawlers versus training crawlers
 
@@ -41,7 +49,8 @@ Tick these off and keep the date next to each.
 ### Bing Webmaster Tools
 1. Add the site (importing from Google Search Console is the quickest) and submit the same sitemap.
 2. **URL Inspection** on the same sample pages. Bing's index also feeds Copilot and several other answer engines, so this is worth doing.
-3. Optionally enable IndexNow (Bing → *Configure My Site*); it is not built in.
+3. If you verify with the **HTML meta tag** option, paste only the code (the long value of `content=`) into **Admin → Settings → Bing Webmaster Tools meta-tag verification code (msvalidate.01)**. The site prints the tag; it does not claim the site is registered. You are not registered until Bing shows the site as verified.
+4. IndexNow is built in but off; see section 6.
 
 ### Performance
 Run <https://pagespeed.web.dev/> on the home page, one listing and one topic page (mobile). Record LCP, INP and CLS. Real-user numbers appear in Search Console → *Core Web Vitals* after a few weeks of traffic.
@@ -85,9 +94,46 @@ Whether an assistant *cites* the site cannot be measured from here. Ask a few re
 ## 4. Keeping content trustworthy
 
 * `flask quality-check` (or **Admin → Content quality**) lists problems; it never changes a listing by itself. An expired listing is **never** switched back to active automatically. A person re-checks the official page and edits the listing.
-* Run `flask quality-check --links` before a big release to test every internal link (slow; uses the test client).
+* Run `flask quality-check --links` now and then to test every official link (slow; needs internet). A 403 or a refused connection often means the site blocks automated checks, so it is reported as "review", not as a broken link.
 * The job/internship topic pages only list genuine listings of that kind. Do not add a listing to a job page just to make the page bigger.
 
-## 5. Rollback
+## 5. Updating what students see: verification workflow
 
-Every change is additive and reachable through one merge commit. To go back, revert that merge commit on `main` (`git revert -m 1 <merge-sha>`); Railway redeploys in about a minute. No database tables were added or changed, so no data needs to be restored. The only setting added is `AI_TRAINING_CRAWLERS`; removing it restores the default (`allow`).
+1. Open **Admin → Listings**, filter **Re-verification due**.
+2. Open the official page in another tab, compare the deadline, eligibility, funding and link.
+3. In the listing, use **Record a verification**: pick the date you actually checked, the result (verified / partly verified / not verified), a note and, if useful, the page you checked. Saving adds one line to the history and changes the public "last verified" date. It does not change "page last updated", so the sitemap `lastmod` stays honest.
+4. If something differs, edit the field and save. The save changes "page last updated" and, when IndexNow is on, tells it about the page.
+5. Nothing marks a listing as verified automatically. A listing with no recorded check reads "Not verified yet".
+
+## 6. Bing Webmaster Tools and IndexNow
+
+**Status when this was written:** the site has not been verified in Bing Webmaster Tools and IndexNow is off. Do not tell anyone otherwise until you have seen it in Bing.
+
+### Bing verification
+1. <https://www.bing.com/webmasters> → Add a site → choose **HTML Meta Tag**, copy the `content` value.
+2. **Admin → Settings → Bing Webmaster Tools meta-tag verification code (msvalidate.01)** → paste, save. View source on the home page: `<meta name="msvalidate.01" content="…">` must be there.
+3. Back in Bing press **Verify**, then **Sitemaps → Submit** `https://scholarcareer.com/sitemap.xml`.
+
+### IndexNow (optional)
+IndexNow tells Bing and the engines that take part that a public page was added, changed or removed. It does **not** submit anything to Google and does not guarantee indexing.
+
+1. On Railway set `INDEXNOW_ENABLED=1` (and, if you want your own key, `INDEXNOW_KEY=` 8–128 letters, digits or dashes; otherwise a stable key is derived from `SECRET_KEY`). Redeploy.
+2. `flask --app wsgi indexnow-status` prints whether it is on and the key-file address (`https://scholarcareer.com/<key>.txt`). Open that address: it must show the key.
+3. `flask --app wsgi indexnow-submit --dry-run` lists what would be sent, `flask --app wsgi indexnow-submit --all` sends every public listing and guide once.
+4. From then on, a new or meaningfully edited listing/guide, a listing that stops being public and a deletion are queued and sent in one batched request (at most 500 addresses an hour). Recording a verification date is not a change. Failures are logged and retried; `indexnow-submit` sends anything left.
+5. While `INDEXNOW_ENABLED` is not `1` the key file answers 404 and nothing is sent.
+
+Only public pages are ever sent. Admin, API, saved-list, unsubscribe and not-indexable pages are not.
+
+## 7. Reading the AI visibility counters
+
+* **Admin → AI visibility** (7/30/90 days, CSV download) and `flask --app wsgi ai-report --days 30` show how often each AI crawler fetched a page, how many of those fetches failed, and how many page views came from each assistant.
+* These are counts of what this server saw. They do not show whether an assistant **mentioned** or **cited** the site, and they are not a ranking. Some assistants strip the referrer, so referral counts are a floor.
+* Check mentions by hand, as in the tracking sheet above, and write down the date and the exact question asked.
+
+## 8. Rollback
+
+Every change is additive. To go back, revert the merge commit on `main` (`git revert -m 1 <merge-sha>`); Railway redeploys in about a minute.
+
+* Round 1 added no database tables. Round 2 adds migration `012_verification_history_and_ai_visits.sql`: the tables `verification_log`, `ai_visits`, `indexnow_sent`, a `secondary_sources` column and the empty `bing_verification_token` setting. They are harmless if the code is reverted (old code never reads them), so no data needs to be restored or dropped.
+* Settings/env: `AI_TRAINING_CRAWLERS` (round 1), `INDEXNOW_ENABLED` and `INDEXNOW_KEY` (round 2). Removing them restores the defaults (allow; IndexNow off).

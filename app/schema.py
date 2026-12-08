@@ -80,6 +80,31 @@ def webpage(site, path, name, description=None, settings=None, page_type="WebPag
     return node
 
 
+def listing_properties(opp):
+    """Extra, real properties of a listing's WebPage node (all valid schema.org CreativeWork properties): the
+    organisation the page is about, the country it covers, the education levels it is for (scholarships), the
+    application deadline as `expires`, and the official page it is based on. Anything the listing does not hold is
+    left out."""
+    out = {}
+    if (opp.get("organization") or "").strip():
+        out["about"] = {"@type": "Organization", "name": opp["organization"].strip()}
+    if opp.get("country_name"):
+        out["spatialCoverage"] = {"@type": "Country", "name": opp["country_name"]}
+    if opp.get("kind") == "scholarship" and opp.get("levels"):
+        out["audience"] = {"@type": "Audience", "audienceType": ", ".join(opp["levels"])}
+    deadline = real_day_any(opp.get("deadline_date"))
+    if deadline:
+        out["expires"] = deadline
+    if _https(opp.get("official_source_url")):
+        out["isBasedOn"] = opp["official_source_url"]
+    return out
+
+
+def real_day_any(value):
+    """A stored YYYY-MM-DD day (past or future: a deadline is in the future while a listing is open), or None."""
+    return day(value, "9999-12-31") if value else None
+
+
 def item_list(site, name, items, limit=30):
     """ItemList of listings or pages: [{"path": ..., "title": ...}, ...]."""
     shown = items[:limit]

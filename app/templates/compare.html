@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, faq_block with context %}
+{% block content %}
+<section class="list-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li><a href="{{ url_for('public.compare_index') }}">Comparison tables</a></li><li aria-current="page">{{ spec.h1|truncate(50) }}</li></ol></nav>
+    <h1>{{ spec.h1 }}</h1>
+    <p class="intro"><strong>{{ page.n_rows }} open listing{{ '' if page.n_rows == 1 else 's' }}</strong> · compared on {{ page.today }} · each row links to the listing and its official source.</p>
+  </div>
+</section>
+<div class="wrap page-body compare-page">
+  <div class="prose">
+    <p>{{ spec.intro }}</p>
+    <h2>How this table was made</h2>
+    <ul>{% for r in spec.rule %}<li>{{ r }}</li>{% endfor %}<li>Rows are ordered by deadline, soonest first. This is not a ranking: nothing is scored or called best.</li><li>Compared on {{ page.today }} from the listings that are open on that day. A deadline or rule can change, so open the listing and the official page before you act.</li></ul>
+  </div>
+
+  {% if page.summary %}
+  <section aria-labelledby="cmp-summary"><h2 id="cmp-summary">At a glance</h2>
+    <div class="cmp-wrap"><table class="cmp-table">
+      <caption class="sr-only">Number of open scholarships by education level</caption>
+      <thead><tr><th scope="col">Education level</th><th scope="col">Open scholarships</th><th scope="col">Recorded as fully funded</th><th scope="col">Soonest deadline</th></tr></thead>
+      <tbody>{% for r in page.summary %}<tr><th scope="row" data-label="Education level">{{ r.label }}</th><td data-label="Open scholarships">{{ r.open }}</td><td data-label="Recorded as fully funded">{{ r.fully }}</td><td data-label="Soonest deadline">{{ r.next }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  {% endif %}
+
+  {% for g in page.groups %}
+  <section aria-labelledby="cmp-g{{ loop.index }}">
+    <h2 id="cmp-g{{ loop.index }}">{{ g.label if page.groups|length > 1 else 'The comparison' }} <span class="muted">({{ g.total }})</span></h2>
+    {% if g.rows %}
+    <p class="muted">{% if g.total > g.shown %}Showing the {{ g.shown }} with the soonest deadlines of {{ g.total }} open listings.{% else %}Click a column heading to sort.{% endif %}</p>
+    <div class="cmp-wrap"><table class="cmp-table sortable">
+      <caption class="sr-only">{{ spec.h1 }}{% if page.groups|length > 1 %}: {{ g.label }}{% endif %}</caption>
+      <thead><tr>{% for key, label in page.columns %}<th scope="col" data-sort="1">{{ label }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in g.rows %}<tr>
+          {% for text, sortkey, href in row %}{% set col = page.columns[loop.index0] %}
+          {% if col[0] == 'title' %}<th scope="row" data-label="{{ col[1] }}" data-sort="{{ sortkey }}"><a href="{{ href }}">{{ text }}</a></th>
+          {% else %}<td data-label="{{ col[1] }}" data-sort="{{ sortkey }}">{% if href %}<a href="{{ href }}" rel="nofollow noopener" target="_blank">{{ text }}<span class="sr-only"> (opens in a new tab)</span></a>{% else %}<span{{ ' class="ns"' if text in ('Not specified', 'Not verified yet') }}>{{ text }}</span>{% endif %}</td>{% endif %}
+          {% endfor %}
+        </tr>{% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="muted">No open listing records this today, so there is nothing to compare here. Check again later.</p>{% endif %}
+  </section>
+  {% endfor %}
+
+  {% if page.unknown_language %}<p class="muted">{{ page.unknown_language }} other open scholarships do not record a language rule from their official page, so they are not in these tables.</p>{% endif %}
+  {% if spec.left_out %}<p class="muted">{{ spec.left_out }}</p>{% endif %}
+
+  {{ faq_block(faq, 'Questions about this table', 'cmp-faq', css='section tight') }}
+
+  {% if spec.related %}<section class="section tight"><h2>Related pages</h2><div class="chip-grid">{% for label, path in spec.related %}<a class="chip-link" href="{{ path }}">{{ label }}</a>{% endfor %}<a class="chip-link" href="{{ url_for('public.compare_index') }}">All comparison tables</a></div></section>{% endif %}
+  {% if guides %}
+  <section class="section tight" aria-labelledby="cg-title"><h2 id="cg-title">Guides that help</h2>
+    <ul class="guide-index compact">{% for g in guides %}<li><a href="{{ url_for('public.guide', slug=g.slug) }}">{{ g.title }}</a></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

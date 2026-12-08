@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block content %}
+<section class="list-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">Comparison tables</li></ol></nav>
+    <h1>Comparison tables</h1>
+    <p class="intro">Open scholarships and research internships side by side. Every row is a real listing that is open today and links to its own page and official source.</p>
+  </div>
+</section>
+<div class="wrap page-body">
+  <div class="prose"><p>These tables help you compare the same facts across listings: level, funding, who may apply, deadline and the official website. They are not rankings. Rows are ordered by deadline, soonest first, and a value a listing does not state is shown as <em>Not specified</em>.</p></div>
+  <ul class="compare-list">
+    {% for slug, spec, n, _updated in rows %}
+    <li><a href="/compare/{{ slug }}"><strong>{{ spec.h1 }}</strong></a><span class="muted"> · {{ n }} open listing{{ '' if n == 1 else 's' }}</span><p>{{ spec.intro }}</p></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

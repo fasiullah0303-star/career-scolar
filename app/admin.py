@@ -12,7 +12,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from . import countries as C
 from . import opportunities as O
+from . import sources as SRC
 from . import taxonomy as T
+from . import verification as V
 from .db import execute, query
 from .security import audit, current_admin, login_required, rate_limited
 from .utils import (clean, deadline_to_utc, iso_utc, parse_date, slugify, utcnow, valid_email,
@@ -28,6 +30,7 @@ FILTERS = [
     ("expired", "Expired"),
     ("featured", "Featured"),
     ("needs_verification", "Needs verification"),
+    ("reverify", "Re-verification due"),
     ("duplicate", "Duplicate detected"),
 ]
 
@@ -150,7 +153,12 @@ def opportunities():
     if q:
         where.append("(title LIKE ? OR organization LIKE ?)")
         params += [f"%{q}%", f"%{q}%"]
-    rows = query(f"SELECT * FROM opportunities WHERE {' AND '.join(where)} ORDER BY updated_at DESC LIMIT 500", params)
+    if f == "reverify":
+        # Open listings never checked, partly checked or last checked more than REVERIFY_DAYS ago: the oldest first.
+        rows = [r for r in V.due(500) if (not kind or r["kind"] == kind) and (not cat or r["job_category"] == cat)
+                and (not q or q.lower() in (r["title"] + " " + r["organization"]).lower())]
+    else:
+        rows = query(f"SELECT * FROM opportunities WHERE {' AND '.join(where)} ORDER BY updated_at DESC LIMIT 500", params)
     return render_template("admin/opportunities.html", rows=[O.enrich(r) for r in rows], kind=kind, f=f, q=q, cat=cat, filters=FILTERS)
 
 
@@ -244,8 +252,19 @@ def _form_to_data(form, kind, stored=None):
     data["verification_notes"] = long("verification_notes")
     lv = g("last_verified_at", 10)
     data["last_verified_at"] = (lv + "T00:00:00Z") if parse_date(lv) else None
+    if data["verification_status"] == "awaiting":
+        # A date is the day a person compared the listing with its source. "Not checked yet" has no such day, so the
+        # pre-filled date of a new form is never stored as if it were a check.
+        data["last_verified_at"] = None
+    if data["verification_status"] != "awaiting" and data["last_verified_at"] and data["last_verified_at"][:10] > iso_utc()[:10]:
+        errors["last_verified_at"] = "The check date cannot be in the future."
     if data["verification_status"] == "verified" and not data["last_verified_at"]:
         errors["last_verified_at"] = "Add the date you checked the official source."
+    sec = long("secondary_sources")
+    data["secondary_sources"] = sec
+    bad = SRC.validate_secondary(sec)
+    if bad:
+        errors["secondary_sources"] = bad
     st = g("status", 30)
     data["status"] = st if st in T.codes(T.STATUSES) else "pending"
     if data["status"] == "published" and data["verification_status"] == "awaiting":
@@ -275,6 +294,19 @@ def _known_zone(tz):
     return True
 
 
+def _tell_indexnow_guide(slug):
+    try:
+        from . import indexnow
+        indexnow.after_guide_saved(slug)
+    except Exception:
+        pass
+
+
+def _admin_email():
+    admin = current_admin()
+    return admin["email"] if admin else ""
+
+
 def _form_defaults(kind):
     return {"kind": kind, "status": "pending", "verification_status": "awaiting", "language_req": "unknown",
             "international_eligible": "unknown", "last_verified_at": iso_utc()}
@@ -299,6 +331,7 @@ def opportunity_new(kind):
             if dupes:
                 data["status"] = "duplicate"
             new_id = O.save(data)
+            V.log_form_change(new_id, {}, data, _admin_email())
             audit("create", "opportunity", new_id, data["title"])
             flash("Saved." + (" It was marked as a duplicate for review." if dupes else ""), "success")
             return redirect(url_for("admin.opportunity_edit", opp_id=new_id))
@@ -321,12 +354,39 @@ def opportunity_edit(opp_id):
             errors["_duplicate"] = "Possible duplicate"
         if not errors:
             O.save(data, opp_id)
+            V.log_form_change(opp_id, dict(row), data, _admin_email())
             audit("update", "opportunity", opp_id, data["title"])
             flash("Changes saved.", "success")
             return redirect(url_for("admin.opportunity_edit", opp_id=opp_id))
         opp = dict(data, id=opp_id, slug=row["slug"], view_count=row["view_count"])
         opp["last_verified_at"] = (opp["last_verified_at"] or "")[:10]
-    return render_template("admin/opportunity_form.html", opp=opp, kind=row["kind"], errors=errors, dupes=dupes, is_new=False)
+    vstate = V.describe(row["verification_status"], row["last_verified_at"], O.open_state(row))
+    return render_template("admin/opportunity_form.html", opp=opp, kind=row["kind"], errors=errors, dupes=dupes, is_new=False,
+                           vlog=V.history(opp_id), vstate=vstate, vage=V.age_days(row["last_verified_at"]), reverify_days=V.REVERIFY_DAYS,
+                           today=iso_utc()[:10])
+
+
+@bp.post("/opportunities/<int:opp_id>/verify")
+@login_required
+def opportunity_verify(opp_id):
+    """Record that a person compared this listing with its official source today (or on the day they give).
+    It changes the verification status and date, adds a line to the history and nothing else: the listing's text,
+    its status and its 'last updated' date stay as they are."""
+    row = query("SELECT id, title, official_source_url FROM opportunities WHERE id = ?", (opp_id,), one=True)
+    if not row:
+        abort(404)
+    if not request.form.get("confirm"):
+        flash("Tick the box to confirm you compared this listing with the official source.", "error")
+        return redirect(url_for("admin.opportunity_edit", opp_id=opp_id) + "#verify")
+    checked_on = clean(request.form.get("checked_on"), 10) or iso_utc()[:10]
+    err = V.record(opp_id, checked_on, clean(request.form.get("outcome"), 30), clean(request.form.get("note"), 500),
+                   row["official_source_url"], _admin_email())
+    if err:
+        flash(err, "error")
+    else:
+        audit("verify", "opportunity", opp_id, row["title"])
+        flash(f"Verification recorded for {checked_on}.", "success")
+    return redirect(url_for("admin.opportunity_edit", opp_id=opp_id) + "#verify")
 
 
 @bp.post("/opportunities/<int:opp_id>/status")
@@ -342,6 +402,7 @@ def opportunity_status(opp_id):
         flash("Verify this listing against the official source before publishing it.", "error")
     else:
         execute("UPDATE opportunities SET status = ?, updated_at = ? WHERE id = ?", (status, iso_utc(), opp_id))
+        O._tell_indexnow(opp_id)
         audit("status:" + status, "opportunity", opp_id, row["title"])
         flash(f"Status set to {T.label(T.STATUSES, status)}.", "success")
     return redirect(request.form.get("back") if (request.form.get("back") or "").startswith("/admin") else url_for("admin.opportunities"))
@@ -356,7 +417,13 @@ def opportunity_delete(opp_id):
     if request.form.get("confirm") != "delete":
         flash("Type delete to confirm.", "error")
         return redirect(url_for("admin.opportunity_edit", opp_id=opp_id))
+    gone = query("SELECT kind, slug FROM opportunities WHERE id = ?", (opp_id,), one=True)
     execute("DELETE FROM opportunities WHERE id = ?", (opp_id,))
+    try:
+        from . import indexnow
+        indexnow.after_removed(f"/{'scholarships' if gone['kind'] == 'scholarship' else 'jobs'}/{gone['slug']}")
+    except Exception:
+        pass
     audit("delete", "opportunity", opp_id, row["title"])
     flash("Listing deleted.", "success")
     return redirect(url_for("admin.opportunities"))
@@ -402,6 +469,7 @@ def guide_edit(guide_id=None):
                 execute("UPDATE guides SET title=?, category=?, summary=?, body=?, status=?, author_note=?, meta_description=?, lang=?, editor_note=?, published_at=?, updated_at=? WHERE id=?",
                         (guide["title"], guide["category"], guide["summary"], guide["body"], guide["status"], guide["author_note"], guide["meta_description"], guide["lang"], guide["editor_note"], published_at, now, guide_id))
                 audit("update", "guide", guide_id, guide["title"])
+                _tell_indexnow_guide(row["slug"])
             else:
                 slug, n = slugify(guide["title"]), 2
                 base = slug
@@ -410,6 +478,7 @@ def guide_edit(guide_id=None):
                 guide_id = execute("INSERT INTO guides (slug, title, category, summary, body, status, author_note, meta_description, lang, editor_note, published_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                                    (slug, guide["title"], guide["category"], guide["summary"], guide["body"], guide["status"], guide["author_note"], guide["meta_description"], guide["lang"], guide["editor_note"], now if guide["status"] == "published" else None, now))
                 audit("create", "guide", guide_id, guide["title"])
+                _tell_indexnow_guide(slug)
             flash("Guide saved.", "success")
             return redirect(url_for("admin.guide_edit", guide_id=guide_id))
         if row:
@@ -423,7 +492,14 @@ def guide_delete(guide_id):
     if request.form.get("confirm") != "delete":
         flash("Type delete to confirm.", "error")
         return redirect(url_for("admin.guide_edit", guide_id=guide_id))
+    gone = query("SELECT slug FROM guides WHERE id = ?", (guide_id,), one=True)
     execute("DELETE FROM guides WHERE id = ?", (guide_id,))
+    if gone:
+        try:
+            from . import indexnow
+            indexnow.after_removed(f"/guides/{gone['slug']}")
+        except Exception:
+            pass
     audit("delete", "guide", guide_id)
     flash("Guide deleted.", "success")
     return redirect(url_for("admin.guides"))
@@ -485,6 +561,7 @@ SETTING_FIELDS = [
     ("adsense_publisher_id", "AdSense publisher ID (ca-pub-…) — leave empty until AdSense approves the site", 40),
     ("ga_measurement_id", "Google Analytics 4 measurement ID (G-…) — optional", 20),
     ("search_console_token", "Google Search Console HTML-tag verification token — optional", 100),
+    ("bing_verification_token", "Bing Webmaster Tools meta-tag verification code (msvalidate.01) — optional", 100),
     ("editor_name", "Editor's name (shown on guides and the About page as the person responsible for content)", 120),
     ("editor_bio", "Editor's short bio (one or two sentences: background and why you run the site)", 400),
     ("contact_whatsapp", "WhatsApp number for readers to contact you, with country code (e.g. +92 300 1234567) — optional", 30),
@@ -509,6 +586,8 @@ def settings_page():
             errors["ga_measurement_id"] = "The ID looks like G-XXXXXXXXXX."
         if new["search_console_token"] and not all(ch.isalnum() or ch in "-_" for ch in new["search_console_token"]):
             errors["search_console_token"] = "Paste only the content value from the meta tag."
+        if new["bing_verification_token"] and not all(ch.isalnum() or ch in "-_" for ch in new["bing_verification_token"]):
+            errors["bing_verification_token"] = "Paste only the content value from the meta tag."
         for k in ("whatsapp_url", "telegram_url", "facebook_url"):
             if new.get(k) and not valid_https_url(new[k]):
                 errors[k] = "Use a full https:// link."
@@ -588,6 +667,25 @@ def automation_prune():
     audit("prune", "automation", None, f"{n} deleted")
     flash(f"{n} expired listing{'s' if n != 1 else ''} deleted.", "success")
     return redirect(url_for("admin.automation"))
+
+
+@bp.route("/ai-visibility")
+@login_required
+def ai_visibility():
+    """What this server saw from AI crawlers and AI assistants (counters only; see visibility.py for what that can and cannot say)."""
+    from . import indexnow
+    from . import visibility as VIS
+    days = request.args.get("days", "30")
+    days = int(days) if days in ("7", "30", "90") else 30
+    data = VIS.report(days)
+    if request.args.get("format") == "csv":
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(["since", "kind", "source", "path", "hits"])
+        for r in query("SELECT kind, source, path, SUM(hits) AS hits FROM ai_visits WHERE day >= ? GROUP BY kind, source, path ORDER BY kind, hits DESC", (data["since"],)):
+            w.writerow([data["since"], r["kind"], r["source"], r["path"], r["hits"]])
+        return Response(buf.getvalue(), mimetype="text/csv", headers={"Content-Disposition": "attachment; filename=scholar-career-ai-visibility.csv"})
+    return render_template("admin/ai_visibility.html", data=data, days=days, indexnow=indexnow.status(), today=iso_utc()[:10])
 
 
 @bp.route("/quality")

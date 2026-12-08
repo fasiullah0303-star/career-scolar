@@ -4,7 +4,9 @@ import re
 from datetime import timedelta
 
 from . import countries as C
+from . import sources as SRC
 from . import taxonomy as T
+from . import verification as V
 from .db import execute, query
 from .utils import (dedupe_key, deadline_to_utc, days_until, human_date, iso_utc, parse_date,
                     plain_text, slugify, utcnow)
@@ -84,6 +86,149 @@ def quick_answer(d):
             f"Last checked: {checked}.")
 
 
+def _deadline_value(d):
+    """The deadline as one plain phrase for the summary box and the questions: the date (with its time zone when the
+    official page gives a time), "rolling", the opening date, or "Not specified"."""
+    if d["deadline_date"]:
+        when = d["deadline_human"] + (f", {d['deadline_time']} {d['tz_label']}".rstrip() if d.get("deadline_time") else "")
+        return when + (" (closed)" if d["state"] == "closed" else "")
+    if d["opens_date"]:
+        return f"Opens {d['opens_human']}; closing date not announced yet"
+    if d["rolling"]:
+        return "Rolling applications, no fixed closing date"
+    return ""
+
+
+def _row(label, value, href="", note="", missing=None):
+    return {"label": label, "value": value or "Not specified", "href": href, "note": note,
+            "missing": (not value) if missing is None else missing}
+
+
+def summary_rows(d):
+    """The rows of the Opportunity summary box, from the listing's own fields. A value the listing does not hold is
+    written "Not specified" (and flagged `missing`); nothing is guessed. Rows are label/value pairs, in a fixed order, so
+    every listing of a kind is comparable."""
+    scholarship = d["kind"] == "scholarship"
+    where = d["country_name"] + (f", {d['city']}" if d.get("city") and d["country_name"] else "") if d["country_name"] else ""
+    if d.get("other_country_names"):
+        where = (where + " + " if where else "") + ", ".join(d["other_country_names"])
+    can_apply = bool(d.get("application_url")) and d["state"] != "closed"
+    src_kind = SRC.kind(d["official_source_url"])[1] if d.get("official_source_url") else ""
+    rows = [_row("Opportunity", d["title"]),
+            _row("Host country" if scholarship else "Location", where),
+            _row("Organisation", d.get("organization"))]
+    if scholarship:
+        who = []
+        if d["eligible_all"]:
+            who.append("Open to all nationalities")
+        elif d["eligible_names"]:
+            names = d["eligible_names"]
+            who.append("Open to " + ", ".join(names[:5]) + (f" and {len(names) - 5} more" if len(names) > 5 else ""))
+        if d.get("min_qualification"):
+            who.append("Minimum qualification: " + d["min_qualification"])
+        if d["international_eligible"] in ("yes", "no"):
+            who.append("International applicants: " + T.label(T.INTL_ELIGIBLE, d["international_eligible"]))
+        rows += [_row("Funding type", ", ".join(d["funding"])),
+                 _row("Education level", ", ".join(d["levels"])),
+                 _row("Eligibility", "; ".join(who))]
+    else:
+        pay = (d.get("salary_text") or "").strip() if d.get("salary_verified") else ""
+        qual = d["qualification_label"] if d.get("qualification") and d["qualification"] != "other" else ""
+        exp = d["experience_label"] if d.get("experience_level") and d["experience_level"] != "unknown" else ""
+        kind_text = d["category_label"] if d["job_category"] == "internship" else " · ".join(x for x in (d["category_label"], ", ".join(d["employment"])) if x)
+        rows += [_row("Type", kind_text),
+                 _row("Pay", plain_text(pay, 160)),
+                 _row("Education level", qual),
+                 _row("Eligibility", "; ".join(x for x in (("Experience: " + exp) if exp else "",
+                                                           ("Open to " + ", ".join(d["eligible_names"][:5])) if d["eligible_names"] else
+                                                           ("Open to all nationalities" if d["eligible_all"] else "")) if x))]
+    rows.append(_row("Deadline", _deadline_value(d)))
+    rows.append(_row("Status", d["state_label"], missing=False))
+    if d.get("official_source_url"):
+        rows.append(_row("Official source", d["official_source_url"].split("//", 1)[-1].split("/", 1)[0].removeprefix("www."),
+                         href=d["official_source_url"], note=src_kind))
+    else:
+        rows.append(_row("Official source", ""))
+    if can_apply:
+        rows.append(_row("Official application link", "Official application page", href=d["application_url"]))
+    elif d["state"] == "closed":
+        rows.append(_row("Official application link", "Applications are closed", missing=False))
+    else:
+        rows.append(_row("Official application link", ""))      # no application page on record: "Not specified"
+    checked = d["verification_status"] != "awaiting" and bool(d["verified_human"])
+    rows.append(_row("Last verified", d["verified_human"] if checked else "", note=("· " + d["verification_state_label"]) if checked else "· Not verified yet"))
+    return rows
+
+
+# What each answer-first question is about, so a derived question is not added next to a hand-written one that already covers it.
+_FAQ_TOPICS = {
+    "deadline": ("deadline", "last date", "close"),
+    "who": ("who can", "eligib", "can pakistani", "can students from", "nationalit"),
+    "language": ("ielts", "english", "language", "toefl"),
+    "documents": ("document",),
+    "apply": ("how can", "how do", "how to apply", "how to"),
+    "pay": ("salary", "stipend", "paid", "pay "),
+}
+
+
+def derived_faqs(d):
+    """Answer-first questions whose answers are the listing's own stored facts, in the words students search with.
+    A question is added only when the listing states the answer; nothing is guessed (no stipend or accommodation
+    answer exists without a recorded one). Hand-written questions on the listing are kept and come first."""
+    out = []
+    when = _deadline_value(d)
+    if d["deadline_date"] and d["state"] != "closed":
+        out.append(("deadline", "What is the application deadline?",
+                    f"The deadline is {when}. Deadlines can change, so confirm it on the official page before you apply."))
+    elif d["deadline_date"]:
+        out.append(("deadline", "What was the application deadline?",
+                    f"The last call closed on {when.replace(' (closed)', '')}." + (f" {d['next_cycle_note']}" if d.get("recurring") and d.get("next_cycle_note") else "")))
+    elif when:
+        out.append(("deadline", "What is the application deadline?", when + "."))
+    else:
+        out.append(("deadline", "What is the application deadline?",
+                    "The deadline is not announced on the pages we checked. The official page is the place to look for it."))
+    if d["kind"] == "scholarship":
+        if d["eligible_all"]:
+            out.append(("who", "Can international students apply?",
+                        "The official page says applicants of all nationalities may apply. Read the eligibility section for any other condition."))
+        elif "Pakistan" in d["eligible_names"]:
+            out.append(("who", "Can Pakistani students apply?",
+                        "Yes. Pakistan is among the nationalities the official page names as eligible. Check the eligibility section for the other conditions."))
+        if d["language_req"] == "ielts_required":
+            out.append(("language", "Is an IELTS score required?", "Yes. The listing records IELTS as required. The Language requirements section gives the details we hold."))
+        elif d["language_req"] == "ielts_not_required":
+            out.append(("language", "Is an IELTS score required?", "No. The listing records that IELTS is not required. The official page says which other proof of English, if any, it accepts."))
+        elif d["language_req"] == "none":
+            out.append(("language", "Is a language test required?", "No language test is required according to the listing."))
+        elif d["language_req"] == "toefl_required":
+            out.append(("language", "Is an English test required?", "Yes. The listing records TOEFL as required."))
+    else:
+        text = plain_text((d.get("salary_text") or "").strip(), 220) if d.get("salary_verified") else ""
+        out.append(("pay", "What pay or support does the listing state?",
+                    (f"As stated by the source: {text}" if text else "The pay is not stated on the pages we checked. The official job description is the place to confirm it.")))
+    docs = [re.sub(r"^[\s\-•*\d.)]+", "", ln).strip() for ln in (d.get("required_documents") or "").splitlines()]
+    docs = [x for x in docs if x]
+    if docs and not d["docs_unconfirmed"] and d["kind"] == "scholarship":
+        out.append(("documents", "What documents are required?", "; ".join(docs[:6]).rstrip(".") + ("; and more, see Required documents." if len(docs) > 6 else ".")
+                    + " The official application page has the final list."))
+    if d.get("application_url") and d["state"] != "closed":
+        out.append(("apply", "How can students apply?",
+                    f"Apply on the official application page ({SRC.host(d['application_url'])}). The Application process section lists the steps we hold."))
+    return out
+
+
+def all_faqs(d):
+    """Hand-written questions first, then the derived ones for topics they do not already answer."""
+    written = [(q, a) for q, a in d["faqs"]]
+    covered = set()
+    for q, _a in written:
+        for topic, words in _FAQ_TOPICS.items():
+            if any(w in q.lower() for w in words):
+                covered.add(topic)
+    return written + [(q, a) for topic, q, a in derived_faqs(d) if topic not in covered]
+
+
 def enrich(row):
     """Turn a DB row into a dict with display-ready values."""
     d = dict(row)
@@ -120,7 +265,17 @@ def enrich(row):
     d["excerpt"] = d["summary"] or plain_text(d["overview"], 180)
     d["faqs"] = parse_faq(d.get("faq"))
     d["updated_human"] = human_date((d["updated_at"] or "")[:10])
+    d["verified_days"] = V.age_days(d["last_verified_at"])
+    d["reverify_days"] = V.REVERIFY_DAYS
+    d["verification_state"], d["verification_state_label"] = V.describe(d["verification_status"], d["last_verified_at"], d["state"])
+    d["secondary_source_list"] = SRC.parse_secondary(d.get("secondary_sources"))
+    d["official_source_host"] = SRC.host(d.get("official_source_url"))
+    d["official_source_kind"] = SRC.kind(d.get("official_source_url"))[1] if d.get("official_source_url") else ""
+    d["official_deep"] = SRC.is_deep_link(d.get("official_source_url"))
+    d["application_host"] = SRC.host(d.get("application_url"))
     d["quick_answer"] = quick_answer(d)
+    d["summary_rows"] = summary_rows(d)
+    d["faq_all"] = all_faqs(d)
     return d
 
 
@@ -560,7 +715,7 @@ FIELDS = [
     "deadline_date", "deadline_time", "deadline_tz", "deadline_note", "rolling",
     "verification_status", "verification_notes", "last_verified_at", "status", "source_type",
     "confidence", "meta_title", "meta_description", "applicant_notes", "faq", "featured",
-    "recurring", "next_cycle_note", "eligible_countries",
+    "recurring", "next_cycle_note", "eligible_countries", "secondary_sources",
 ]
 
 
@@ -608,11 +763,23 @@ def save(data, opp_id=None):
         sets = ", ".join(f"{c} = ?" for c in cols)
         execute(f"UPDATE opportunities SET {sets}, updated_at = ? WHERE id = ?",
                 [data.get(c) for c in cols] + [now, opp_id])
+        _tell_indexnow(opp_id)
         return opp_id
     data["slug"] = data.get("slug") or unique_slug(data["title"], data["kind"])
     cols_all = cols + ["slug", "discovered_at", "created_at", "updated_at"]
     data.update(discovered_at=data.get("discovered_at") or now, created_at=now, updated_at=now)
-    return execute(
+    new_id = execute(
         f"INSERT INTO opportunities ({', '.join(cols_all)}) VALUES ({', '.join('?' * len(cols_all))})",
         [data.get(c) for c in cols_all],
     )
+    _tell_indexnow(new_id)
+    return new_id
+
+
+def _tell_indexnow(opp_id):
+    """A saved listing may be a new or changed public page. A no-op unless IndexNow is switched on; never raises."""
+    try:
+        from . import indexnow
+        indexnow.after_listing_saved(opp_id)
+    except Exception:
+        pass

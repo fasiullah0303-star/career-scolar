@@ -19,12 +19,13 @@ from datetime import datetime, timedelta
 from urllib.parse import urlsplit
 
 from . import opportunities as O
+from . import verification as V
 from .db import query
 from .utils import iso_utc
 
 ERROR, WARN, REVIEW, INFO = "error", "warning", "review", "info"
 ORDER = {ERROR: 0, WARN: 1, REVIEW: 2, INFO: 3}
-STALE_DAYS = 45          # a "verified" listing last compared with its source longer ago than this is queued for re-check
+STALE_DAYS = V.REVERIFY_DAYS          # a "verified" listing last compared with its source longer ago than this is queued for re-check
 TITLE_MAX, DESCRIPTION_MAX = 70, 175
 
 _DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -95,6 +96,15 @@ def data_issues():
             out.append(issue(ERROR, "no_check_date", where, "Marked checked, but there is no last-checked date.", opp_id=r["id"]))
         elif checked < stale_before:
             out.append(issue(REVIEW, "stale_check", where, f"Last checked {checked}, more than {STALE_DAYS} days ago: re-check it.", opp_id=r["id"]))
+        if r["kind"] == "scholarship":
+            if not r["funding_types"]:
+                out.append(issue(REVIEW, "missing_funding", where, "No funding type is recorded: the page shows 'Not specified'. Check the official page.", opp_id=r["id"]))
+            if not r["education_levels"]:
+                out.append(issue(REVIEW, "missing_level", where, "No education level is recorded: the page shows 'Not specified'.", opp_id=r["id"]))
+            if not (r["eligibility"] or "").strip() and not r["eligible_countries"]:
+                out.append(issue(REVIEW, "missing_eligibility", where, "No eligibility text and no recorded nationalities.", opp_id=r["id"]))
+        if opp["state"] != "closed" and not (r["application_url"] or "").strip():
+            out.append(issue(INFO, "no_application_link", where, "No application link: the page sends people to the official source page instead.", opp_id=r["id"]))
         if (r["required_documents"] or "").strip() in O.PLACEHOLDER_DOCUMENTS:
             out.append(issue(INFO, "documents_unconfirmed", where, "No confirmed document list (the page says so).", opp_id=r["id"]))
     flagged = set()
@@ -235,6 +245,8 @@ def site_issues(client, site, limit=None):
     """Fetch every URL in sitemap.xml with `client` (a Flask test client) and check each page.
     Also reports duplicate titles and descriptions across the site."""
     xml = client.get("/sitemap.xml").get_data(as_text=True)
+    if "<sitemapindex" in xml:      # a site large enough to be split: read every numbered file
+        xml = "".join(client.get(u[len(site):]).get_data(as_text=True) for u in re.findall(r"<loc>([^<]+)</loc>", xml) if u.startswith(site))
     paths = [u[len(site):] for u in re.findall(r"<loc>([^<]+)</loc>", xml) if u.startswith(site)]
     paths = paths[:limit] if limit else paths
     out, titles, descs = [], defaultdict(list), defaultdict(list)
