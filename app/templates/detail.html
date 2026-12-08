@@ -115,10 +115,11 @@
 
   <div class="doc-wrap">
     <article class="doc">
+      <p class="quick-answer"><strong>Quick answer.</strong> {{ opp.quick_answer }}</p>
       <div class="verify-box v-{{ opp.verification_status }}">
         {{ icon('shield' if opp.verification_status == 'verified' else 'info') }}
         <div>
-          <p><strong>{{ opp.verification_label }}</strong>{% if opp.verified_human %} · last checked {{ opp.verified_human }}{% endif %}</p>
+          <p><strong>{{ opp.verification_label }}</strong>{% if opp.verified_human %} · last checked {{ opp.verified_human }}{% endif %}{% if opp.updated_human %} · page last updated {{ opp.updated_human }}{% endif %}</p>
           {% if opp.verification_notes %}<p>{{ opp.verification_notes }}</p>{% endif %}
         </div>
       </div>
@@ -140,12 +141,12 @@
         <h3 class="sr-only">Required qualifications</h3>
         <ul class="facts-list" id="qualifications">
           {% if is_s %}
-            {% if opp.min_qualification %}<li><span>Minimum qualification</span>{{ opp.min_qualification }}</li>{% endif %}
-            {% if opp.min_marks %}<li><span>Minimum marks or GPA</span>{{ opp.min_marks }}</li>{% endif %}
-            {% if opp.international_eligible != 'unknown' %}<li><span>International applicants</span>{{ T.label(T.INTL_ELIGIBLE, opp.international_eligible) }}</li>{% endif %}
+            <li><span>Minimum qualification</span>{{ opp.min_qualification or 'Not specified' }}</li>
+            <li><span>Minimum marks or GPA</span>{{ opp.min_marks or 'Not specified' }}</li>
+            <li><span>International applicants</span>{{ T.label(T.INTL_ELIGIBLE, opp.international_eligible) if opp.international_eligible != 'unknown' else 'Not specified' }}</li>
           {% else %}
-            {% if opp.qualification and opp.qualification != 'other' %}<li><span>Qualification</span>{{ opp.qualification_label }}</li>{% endif %}
-            {% if opp.experience_level and opp.experience_level != 'unknown' %}<li><span>Experience</span>{{ opp.experience_label }}</li>{% endif %}
+            <li><span>Qualification</span>{{ opp.qualification_label if opp.qualification and opp.qualification != 'other' else 'Not specified' }}</li>
+            <li><span>Experience</span>{{ opp.experience_label if opp.experience_level and opp.experience_level != 'unknown' else 'Not specified' }}</li>
           {% endif %}
         </ul>
       </section>

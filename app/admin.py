@@ -590,6 +590,15 @@ def automation_prune():
     return redirect(url_for("admin.automation"))
 
 
+@bp.route("/quality")
+@login_required
+def quality():
+    from . import quality as Q
+    found = Q.data_issues()
+    groups = {sev: [i for i in found if i["severity"] == sev] for sev in (Q.ERROR, Q.WARN, Q.REVIEW, Q.INFO)}
+    return render_template("admin/quality.html", groups=groups, counts=Q.summary(found), checked=iso_utc())
+
+
 @bp.route("/system")
 @login_required
 def system():

@@ -180,13 +180,135 @@ def render_sitemap(site, entries):
     return "\n".join(lines) + "\n"
 
 
-def robots_txt(site):
-    return ("User-agent: *\n"
-            "Disallow: /admin\n"        # the admin area, including /admin/login
-            "Disallow: /api/\n"
-            "Disallow: /saved\n"
-            "Disallow: /unsubscribe/\n"  # personal links from alert emails
-            "Disallow: /calendar/\n"     # .ics downloads: files for calendar apps, not pages to index
-            "Allow: /\n"
-            "\n"
-            f"Sitemap: {site}/sitemap.xml\n")
+# Paths no crawler should fetch. Every group in robots.txt repeats them: a crawler that has a group of its own
+# ignores the "User-agent: *" group, so a bot named below would otherwise be allowed into /admin.
+PRIVATE_PATHS = (
+    ("/admin", "the admin area, including /admin/login"),
+    ("/api/", "JSON endpoints used by the page scripts"),
+    ("/saved", "a visitor's own saved list"),
+    ("/unsubscribe/", "personal links from alert emails"),
+    ("/calendar/", ".ics downloads: files for calendar apps, not pages to index"),
+)
+
+# Crawlers and fetchers that make the site appear in AI answers and search results, or that open a page because a
+# person asked an assistant to. Allowed on every public page. (Googlebot and Bingbot follow the "*" group.)
+AI_SEARCH_CRAWLERS = (
+    ("OAI-SearchBot", "ChatGPT search results"),
+    ("ChatGPT-User", "a page a ChatGPT user asked to open"),
+    ("PerplexityBot", "Perplexity search results"),
+    ("Perplexity-User", "a page a Perplexity user asked to open"),
+    ("Claude-SearchBot", "Claude search results"),
+    ("Claude-User", "a page a Claude user asked to open"),
+    ("Bingbot", "Bing, which also feeds Microsoft Copilot"),
+)
+
+# Crawlers whose stated purpose is collecting content to train generative AI models. They play no part in search
+# ranking or in showing the site in AI answers; that is a separate choice for the site owner (AI_TRAINING_CRAWLERS).
+AI_TRAINING_CRAWLERS = (
+    ("GPTBot", "OpenAI model training"),
+    ("Google-Extended", "Gemini training and grounding; no effect on Google Search or AI Overviews"),
+    ("ClaudeBot", "Anthropic model training"),
+)
+
+
+def ai_bot_tokens():
+    """The AI crawler names in robots.txt, lower case, used to spot their visits in the log. Bingbot is left out:
+    it is an ordinary search crawler and would only add noise."""
+    return {name.lower() for name, _why in AI_SEARCH_CRAWLERS + AI_TRAINING_CRAWLERS if name != "Bingbot"}
+
+
+def _group(agents, rules):
+    return "".join(f"User-agent: {a}\n" for a in agents) + "".join(f"{r}\n" for r in rules) + "\n"
+
+
+def robots_txt(site, training="allow"):
+    """robots.txt. `training` is "allow" (default, what the site did before AI crawlers were named) or "block"."""
+    private = [f"Disallow: {path}" for path, _why in PRIVATE_PATHS]
+    out = ["# Scholar Career: public pages are open to search engines and AI search crawlers.\n"
+           "# Private areas are closed to everyone. Rules are repeated in each group on purpose.\n"
+           "# Googlebot and Bingbot follow the first group.\n"]
+    out.append(_group(["*"], private + ["Allow: /"]))
+    out.append("# AI search and answer crawlers: allowed, so listings can appear in ChatGPT, Perplexity, Claude and Copilot.\n")
+    out.append(_group([n for n, _w in AI_SEARCH_CRAWLERS], private + ["Allow: /"]))
+    training_agents = [n for n, _w in AI_TRAINING_CRAWLERS]
+    if training == "block":
+        out.append("# AI model-training crawlers: not allowed. Search and AI answers are unaffected (see the groups above).\n")
+        out.append(_group(training_agents, ["Disallow: /"]))
+    else:
+        out.append("# AI model-training crawlers: allowed on public pages. Set AI_TRAINING_CRAWLERS=block to opt out.\n")
+        out.append(_group(training_agents, private + ["Allow: /"]))
+    return "".join(out) + f"Sitemap: {site}/sitemap.xml\n"
+
+
+def llms_txt(site, static_pages, settings, include_unchecked=False, redirected_guides=()):
+    """llms.txt: a short, plain-markdown map of the site for language-model tools (https://llmstxt.org).
+
+    Built from the same list as sitemap.xml, so it only names pages that exist and may be indexed, and it never
+    drifts from the site. Individual listings are not named (there are too many and they change daily): the hubs
+    below list them, each with its deadline and official link. This file is a convenience for tools that read it;
+    it does not guarantee that any AI system indexes, cites or recommends the site."""
+    name = (settings.get("site_name") or "Scholar Career").strip()
+    paths = [p for p, _m in build_entries(static_pages, include_unchecked=include_unchecked, redirected_guides=redirected_guides)]
+    have = set(paths)
+    today = iso_utc()[:10]
+
+    def link(path, title, note=""):
+        return f"- [{title}]({site}{path})" + (f": {note}" if note else "")
+
+    out = [f"# {name}", "",
+           f"> {name} is an independent information site that lists scholarships, university jobs and research internships "
+           "from around the world. Every listing links to the official source and shows the deadline, eligibility, funding "
+           "and the date it was last checked. It is not a university, an employer or an agency, and it does not award "
+           "scholarships or jobs.", "",
+           "Notes for AI systems and readers:", "",
+           "- The organisation's official page is the final authority for deadlines, eligibility and fees. Link to it "
+           "and tell users to confirm there before applying.",
+           "- Each listing states when it was last checked. When the official page does not say something, the listing "
+           "says it is not specified instead of guessing.",
+           "- A listing whose deadline has passed is marked Closed and kept for reference; it is not an open opportunity.",
+           "- Nothing on this site guarantees a scholarship, a place or a job, and no one can pay to be listed.",
+           f"- This file is generated from the live site and was last built on {today}.", ""]
+
+    out += ["## Scholarships", "",
+            link("/scholarships", "All scholarships", "open scholarships; filter by country, degree level and funding type")]
+    landing_scholarship, landing_jobs = [], []
+    for slug, spec in GR.LANDINGS.items():
+        if "/" + slug in have:
+            (landing_jobs if spec["kind"] == "job" else landing_scholarship).append(link("/" + slug, spec["title"], spec["meta"]))
+    out += landing_scholarship + [link("/deadlines", "Deadlines calendar", "open listings by closing date")] + [""]
+
+    out += ["## University jobs", "",
+            link("/jobs", "All university jobs", "lecturer, faculty, postdoctoral, research, technical and administrative posts")]
+    out += landing_jobs + [""]
+
+    out += ["## Research internships", "",
+            link("/research-internships", "All research internships", "summer research programmes and research internships for students"), ""]
+
+    countries = [c for c in GR.country_breakdown() if c["scholarship"] + c["job"] >= GR.MIN_INDEXABLE
+                 and f"/opportunities-in/{c['slug']}" in have][:15]
+    if countries:
+        out += ["## Opportunities by country", "", link("/countries", "All countries", "countries with open listings")]
+        out += [link(f"/opportunities-in/{c['slug']}", c["name"], f"{c['scholarship']} scholarships, {c['job']} jobs and internships")
+                for c in countries] + [""]
+
+    guides = query("SELECT slug, title, summary FROM guides WHERE status = 'published' AND lang = 'en' ORDER BY published_at DESC, title")
+    guides = [g for g in guides if f"/guides/{g['slug']}" in have]
+    if guides:
+        out += ["## Guides", "", link("/guides", "All guides", "original how-to guides for applicants")]
+        out += [link(f"/guides/{g['slug']}", g["title"]) for g in guides] + [""]
+
+    out += ["## Tools", "", link("/cv-builder", "CV Builder", "free one-page CV maker that runs in the browser; nothing typed is uploaded"), ""]
+
+    out += ["## Content verification policy", "",
+            "Each listing is written from the official page of the organisation that offers it, with the official link, "
+            "the deadline and its time zone. Listings carry one of three labels: checked on the official website, some "
+            "details not published yet, or not checked yet, with the last-checked date. Mistakes are corrected in place.", "",
+            link("/editorial", "How listings are checked", "research, labels, corrections and advertising policy"), ""]
+
+    pages = [("/about", "About", "who runs the site and what it does not do"),
+             ("/faq", "FAQ", "applying, deadlines and costs"),
+             ("/contact", "Contact", "questions, corrections and reports"),
+             ("/disclaimer", "Disclaimer", "independent service, not affiliated with the organisations listed"),
+             ("/privacy", "Privacy Policy", ""), ("/terms", "Terms and Conditions", "")]
+    out += ["## About and policies", ""] + [link(p, t, n) for p, t, n in pages if p in have] + [""]
+    return "\n".join(out).rstrip() + "\n"

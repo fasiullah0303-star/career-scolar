@@ -16,7 +16,7 @@
 
   ready(function () {
     sidebar(); suggest(); liveResults(); viewToggle(); popovers();
-    navToggle(); dropdowns(); themeToggle(); flashes(); heroTabs(); combos(); drawer(); autosubmit(); loadingForms(); saved(); localTimes(); reveal(); articleToc(); toc(); shareButtons(); consent(); focusErrors();
+    navToggle(); dropdowns(); themeToggle(); flashes(); heroTabs(); combos(); drawer(); autosubmit(); loadingForms(); saved(); localTimes(); reveal(); articleToc(); toc(); shareButtons(); consent(); focusErrors(); analyticsEvents();
   });
 
   /* ---------- navigation */
@@ -657,5 +657,41 @@
   function focusErrors() {
     var e = $("[data-focus]");
     if (e) e.focus();
+  }
+
+  /* ---------- measurement events pushed to the dataLayer (read by Google Tag Manager if a tag is set up for them).
+     Only public facts are sent: the page path, the kind of listing, the destination domain and the referring AI
+     assistant's name. No cookies, addresses, form data or user identifiers. */
+  function analyticsEvents() {
+    var dl = (window.dataLayer = window.dataLayer || []);
+    var assistants = {
+      "chatgpt.com": "chatgpt", "chat.openai.com": "chatgpt", "perplexity.ai": "perplexity", "www.perplexity.ai": "perplexity",
+      "gemini.google.com": "gemini", "copilot.microsoft.com": "copilot", "claude.ai": "claude"
+    };
+    function kindOf(path) { return path.indexOf("/scholarships/") === 0 ? "scholarship" : path.indexOf("/jobs/") === 0 ? "job" : "other"; }
+
+    // A visit that arrives from an AI assistant (its referrer, or the utm_source it adds to links): once per tab session.
+    var source = "", host = "";
+    try { host = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ""; } catch (e) { host = ""; }
+    if (assistants[host]) source = assistants[host];
+    try {
+      var utm = (new URLSearchParams(location.search).get("utm_source") || "").toLowerCase();
+      if (!source && assistants[utm]) source = assistants[utm];
+    } catch (e) { /* old browser: referrer only */ }
+    if (source) {
+      var seen = false;
+      try { seen = sessionStorage.getItem("cs_ai_ref") === "1"; sessionStorage.setItem("cs_ai_ref", "1"); } catch (e) { /* storage blocked */ }
+      if (!seen) dl.push({ event: "ai_referral", ai_source: source, landing_path: location.pathname });
+    }
+
+    // A click on the official application link of a listing.
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest(".apply-panel a[href^='http'], a.btn-primary[target='_blank'][href^='http']") : null;
+      if (!a) return;
+      var dest = "";
+      try { dest = new URL(a.href).hostname; } catch (err) { return; }
+      if (dest === location.hostname) return;
+      dl.push({ event: "apply_click", listing_kind: kindOf(location.pathname), listing_path: location.pathname, destination_domain: dest });
+    });
   }
 })();

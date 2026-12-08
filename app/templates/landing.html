@@ -15,7 +15,7 @@
     <div class="cards">{% for o in items %}{{ card(o, show_type=True) }}{% endfor %}</div>
   {% else %}
     <div class="empty"><div class="empty-ico">{{ icon('search', 'icon-lg') }}</div><h2>Nothing open here right now</h2><p>New opportunities are added regularly. Browse everything that's open, or check back soon.</p>
-      <div class="form-actions center"><a class="btn btn-navy" href="{{ url_for('public.scholarships') }}">All scholarships</a><a class="btn btn-ghost" href="{{ url_for('public.deadlines') }}">Deadlines by month</a></div></div>
+      <div class="form-actions center"><a class="btn btn-navy" href="{{ url_for(spec.hub[0] if spec.hub else 'public.scholarships') }}">{{ spec.hub[1] if spec.hub else 'All scholarships' }}</a><a class="btn btn-ghost" href="{{ url_for('public.deadlines') }}">Deadlines by month</a></div></div>
   {% endif %}
 
   {% if spec.faq %}

@@ -93,3 +93,25 @@ def register(app):
         for o in rows:
             if o["state"] in ("closed", "closing"):
                 click.echo(f"{o['state']:8} {o['deadline_date']}  {o['title']}")
+
+    @app.cli.command("quality-check")
+    @click.option("--links", is_flag=True, help="Also test every official link (needs internet access; takes a few minutes).")
+    @click.option("--no-pages", is_flag=True, help="Skip the rendered-page checks and only check the listing data.")
+    @click.option("--fail-on", type=click.Choice(["error", "warning", "never"]), default="error",
+                  help="Exit with status 1 when an issue of this level (or worse) is found.")
+    def quality_check(links, no_pages, fail_on):
+        """Check listing data and rendered pages (titles, canonical, headings, JSON-LD, sources, deadlines). Read-only."""
+        from . import quality as Q
+        found = Q.data_issues()
+        if not no_pages:
+            found += Q.site_issues(current_app.test_client(), current_app.config["SITE_URL"])
+        if links:
+            found += Q.link_issues()
+        found.sort(key=lambda i: (Q.ORDER[i["severity"]], i["code"], i["where"]))
+        for i in found:
+            if i["severity"] != Q.INFO:
+                click.echo(f"{i['severity']:8} {i['code']:22} {i['where'][:70]}  {i['message']}")
+        counts = Q.summary(found)
+        click.echo(f"\n{counts[Q.ERROR]} errors, {counts[Q.WARN]} warnings, {counts[Q.REVIEW]} to review, {counts[Q.INFO]} notes.")
+        if (fail_on == "error" and counts[Q.ERROR]) or (fail_on == "warning" and (counts[Q.ERROR] or counts[Q.WARN])):
+            raise SystemExit(1)

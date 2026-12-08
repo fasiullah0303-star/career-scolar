@@ -13,6 +13,7 @@ from werkzeug.datastructures import MultiDict
 from . import countries as C
 from . import growth as GR
 from . import opportunities as O
+from . import schema as SC
 from . import seo
 from . import taxonomy as T
 from .db import execute, query
@@ -75,14 +76,12 @@ def json_ld(data):
 @bp.route("/")
 def home():
     site = current_app.config["SITE_URL"]
+    from . import load_settings
+    settings = load_settings()
     ld = json_ld({
         "@context": "https://schema.org",
-        "@graph": [
-            {"@type": "Organization", "name": "Scholar Career", "url": site + "/"},
-            {"@type": "WebSite", "name": "Scholar Career", "url": site + "/",
-             "potentialAction": {"@type": "SearchAction", "target": site + "/scholarships?q={search_term_string}",
-                                 "query-input": "required name=search_term_string"}},
-        ],
+        "@graph": [SC.organization(site, settings, logo_url=site + url_for("static", filename="img/favicon.svg", v=None), full=True),
+                   SC.website(site, settings)],
     })
     from .alerts import smtp_configured
     listing = _home_listing()
@@ -185,8 +184,20 @@ def _discover(kind, variant=None):
                        "Summer research fellowships and student programmes at universities and research centres, with deadlines "
                        "and official application links."),
     }[variant or kind]
+    ld = None
+    if not noindex:  # only the clean, indexable list describes itself; filtered and paged lists stay quiet
+        from . import load_settings
+        site = current_app.config["SITE_URL"]
+        hub_path, hub_name = {"scholarship": ("/scholarships", "Scholarships"), "job": ("/jobs", "University jobs"),
+                              "internship": ("/research-internships", "Research internships")}[variant or kind]
+        hub_list = SC.item_list(site, hub_name, items)
+        hub_list["numberOfItems"] = total
+        ld = json_ld({"@context": "https://schema.org", "@graph": [
+            SC.webpage(site, hub_path, copy[0].split(" | ")[0], copy[1], load_settings(), page_type="CollectionPage"),
+            SC.breadcrumb(site, [("Home", "/"), (hub_name, hub_path)], hub_path), hub_list]})
     return render_template(
         "discover.html",
+        ld=ld,
         kind=kind,
         variant=variant or kind,
         items=items,
@@ -275,14 +286,14 @@ def _detail(kind, slug):
         section, section_path = "Research internships", "/research-internships"
     else:
         section, section_path = "Jobs & Internships", "/jobs"
-    graph = [{
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Home", "item": site + "/"},
-            {"@type": "ListItem", "position": 2, "name": section, "item": site + section_path},
-            {"@type": "ListItem", "position": 3, "name": opp["title"], "item": site + opp["path"]},
-        ],
-    }]
+    from . import load_settings
+    settings = load_settings()
+    checked = opp["verification_status"] != "awaiting"  # "last reviewed" only for a listing that was compared with its source
+    graph = [
+        SC.webpage(site, opp["path"], opp["title"], opp["meta_description"] or opp["summary"], settings,
+                   modified=opp["updated_at"], published=opp["created_at"], reviewed=opp["last_verified_at"] if checked else None),
+        SC.breadcrumb(site, [("Home", "/"), (section, section_path), (opp["title"], opp["path"])], opp["path"]),
+    ]
     posting = _job_posting(opp)
     if posting:
         graph.append(posting)
@@ -418,8 +429,14 @@ def contact():
                     (form["name"], form["email"], form["subject"], form["body"], iso_utc()))
             flash("Thanks, your message has been received. We usually reply within a few working days.", "success")
             return redirect(url_for("public.contact"))
-    return render_template("contact.html", errors=errors, form=form,
-                           meta=page_meta("Contact Scholar Career", "Send a question, a correction or a partnership enquiry to Scholar Career."))
+    from . import load_settings
+    site = current_app.config["SITE_URL"]
+    blurb = "Send a question, a correction or a partnership enquiry to Scholar Career."
+    ld = json_ld({"@context": "https://schema.org", "@graph": [
+        SC.webpage(site, "/contact", "Contact Scholar Career", blurb, load_settings(), page_type="ContactPage"),
+        SC.breadcrumb(site, [("Home", "/"), ("Contact", "/contact")], "/contact")]})
+    return render_template("contact.html", ld=ld, errors=errors, form=form,
+                           meta=page_meta("Contact Scholar Career", blurb))
 
 
 @bp.post("/alerts")
@@ -462,7 +479,16 @@ def guides():
         category = ""
         rows = query("SELECT * FROM guides WHERE status = 'published' ORDER BY published_at DESC")
     title = {"scholarship": "Scholarship guides", "career": "Career guides"}.get(category, "Guides")
-    return render_template("guides.html", guides=rows, category=category, heading=title,
+    ld = None
+    if not category:
+        from . import load_settings
+        site = current_app.config["SITE_URL"]
+        ld = json_ld({"@context": "https://schema.org", "@graph": [
+            SC.webpage(site, "/guides", "Guides", "Practical, original guides on finding scholarships, preparing applications "
+                       "and applying for university jobs.", load_settings(), page_type="CollectionPage"),
+            SC.breadcrumb(site, [("Home", "/"), ("Guides", "/guides")], "/guides"),
+            SC.item_list(site, "Guides", [{"path": f"/guides/{g['slug']}", "title": g["title"]} for g in rows])]})
+    return render_template("guides.html", ld=ld, guides=rows, category=category, heading=title,
                            meta=page_meta(f"{title} | Scholar Career",
                                           "Practical, original guides on finding scholarships, preparing applications and applying for university jobs.",
                                           noindex=bool(category)))
@@ -548,8 +574,10 @@ def _landing(spec, items, path, extra=None):
               "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": site + o["path"], "name": o["title"]}
                                   for i, o in enumerate(items[:30])]}]
     crumbs = [("Home", "/")] + ([("Countries", "/countries")] if (extra or {}).get("country") else []) + [(spec["title"], path)]
-    graph.append({"@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "name": n, "item": site + p} for i, (n, p) in enumerate(crumbs)]})
+    from . import load_settings
+    graph.append(SC.breadcrumb(site, crumbs, path))
+    graph.insert(0, SC.webpage(site, path, spec["h1"], spec["meta"], load_settings(), page_type="CollectionPage",
+                               modified=max([o["updated_at"] for o in items if o.get("updated_at")], default=None)))
     if spec.get("faq"):
         graph.append({"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in spec["faq"]]})
@@ -607,7 +635,14 @@ def country_page(country_slug):
 @bp.route("/countries")
 def countries():
     rows = GR.country_breakdown()
-    return render_template("countries.html", rows=rows, regions=[l for l in GR.landing_links() if l[1] == "/scholarships-in-europe"],
+    from . import load_settings
+    site = current_app.config["SITE_URL"]
+    ld = json_ld({"@context": "https://schema.org", "@graph": [
+        SC.webpage(site, "/countries", "Scholarships and university jobs by country", "Open scholarships, university jobs and "
+                   "research internships by the country where you would study or work.", load_settings(), page_type="CollectionPage"),
+        SC.breadcrumb(site, [("Home", "/"), ("Countries", "/countries")], "/countries"),
+        SC.item_list(site, "Countries with open listings", [{"path": f"/opportunities-in/{r['slug']}", "title": r["name"]} for r in rows])]})
+    return render_template("countries.html", ld=ld, rows=rows, regions=[l for l in GR.landing_links() if l[1] == "/scholarships-in-europe"],
                            meta=page_meta("Scholarships and university jobs by country | Scholar Career",
                                           "Browse open scholarships, university jobs and research internships by the country where you would study or work.",
                                           "/countries"))
@@ -640,7 +675,13 @@ STATIC_PAGES = {
 def _static(name):
     title, desc = STATIC_PAGES[name]
     photo = os.path.exists(os.path.join(current_app.static_folder, "img", "editor.jpg"))
-    return render_template(f"pages/{name}.html", meta=page_meta(f"{title} | Scholar Career", desc), page_title=title,
+    from . import load_settings
+    site = current_app.config["SITE_URL"]
+    ld = json_ld({"@context": "https://schema.org", "@graph": [
+        SC.webpage(site, f"/{name}", title, desc, load_settings(), page_type="AboutPage" if name == "about" else "WebPage",
+                   modified=seo.printed_date(name)),
+        SC.breadcrumb(site, [("Home", "/"), (title, f"/{name}")], f"/{name}")]})
+    return render_template(f"pages/{name}.html", ld=ld, meta=page_meta(f"{title} | Scholar Career", desc), page_title=title,
                            editor_photo=photo)
 
 
@@ -749,7 +790,15 @@ def photo_credits():
 @bp.route("/cv-builder")
 def cv_builder():
     from .cv_themes import DEFAULT_THEME, THEMES
-    return render_template("cv_builder.html", themes=THEMES, default_theme=DEFAULT_THEME, meta=page_meta(
+    from . import load_settings
+    site = current_app.config["SITE_URL"]
+    blurb = ("Build a clean CV in your browser, pick one of 10 professional themes including an ATS-friendly one, "
+             "and save it as an A4 PDF. Nothing you type is uploaded.")
+    ld = json_ld({"@context": "https://schema.org", "@graph": [
+        SC.webpage(site, "/cv-builder", "Free CV builder", blurb, load_settings()),
+        SC.breadcrumb(site, [("Home", "/"), ("CV Builder", "/cv-builder")], "/cv-builder"),
+        SC.web_application(site, "/cv-builder", "Scholar Career CV Builder", blurb)]})
+    return render_template("cv_builder.html", ld=ld, themes=THEMES, default_theme=DEFAULT_THEME, meta=page_meta(
         "Free CV builder with 10 professional themes | Scholar Career",
         "Build a clean CV in your browser, pick one of 10 professional themes including an ATS-friendly one, "
         "and save it as an A4 PDF. Nothing you type is uploaded."))
@@ -759,13 +808,24 @@ def cv_builder():
 
 @bp.route("/robots.txt")
 def robots():
-    return Response(seo.robots_txt(current_app.config["SITE_URL"]), mimetype="text/plain")
+    return Response(seo.robots_txt(current_app.config["SITE_URL"], current_app.config.get("AI_TRAINING_CRAWLERS", "allow")),
+                    mimetype="text/plain")
 
 
 @bp.route("/sitemap.xml")
 def sitemap():
     entries = seo.build_entries(STATIC_PAGES, include_unchecked=index_unchecked_imports(), redirected_guides=MOVED_GUIDES)
     return Response(seo.render_sitemap(current_app.config["SITE_URL"], entries), mimetype="application/xml")
+
+
+@bp.route("/llms.txt")
+def llms():
+    from . import load_settings
+    body = seo.llms_txt(current_app.config["SITE_URL"], STATIC_PAGES, load_settings(),
+                        include_unchecked=index_unchecked_imports(), redirected_guides=MOVED_GUIDES)
+    resp = Response(body, mimetype="text/plain")
+    resp.headers["Cache-Control"] = "public, max-age=3600"
+    return resp
 
 
 @bp.route("/ads.txt")

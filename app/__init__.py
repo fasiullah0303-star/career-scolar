@@ -65,6 +65,9 @@ def create_app(test_config=None):
         SECRET_KEY=secret,
         ENV_NAME=env_name,
         HTTPS_SITE=https_site,
+        # "allow" (default) or "block": whether AI model-training crawlers (GPTBot, Google-Extended, ClaudeBot) may read
+        # the public pages. AI search crawlers are always allowed. See seo.robots_txt.
+        AI_TRAINING_CRAWLERS="block" if os.environ.get("AI_TRAINING_CRAWLERS", "").strip().lower() == "block" else "allow",
         DATABASE=os.environ.get("DATABASE_PATH", str(BASE_DIR / "instance" / "career_scholar.db")),
         SITE_URL=site_url,
         # Google Tag Manager container. Set GTM_ID to another container, or to an empty value to switch GTM off.
@@ -162,6 +165,21 @@ def create_app(test_config=None):
                 response.headers["Cache-Control"] = "public, max-age=31536000"
             else:
                 response.headers["Cache-Control"] = "public, max-age=86400"
+        return response
+
+    @app.after_request
+    def _ai_bot_log(response):
+        """One log line per visit by a known AI crawler or assistant: bot name, status and path only (no address, no
+        cookies). Search the host's logs for "ai_bot_visit" to see which of them are reaching the site."""
+        try:
+            agent = (request.headers.get("User-Agent") or "").lower()
+            if agent and request.method == "GET" and request.endpoint != "static":
+                from .seo import ai_bot_tokens
+                bot = next((b for b in ai_bot_tokens() if b in agent), None)
+                if bot:
+                    app.logger.info("ai_bot_visit bot=%s status=%s path=%s", bot, response.status_code, request.path)
+        except Exception:  # logging must never break a page
+            pass
         return response
 
     @app.after_request
