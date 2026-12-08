@@ -104,13 +104,13 @@ def test_new_guides_render_with_article_and_breadcrumb_data_and_google_tags(clie
 
 def test_editorial_page_states_the_update_label_and_correction_rules(client):
     page = client.get("/editorial").get_data(as_text=True)
-    for text in ("Last updated: 7 December 2026", "How often listings are checked", "We do not claim that every open listing is re-checked every day",
+    for text in ("Last updated: 8 December 2026", "How often listings are checked", "We do not claim that every open listing is re-checked every day",
                  "A listing stays online after its deadline", "We do not guess the date of the next call",
                  "only when its official source says so", "never infer it", "not recorded", "Corrections log",
                  "Nothing has been corrected since this log started on 7 December 2026"):
         assert text in page, text
     xml = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "/editorial</loc><lastmod>2026-12-07</lastmod>" in xml
+    assert "/editorial</loc><lastmod>2026-12-08</lastmod>" in xml
 
 
 def test_google_tags_unchanged_on_the_editorial_page_and_ads_txt(client):

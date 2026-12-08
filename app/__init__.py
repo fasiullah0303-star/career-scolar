@@ -173,11 +173,20 @@ def create_app(test_config=None):
         cookies). Search the host's logs for "ai_bot_visit" to see which of them are reaching the site."""
         try:
             agent = (request.headers.get("User-Agent") or "").lower()
-            if agent and request.method == "GET" and request.endpoint != "static":
+            if request.method == "GET" and request.endpoint != "static":
                 from .seo import ai_bot_tokens
                 bot = next((b for b in ai_bot_tokens() if b in agent), None)
                 if bot:
                     app.logger.info("ai_bot_visit bot=%s status=%s path=%s", bot, response.status_code, request.path)
+                    from . import visibility
+                    # Paths that match no page are counted as one "(no such page)" so made-up addresses cannot fill the table.
+                    path = request.path if request.endpoint else "(no such page)"
+                    visibility.record("crawler" if response.status_code < 400 else "crawler_error", bot, path)
+            if request.method == "GET" and response.status_code == 200 and request.endpoint and not request.endpoint.startswith(("static", "admin.")):
+                from . import visibility
+                src = visibility.assistant_for(request.headers.get("Referer"), request.args.get("utm_source", ""))
+                if src:
+                    visibility.record("referral", src, request.path)
         except Exception:  # logging must never break a page
             pass
         return response

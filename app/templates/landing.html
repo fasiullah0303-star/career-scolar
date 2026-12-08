@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, card, flag, community_links with context %}
+{% from "_macros.html" import icon, card, flag, community_links, faq_block with context %}
 {% block content %}
 <section class="list-head">
   <div class="wrap">
@@ -18,12 +18,7 @@
       <div class="form-actions center"><a class="btn btn-navy" href="{{ url_for(spec.hub[0] if spec.hub else 'public.scholarships') }}">{{ spec.hub[1] if spec.hub else 'All scholarships' }}</a><a class="btn btn-ghost" href="{{ url_for('public.deadlines') }}">Deadlines by month</a></div></div>
   {% endif %}
 
-  {% if spec.faq %}
-  <section class="section tight" aria-labelledby="lf-title">
-    <h2 id="lf-title">Common questions</h2>
-    <div class="faq">{% for q, a in spec.faq %}<details{{ ' open' if loop.first }}><summary>{{ q }}</summary><div><p>{{ a }}</p></div></details>{% endfor %}</div>
-  </section>
-  {% endif %}
+  {% if spec.faq %}{{ faq_block(spec.faq, 'Common questions', 'lf', css='section tight') }}{% endif %}
 
   {% if guides %}
   <section class="section tight" aria-labelledby="lg-title">

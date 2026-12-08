@@ -132,6 +132,7 @@
     {{ inp('last_verified_at', 'Date you last checked the source', type='date') }}
     {{ area('verification_notes', 'Verification notes (shown publicly)', hint='Say what you checked and anything you could not confirm.', rows=3) }}
     {{ sel('status', 'Status', T.STATUSES, hint='Listings need verification before they can be published.') }}
+    {{ area('secondary_sources', 'Other references, not official (optional)', hint='One per line: Label | https://address. Shown apart from the official sources and labelled as third-party. Never put the official page here.', rows=3) }}
     <div class="field"><label class="check"><input type="checkbox" name="featured" value="1" {{ 'checked' if opp.get('featured') }}>Feature on the home page</label><p class="hint">Shown under "Featured scholarships" while it is open. Pick ones you have checked.</p></div>
   </div></div>
 
@@ -145,6 +146,26 @@
     <a class="btn btn-ghost" href="{{ url_for('admin.opportunities', kind=kind) }}">Cancel</a>
   </div>
 </form>
+
+
+{% if not is_new %}
+<div class="panel" id="verify"><h2>Record a verification</h2>
+  <p>Current check: <strong>{{ vstate[1] }}</strong>{% if opp.last_verified_at %}, last checked {{ opp.last_verified_at }}{% if vage is not none %} ({{ vage }} day{{ '' if vage == 1 else 's' }} ago){% endif %}{% endif %}.
+    A listing is re-checked after {{ reverify_days }} days. Recording a verification changes only the check date and status and adds a line to the history below; the text and the page's "last updated" date stay as they are.</p>
+  <form method="post" action="{{ url_for('admin.opportunity_verify', opp_id=opp.id) }}" class="form-grid">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field"><label for="v-date">Day you compared it with the official source</label><input class="input" type="date" id="v-date" name="checked_on" value="{{ today }}" max="{{ today }}" required></div>
+    <div class="field"><label for="v-outcome">Result</label><select class="input" id="v-outcome" name="outcome"><option value="verified">Everything matches the official source</option><option value="partially_verified">Some details are not published there yet</option></select></div>
+    <div class="field full"><label for="v-note">Note for the history (internal, optional)</label><input class="input" id="v-note" name="note" maxlength="500" placeholder="e.g. Deadline and funding re-read on the official page"></div>
+    <div class="field full"><label class="check"><input type="checkbox" name="confirm" value="1" required>I opened the official source ({{ opp.official_source_url or 'none stored' }}) and compared it with this listing today.</label></div>
+    <div class="form-actions"><button class="btn btn-navy" type="submit">Record verification</button></div>
+  </form>
+  <h3 class="vlog-title">History</h3>
+  {% if vlog %}<table class="data"><thead><tr><th>Checked on</th><th>Result</th><th>By</th><th>Note</th></tr></thead><tbody>
+    {% for v in vlog %}<tr><td>{{ v.checked_on }}</td><td>{{ 'Verified' if v.status == 'verified' else 'Partly verified' }}</td><td>{{ v.admin_email or '—' }}</td><td>{{ v.note or '—' }}</td></tr>{% endfor %}
+  </tbody></table>{% else %}<p class="muted">No verification has been recorded for this listing yet.</p>{% endif %}
+</div>
+{% endif %}
 
 {% if not is_new %}
 <div class="panel danger-zone">

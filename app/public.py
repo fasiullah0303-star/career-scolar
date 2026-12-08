@@ -13,6 +13,7 @@ from werkzeug.datastructures import MultiDict
 from . import countries as C
 from . import growth as GR
 from . import opportunities as O
+from . import compare as CP
 from . import schema as SC
 from . import seo
 from . import taxonomy as T
@@ -289,17 +290,19 @@ def _detail(kind, slug):
     from . import load_settings
     settings = load_settings()
     checked = opp["verification_status"] != "awaiting"  # "last reviewed" only for a listing that was compared with its source
+    page = SC.webpage(site, opp["path"], opp["title"], opp["meta_description"] or opp["summary"], settings,
+                      modified=opp["updated_at"], published=opp["created_at"], reviewed=opp["last_verified_at"] if checked else None)
+    page.update(SC.listing_properties(opp))
     graph = [
-        SC.webpage(site, opp["path"], opp["title"], opp["meta_description"] or opp["summary"], settings,
-                   modified=opp["updated_at"], published=opp["created_at"], reviewed=opp["last_verified_at"] if checked else None),
+        page,
         SC.breadcrumb(site, [("Home", "/"), (section, section_path), (opp["title"], opp["path"])], opp["path"]),
     ]
     posting = _job_posting(opp)
     if posting:
         graph.append(posting)
-    if opp["faqs"]:
+    if opp["faq_all"]:
         graph.append({"@type": "FAQPage", "mainEntity": [
-            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in opp["faqs"]]})
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in opp["faq_all"]]})
     ld = json_ld({"@context": "https://schema.org", "@graph": graph})
     title = opp["meta_title"] or f"{opp['title']} | {opp['organization']}"
     # Imported listings nobody has checked yet stay out of search results until they are
@@ -602,6 +605,56 @@ for _slug in GR.LANDINGS:
     bp.add_url_rule(f"/{_slug}", "landing_" + _slug.replace("-", "_"), (lambda sl: lambda: _landing_view(sl))(_slug))
 
 
+@bp.route("/<keyfile>.txt")
+def indexnow_key_file(keyfile):
+    """The IndexNow ownership file: /<key>.txt contains the key. Served only while IndexNow is switched on."""
+    from . import indexnow
+    if not indexnow.enabled() or keyfile != indexnow.key():
+        abort(404)
+    return Response(indexnow.key(), mimetype="text/plain", headers={"Cache-Control": "public, max-age=3600"})
+
+
+# ---------------------------------------------------------------- comparison tables
+
+def _compare_faq(page):
+    spec = page["spec"]
+    return [("How are the listings in this table chosen?", " ".join(spec["rule"]) + " " + (spec.get("left_out") or "")),
+            ("Is this a ranking?", "No. The rows are ordered by deadline, soonest first, and nothing is scored or called best. Compare the columns that matter to you, "
+                                   "then open each listing and read the official page before you apply.")]
+
+
+@bp.route("/compare")
+def compare_index():
+    site = current_app.config["SITE_URL"]
+    from . import load_settings
+    rows = CP.entries()
+    graph = [SC.webpage(site, "/compare", "Comparison tables", "Side-by-side tables of open scholarships and research internships, built from the listings on Scholar Career.",
+                        load_settings(), page_type="CollectionPage"),
+             SC.breadcrumb(site, [("Home", "/"), ("Comparison tables", "/compare")], "/compare"),
+             SC.item_list(site, "Comparison tables", [{"path": f"/compare/{slug}", "title": spec["title"]} for slug, spec, _n, _u in rows])]
+    return render_template("compare_index.html", rows=rows, ld=json_ld({"@context": "https://schema.org", "@graph": graph}),
+                           meta=page_meta("Comparison tables for scholarships and research internships | Scholar Career",
+                                          "Side-by-side tables of open scholarships and research internships with level, funding, eligibility, deadline and official link."))
+
+
+@bp.route("/compare/<slug>")
+def compare_page(slug):
+    page = CP.build(slug)
+    if not page:
+        abort(404)
+    site, path, spec = current_app.config["SITE_URL"], f"/compare/{slug}", page["spec"]
+    from . import load_settings
+    faq = _compare_faq(page)
+    graph = [SC.webpage(site, path, spec["h1"], spec["meta"], load_settings(), page_type="CollectionPage",
+                        modified=max([d["updated_at"] for d in page["unique"] if d.get("updated_at")], default=None)),
+             SC.breadcrumb(site, [("Home", "/"), ("Comparison tables", "/compare"), (spec["title"], path)], path),
+             SC.item_list(site, spec["h1"], [{"path": d["path"], "title": d["title"]} for d in page["unique"]]),
+             {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
+    return render_template("compare.html", page=page, spec=spec, faq=faq, guides=GR._guides_by_slugs(spec.get("guides", []), 3),
+                           ld=json_ld({"@context": "https://schema.org", "@graph": graph}),
+                           meta=page_meta(spec["title"] + " | Scholar Career", spec["meta"], path, noindex=not CP.indexable(page)))
+
+
 # Pages that were replaced when the site became worldwide; old links keep working.
 # (The Pakistan and India pages are in GR.LANDINGS now; they redirect to the international page themselves
 # until enough listings state eligibility, see _landing_view.)
@@ -815,7 +868,20 @@ def robots():
 @bp.route("/sitemap.xml")
 def sitemap():
     entries = seo.build_entries(STATIC_PAGES, include_unchecked=index_unchecked_imports(), redirected_guides=MOVED_GUIDES)
-    return Response(seo.render_sitemap(current_app.config["SITE_URL"], entries), mimetype="application/xml")
+    parts = seo.sitemap_parts(entries)
+    site = current_app.config["SITE_URL"]
+    if len(parts) > 1:      # only a site with more than MAX_URLS pages gets an index
+        return Response(seo.render_sitemap_index(site, len(parts), seo.latest(m for _p, m in entries)), mimetype="application/xml")
+    return Response(seo.render_sitemap(site, entries), mimetype="application/xml")
+
+
+@bp.route("/sitemap-<int:part>.xml")
+def sitemap_part(part):
+    entries = seo.build_entries(STATIC_PAGES, include_unchecked=index_unchecked_imports(), redirected_guides=MOVED_GUIDES)
+    parts = seo.sitemap_parts(entries)
+    if len(parts) < 2 or not 1 <= part <= len(parts):
+        abort(404)
+    return Response(seo.render_sitemap(current_app.config["SITE_URL"], parts[part - 1]), mimetype="application/xml")
 
 
 @bp.route("/llms.txt")

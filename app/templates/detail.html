@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, state_badge, save_button, card, domain, flag, days_text, ad_slot, share_bar, community_links with context %}
+{% from "_macros.html" import icon, state_badge, save_button, card, domain, flag, days_text, ad_slot, share_bar, community_links, opportunity_summary, source_list, faq_block with context %}
 {% set nav_section = "internship" if opp.job_category == "internship" else opp.kind %}
 {% block content %}
 {% set is_s = opp.kind == 'scholarship' %}
@@ -78,6 +78,7 @@
     <nav class="ap-toc" aria-label="On this page">
       <h2>On this page</h2>
       <ol>
+        <li><a href="#summary">Summary</a></li>
         <li><a href="#overview">Overview</a></li>
         <li><a href="#eligibility">Eligibility</a></li>
         <li><a href="#funding">{{ 'Funding coverage' if is_s else 'Salary and benefits' }}</a></li>
@@ -85,8 +86,8 @@
         {% if opp.required_documents %}<li><a href="#documents">Required documents</a></li>{% endif %}
         <li><a href="#how-to-apply">Application process</a></li>
         <li><a href="#dates">Application deadline</a></li>
-        <li><a href="#sources">Official application link</a></li>
-        {% if opp.faqs %}<li><a href="#faq">Questions</a></li>{% endif %}
+        <li><a href="#sources">Official sources and application link</a></li>
+        {% if opp.faq_all %}<li><a href="#faq">Questions</a></li>{% endif %}
         {% if related %}<li><a href="#related">Related {{ 'scholarships' if is_s else 'opportunities' }}</a></li>{% endif %}
       </ol>
     </nav>
@@ -116,13 +117,7 @@
   <div class="doc-wrap">
     <article class="doc">
       <p class="quick-answer"><strong>Quick answer.</strong> {{ opp.quick_answer }}</p>
-      <div class="verify-box v-{{ opp.verification_status }}">
-        {{ icon('shield' if opp.verification_status == 'verified' else 'info') }}
-        <div>
-          <p><strong>{{ opp.verification_label }}</strong>{% if opp.verified_human %} · last checked {{ opp.verified_human }}{% endif %}{% if opp.updated_human %} · page last updated {{ opp.updated_human }}{% endif %}</p>
-          {% if opp.verification_notes %}<p>{{ opp.verification_notes }}</p>{% endif %}
-        </div>
-      </div>
+      {{ opportunity_summary(opp) }}
 
       <section id="overview">
         <h2>Overview</h2>
@@ -174,20 +169,11 @@
       <section id="dates"><h2>Application deadline</h2><div class="prose">{{ opp.important_dates|text }}{% if opp.deadline_note %}<p><strong>Note:</strong> {{ opp.deadline_note }}</p>{% endif %}
         {% if not opp.important_dates and not opp.deadline_note %}<p>Application deadline: {{ opp.deadline_human or 'not announced yet' }}{% if opp.deadline_time %}, {{ opp.deadline_time }} {{ opp.tz_label }}{% endif %}.</p>{% endif %}</div></section>
 
-      <section id="sources"><h2>Official application link</h2>
-        <div class="source-box">
-          {% if can_apply %}<a class="btn btn-primary" href="{{ opp.application_url }}" rel="nofollow noopener" target="_blank">Apply on Official Website{{ icon('external','icon-sm') }}<span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
-          <ul>
-            <li>Official source: <a href="{{ opp.official_source_url }}" rel="nofollow noopener" target="_blank">{{ opp.official_source_url }}</a></li>
-            {% if opp.application_url %}<li>Official application page: <a href="{{ opp.application_url }}" rel="nofollow noopener" target="_blank">{{ opp.application_url }}</a></li>{% endif %}
-          </ul>
-          <p class="muted">This summary is written from the official page. Scholar Career is not part of {{ opp.organization }}.</p>
-        </div>
+      <section id="sources"><h2>Official sources and application link</h2>
+        {{ source_list(opp, can_apply) }}
       </section>
 
-      {% if opp.faqs %}<section id="faq"><h2>Frequently asked questions</h2><div class="faq">
-        {% for q, a in opp.faqs %}<details{{ ' open' if loop.first }}><summary>{{ q }}</summary><div><p>{{ a }}</p></div></details>{% endfor %}
-      </div></section>{% endif %}
+      {% if opp.faq_all %}{{ faq_block(opp.faq_all, 'Common questions about this ' ~ ('scholarship' if is_s else ('internship' if is_i else 'position'))) }}{% endif %}
       {% if opp.applicant_notes %}<section id="for-applicants"><h2>Tips for applicants</h2><div class="prose checklist">{{ opp.applicant_notes|text }}</div></section>{% endif %}
 
       <div class="tip-box">

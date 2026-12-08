@@ -24,6 +24,7 @@ from datetime import datetime
 from flask import current_app
 from jinja2 import TemplateNotFound
 
+from . import compare as CP
 from . import countries as C
 from . import growth as GR
 from . import taxonomy as T
@@ -32,7 +33,7 @@ from .utils import encode_path, iso_utc
 
 log = logging.getLogger(__name__)
 
-MAX_URLS = 50000  # the sitemap protocol allows 50,000 URLs (and 50 MB) per file
+MAX_URLS = 45000  # the sitemap protocol allows 50,000 URLs (and 50 MB) per file; a larger site is split (see sitemap_parts)
 
 # Pages that exist only as templates or forms: always public, with no database date.
 PLAIN_PAGES = ("/contact", "/cv-builder", "/photo-credits")
@@ -130,6 +131,13 @@ def build_entries(static_pages, include_unchecked=False, redirected_guides=()):
         if len(items) >= GR.landing_min(spec):
             add("/" + slug, latest(day(i["updated_at"], today) for i in items))
 
+    # Comparison tables: the index, and each table that has enough real rows.
+    compare_rows = CP.entries()
+    add("/compare", latest(day(u, today) for _s, _sp, _n, u in compare_rows))
+    for slug, _spec, n_rows, newest in compare_rows:
+        if n_rows >= CP.MIN_ROWS:
+            add("/compare/" + slug, day(newest, today))
+
     # Country pages. A page lists a country's own listings and those that name it as another location,
     # so count both, exactly like GR.country_items does.
     per_country = {}
@@ -159,11 +167,21 @@ def build_entries(static_pages, include_unchecked=False, redirected_guides=()):
     for g in guides:
         add(f"/guides/{g['slug']}", day(g["updated_at"], today))
 
-    out = list(entries.items())
-    if len(out) > MAX_URLS:
-        log.error("The sitemap has %d URLs; only the first %d are listed. Split it into several files.", len(out), MAX_URLS)
-        out = out[:MAX_URLS]
-    return out
+    return list(entries.items())
+
+
+def sitemap_parts(entries):
+    """The entries cut into files of at most MAX_URLS each (the protocol's limit is 50,000). One file for any site
+    smaller than that, which is the case today; a larger site gets a sitemap index plus numbered files."""
+    return [entries[i:i + MAX_URLS] for i in range(0, len(entries), MAX_URLS)] or [[]]
+
+
+def render_sitemap_index(site, count, lastmod=None):
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for n in range(1, count + 1):
+        lines.append(f"<sitemap><loc>{xml_escape(site)}/sitemap-{n}.xml</loc>" + (f"<lastmod>{lastmod}</lastmod>" if lastmod else "") + "</sitemap>")
+    lines.append("</sitemapindex>")
+    return "\n".join(lines) + "\n"
 
 
 def xml_escape(text):
@@ -277,6 +295,11 @@ def llms_txt(site, static_pages, settings, include_unchecked=False, redirected_g
             (landing_jobs if spec["kind"] == "job" else landing_scholarship).append(link("/" + slug, spec["title"], spec["meta"]))
     out += landing_scholarship + [link("/deadlines", "Deadlines calendar", "open listings by closing date")] + [""]
 
+    compare_links = [link("/compare/" + slug, spec["title"], spec["meta"]) for slug, spec in CP.COMPARISONS.items() if "/compare/" + slug in have]
+    if "/compare" in have:
+        out += ["## Comparison tables", "",
+                link("/compare", "All comparison tables", "open listings side by side; ordered by deadline, not ranked")] + compare_links + [""]
+
     out += ["## University jobs", "",
             link("/jobs", "All university jobs", "lecturer, faculty, postdoctoral, research, technical and administrative posts")]
     out += landing_jobs + [""]
@@ -302,7 +325,8 @@ def llms_txt(site, static_pages, settings, include_unchecked=False, redirected_g
     out += ["## Content verification policy", "",
             "Each listing is written from the official page of the organisation that offers it, with the official link, "
             "the deadline and its time zone. Listings carry one of three labels: checked on the official website, some "
-            "details not published yet, or not checked yet, with the last-checked date. Mistakes are corrected in place.", "",
+            "details not published yet, or not checked yet, with the last-checked date. A check older than 45 days is "
+            "labelled as needing re-verification. Mistakes are corrected in place.", "",
             link("/editorial", "How listings are checked", "research, labels, corrections and advertising policy"), ""]
 
     pages = [("/about", "About", "who runs the site and what it does not do"),

@@ -1,12 +1,12 @@
 {% extends "pages/_page.html" %}
-{% block lede %}<p>Last updated: 7 December 2026. How listings and guides are written, checked and corrected.</p>{% endblock %}
+{% block lede %}<p>Last updated: 8 December 2026. How listings and guides are written, checked and corrected.</p>{% endblock %}
 {% block body %}
 <p>People use these pages to make decisions about their studies, money and careers, so here is exactly how the content is made{% if settings.owner_name %} by {{ settings.owner_name }}{% endif %}.</p>
 <h2>Listings</h2>
 <ul>
   <li>Every listing is written from the official page of the organisation that offers the opportunity, and links to it.</li>
   <li>The listing records the deadline (with its time zone), who can apply, documents and the official application link. When the official page doesn't say, the listing says so or leaves it out.</li>
-  <li>Each listing has one of three labels: <strong>Checked on the official website</strong>, <strong>Some details not published yet</strong> or <strong>Not checked yet</strong>, plus the date it was last checked.</li>
+  <li>Each listing has one of three labels: <strong>Checked on the official website</strong>, <strong>Some details not published yet</strong> or <strong>Not checked yet</strong>, plus the date it was last checked. A listing whose last check is more than 45 days old is labelled <strong>Needs re-verification</strong> on its page and is queued for a new check; the label never turns into "checked" by itself.</li>
   <li>No one can pay to have a listing added, ranked or promoted.</li>
   <li>Opportunities that ask applicants to pay a third party for an award or job are not listed.</li>
 </ul>

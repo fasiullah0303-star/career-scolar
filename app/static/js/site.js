@@ -16,7 +16,7 @@
 
   ready(function () {
     sidebar(); suggest(); liveResults(); viewToggle(); popovers();
-    navToggle(); dropdowns(); themeToggle(); flashes(); heroTabs(); combos(); drawer(); autosubmit(); loadingForms(); saved(); localTimes(); reveal(); articleToc(); toc(); shareButtons(); consent(); focusErrors(); analyticsEvents();
+    navToggle(); dropdowns(); themeToggle(); flashes(); heroTabs(); combos(); drawer(); autosubmit(); loadingForms(); saved(); localTimes(); reveal(); articleToc(); toc(); shareButtons(); consent(); focusErrors(); analyticsEvents(); sortableTables();
   });
 
   /* ---------- navigation */
@@ -693,5 +693,41 @@
       if (dest === location.hostname) return;
       dl.push({ event: "apply_click", listing_kind: kindOf(location.pathname), listing_path: location.pathname, destination_domain: dest });
     });
+  }
+
+  /* ---------- comparison tables: click a column heading to sort; the table is complete and readable without this script */
+  function sortableTables() {
+    $$("table.sortable").forEach(function (table) {
+      var body = table.tBodies[0];
+      if (!body) return;
+      $$("thead th[data-sort]", table).forEach(function (th) {
+        var col = th.cellIndex, btn = document.createElement("button");
+        btn.type = "button"; btn.className = "sort-btn";
+        btn.innerHTML = th.innerHTML + ' <span class="sort-ind" aria-hidden="true"></span>';
+        th.textContent = ""; th.appendChild(btn); th.setAttribute("aria-sort", "none");
+        btn.addEventListener("click", function () {
+          var dir = th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
+          $$("thead th[aria-sort]", table).forEach(function (o) { o.setAttribute("aria-sort", "none"); });
+          th.setAttribute("aria-sort", dir);
+          var key = function (r) { var c = r.cells[col]; return (c.getAttribute("data-sort") || c.textContent).trim().toLowerCase(); };
+          var rows = Array.prototype.slice.call(body.rows);
+          rows.sort(function (a, b) { var x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * (dir === "ascending" ? 1 : -1); });
+          rows.forEach(function (r) { body.appendChild(r); });
+        });
+      });
+    });
+    // A table wider than its box scrolls sideways: let keyboard users reach and scroll it. (Narrow screens show cards, which do not scroll.)
+    function scrollRegions() {
+      $$(".cmp-wrap").forEach(function (w) {
+        if (w.scrollWidth > w.clientWidth + 1) {
+          w.setAttribute("tabindex", "0"); w.setAttribute("role", "region");
+          w.setAttribute("aria-label", "Table: scroll sideways to see every column");
+        } else {
+          ["tabindex", "role", "aria-label"].forEach(function (a) { w.removeAttribute(a); });
+        }
+      });
+    }
+    scrollRegions();
+    window.addEventListener("resize", scrollRegions);
   }
 })();

@@ -255,11 +255,28 @@ def test_policy_pages_use_the_date_printed_on_them_and_others_have_none(client):
     assert sm[f"{SITE}/contact"] is None
 
 
-def test_the_file_is_capped_at_the_protocol_limit(app, monkeypatch, caplog):
-    monkeypatch.setattr(seo, "MAX_URLS", 5)
-    with app.app_context(), caplog.at_level(logging.ERROR):
-        assert len(seo.build_entries(STATIC_PAGES)) == 5
-    assert "only the first 5" in caplog.text
+def test_a_site_larger_than_one_file_is_split_into_an_index_and_numbered_files(app, client, monkeypatch):
+    with app.app_context():
+        total = len(seo.build_entries(STATIC_PAGES))
+    assert total > 10
+    # Normal size: one plain urlset, no index, and no numbered file to fetch.
+    assert client.get("/sitemap.xml").get_data(as_text=True).count("<urlset") == 1
+    assert client.get("/sitemap-1.xml").status_code == 404
+    monkeypatch.setattr(seo, "MAX_URLS", 10)
+    index = client.get("/sitemap.xml").get_data(as_text=True)
+    parts = -(-total // 10)
+    assert "<sitemapindex" in index and index.count("<sitemap>") == parts
+    seen = []
+    for n in range(1, parts + 1):
+        body = client.get(f"/sitemap-{n}.xml")
+        assert body.status_code == 200 and body.mimetype == "application/xml"
+        text = body.get_data(as_text=True)
+        assert text.count("<url>") <= 10
+        seen += re.findall(r"<loc>([^<]+)</loc>", text)
+        assert f"{SITE}/sitemap-{n}.xml" in index
+    assert len(seen) == total and len(set(seen)) == total            # nothing dropped, nothing listed twice
+    assert client.get(f"/sitemap-{parts + 1}.xml").status_code == 404
+    assert client.get("/sitemap-0.xml").status_code == 404
 
 
 # ---------------------------------------------------------------- robots.txt
