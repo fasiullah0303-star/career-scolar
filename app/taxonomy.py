@@ -4,6 +4,7 @@ Codes are stored in the database; labels are shown to people. Multi-value
 fields are stored as comma-wrapped strings (",phd,masters,") so a single
 LIKE '%,code,%' matches one code exactly.
 """
+import re
 
 EDU_LEVELS = [
     ("grade9", "Grade 9"),
@@ -137,6 +138,27 @@ TZ_SHORT = {
     "Europe/Istanbul": "Türkiye time", "America/New_York": "US Eastern time", "America/Los_Angeles": "US Pacific time",
     "America/Toronto": "Canada Eastern time", "Australia/Sydney": "Sydney time", "UTC": "UTC",
 }
+
+
+def tz_display(code):
+    """Readable name of a deadline time zone for visitors; never a raw IANA code such as "Etc/GMT-8".
+
+    Etc/GMT+N zones use the POSIX sign (Etc/GMT-8 is UTC+8), so the sign is flipped here."""
+    if not code:
+        return ""
+    if code in TZ_SHORT:
+        return TZ_SHORT[code]
+    m = re.fullmatch(r"Etc/GMT([+-])(\d{1,2})", code)
+    if m:
+        hours = int(m.group(2))
+        if hours == 0:
+            return "UTC"
+        return f"UTC{'-' if m.group(1) == '+' else '+'}{hours}"
+    for c, name in TIMEZONES:
+        if c == code:
+            return name
+    city = code.split("/")[-1].replace("_", " ")
+    return f"{city} time"
 
 
 def label(options, code, default=""):

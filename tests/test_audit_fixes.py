@@ -80,3 +80,46 @@ def test_trailing_slash_redirects_permanently_when_the_page_exists(client):
 def test_trailing_slash_on_a_missing_page_stays_404(client):
     assert client.get("/no-such-page/").status_code == 404
     assert client.get("/scholarships/does-not-exist/").status_code == 404
+
+
+# ---------------------------------------------------------------- second round (found on the live site)
+
+def test_time_zone_labels_are_readable_never_raw_codes():
+    from app import taxonomy as T
+    assert T.tz_display("Etc/GMT-8") == "UTC+8"      # POSIX sign: Etc/GMT-8 is UTC+8
+    assert T.tz_display("Etc/GMT+5") == "UTC-5"
+    assert T.tz_display("Europe/Amsterdam") == "Amsterdam time"
+    assert T.tz_display("Asia/Karachi") == "Pakistan time"
+    assert T.tz_display("") == ""
+
+
+def test_no_listing_page_prints_a_raw_time_zone_code(client):
+    page = client.get(f"/jobs/{TIGP}").get_data(as_text=True)
+    assert "Etc/GMT" not in page and "UTC+8" in page
+    assert "GMT-8" not in page
+
+
+def test_tigp_page_has_real_documents_dates_and_distinct_links(client):
+    page = client.get(f"/jobs/{TIGP}").get_data(as_text=True)
+    assert "Published or opened" not in page and "<span>Published</span>" not in page
+    assert "Applications open: 15 December 2026" in page
+    assert "The official page lists the documents to submit" not in page
+    assert "Statement of Purpose" in page and "Two letters of recommendation" in page
+    src = re.search(r'id="sources".*?</section>', page, re.S).group(0)
+    assert "tigp.sinica.edu.tw/archives/7a31198da5269cc7" in src and "tigpsip.apps.sinica.edu.tw/index.php" in src
+
+
+def test_second_data_fix_changes_old_values_only(app):
+    old_docs = "The official page lists the documents to submit. Read it before you start."
+    with app.app_context():
+        execute("UPDATE opportunities SET required_documents = ?, official_source_url = ?, important_dates = ? WHERE slug = ?",
+                (old_docs, "https://tigpsip.apps.sinica.edu.tw/index.php", "- Published or opened: 15 December 2026", TIGP))
+        execute("UPDATE opportunities SET required_documents = 'Typed by the owner' WHERE slug = ?", (RELIC,))
+        bootstrap.apply_data_fixes()
+        t = query("SELECT * FROM opportunities WHERE slug = ?", (TIGP,), one=True)
+        assert "Statement of Purpose" in t["required_documents"] and "Applications open: 15 December 2026" in t["important_dates"]
+        assert t["official_source_url"].startswith("https://tigp.sinica.edu.tw/")
+        assert t["application_url"] == "https://tigpsip.apps.sinica.edu.tw/index.php"
+        assert query("SELECT required_documents FROM opportunities WHERE slug = ?", (RELIC,), one=True)[0] == "Typed by the owner"
+        before = query("SELECT required_documents, important_dates FROM opportunities WHERE slug = ?", (TIGP,), one=True)
+        assert bootstrap.apply_data_fixes() == 0  # idempotent
