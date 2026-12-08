@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+{% block title %}Content quality{% endblock %}
+{% block content %}
+<div class="admin-top"><h1>Content quality</h1></div>
+<div class="panel">
+  <p>Checks every published listing for a source link, a deadline, a country, a last-checked date and duplicates. Nothing here changes a listing:
+     you decide. Whether a listing is open always comes from its deadline, never from this page.</p>
+  <p class="muted">Checked {{ checked }} (UTC). Errors {{ counts.error }} · Warnings {{ counts.warning }} · To review {{ counts.review }} · Notes {{ counts.info }}.
+     To also check the rendered pages and structured data, run <code>flask quality-check</code>; add <code>--links</code> to test the official links.</p>
+</div>
+{% set labels = {'error': 'Errors: fix these', 'warning': 'Warnings', 'review': 'To review: needs a person to check the official page', 'info': 'Notes'} %}
+{% for sev, items in groups.items() %}
+<div class="panel table-wrap"><h2>{{ labels[sev] }} ({{ items|length }})</h2>
+  {% if not items %}<p class="muted">Nothing to show.</p>{% else %}
+  {% if sev == 'info' %}<details><summary>Show {{ items|length }} notes</summary>{% endif %}
+  <table class="data"><thead><tr><th>Check</th><th>Listing</th><th>What to look at</th></tr></thead><tbody>
+  {% for i in items %}<tr><td class="nowrap">{{ i.code }}</td>
+    <td>{% if i.id %}<a href="{{ url_for('admin.opportunity_edit', opp_id=i.id) }}">{{ i.where|truncate(70) }}</a>{% else %}{{ i.where|truncate(120) }}{% endif %}</td>
+    <td>{{ i.message }}</td></tr>{% endfor %}
+  </tbody></table>
+  {% if sev == 'info' %}</details>{% endif %}{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

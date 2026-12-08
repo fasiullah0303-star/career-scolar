@@ -64,6 +64,7 @@ Copy `.env.example` to `.env` and fill it in, **or** set the same names in your 
 | `DATABASE_PATH` | Recommended | Full path to the database file. It **must** be on storage that survives restarts |
 | `BACKUP_DIR` | Optional | Folder for `flask backup` copies |
 | `TRUST_PROXY` | Optional | `1` behind PythonAnywhere, Render, Railway or Nginx (default). `0` if the app faces the internet directly |
+| `AI_TRAINING_CRAWLERS` | Optional | `allow` (default) or `block`. Decides whether AI **model-training** crawlers (GPTBot, Google-Extended, ClaudeBot) may read the public pages. AI **search** crawlers (OAI-SearchBot, PerplexityBot, Claude-SearchBot, Bingbot, Googlebot) are always allowed, so listings can still be found and cited by answer engines. See `docs/ai-search-visibility.md` |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Optional | For hosts without a console (Railway, Render). If no admin exists yet, this admin is created on start. The password needs 12+ characters. Remove `ADMIN_PASSWORD` after your first login. If an admin already exists, these are ignored unless you also set `ADMIN_RESET=yes` for one deploy: then that email becomes the **only** admin with that password and all other admin accounts are removed. Remove `ADMIN_RESET` and `ADMIN_PASSWORD` afterwards |
 | `SEED_ON_START` | Optional | `1` (default): a brand-new database is filled with the launch listings and guides on first start. `0`: start empty |
 

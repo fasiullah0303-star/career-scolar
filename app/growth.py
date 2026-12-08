@@ -350,6 +350,106 @@ LANDINGS = {
     },
 }
 
+
+# Topic pages for university jobs and research internships. Same rules as the scholarship pages above: a page lists only
+# open listings, is shown to search engines only with enough of them (landing_min), and `match` says whether one listing
+# belongs on it (used for the "Browse similar opportunities" links on that listing's own page).
+_JOBS_HUB = ("public.jobs", "All university jobs")
+_RESEARCH_ASSISTANT_TITLES = ("research assistant", "research associate", "research officer")
+LANDINGS.update({
+    "lecturer-and-faculty-jobs": {
+        "title": "Lecturer and faculty jobs",
+        "h1": "Lecturer, professor and faculty jobs",
+        "meta": "Open lecturer, professor and other faculty posts at universities, with closing dates, requirements and official application links.",
+        "where": lambda: ("job_category = 'faculty'", []),
+        "match": lambda o: o["job_category"] == "faculty",
+        "intro": [
+            "These are open teaching and faculty posts at universities: lecturers, assistant and associate professors and professors. Every listing links to the university's own advert, with the closing date and when we last checked it.",
+            "Academic adverts differ a lot in what they ask for. Read the listing's eligibility and required documents, then confirm both on the official page before you apply: a post may ask for a research statement, a teaching statement or sample publications.",
+        ],
+        "faq": [
+            ("What do academic job applications usually include?", "Most ask for a CV, a cover letter and the names of referees. Many add a research statement, a teaching statement or a publication list. The required documents section of each listing, and the official advert, say exactly what to send."),
+            ("Do I need a PhD to apply for a lecturer post?", "Often yes, but not always: some teaching-focused or professional posts accept a master's degree with experience. The minimum qualification shown on each listing comes from the official advert."),
+            ("Can I apply from another country?", "Many universities accept applications from abroad and some interview online, but visa and work-permit rules differ by country and employer. Check the advert and the university's guidance for international staff."),
+        ],
+        "guides": ["applying-for-postdoc-and-faculty-jobs-checklist", "writing-a-cover-letter-for-academic-jobs", "building-an-academic-cv-that-is-easy-to-scan"],
+        "kind": "job", "hub": _JOBS_HUB,
+    },
+    "postdoc-and-research-positions": {
+        "title": "Postdoctoral and research positions",
+        "h1": "Postdoctoral and research positions",
+        "meta": "Open postdoctoral and research staff positions at universities and institutes, with closing dates, duration and official application links.",
+        "where": lambda: ("job_category = 'postdoc'", []),
+        "match": lambda o: o["job_category"] == "postdoc",
+        "intro": [
+            "These are open postdoctoral and research positions, listed in the \"Postdoctoral and research\" category: fixed-term research posts for people who have completed a PhD, and some research staff roles. Each listing links to the official advert.",
+            "Duration, funding source and the research group matter as much as the title. The listing shows the contract length and requirements the advert states; where it does not state something, the listing says so instead of guessing.",
+        ],
+        "faq": [
+            ("How is a postdoctoral position different from a research assistant job?", "A postdoc is a fixed-term research post for someone who has finished a PhD, usually centred on producing research and publications. Research assistant posts are usually for people without a doctorate and are often tied to one project."),
+            ("How long does a postdoctoral contract last?", "Commonly one to three years, sometimes with an extension, but it depends on the funder and the country. A listing shows the duration when the official advert states it."),
+            ("Should I email the research group before applying?", "Follow the advert. Some groups welcome a short message first and some ask you to apply only through the portal. If questions are invited, send a brief email with your CV and one specific question."),
+        ],
+        "guides": ["applying-for-postdoc-and-faculty-jobs-checklist", "building-a-research-profile-orcid-google-scholar", "choosing-referees-and-reference-letters"],
+        "kind": "job", "hub": _JOBS_HUB,
+    },
+    "research-assistant-and-associate-jobs": {
+        "title": "Research assistant and associate jobs",
+        "h1": "Research assistant, associate and officer jobs",
+        "meta": "Open research assistant, research associate and research officer posts at universities, with closing dates and official application links.",
+        "where": lambda: ("(" + " OR ".join("lower(title) LIKE ?" for _ in _RESEARCH_ASSISTANT_TITLES) + ") AND COALESCE(job_category, '') != 'internship'",
+                          [f"%{t}%" for t in _RESEARCH_ASSISTANT_TITLES]),
+        "match": lambda o: o["job_category"] != "internship" and any(t in (o["title"] or "").lower() for t in _RESEARCH_ASSISTANT_TITLES),
+        "intro": [
+            "These open posts have \"research assistant\", \"research associate\" or \"research officer\" in the title. They support a research project or a laboratory, and the employer's own advert is linked from every listing.",
+            "The same title can mean different work at different universities, so read the role description and the listed qualifications. Pay is shown only when the official advert states it.",
+        ],
+        "faq": [
+            ("What does a research assistant do?", "Usually supports a research project: collecting and analysing data, running experiments or surveys, reviewing literature and writing up methods. Duties differ, so read the role description in the advert."),
+            ("Do I need a master's degree?", "It varies. Some posts accept a bachelor's degree with relevant experience and others ask for a master's. The qualification on each listing comes from the official advert."),
+            ("Are these posts paid?", "Employment posts are normally paid, but the amount is not always published. When the official advert does not state the salary, the listing says it is not specified."),
+        ],
+        "guides": ["how-to-write-a-cv-for-a-job-application", "writing-a-cover-letter-for-academic-jobs", "preparing-for-a-scholarship-or-job-interview"],
+        "kind": "job", "hub": _JOBS_HUB,
+    },
+    "university-administrative-jobs": {
+        "title": "University administrative jobs",
+        "h1": "University administration and management jobs",
+        "meta": "Open administrative and management posts at universities, with closing dates, requirements and official application links.",
+        "where": lambda: ("job_category = 'administration'", []),
+        "match": lambda o: o["job_category"] == "administration",
+        "intro": [
+            "These are open non-teaching posts at universities, listed in the \"Administration and management\" category: roles that keep a university running beside teaching and research. Each listing links to the employer's own advert.",
+            "Check the language requirements and the contract type on each listing, then confirm them on the official page: many administrative posts work in the local language and some are limited to residents or people with a work permit.",
+        ],
+        "faq": [
+            ("What kinds of administrative jobs are listed?", "Posts outside teaching and research, such as in research administration, student services, finance, communications or management. Each listing names the role and the employer."),
+            ("Do administrative posts require the local language?", "Often yes, because many universities work in the local language day to day. The language section of a listing and the official advert say which languages are needed."),
+            ("How can I check that a job offer is genuine?", "Apply only through the university's own careers page, never pay a fee to be considered, and be careful with offers that arrive by chat or personal email. Our guide on spotting fake offers explains the warning signs."),
+        ],
+        "guides": ["how-to-write-a-cv-for-a-job-application", "preparing-for-a-scholarship-or-job-interview", "spotting-fake-job-and-scholarship-offers"],
+        "kind": "job", "hub": _JOBS_HUB,
+    },
+    "summer-research-programs": {
+        "title": "Summer research programmes",
+        "h1": "Summer research programmes and internships",
+        "meta": "Open summer research programmes and internships for students, with deadlines, funding details and official application links.",
+        "where": lambda: ("job_category = 'internship' AND (lower(title) LIKE ? OR lower(summary) LIKE ?)", ["%summer%", "%summer%"]),
+        "match": lambda o: o["job_category"] == "internship" and "summer" in ((o["title"] or "") + " " + (o["summary"] or "")).lower(),
+        "intro": [
+            "These open research programmes and internships mention summer in their title or summary. They place students in a university or research institute for a few weeks or months, and every listing links to the programme's official page.",
+            "Summer programmes usually take applications months ahead. Funding differs: some pay a stipend, some cover only part of the costs and some are unpaid, so read each listing's funding section and confirm it on the official page.",
+        ],
+        "faq": [
+            ("When do summer research programmes accept applications?", "Many close between winter and early spring, but dates vary a lot by programme. Each listing shows its deadline from the official page, and our timeline guide explains how to plan backwards from it."),
+            ("Do summer research programmes pay a stipend?", "Some do, some cover only part of the costs and some do not pay. Each listing says what the official page states about funding, and says so when it does not state it."),
+            ("Can international students apply?", "Many programmes accept international applicants, but some are limited to citizens, residents or students of partner universities. Check the eligibility section of each listing."),
+        ],
+        "guides": ["summer-research-internships-abroad-timeline-for-international-students", "research-internships-for-students-how-to-find-and-apply", "writing-a-statement-of-purpose"],
+        "kind": "job", "hub": ("public.research_internships", "All research internships"),
+    },
+})
+
 def landing_links():
     """Landing pages that have open listings right now, for internal links: (title, path, count)."""
     out = []
@@ -483,6 +583,8 @@ def hubs_for(opp, limit=8):
             wanted.append("scholarships-without-ielts")
         if opp["international_eligible"] == "yes":
             wanted.append("scholarships-for-international-students")
+    else:
+        wanted += [slug for slug, spec in LANDINGS.items() if spec["kind"] == "job" and spec.get("match") and spec["match"](opp)]
     for slug in wanted:
         if landing_count(LANDINGS[slug]) >= landing_min(LANDINGS[slug]):
             out.append((LANDINGS[slug]["title"], "/" + slug))

@@ -1,5 +1,6 @@
 """Opportunity queries: public filtering, status, enrichment and saving."""
 
+import re
 from datetime import timedelta
 
 from . import countries as C
@@ -45,6 +46,44 @@ PLACEHOLDER_DOCUMENTS = (
 )
 
 
+def quick_answer(d):
+    """One factual paragraph for the top of a listing page, built only from the listing's own fields.
+    Anything the listing does not state is written as "not specified": nothing is guessed or implied."""
+    org, country = (d.get("organization") or "").strip(), d.get("country_name") or ""
+    where = f" in {d['city']}, {country}" if d.get("city") and country else (f" in {country}" if country else "")
+    if d["deadline_date"]:
+        when = d["deadline_human"] + (f", {d['deadline_time']} {d['tz_label']}".rstrip() if d.get("deadline_time") else "")
+        deadline = ("closed on " if d["state"] == "closed" else "applications close on ") + when
+    elif d["opens_date"]:
+        deadline = f"applications open on {d['opens_human']}; the closing date is not announced yet"
+    elif d["rolling"]:
+        deadline = "rolling applications, no fixed closing date"
+    else:
+        deadline = "not announced yet"
+    checked = f"{d['verified_human']}" if d["verification_status"] != "awaiting" and d["verified_human"] else "not checked yet"
+    if d["kind"] == "scholarship":
+        codes = T.split_multi(d["funding_types"])
+        known = {"fully_funded": "Fully funded", "partially_funded": "Partially funded", "tuition_waiver": "Tuition-fee-waiver"}
+        funding = next((known[c] for c in known if c in codes), d["funding"][0] if d["funding"] else "")
+        who = ("all nationalities" if d["eligible_all"] else
+               (", ".join(d["eligible_names"][:6]) + (f" and {len(d['eligible_names']) - 6} more" if len(d["eligible_names"]) > 6 else ""))
+               if d["eligible_names"] else "not specified")
+        return (f"{funding + ' scholarship' if funding else 'Scholarship'}{' from ' + org if org else ''}{where}. "
+                + ("" if funding else "Funding: not specified. ")
+                + f"Level: {', '.join(d['levels']) or 'not specified'}. Deadline: {deadline}. Status: {d['state_label']}. "
+                  f"Open to: {who}. Last checked: {checked}.")
+    text = (d.get("salary_text") or "").strip() if d.get("salary_verified") else ""
+    if not text:
+        pay = "not specified"
+    elif re.search(r"\bunpaid\b|\bno (stipend|salary|pay)\b", text, re.I):
+        pay = "unpaid, as the source states"
+    else:
+        pay = "stated by the source (see Salary and benefits)"
+    head = "Research internship or student programme" if d["job_category"] == "internship" else f"{d['category_label']} post"
+    return (f"{head}{' at ' + org if org else ''}{where}. Pay: {pay}. Deadline: {deadline}. Status: {d['state_label']}. "
+            f"Last checked: {checked}.")
+
+
 def enrich(row):
     """Turn a DB row into a dict with display-ready values."""
     d = dict(row)
@@ -80,6 +119,8 @@ def enrich(row):
     d["path"] = f"/{'scholarships' if d['kind'] == 'scholarship' else 'jobs'}/{d['slug']}"
     d["excerpt"] = d["summary"] or plain_text(d["overview"], 180)
     d["faqs"] = parse_faq(d.get("faq"))
+    d["updated_human"] = human_date((d["updated_at"] or "")[:10])
+    d["quick_answer"] = quick_answer(d)
     return d
 
 
