@@ -162,3 +162,11 @@ def test_every_sitemap_page_has_one_h1_and_no_skipped_heading_level(client):
                 break
             prev = lv
     assert not problems, problems[:5]
+
+
+def test_about_page_says_the_site_is_independent_and_links_the_disclaimer(client):
+    import re
+    page = client.get("/about").get_data(as_text=True)
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
+    assert "independent information site" in text and "isn't affiliated with the universities" in text
+    assert 'href="/disclaimer"' in page
