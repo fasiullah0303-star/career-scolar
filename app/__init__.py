@@ -3,6 +3,7 @@ import os
 import secrets
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from flask import Flask, g, render_template, request
 from flask_compress import Compress
@@ -12,7 +13,7 @@ from . import countries as C
 from . import taxonomy as T
 from .db import close_db, connect, query
 from .security import THEME_JS, apply_security_headers, check_csrf, csp_nonce, csrf_token, current_admin, gtm_container_id
-from .utils import human_date, iso_utc, normalize_site_url, render_text
+from .utils import _is_local_host, human_date, iso_utc, normalize_site_url, render_text
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -56,16 +57,21 @@ def create_app(test_config=None):
         if env_name == "production":
             raise RuntimeError("SECRET_KEY must be set in production.")
         secret = secrets.token_urlsafe(32)
+    site_url = normalize_site_url(os.environ.get("SITE_URL"), env_name)
+    # The site is served over https when APP_ENV=production, and also when SITE_URL is a public https address:
+    # a live site that only forgot to set APP_ENV must still get Secure cookies and HSTS.
+    https_site = env_name == "production" or (site_url.startswith("https://") and not _is_local_host(urlsplit(site_url).hostname))
     app.config.update(
         SECRET_KEY=secret,
         ENV_NAME=env_name,
+        HTTPS_SITE=https_site,
         DATABASE=os.environ.get("DATABASE_PATH", str(BASE_DIR / "instance" / "career_scholar.db")),
-        SITE_URL=normalize_site_url(os.environ.get("SITE_URL"), env_name),
+        SITE_URL=site_url,
         # Google Tag Manager container. Set GTM_ID to another container, or to an empty value to switch GTM off.
         GTM_ID=os.environ.get("GTM_ID", "GTM-PD6ZQF8P"),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
-        SESSION_COOKIE_SECURE=env_name == "production",
+        SESSION_COOKIE_SECURE=https_site,
         SESSION_COOKIE_NAME="cs_session",
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
         MAX_CONTENT_LENGTH=512 * 1024,

@@ -2,7 +2,9 @@
 
 import csv
 import io
+import re
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from flask import (Blueprint, Response, abort, flash, redirect, render_template, request, session,
                    url_for)
@@ -152,7 +154,7 @@ def opportunities():
     return render_template("admin/opportunities.html", rows=[O.enrich(r) for r in rows], kind=kind, f=f, q=q, cat=cat, filters=FILTERS)
 
 
-def _form_to_data(form, kind):
+def _form_to_data(form, kind, stored=None):
     """Validate the opportunity form. Returns (data, errors)."""
     errors = {}
     g = lambda k, n=500: clean(form.get(k), n)
@@ -182,8 +184,8 @@ def _form_to_data(form, kind):
     data["funding_types"] = T.join_multi(form.getlist("funding_types"), T.codes(T.FUNDING_TYPES))
     lang = g("language_req", 40)
     data["language_req"] = lang if lang in T.codes(T.LANGUAGE_REQS) else "unknown"
-    for k in ("field_of_study", "min_qualification", "min_marks", "duration"):
-        data[k] = g(k, 200)
+    for k, cap in (("field_of_study", 400), ("min_qualification", 400), ("min_marks", 200), ("duration", 400)):
+        data[k] = g(k, cap)
     data["funding_coverage"] = long("funding_coverage")
     intl = g("international_eligible", 10)
     data["international_eligible"] = intl if intl in T.codes(T.INTL_ELIGIBLE) else "unknown"
@@ -196,7 +198,7 @@ def _form_to_data(form, kind):
     data["experience_level"] = exp if exp in T.codes(T.EXPERIENCE_LEVELS) else ""
     data["employment_types"] = T.join_multi(form.getlist("employment_types"), T.codes(T.EMPLOYMENT_TYPES))
     data["fresh_graduate"] = 1 if form.get("fresh_graduate") else 0
-    data["salary_text"] = g("salary_text", 200)
+    data["salary_text"] = g("salary_text", 600)
     data["salary_verified"] = 1 if form.get("salary_verified") and data["salary_text"] else 0
 
     if kind == "scholarship" and not data["education_levels"]:
@@ -213,7 +215,9 @@ def _form_to_data(form, kind):
 
     for k in ("official_source_url", "application_url"):
         data[k] = g(k, 600)
-        if data[k] and not valid_https_url(data[k]):
+        # A link that is already stored (some official sites only answer on http) can be kept as it is; a new or changed
+        # link must be https.
+        if data[k] and not valid_https_url(data[k]) and not (data[k] == (stored or {}).get(k) and _legacy_http(data[k])):
             errors[k] = "Use a full https:// link copied from the official site."
     if not data["official_source_url"]:
         errors["official_source_url"] = "Every listing needs its official source."
@@ -227,7 +231,7 @@ def _form_to_data(form, kind):
     t = g("deadline_time", 5)
     data["deadline_time"] = t if (len(t) == 5 and t[2] == ":") else ""
     tz = g("deadline_tz", 40)
-    data["deadline_tz"] = tz if tz in T.codes(T.TIMEZONES) else ""
+    data["deadline_tz"] = tz if _known_zone(tz) else ""
     if data["deadline_time"] and not data["deadline_tz"]:
         errors["deadline_tz"] = "Choose the time zone the official source uses for this time."
     data["deadline_note"] = g("deadline_note", 300)
@@ -251,6 +255,24 @@ def _form_to_data(form, kind):
     data["meta_title"] = g("meta_title", 70)
     data["meta_description"] = g("meta_description", 160)
     return data, errors
+
+
+def _legacy_http(url):
+    return len(url) <= 600 and re.match(r"^http://[^\s<>\"']+$", url) is not None
+
+
+def _known_zone(tz):
+    """A zone from the dropdown, or any valid IANA zone a listing already stores. Never silently dropped, so saving a
+    listing in the admin panel cannot blank or change its stored time zone."""
+    if not tz:
+        return False
+    if tz in T.codes(T.TIMEZONES):
+        return True
+    try:
+        ZoneInfo(tz)
+    except (ZoneInfoNotFoundError, ValueError):
+        return False
+    return True
 
 
 def _form_defaults(kind):
@@ -293,7 +315,7 @@ def opportunity_edit(opp_id):
     opp, errors, dupes = dict(row), {}, []
     opp["last_verified_at"] = (opp["last_verified_at"] or "")[:10]
     if request.method == "POST":
-        data, errors = _form_to_data(request.form, row["kind"])
+        data, errors = _form_to_data(request.form, row["kind"], stored=dict(row))
         _, dupes = O.find_duplicates(data, opp_id)
         if dupes and not request.form.get("confirm_duplicate") and data["status"] == "published":
             errors["_duplicate"] = "Possible duplicate"

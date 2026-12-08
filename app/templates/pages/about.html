@@ -6,7 +6,7 @@
 {% if editor_photo %}<img class="about-photo" src="{{ url_for('static', filename='img/editor.jpg') }}" alt="{{ owner }}" width="120" height="120">{% endif %}
 <p>My name is {{ owner }}, and I run Scholar Career. I started it to put scholarships, university jobs and research internships from around the world in one place, with the real deadline and a link to the official website, so you don't have to search twenty sites to find them.</p>
 {% if settings.editor_bio %}<p>{{ settings.editor_bio }}</p>{% endif %}
-<p>Scholar Career is free to use. It isn't a university, an agent or a consultant, and it doesn't give scholarships or jobs itself.</p>
+<p>Scholar Career is an independent information site, free to use. It isn't a university, an agent or a consultant, it isn't affiliated with the universities, governments, foundations or employers it lists, and it doesn't give scholarships or jobs itself. Decisions are made only by the organisation that offers each opportunity (see the <a href="{{ url_for('public.disclaimer') }}">Disclaimer</a>).</p>
 
 <h2>How I check a listing</h2>
 <ul>

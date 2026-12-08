@@ -159,7 +159,7 @@ def apply_seo_wording():
 # A field is changed only while it still holds the exact old value, so anything edited in the admin panel is kept.
 # 15 Jan 2027 (RELIC) and 15 Dec 2026 (TIGP) are the dates the official pages say applications OPEN; they had been
 # stored as publication dates, which put a "Published" date in the future, after the "last checked" date.
-DATA_FIX_PACK = "3"
+DATA_FIX_PACK = "4"
 DATA_FIXES = [
     ("relic-erasmus-mundus-joint-master-in-responsible-leadership-in-cultura", {
         "published_date": ("2027-01-15", None), "opens_date": (None, "2027-01-15")}),
@@ -203,7 +203,8 @@ def apply_data_fixes():
 # Columns a correction may change. Anything else in seed/listing_corrections.json is ignored.
 CORRECTABLE = {"summary", "overview", "eligibility", "required_documents", "application_procedure", "organization_info",
                "important_dates", "funding_coverage", "funding_types", "language_req", "language_details", "min_qualification",
-               "field_of_study", "salary_text", "salary_verified", "official_source_url", "verification_notes", "last_verified_at"}
+               "field_of_study", "salary_text", "salary_verified", "official_source_url", "verification_notes", "last_verified_at",
+               "application_url", "job_category"}
 
 
 def apply_listing_corrections():
@@ -212,11 +213,11 @@ def apply_listing_corrections():
     Each row says "this field used to read `old`, it should read `new`". It is applied only while the stored value
     still equals `old` exactly (a missing `old` matches an empty value), so a value edited in the admin panel is never
     replaced and running it twice changes nothing. Returns how many fields changed. Needs an app context."""
-    path = SEED_DIR / "listing_corrections.json"
-    if not path.exists():
-        return 0
     n = 0
-    for row in json.loads(path.read_text(encoding="utf-8")):
+    rows = []
+    for path in sorted(SEED_DIR.glob("listing_corrections*.json")):  # one file per round, applied in name order
+        rows += json.loads(path.read_text(encoding="utf-8"))
+    for row in rows:
         col = row["field"]
         if col not in CORRECTABLE:
             continue

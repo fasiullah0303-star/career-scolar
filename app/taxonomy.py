@@ -128,6 +128,17 @@ TIMEZONES = [
     ("America/Los_Angeles", "US Pacific time"),
     ("America/Toronto", "Canada Eastern time"),
     ("Australia/Sydney", "Australia Eastern time"),
+    # Zones that existing listings already use. Without them the edit form could not keep the stored zone.
+    ("Europe/Amsterdam", "Netherlands time (CET/CEST)"),
+    ("Europe/Berlin", "Germany time (CET/CEST)"),
+    ("Europe/Paris", "France time (CET/CEST)"),
+    ("Europe/Helsinki", "Finland time (EET/EEST)"),
+    ("Asia/Tokyo", "Japan time (JST)"),
+    ("Asia/Seoul", "Korea time (KST)"),
+    ("Asia/Singapore", "Singapore time (SGT)"),
+    ("Etc/GMT-1", "UTC+1"),
+    ("Etc/GMT-2", "UTC+2"),
+    ("Etc/GMT-8", "UTC+8 (for example Taiwan)"),
     ("UTC", "UTC"),
 ]
 
@@ -137,6 +148,8 @@ TZ_SHORT = {
     "Asia/Hong_Kong": "Hong Kong time", "Asia/Riyadh": "Saudi time", "Asia/Dubai": "UAE time", "Asia/Shanghai": "China time",
     "Europe/Istanbul": "Türkiye time", "America/New_York": "US Eastern time", "America/Los_Angeles": "US Pacific time",
     "America/Toronto": "Canada Eastern time", "Australia/Sydney": "Sydney time", "UTC": "UTC",
+    "Europe/Amsterdam": "Amsterdam time", "Europe/Berlin": "Berlin time", "Europe/Paris": "Paris time",
+    "Europe/Helsinki": "Helsinki time", "Asia/Tokyo": "Tokyo time", "Asia/Seoul": "Seoul time", "Asia/Singapore": "Singapore time",
 }
 
 

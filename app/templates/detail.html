@@ -165,7 +165,9 @@
       </section>
       {% endif %}
 
-      {% if opp.required_documents %}<section id="documents"><h2>Required documents</h2><div class="prose checklist">{{ opp.required_documents|text }}</div></section>{% endif %}
+      {% if opp.required_documents %}<section id="documents"><h2>Required documents</h2>
+        {% if opp.docs_unconfirmed %}<div class="prose"><p>Not specified in the information we hold. We have not confirmed a document list for this listing, so none is shown. The official application page states exactly what you must submit; read it before you start.</p></div>
+        {% else %}<div class="prose checklist">{{ opp.required_documents|text }}</div>{% endif %}</section>{% endif %}
       <section id="how-to-apply"><h2>Application process</h2><div class="prose">{{ opp.application_procedure|text or 'Follow the instructions on the official application page.' }}</div></section>
       {{ ad_slot('detail-mid') }}
       <section id="dates"><h2>Application deadline</h2><div class="prose">{{ opp.important_dates|text }}{% if opp.deadline_note %}<p><strong>Note:</strong> {{ opp.deadline_note }}</p>{% endif %}

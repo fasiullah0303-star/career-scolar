@@ -15,11 +15,12 @@
   {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}{{ field_error(errors, name) }}
 </div>
 {%- endmacro %}
-{% macro sel(name, label_text, options, blank=None, hint='') -%}
+{% macro sel(name, label_text, options, blank=None, hint='', keep_current=False) -%}
 <div class="field {{ 'has-error' if errors.get(name) }}">
   <label for="f-{{ name }}">{{ label_text }}</label>
   <select class="input" id="f-{{ name }}" name="{{ name }}">{% if blank is not none %}<option value="">{{ blank }}</option>{% endif %}
-    {% for c, l in options %}<option value="{{ c }}" {{ 'selected' if opp.get(name) == c }}>{{ l }}</option>{% endfor %}</select>
+    {% for c, l in options %}<option value="{{ c }}" {{ 'selected' if opp.get(name) == c }}>{{ l }}</option>{% endfor %}
+    {% if keep_current and opp.get(name) and opp.get(name) not in options|map('first')|list %}<option value="{{ opp.get(name) }}" selected>{{ opp.get(name) }} (stored)</option>{% endif %}</select>
   {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}{{ field_error(errors, name) }}
 </div>
 {%- endmacro %}
@@ -105,7 +106,7 @@
       {{ area('required_documents', 'Required documents', rows=4) }}
       {{ area('application_procedure', 'Application procedure', rows=4) }}
       {{ area('important_dates', 'Important dates', rows=4) }}
-      {% if kind == 'scholarship' %}{{ area('language_details', 'Language details', rows=3) }}{% endif %}
+      {{ area('language_details', 'Language details', rows=3) }}
       {{ area('applicant_notes', 'Tips for applicants', hint='Your own added value: country-specific steps, documents (e.g. attested or translated degrees), common mistakes, nominating bodies. Only facts you checked.', rows=5) }}
       {{ area('faq', 'Frequently asked questions', hint='One block per question: a line starting "Q:" then a line starting "A:". Leave a blank line between questions. Shown on the page and to Google.', rows=6) }}
     </div>
@@ -118,7 +119,7 @@
     {{ inp('published_note', 'Publication note', hint='e.g. "Applications opened", "Call published"') }}
     {{ inp('deadline_date', 'Deadline date', type='date') }}
     {{ inp('deadline_time', 'Deadline time (24h, optional)', type='time') }}
-    {{ sel('deadline_tz', 'Time zone of that time', T.TIMEZONES, blank='No time given') }}
+    {{ sel('deadline_tz', 'Time zone of that time', T.TIMEZONES, blank='No time given', keep_current=True) }}
     {{ inp('opens_date', 'Opens on (if not open yet)', type='date') }}
     {{ inp('deadline_note', 'Deadline note', full=True, hint='e.g. "Course-specific: check your course page".') }}
     <div class="field"><label class="check"><input type="checkbox" name="rolling" value="1" {{ 'checked' if opp.get('rolling') }}>Rolling review / open until filled</label></div>
