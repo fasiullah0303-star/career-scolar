@@ -57,6 +57,10 @@ def enrich(row):
     d["qualification_label"] = T.label(T.QUALIFICATIONS, d["qualification"])
     d["verification_label"] = T.label(T.VERIFICATION, d["verification_status"])
     d["verification_short"] = T.VERIFICATION_SHORT.get(d["verification_status"], "")
+    # A publication date is a date that has happened. A later date is an opening or scheduled date and must not be
+    # shown as "Published" (nor sent as datePosted); use opens_date for it.
+    if d["published_date"] and d["published_date"] > iso_utc()[:10]:
+        d["published_date"] = None
     d["published_human"] = human_date(d["published_date"])
     d["deadline_human"] = human_date(d["deadline_date"])
     d["opens_human"] = human_date(d["opens_date"])

@@ -155,6 +155,51 @@ def apply_seo_wording():
     return n
 
 
+# Evidence-backed corrections to listings that are already in a database (one row per listing and field).
+# A field is changed only while it still holds the exact old value, so anything edited in the admin panel is kept.
+# 15 Jan 2027 (RELIC) and 15 Dec 2026 (TIGP) are the dates the official pages say applications OPEN; they had been
+# stored as publication dates, which put a "Published" date in the future, after the "last checked" date.
+DATA_FIX_PACK = "1"
+DATA_FIXES = [
+    ("relic-erasmus-mundus-joint-master-in-responsible-leadership-in-cultura", {
+        "published_date": ("2027-01-15", None), "opens_date": (None, "2027-01-15")}),
+    ("tigp-international-internship-program-tigp-iip-2027-academia-sinica", {
+        "published_date": ("2026-12-15", None), "opens_date": (None, "2026-12-15"),
+        # The official page says GMT+8; the stored zone (Etc/GMT-8) was already right, only this wording was wrong.
+        "important_dates": ("(GMT-8 time)", "(GMT+8 time)")}),
+]
+
+
+def apply_data_fixes():
+    """Apply DATA_FIXES once. Returns how many fields changed. Needs an app context."""
+    n = 0
+    for slug, fields in DATA_FIXES:
+        row = query("SELECT * FROM opportunities WHERE slug = ?", (slug,), one=True)
+        if not row:
+            continue
+        for col, (old, new) in fields.items():
+            current = row[col]
+            if col == "important_dates":  # a wording fix inside longer text
+                if current and old in current:
+                    execute(f"UPDATE opportunities SET {col} = ? WHERE id = ?", (current.replace(old, new), row["id"]))
+                    n += 1
+            elif current == old:
+                execute(f"UPDATE opportunities SET {col} = ? WHERE id = ?", (new, row["id"]))
+                n += 1
+    return n
+
+
+def apply_data_fix_pack(logger):
+    done = query("SELECT value FROM settings WHERE key = 'seed_data_fix_pack'", one=True)
+    if done and done["value"] == DATA_FIX_PACK:
+        return
+    n = apply_data_fixes()
+    execute("INSERT INTO settings (key, value) VALUES ('seed_data_fix_pack', ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (DATA_FIX_PACK,))
+    if n:
+        logger.warning("Corrected %s listing fields (opening dates stored as publication dates).", n)
+
+
 def apply_seo_pack(logger):
     """Run apply_seo_wording once per SEO_PACK value, so a title you later clear on purpose stays cleared."""
     done = query("SELECT value FROM settings WHERE key = 'seed_seo_pack'", one=True)
@@ -268,4 +313,5 @@ def run(app, countries):
                 top_up_guides(app.logger)
                 top_up_listings(app.logger)
                 apply_seo_pack(app.logger)
+                apply_data_fix_pack(app.logger)
             bootstrap_admin(app.logger)
