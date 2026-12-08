@@ -174,6 +174,9 @@ def apply_security_headers(response, settings):
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
     if current_app.config.get("ENV_NAME") == "production":
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    elif current_app.config.get("HTTPS_SITE"):
+        # SITE_URL is a public https address but APP_ENV was not set: HSTS for this host only, no subdomains.
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     if request.path.startswith("/admin"):
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Robots-Tag"] = "noindex, nofollow"

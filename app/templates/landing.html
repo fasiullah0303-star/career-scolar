@@ -11,6 +11,7 @@
 <div class="wrap page-body landing">
   <div class="landing-intro prose">{% for p in spec.intro %}<p>{{ p }}</p>{% endfor %}</div>
   {% if items %}
+    <h2 class="sr-only">Open opportunities</h2>
     <div class="cards">{% for o in items %}{{ card(o, show_type=True) }}{% endfor %}</div>
   {% else %}
     <div class="empty"><div class="empty-ico">{{ icon('search', 'icon-lg') }}</div><h2>Nothing open here right now</h2><p>New opportunities are added regularly. Browse everything that's open, or check back soon.</p>

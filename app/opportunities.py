@@ -37,9 +37,18 @@ STATE_LABELS = {
 }
 
 
+# Stand-in text stored for listings whose official page we have not read for a document list. It must not be shown as if it
+# were the list: the detail page says plainly that no list was confirmed.
+PLACEHOLDER_DOCUMENTS = (
+    "The official page lists the documents to submit. Read it before you start.",
+    "The official page lists what you must submit. Read it before you start.",
+)
+
+
 def enrich(row):
     """Turn a DB row into a dict with display-ready values."""
     d = dict(row)
+    d["docs_unconfirmed"] = (d.get("required_documents") or "").strip() in PLACEHOLDER_DOCUMENTS
     d["state"] = open_state(row)
     d["state_label"] = STATE_LABELS[d["state"]]
     d["country_name"] = C.name(d["country_code"]) if d["country_code"] else ""

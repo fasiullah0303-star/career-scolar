@@ -1689,3 +1689,7 @@ h2 { font-size: clamp(1.25rem, 2.4vw, 2rem); }
 /* Below-the-fold sections are laid out and painted only when they approach the viewport (less style/layout work at load).
    contain-intrinsic-size: auto remembers the real height once seen, so scrolling does not shift the page. */
 .dash-block, .site-footer { content-visibility: auto; contain-intrinsic-size: auto 520px; }
+
+/* Tap targets of at least 24 x 24 CSS px (WCAG 2.2, 2.5.8) for breadcrumb, footer-list and calendar links; 32 px on touch screens. */
+.crumbs a, .site-footer li > a, .ap-cal a { display: inline-flex; align-items: center; min-height: 24px; }
+@media (pointer: coarse) { .crumbs a, .site-footer li > a, .ap-cal a { min-height: 32px; } }
