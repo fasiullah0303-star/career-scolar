@@ -134,26 +134,26 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <p>{{ settings.tagline or 'Scholarships. Jobs. Your Next Opportunity.' }}</p>
         <p class="foot-desc">Scholarships, university jobs and research internships from official sources around the world{% if settings.owner_name %}, collected by {{ settings.owner_name }}{% endif %}. Free to use, no sign-up.</p>
       </div>
-      <div><h3>Opportunities</h3><ul>
+      <div><h2>Opportunities</h2><ul>
         <li><a href="{{ url_for('public.scholarships') }}">Scholarships</a></li>
         <li><a href="/fully-funded-scholarships">Fully funded</a></li>
         <li><a href="{{ url_for('public.jobs') }}">University jobs</a></li>
         <li><a href="{{ url_for('public.research_internships') }}">Research internships</a></li>
         <li><a href="{{ url_for('public.countries') }}">By country</a></li>
       </ul></div>
-      <div><h3>Resources</h3><ul>
+      <div><h2>Resources</h2><ul>
         <li><a href="{{ url_for('public.guides') }}">Scholarship guides</a></li>
         <li><a href="{{ url_for('public.deadlines') }}">Deadlines by month</a></li>
         <li><a href="{{ url_for('public.cv_builder') }}">CV Builder</a></li>
         <li><a href="{{ url_for('public.faq') }}">FAQ</a></li>
       </ul></div>
-      <div><h3>Company</h3><ul>
+      <div><h2>Company</h2><ul>
         <li><a href="{{ url_for('public.about') }}">About</a></li>
         <li><a href="{{ url_for('public.contact') }}">Contact</a></li>
         <li><a href="{{ url_for('public.editorial') }}">How listings are checked</a></li>
         <li><a href="{{ url_for('public.saved') }}">Saved opportunities</a></li>
       </ul></div>
-      <div><h3>Legal</h3><ul>
+      <div><h2>Legal</h2><ul>
         <li><a href="{{ url_for('public.privacy') }}">Privacy Policy</a></li>
         <li><a href="{{ url_for('public.terms') }}">Terms and Conditions</a></li>
         <li><a href="{{ url_for('public.disclaimer') }}">Disclaimer</a></li>
