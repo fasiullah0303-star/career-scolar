@@ -102,11 +102,11 @@ def test_no_listing_page_prints_a_raw_time_zone_code(client):
 def test_tigp_page_has_real_documents_dates_and_distinct_links(client):
     page = client.get(f"/jobs/{TIGP}").get_data(as_text=True)
     assert "Published or opened" not in page and "<span>Published</span>" not in page
-    assert "Applications open: 15 December 2026" in page
+    assert "Application opens: 15 December 2026" in page
     assert "The official page lists the documents to submit" not in page
     assert "Statement of Purpose" in page and "Two letters of recommendation" in page
     src = re.search(r'id="sources".*?</section>', page, re.S).group(0)
-    assert "tigp.sinica.edu.tw/archives/7a31198da5269cc7" in src and "tigpsip.apps.sinica.edu.tw/index.php" in src
+    assert "tigp.sinica.edu.tw/pages/3127" in src and "tigpsip.apps.sinica.edu.tw/index.php" in src
 
 
 def test_second_data_fix_changes_old_values_only(app):
