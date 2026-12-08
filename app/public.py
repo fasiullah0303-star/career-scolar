@@ -268,8 +268,13 @@ def _detail(kind, slug):
         abort(404)
     O.count_view(opp["id"])
     site = current_app.config["SITE_URL"]
-    section = "Scholarships" if kind == "scholarship" else "Jobs"
-    section_path = "/scholarships" if kind == "scholarship" else "/jobs"
+    # Same section as the visible breadcrumb in detail.html: research internships sit under /research-internships.
+    if kind == "scholarship":
+        section, section_path = "Scholarships", "/scholarships"
+    elif opp["job_category"] == "internship":
+        section, section_path = "Research internships", "/research-internships"
+    else:
+        section, section_path = "Jobs & Internships", "/jobs"
     graph = [{
         "@type": "BreadcrumbList",
         "itemListElement": [

@@ -92,8 +92,36 @@ def create_app(test_config=None):
 
     app.teardown_appcontext(close_db)
 
+    def _page_exists(endpoint, args):
+        """True when the page behind a matched route really exists (so a redirect never ends in a 404)."""
+        from . import growth as GR
+        from . import opportunities as O
+        from .db import query as q
+        if endpoint == "public.scholarship_detail":
+            return bool(O.get_by_slug("scholarship", args["slug"]))
+        if endpoint == "public.job_detail":
+            return bool(O.get_by_slug("job", args["slug"]))
+        if endpoint == "public.guide":
+            return bool(q("SELECT 1 FROM guides WHERE slug = ? AND status = 'published'", (args["slug"],), one=True))
+        if endpoint == "public.country_page":
+            return bool(GR.country_from_slug(args["country_slug"]))
+        return not endpoint.endswith((".static", ".og_image", ".art")) and not args
+
     @app.before_request
     def _before():
+        # /scholarships/ or /jobs/some-slug/ (trailing slash) is the same page as the version without the slash:
+        # send it there with a permanent redirect instead of a 404, but only when that page exists as a route.
+        path = request.path
+        if request.method in ("GET", "HEAD") and len(path) > 1 and path.endswith("/") and not path.startswith("/admin"):
+            stripped = path.rstrip("/")
+            try:
+                endpoint, args = app.url_map.bind("").match(stripped, method=request.method)
+            except Exception:
+                endpoint = None
+            if endpoint and _page_exists(endpoint, args):
+                from flask import redirect as _redirect
+                target = stripped + ("?" + request.query_string.decode() if request.query_string else "")
+                return _redirect(target, 301)
         check_csrf()
 
     # Static files: URLs built with url_for('static', ...) get ?v=<content hash>, so they can be cached for a year

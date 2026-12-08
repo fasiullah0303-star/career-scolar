@@ -2470,7 +2470,7 @@
     "language_details": "English test required, e.g. IELTS overall band: Minimum overall score of 7 (no band below 6.5); C1 Advanced, C2 Proficiency and TOEFL iBT also accepted",
     "official_source_url": "https://www.relic-ma.eu/copia-de-degree-policy",
     "application_url": "https://www.relic-ma.eu/copia-de-degree-policy",
-    "published_date": "2027-01-15",
+    "published_date": null,
     "deadline_date": "2027-02-28",
     "deadline_note": "The page gives a date but no closing time. Apply a day or two earlier to be safe.",
     "verification_status": "verified",
@@ -2478,7 +2478,8 @@
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "meta_description": "Erasmus Mundus joint master in responsible leadership in cultural and religious heritage, coordinated by the University of Groningen. Apply by 28 Feb 2027.",
-    "meta_title": "Erasmus Mundus RELIC: Cultural and Religious Heritage"
+    "meta_title": "Erasmus Mundus RELIC: Cultural and Religious Heritage",
+    "opens_date": "2027-01-15"
   },
   {
     "kind": "scholarship",
@@ -4871,10 +4872,10 @@
     "required_documents": "The official page lists the documents to submit. Read it before you start.",
     "application_procedure": "1. Create an online application account when the application opens, then follow the TIGP Instructions for TIIP on-line application procedure linked on the page.",
     "organization_info": "Academia Sinica, Taiwan International Graduate Program (TIGP) is based in Taiwan.",
-    "important_dates": "- Application deadline: 15 January 2027, 23:59 (GMT-8 time)\n- Good to know: The two pages disagree on the opening date: the eligibility page says the Create Account button appears on 1 January 2027, the index page says the application launches 15 December 2026. The deadline is stated only on the index page.\n- Published or opened: 15 December 2026",
+    "important_dates": "- Application deadline: 15 January 2027, 23:59 (GMT+8 time)\n- Good to know: The two pages disagree on the opening date: the eligibility page says the Create Account button appears on 1 January 2027, the index page says the application launches 15 December 2026. The deadline is stated only on the index page.\n- Published or opened: 15 December 2026",
     "official_source_url": "https://tigpsip.apps.sinica.edu.tw/index.php",
     "application_url": "https://tigpsip.apps.sinica.edu.tw/index.php",
-    "published_date": "2026-12-15",
+    "published_date": null,
     "deadline_date": "2027-01-15",
     "deadline_time": "23:59",
     "deadline_tz": "Etc/GMT-8",
@@ -4883,7 +4884,8 @@
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "meta_description": "Summer internship through the Taiwan International Graduate Program (TIGP-IIP 2027) at Academia Sinica, Taiwan. Apply by 15 Jan 2027.",
-    "meta_title": "TIGP International Internship 2027 | Academia Sinica"
+    "meta_title": "TIGP International Internship 2027 | Academia Sinica",
+    "opens_date": "2026-12-15"
   },
   {
     "kind": "job",
