@@ -159,7 +159,7 @@ def apply_seo_wording():
 # A field is changed only while it still holds the exact old value, so anything edited in the admin panel is kept.
 # 15 Jan 2027 (RELIC) and 15 Dec 2026 (TIGP) are the dates the official pages say applications OPEN; they had been
 # stored as publication dates, which put a "Published" date in the future, after the "last checked" date.
-DATA_FIX_PACK = "1"
+DATA_FIX_PACK = "2"
 DATA_FIXES = [
     ("relic-erasmus-mundus-joint-master-in-responsible-leadership-in-cultura", {
         "published_date": ("2027-01-15", None), "opens_date": (None, "2027-01-15")}),
@@ -168,6 +168,17 @@ DATA_FIXES = [
         # The official page says GMT+8; the stored zone (Etc/GMT-8) was already right, only this wording was wrong.
         "important_dates": ("(GMT-8 time)", "(GMT+8 time)")}),
 ]
+# Pack 2: wording that still called an opening date a publication date, and TIGP details taken from the official
+# instructions PDF (https://tigp.sinica.edu.tw/archives/7a31198da5269cc7). Same rule: exact old value only.
+DATA_FIXES += [
+    ("relic-erasmus-mundus-joint-master-in-responsible-leadership-in-cultura", {
+        "important_dates": ("Published or opened: 15 January 2027", "Applications open: 15 January 2027")}),
+    ("tigp-international-internship-program-tigp-iip-2027-academia-sinica", {
+        "important_dates": ("Published or opened: 15 December 2026", "Applications open: 15 December 2026"),
+        "required_documents": ("The official page lists the documents to submit. Read it before you start.", '- Curriculum vitae\n- Statement of Purpose: your preferred intern supervisor, what you expect from the internship, and your plans for further study and career\n- Two letters of recommendation, submitted by your referees through the application website before 15 January 2027 (paper copies are not required)\n- Your original academic transcript with the official university stamp and signature, or a photocopy notarised by the Ministry of Foreign Education of your country, uploaded by you (copies without notarisation are not accepted)\n- A passport number, needed before you start the application\n- Optional: degree certificates, awards and honours as "Supporting Documents" (unprotected PDF, at most 5 pages)'),
+        "official_source_url": ("https://tigpsip.apps.sinica.edu.tw/index.php", "https://tigp.sinica.edu.tw/archives/7a31198da5269cc7")}),
+]
+SUBSTRING_COLUMNS = {"important_dates"}  # a wording fix inside longer text
 
 
 def apply_data_fixes():
@@ -179,7 +190,7 @@ def apply_data_fixes():
             continue
         for col, (old, new) in fields.items():
             current = row[col]
-            if col == "important_dates":  # a wording fix inside longer text
+            if col in SUBSTRING_COLUMNS:
                 if current and old in current:
                     execute(f"UPDATE opportunities SET {col} = ? WHERE id = ?", (current.replace(old, new), row["id"]))
                     n += 1

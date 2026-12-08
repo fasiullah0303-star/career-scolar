@@ -65,7 +65,7 @@ def enrich(row):
     d["deadline_human"] = human_date(d["deadline_date"])
     d["opens_human"] = human_date(d["opens_date"])
     d["verified_human"] = human_date((d["last_verified_at"] or "")[:10])
-    d["tz_label"] = T.TZ_SHORT.get(d["deadline_tz"], T.label(T.TIMEZONES, d["deadline_tz"])) if d["deadline_tz"] else ""
+    d["tz_label"] = T.tz_display(d["deadline_tz"])
     left = days_until(d["deadline_utc"])
     d["days_left"] = int(left) if left is not None and left >= 0 else None
     d["path"] = f"/{'scholarships' if d['kind'] == 'scholarship' else 'jobs'}/{d['slug']}"
