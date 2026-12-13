@@ -15,3 +15,9 @@ vu-amsterdam-phd-position-high-throughput-single-molecule-biophysics-1365715|vu-
 # UNICEF vs WHO / WFP internship programmes: different UN organisations with their own programmes and application systems
 unicef-internship-programme-headquarters-regional-and-country-offices|who-internship-programme-geneva-and-offices-worldwide
 unicef-internship-programme-headquarters-regional-and-country-offices|wfp-internship-programme-headquarters-and-country-offices
+# University of Twente Scholarship (UTS, EUR 3,000-22,000, merit) vs NL Scholarship at Twente (EUR 5,000 first year): two separate UT schemes with their own pages and forms
+university-of-twente-scholarship-uts-master-2027-28|nl-scholarship-at-the-university-of-twente-2027-28
+# KU Leuven Faculty of Science Fee Waiver (non-selective partial fee waiver by nationality, register by 1 March) vs Science@Leuven Scholarship (selective scholarship, 15 February): separate KU Leuven schemes with their own pages
+ku-leuven-faculty-of-science-fee-waiver-2027-2028|the-science-leuven-scholarship-2027-2028
+# Malmo University Master's Scholarship (Sweden) vs DTU tuition fee waiver (Denmark): different universities, generic title words only
+malmo-university-masters-scholarship-autumn-2027|dtu-tuition-fee-waiver-non-eu-msc-autumn-2027

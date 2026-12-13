@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 32 | 150 | 118 |
-| job | 26 | 75 | 49 |
-| internship | 10 | 75 | 65 |
-| **Total** | **68** | **300** | **232** |
+| scholarship | 41 | 150 | 109 |
+| job | 29 | 75 | 46 |
+| internship | 13 | 75 | 62 |
+| **Total** | **83** | **300** | **217** |
 
-Country split: AT 1, AU 1, BE 1, CA 4, CH 4, DE 1, DK 5, FI 1, GB 10, IE 2, IT 3, NL 20, NZ 7, SE 6, US 2
+Country split: AT 2, AU 1, BE 2, CA 6, CH 4, DE 3, DK 5, FI 1, GB 13, IE 2, IT 3, NL 25, NZ 7, SE 7, US 2
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -83,3 +83,18 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch07 | scholarship | SE | Stockholm University Scholarship Scheme (Master's, Autumn 2027) | 2027-01-15 | verified | https://www.su.se/english/education/how-to-apply/costs-fees-and-scholarships/scholarships | https://www.su.se/english/education/how-to-apply/costs-fees-and-scholarships/scholarships |
 | batch07 | scholarship | GB | Bath Global Excellence Scholarship (Taught Master's, September 2027) | 2027-02-04 | verified | https://www.bath.ac.uk/campaigns/bath-global-excellence-scholarship/ | https://www.bath.ac.uk/campaigns/bath-global-excellence-scholarship/ |
 | batch07 | internship | US | UNICEF Internship Programme (Headquarters, Regional and Country Office | rolling | verified | https://www.unicef.org/careers/internships | https://www.unicef.org/careers/internships |
+| batch08 | job | NL | PhD in Health Technology Assessment of Digital Heart Failure Care, Uni | 2027-02-07 | verified | https://utwentecareers.nl/en/vacancies/2681/phd-project-in-health-technology-assessment-evaluating-digital-innovations-in-heart-failure-management/ | https://utwentecareers.nl/en/vacancies/2681/phd-project-in-health-technology-assessment-evaluating-digital-innovations-in-heart-failure-management/ |
+| batch08 | job | NL | PhD in Operations Research for Climate-Neutral Urban Transport (Mobili | 2027-01-31 | verified | https://utwentecareers.nl/en/vacancies/2675/phd-position-rethinking-how-people-and-goods-move-in-climate-neutral-cities/ | https://utwentecareers.nl/en/vacancies/2675/phd-position-rethinking-how-people-and-goods-move-in-climate-neutral-cities/ |
+| batch08 | job | NL | Postdoc in Fluid Dynamics and Soft Matter: On-Chip FRET Imaging of LNP | 2027-01-18 | verified | https://utwentecareers.nl/en/vacancies/2660/postdoc-in-fluid-dynamics-and-soft-matter-on-chip-fret-imaging-of-lnp-self-assembly/ | https://utwentecareers.nl/en/vacancies/2660/postdoc-in-fluid-dynamics-and-soft-matter-on-chip-fret-imaging-of-lnp-self-assembly/ |
+| batch08 | internship | DE | DESY Summer Student Programme 2027 (Hamburg and Zeuthen, Germany) | 2027-01-31 | verified | https://summerstudents.desy.de/ | https://summerstudents.desy.de/application/ |
+| batch08 | internship | AT | ISTA Scientific Internships (Natural Sciences, Computer Science, Mathe | rolling | verified | https://phd.ista.ac.at/scientific-internships/ | https://phd.ista.ac.at/scientific-internships/ |
+| batch08 | scholarship | GB | University of Nottingham Developing Solutions Masters Scholarship (Sep | 2027-04-14 | verified | https://www.nottingham.ac.uk/pgstudy/funding/developing-solutions-masters-scholarship | https://www.nottingham.ac.uk/pgstudy/funding/developing-solutions-masters-scholarship |
+| batch08 | scholarship | GB | University of Exeter Excellence Scholarships for Master's Study (Round | 2027-01-28 | verified | https://www.exeter.ac.uk/study/funding/award/?id=5911 | https://www.exeter.ac.uk/study/funding/award/?id=5911 |
+| batch08 | scholarship | GB | York International Masters Scholarship (University of York, September  | 2027-08-31 | verified | https://www.york.ac.uk/study/postgraduate-taught/funding/international/york-international-masters-scholarship/ | https://www.york.ac.uk/study/postgraduate-taught/funding/international/york-international-masters-scholarship/ |
+| batch08 | scholarship | NL | Amsterdam Merit Scholarship for MSc Computational Science (University  | 2027-01-15 | verified | https://www.uva.nl/en/masters/masters-programmes/computational-science/scholarships | https://www.uva.nl/en/masters/masters-programmes/computational-science/scholarships |
+| batch08 | scholarship | NL | University of Twente Scholarship (UTS) for Non-EU/EEA Master's Student | 2027-04-01 | verified | https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/ | https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/ |
+| batch08 | scholarship | CA | Western University International President's Entrance Scholarships (Un | 2027-02-14 | verified | https://registrar.uwo.ca/student_finances/scholarships_awards/admission/national_scholarship_program.html | https://registrar.uwo.ca/student_finances/scholarships_awards/admission/national_scholarship_program.html |
+| batch08 | scholarship | CA | University of Waterloo Faculty of Science International Student Schola | 2027-02-15 | verified | https://uwaterloo.ca/future-students/financing/science | https://uwaterloo.ca/future-students/financing/science |
+| batch08 | scholarship | BE | KU Leuven Faculty of Science Fee Waiver (Master's, 2027-2028) | 2027-03-01 | verified | https://www.kuleuven.be/scholarships/year/2027-2028/science-fee-waiver | https://www.kuleuven.be/scholarships/year/2027-2028/science-fee-waiver |
+| batch08 | scholarship | SE | Malmö University Master's Scholarship (Non-EU/EEA Students, Autumn 202 | 2027-01-15 | verified | https://mau.se/en/education/scholarships/ | https://mau.se/en/education/scholarships/ |
+| batch08 | internship | DE | ESO Summer Research Programme 2027 (Garching, Germany) | 2027-01-31 | verified | https://www.eso.org/sci/meetings/2027/SummerResearch2027.html | https://www.eso.org/sci/meetings/2027/SummerResearch2027/application_procedure.html |
