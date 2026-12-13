@@ -23,3 +23,11 @@ ku-leuven-faculty-of-science-fee-waiver-2027-2028|the-science-leuven-scholarship
 malmo-university-masters-scholarship-autumn-2027|dtu-tuition-fee-waiver-non-eu-msc-autumn-2027
 # Lund Department of Communication: open-proposal PhD (jobID 995305) vs DigiRights project-specific doctoral post (jobID 994380, Swedish fieldwork); two separate vacancies with different projects and requirements
 lund-university-phd-position-media-and-communication-studies-3489-2027|lund-university-doctoral-student-media-communication-children-digital-media-digirights-3454
+# Glasgow World Changers (GBP 5,000, automatic, 18 nationalities) vs Global Leadership (GBP 10,000, grades equivalent to first class, 350 awards): separate Glasgow schemes with their own pages and rules
+university-of-glasgow-world-changers-scholarship-2027-28|university-of-glasgow-global-leadership-scholarship-2027-28
+# Stirling Postgraduate Pakistan Scholarship (GBP 4,000, residents of Pakistan) vs Vice-Chancellor's PG International Scholarship (GBP 7,000, all international, application form): separate Stirling schemes
+stirling-vice-chancellors-postgraduate-international-scholarship-2027-28|stirling-postgraduate-pakistan-scholarship-2027-28
+# Waikato (New Zealand) vs Brunel (UK) Vice-Chancellor excellence awards: different universities, generic title words only
+waikato-vice-chancellors-international-excellence-scholarship-2027|brunel-vice-chancellors-postgraduate-international-excellence-award-2027-28
+# TUM merit waiver scholarship vs TUM financial-need waiver scholarship: two separate schemes on one TUM overview page, each with its own application form and criteria
+tum-waiver-scholarship-financial-need-bachelors-masters-non-eu|tum-waiver-scholarship-high-achieving-masters-students-non-eu

@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 42 | 150 | 108 |
-| job | 38 | 75 | 37 |
+| scholarship | 54 | 150 | 96 |
+| job | 42 | 75 | 33 |
 | internship | 13 | 75 | 62 |
-| **Total** | **93** | **300** | **207** |
+| **Total** | **109** | **300** | **191** |
 
-Country split: AT 2, AU 1, BE 2, CA 6, CH 4, DE 3, DK 5, FI 1, FR 1, GB 13, IE 2, IT 3, NL 28, NZ 7, SE 13, US 2
+Country split: AT 2, AU 1, BE 2, CA 6, CH 4, DE 5, DK 5, FI 1, FR 1, GB 21, IE 3, IT 3, NL 28, NZ 8, SE 17, US 2
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -108,3 +108,19 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch09 | job | SE | PhD Position in Media and Communication Studies, Lund University (Depa | 2027-02-28 | verified | https://lu.varbi.com/en/what:job/jobID:995305/ | https://lu.varbi.com/en/what:job/jobID:995305/ |
 | batch09 | job | SE | Doctoral Student in Media and Communication: Children and Digital Medi | 2027-02-28 | verified | https://lu.varbi.com/en/what:job/jobID:994380/ | https://lu.varbi.com/en/what:job/jobID:994380/ |
 | batch09 | scholarship | FR | Sciences Po Émile Boutmy Scholarship for Non-EU Undergraduate Students | 2027-01-13 | verified | https://www.sciencespo.fr/students/en/fees-funding/bursaries-financial-aid/emile-boutmy-scholarship/ | https://www.sciencespo.fr/students/en/fees-funding/bursaries-financial-aid/emile-boutmy-scholarship/ |
+| batch10 | scholarship | GB | University of Surrey International Excellence Award for Master's Stude | rolling | verified | https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/international-excellence-award-postgraduate | https://www.surrey.ac.uk/fees-and-funding/scholarships-and-bursaries/international-excellence-award-postgraduate |
+| batch10 | scholarship | GB | University of Glasgow GREAT Scholarships 2027 for Students from Pakist | 2027-04-30 | verified | https://www.gla.ac.uk/scholarships/greatscholarships2027/ | https://www.gla.ac.uk/scholarships/greatscholarships2027/ |
+| batch10 | scholarship | GB | University of Glasgow Global Leadership Scholarship (GBP 10,000, Maste | rolling | verified | https://www.gla.ac.uk/scholarships/globalleadershipscholarship/ | https://www.gla.ac.uk/scholarships/globalleadershipscholarship/ |
+| batch10 | scholarship | GB | University of Glasgow World Changers Scholarship (GBP 5,000, September | rolling | verified | https://www.gla.ac.uk/scholarships/worldchangersglasgowscholarship/ | https://www.gla.ac.uk/scholarships/worldchangersglasgowscholarship/ |
+| batch10 | scholarship | GB | University of Stirling Postgraduate Pakistan Scholarship (GBP 4,000, S | rolling | verified | https://www.stir.ac.uk/scholarships/general/postgraduate/postgraduate-pakistan-scholarship/ | https://www.stir.ac.uk/scholarships/general/postgraduate/postgraduate-pakistan-scholarship/ |
+| batch10 | scholarship | GB | University of Stirling Vice-Chancellor's Postgraduate International Sc | rolling | verified | https://www.stir.ac.uk/scholarships/general/postgraduate/vice-chancellors-postgraduate-international-scholarship/ | https://www.stir.ac.uk/scholarships/general/postgraduate/vice-chancellors-postgraduate-international-scholarship/ |
+| batch10 | scholarship | GB | Loughborough University Postgraduate Future Leaders Scholarship (GBP 1 | 2027-05-03 | verified | https://www.lboro.ac.uk/study/postgraduate/fees-funding/masters-funding/future-leaders-scholarship/ | https://www.lboro.ac.uk/study/postgraduate/fees-funding/masters-funding/future-leaders-scholarship/ |
+| batch10 | scholarship | GB | Brunel University of London Vice-Chancellor's Postgraduate Internation | 2027-09-01 | verified | https://www.brunel.ac.uk/scholarships/vice-chancellors-postgraduate-international-excellence-award-terms-and-conditions-202728 | https://www.brunel.ac.uk/scholarships/vice-chancellors-postgraduate-international-excellence-award-terms-and-conditions-202728 |
+| batch10 | scholarship | NZ | University of Waikato Vice-Chancellor's International Excellence Schol | rolling | verified | https://www.waikato.ac.nz/assets/Uploads/VCIES-2027-Other.pdf | https://www.waikato.ac.nz/study/scholarships/international-scholarships-faqs/ |
+| batch10 | scholarship | IE | DCU International Scholarships for Non-EU Students 2027-28 (Fee Reduct | rolling | verified | https://www.dcu.ie/global/international-faculty-scholarshipsbursaries | https://www.dcu.ie/global/international-faculty-scholarshipsbursaries |
+| batch10 | scholarship | DE | TUM Waiver Scholarship for High-Achieving Master's Students from Non-E | 2027-01-15 | verified | https://www.tum.de/en/studies/fees/tuition/scholarships-and-waivers | https://stipendienunderlaesse.tum.de/datenabfrage/NonEUMasterLeistung27S |
+| batch10 | scholarship | DE | TUM Waiver Scholarship Based on Financial Need for Non-EU Bachelor's a | 2027-01-15 | verified | https://www.tum.de/en/studies/fees/tuition/scholarships-and-waivers | https://stipendienunderlaesse.tum.de/datenabfrage/NonEUMasterBeduerftigkeit27S |
+| batch10 | job | SE | Postdoctoral Research Fellow in Computational Biology (Spatial Omics), | 2027-01-07 | verified | https://lu.varbi.com/en/what:job/jobID:992837/ | https://lu.varbi.com/en/what:job/jobID:992837/ |
+| batch10 | job | SE | Post-Doctoral Fellow in Public International Law in the Middle East, L | 2027-01-18 | verified | https://lu.varbi.com/en/what:job/jobID:997507/ | https://lu.varbi.com/en/what:job/jobID:997507/ |
+| batch10 | job | SE | Post-Doctoral Fellow in AI-Based Design of De Novo Protein-Semiconduct | 2027-01-08 | verified | https://lu.varbi.com/en/what:job/jobID:987542/ | https://lu.varbi.com/en/what:job/jobID:987542/ |
+| batch10 | job | SE | Postdoc in Developmental Pragmatics (3 Years, ERC Project IRIS), Lund  | 2027-01-08 | verified | https://lu.varbi.com/en/what:job/jobID:994818/ | https://lu.varbi.com/en/what:job/jobID:994818/ |
