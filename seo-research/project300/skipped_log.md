@@ -5,7 +5,7 @@ Rule applied: a candidate is published only when its official page was read duri
 ## 1. Official page not readable by the research tool (403, 429, Cloudflare, JavaScript-only, timeout)
 No browser identity was spoofed and no block was bypassed. These sites were skipped, so no listing relies on them.
 
-ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, unhcr.org, imf.org, ctbto.org, ohchr.org, tilburguniversity.edu, ifad.org, icao.int, oecd.org, undp.org, unep.org, iom.int, iaea.org, iea.org, otago.ac.nz, cardiff.ac.uk, dundee.ac.uk, deakin.edu.au, maynoothuniversity.ie, tcd.ie, theory.gsi.de, vacatures.uva.nl, mq.edu.au, griffith.edu.au, wgtn.ac.nz, students.ubc.ca, unece.org, unaids.org, education.scripps.edu, erecruit.wmo.int, newcastle.edu.au, pca-cpa.org, unfccc.int, britishcouncil.pk, sps.ed.ac.uk, le.ac.uk (Leicester Chancellor's International PGT Scholarship), jobs.osce.org, ifrc.org, chathamhouse.org, opec.org, eu4m.eu, master-sucat.eu, bioceb.eu, ICC SuccessFactors vacancy listings (programme pages were readable, vacancies were not).
+ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, unhcr.org, imf.org, ctbto.org, ohchr.org, tilburguniversity.edu, ifad.org, icao.int, oecd.org, undp.org, unep.org, iom.int, stowers.org, iiasa.ac.at, iaea.org, bimaplus.org (admission requirements, programme structure and costs pages only), iaea.org, iea.org, otago.ac.nz, cardiff.ac.uk, dundee.ac.uk, deakin.edu.au, maynoothuniversity.ie, tcd.ie, theory.gsi.de, vacatures.uva.nl, mq.edu.au, griffith.edu.au, wgtn.ac.nz, students.ubc.ca, unece.org, unaids.org, education.scripps.edu, erecruit.wmo.int, newcastle.edu.au, pca-cpa.org, unfccc.int, britishcouncil.pk, sps.ed.ac.uk, le.ac.uk (Leicester Chancellor's International PGT Scholarship), jobs.osce.org, ifrc.org, chathamhouse.org, opec.org, eu4m.eu, master-sucat.eu, bioceb.eu, ICC SuccessFactors vacancy listings (programme pages were readable, vacancies were not).
 
 ## 2. Official page read, but not published
 | Candidate | Reason |
@@ -92,6 +92,31 @@ ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, un
 | Bradford Bestway scholarship | The 2026 window only; no 2027 window published |
 | Vaasa early-bird tuition discount | A payment discount rather than a merit scholarship; covered in the Vaasa International Excellence Scholarship listing |
 | Macquarie $5,000 Regional Scholarship | Official page blocked (403) |
+| Flinders Global/Kickstart/VC awards | Page says '2026 intake' while the deadlines line says 'Semester 1, 2027 - to be confirmed'; intake year ambiguous |
+| Trinity College Dublin Global Excellence / GOI postgraduate pages | Pages unreachable (HTTP 000) during research |
+| EPFL and ETH summer/internship calls | Deadline too close or already closed |
+| IAEA, OECD and CTBTO internship pages | Official pages blocked (403) |
+| ILO and WMO internship URLs | Pages returned 404 |
+| ICJ internships | No active vacancy on the page |
+| Inria 10564 internship | Offer page now reads 'cannot be found' |
+| Inria French-only internships 10605, 10746, 10770, 10775, 10794 | Vacancy text and required French; not suited to English-language listing |
+| Inria 10711 and 10712 internships | Deadline 17 December 2026, too close |
+| Max Planck institutes with closed 2026 windows (Infection Biology, CaCTüS, PKS Dresden, MPI-CS, MPI Polymer, IMPRS Erlangen) | Application windows already closed or not yet stated for 2027 |
+| MPI CBS Leipzig internships | Internships only offered from October 2027; no current window |
+| ISTernship (IST Austria) | Programme paused for 2026/2027 |
+| Francis Crick summer students | Widening-participation eligibility only (UK) |
+| London Met South Asia Bright Futures | Starts in January/May 2027; page wording uses 'guaranteed' |
+| AUT South Asia scholarship | Source PDF blocked during research |
+| ARCHMAT EMJM | EACEA scholarships conditional on funding renewal expected July 2027 |
+| UCL, City St George's and Cardiff GREAT awards | Pages blocked or not read |
+| Haaga-Helia AI business transformation | Not an Erasmus Mundus programme; study start unclear |
+| IMETE EMJM | Page describes self-paying students only |
+| SUFONAMA EMJM | Application page gives 15 January and 1 March without a year in the text read; intake year not stated |
+| RED-GLOBAL EMJM | Deadlines page gives '15 October to 1 May' with no year; the funding accordions were not in the page text |
+| Innovative Medicine IMIM EMJM | Scholarships page says 'Starting September 2025'; intake and scholarship availability for 2027 not confirmed on the pages read |
+| BIM A+ admission requirements page | Returned a bot-verification screen; not read (scholarship listing published from the pages that were readable and says so) |
+| Mitacs Globalink Research Internship 2027 | Student call closed on 16 September 2026 |
+| Santa Fe Institute undergraduate research | US-eligibility programme; not suitable for Pakistani applicants |
 
 ## 3. Included but flagged
 - York University PISE: York pages differ by one day on the student deadline (27 January 2027 on the application guide, 26 January 2027 on the incoming-students page). The listing shows 26 January 2027 and explains the difference.
@@ -103,3 +128,8 @@ ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, un
 - Westminster International Undergraduate Excellence Award: the page shows 7 June 2026 in a summary table but 'Monday 7 June 2027 at 5PM' in the deadline line; the listing uses 2027 and says so.
 - Inria 10776 internship: the vacancy lists good written and oral communication skills in both French and English among the skills required. The listing now states this in the language details and eligibility (earlier text said 'not specified' and has been corrected).
 - CDU Global Merit, Global Research and Bachelor of Nursing scholarships: the official source link is each award's 2027 terms PDF; the application link is the CDU scholarships page with an anchor.
+- CCD-STeDe: the site header shows an 'Application closed' banner on every page while the requirements page and a news post give the 2027/2029 first call as open until 15 February 2027; the listing flags this.
+- CLMCE and DENSYS: scholarship/application sub-pages still show the previous year's timetable; the listings use the dates on the how-to-apply page and home page and say so.
+- Multiphase: one page gives 2 November 2026 as the start of applications and another 16 November 2026; the listing says so.
+- BIM A+: the scholarship text says a living allowance of about EUR 500 while the table shows a EUR 5,000 allowance; the listing says so.
+- EMLDS: the pages read do not state the monthly allowance; the listing says so.

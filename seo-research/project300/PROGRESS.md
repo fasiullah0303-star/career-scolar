@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 111 | 150 | 39 |
+| scholarship | 123 | 150 | 27 |
 | job | 77 | 75 | -2 |
 | internship | 42 | 75 | 33 |
-| **Total** | **230** | **300** | **70** |
+| **Total** | **242** | **300** | **58** |
 
-Country split: AT 3, AU 23, BE 3, CA 9, CH 8, DE 13, DK 5, FI 3, FR 32, GB 46, IE 3, IT 3, NL 30, NZ 8, SE 36, US 5
+Country split: AT 4, AU 23, BE 3, CA 9, CH 8, DE 14, DK 5, FI 4, FR 34, GB 47, IE 3, IT 4, NL 32, NZ 8, PT 3, SE 36, US 5
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -245,3 +245,15 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch18 | internship | FR | Master's Internship on Real-Time CT-to-X-Ray Registration for Image-Gu | 2026-12-30 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10756 | https://jobs.inria.fr/public/classic/en/offres/2026-10756 |
 | batch18 | internship | FR | Master's Internship on Universal Brain MRI Segmentation from Foetus to | 2026-12-30 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10757 | https://jobs.inria.fr/public/classic/en/offres/2026-10757 |
 | batch18 | internship | FR | Master's Internship on Nonlinear Subspaces Learning for Gaussian Proce | 2027-01-01 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10779 | https://jobs.inria.fr/public/classic/en/offres/2026-10779 |
+| batch19 | scholarship | AT | MESPOM Erasmus Mundus Joint Master in Environmental Sciences, Policy a | 2027-01-07 | verified | https://mespom.eu/call-applications-2027-2029 | https://mespom.eu/how-apply |
+| batch19 | scholarship | DE | Erasmus Mundus Scholarship for the Joint Master in International Law o | 2027-01-04 | verified | https://master-international-law-erasmusmundus.eu/erasmus-mundus-scholarships/ | https://master-international-law-erasmusmundus.eu/step-by-step-application-guide/ |
+| batch19 | scholarship | NL | Erasmus Mundus Joint Master in Flood Risk Management (FRM) Scholarship | 2027-01-03 | verified | https://www.floodriskmaster.org/scholarships | https://www.floodriskmaster.org/howtoapply |
+| batch19 | scholarship | NL | Erasmus Mundus Joint Master in Groundwater and Global Change Scholarsh | 2027-01-03 | verified | https://www.groundwatermaster.eu/scholarships | https://www.groundwatermaster.eu/how-to-apply |
+| batch19 | scholarship | PT | BIM A+ European Master in Building Information Modelling: Consortium S | 2027-01-31 | verified | https://bimaplus.org/scholarships/ | https://bimaplus.org/application/ |
+| batch19 | scholarship | IT | CCD-STeDe Joint Master Scholarships 2027/2029 (Tuition, Insurance and  | 2027-02-15 | verified | https://ccd-stede.eu/fees-and-fundings/scholarship/ | https://ccd-stede.eu/admission/application-procedure/ |
+| batch19 | scholarship | PT | REPLAY Erasmus Mundus Joint Master in Game Design: Scholarship, 2027-2 | 2027-01-08 | verified | https://www.replaymasters.eu/admissions-and-requirements.html | https://www.replaymasters.eu/ |
+| batch19 | scholarship | FR | EPOG Erasmus Mundus Joint Master in Economic Policies in the Age of Gl | 2027-01-27 | verified | https://www.epog.eu/admission-and-scholarships/scholarships/ | https://www.epog.eu/admission-and-scholarships/admission/ |
+| batch19 | scholarship | FI | CoDaS Erasmus Mundus Joint Master in Communications Engineering and Da | 2027-01-05 | verified | https://www.unite-codas-master.eu/scholarship.html | https://www.unite-codas-master.eu/admission.html |
+| batch19 | scholarship | PT | MINDER Erasmus Mundus Joint Master in Nuclear Decommissioning and Envi | 2027-01-15 | verified | https://www.up.pt/minder/web/apply.html | https://www.up.pt/minder/web/ |
+| batch19 | scholarship | GB | CLMCE Erasmus Mundus Joint Master in Children's Literature, Media and  | 2027-01-22 | verified | https://www.gla.ac.uk/postgraduate/erasmusmundus/clmce/scholarships/ | https://www.gla.ac.uk/postgraduate/erasmusmundus/clmce/howtoapply/ |
+| batch19 | scholarship | FR | DENSYS 2.0 Erasmus Mundus Joint Master in Decentralised Smart Energy S | 2027-01-27 | verified | https://densys.univ-lorraine.fr/fees-and-scholarships/ | https://densys.univ-lorraine.fr/application/ |

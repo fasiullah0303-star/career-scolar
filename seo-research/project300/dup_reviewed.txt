@@ -78,3 +78,6 @@ adelaide-university-emerging-leaders-award-international-25-percent|adelaide-uni
 adelaide-university-merit-scholarship-international-15-percent|charles-darwin-university-global-merit-scholarship-2027-30-percent
 # Batch 17: UniSQ International Student Support (10%) and International Excellence (15%) are separate awards with separate pages and criteria
 university-of-southern-queensland-international-student-support-scholarship-2027-10-percent|university-of-southern-queensland-international-excellence-scholarship-2027-15-percent
+# Batch 19/20: Erasmus Mundus programmes run by different consortia with separate calls, deadlines and amounts
+erasmus-mundus-joint-master-flood-risk-management-frm-scholarship-2027-intake|erasmus-mundus-joint-master-groundwater-and-global-change-groundwatch-scholarship-2027-intake
+replay-erasmus-mundus-joint-master-game-design-scholarship-2027-2029|reanima-erasmus-mundus-joint-master-animation-scholarship-2027-call
