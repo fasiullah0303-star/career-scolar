@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 85 | 150 | 65 |
+| scholarship | 99 | 150 | 51 |
 | job | 77 | 75 | -2 |
 | internship | 29 | 75 | 46 |
-| **Total** | **191** | **300** | **109** |
+| **Total** | **205** | **300** | **95** |
 
-Country split: AT 3, AU 6, BE 3, CA 9, CH 8, DE 11, DK 5, FI 1, FR 25, GB 38, IE 3, IT 3, NL 30, NZ 8, SE 36, US 2
+Country split: AT 3, AU 14, BE 3, CA 9, CH 8, DE 11, DK 5, FI 1, FR 25, GB 44, IE 3, IT 3, NL 30, NZ 8, SE 36, US 2
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -206,3 +206,17 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch14 | internship | FR | Research Internship on Fitness Landscapes of Tree-Search Heuristics, I | 2026-12-31 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10525 | https://jobs.inria.fr/public/classic/en/offres/2026-10525 |
 | batch14 | internship | FR | Internship in Automated Quality Assessment of Brain MRI Scans (SynthQC | 2026-12-30 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10758 | https://jobs.inria.fr/public/classic/en/offres/2026-10758 |
 | batch14 | internship | FR | Master Internship on Dictionary Learning for Density Fitting and Patte | 2026-12-31 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10747 | https://jobs.inria.fr/public/classic/en/offres/2026-10747 |
+| batch15 | scholarship | GB | University College Birmingham GREAT Scholarship 2027 for Pakistan and  | 2027-05-31 | verified | https://www.ucb.ac.uk/university/student-support/financial-support/scholarships-and-waivers/great-scholarship/ | https://www.ucb.ac.uk/university/student-support/financial-support/scholarships-and-waivers/great-scholarship/ |
+| batch15 | scholarship | GB | Northumbria University GREAT Scholarship 2027 for Pakistan (GBP 10,000 | 2027-05-07 | verified | https://www.northumbria.ac.uk/study-at-northumbria/fees-funding/international-fees-funding/great-scholarship-2027 | https://www.northumbria.ac.uk/study-at-northumbria/fees-funding/international-fees-funding/great-scholarship-2027 |
+| batch15 | scholarship | GB | University of Exeter Postgraduate Taught Scholarships 2027/28 for Paki | 2027-08-31 | verified | https://www.exeter.ac.uk/study/funding/award/?id=5970 | https://www.exeter.ac.uk/study/funding/award/?id=5970 |
+| batch15 | scholarship | GB | University of Westminster International Undergraduate Excellence Award | 2027-06-07 | verified | https://www.westminster.ac.uk/study/fees-and-funding/scholarships/international-undergraduate-excellence-award-iea-september-2027 | https://www.westminster.ac.uk/study/fees-and-funding/scholarships/international-undergraduate-excellence-award-iea-september-2027 |
+| batch15 | scholarship | GB | Robert Gordon University International Merit Scholarship for Masters S | 2027-06-01 | verified | https://www.rgu.ac.uk/study/finance-funding/funding-and-scholarships/rgu-international-merit-based-scholarship-for-masters-students | https://www.rgu.ac.uk/study/finance-funding/funding-and-scholarships/rgu-international-merit-based-scholarship-for-masters-students |
+| batch15 | scholarship | GB | University of Lincoln Global Postgraduate Scholarship 2027/28 (GBP 3,0 | rolling | verified | https://www.lincoln.ac.uk/studywithus/scholarshipsandbursaries/globalpostgraduatescholarship/ | https://www.lincoln.ac.uk/studywithus/scholarshipsandbursaries/globalpostgraduatescholarship/ |
+| batch15 | scholarship | AU | Charles Darwin University Vice-Chancellor's International High Achieve | 2027-01-31 | verified | https://www.cdu.edu.au/international/how-apply/scholarships | https://www.cdu.edu.au/international/how-apply/scholarships/vice-chancellors-high-achievers-scholarship-vcihas-application |
+| batch15 | scholarship | AU | Charles Darwin University Global Merit Scholarship 2027 (30% Tuition,  | rolling | verified | https://www.cdu.edu.au/files/2026-09/2027%20CDU%20Global%20Merit%20Scholarship_Terms%20and%20Conditions.pdf | https://www.cdu.edu.au/international/how-apply/scholarships#global-merit-scholarship |
+| batch15 | scholarship | AU | Charles Darwin University Global Research Scholarship 2027 (45% Tuitio | rolling | verified | https://www.cdu.edu.au/files/2026-12/2027%20CDU%20Global%20Research%20Scholarship_Terms%20and%20Conditions_Final.pdf | https://www.cdu.edu.au/international/how-apply/scholarships#global-research-scholarship |
+| batch15 | scholarship | AU | Charles Darwin University Bachelor of Nursing Scholarship 2027 (Up to  | rolling | verified | https://www.cdu.edu.au/files/2026-09/2027%20CDU%20Bachelor%20of%20Nursing%20Scholarship_Terms%20and%20Conditions.pdf | https://www.cdu.edu.au/international/how-apply/scholarships#bachelor-of-nursing-scholarship |
+| batch15 | scholarship | AU | University of Queensland International Excellence Scholarship 2027 (25 | rolling | verified | https://scholarships.uq.edu.au/scholarship/uq-international-excellence-scholarship | https://scholarships.uq.edu.au/scholarship/uq-international-excellence-scholarship |
+| batch15 | scholarship | AU | University of Queensland International High Achievers Scholarship 2027 | rolling | verified | https://scholarships.uq.edu.au/scholarship/uq-international-high-achievers-scholarship | https://scholarships.uq.edu.au/scholarship/uq-international-high-achievers-scholarship |
+| batch15 | scholarship | AU | University of Queensland Faculty International Scholarship 2027 (10% T | rolling | verified | https://scholarships.uq.edu.au/scholarship/uq-faculty-international-scholarship | https://scholarships.uq.edu.au/scholarship/uq-faculty-international-scholarship |
+| batch15 | scholarship | AU | Victoria University Sydney and Brisbane 2027 International Scholarship | rolling | verified | https://www.vu.edu.au/vu-sydney/study-with-us/vu-sydney-scholarships | https://www.vu.edu.au/vu-sydney/study-with-us/vu-sydney-scholarships |

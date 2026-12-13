@@ -12,7 +12,7 @@ ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, un
 |---|---|
 | Design by Umeå | Conflicting dates on the official pages |
 | Canterbury Lecturer in Finance; Senior Tutor/Clinical Educator; Southampton Senior Teaching Fellow | Not suitable after reading (requirements or dates) |
-| Inria 10805 and 10776 | French fluency required |
+| Inria 10805 | French fluency required |
 | ILO internships | Application windows open in April and October only |
 | OPCW, UNFPA roster | No current open cycle |
 | Erasmus Trustfonds, Sheffield Ferguson, Carleton Prestige, Leiden LExS | Not open to Pakistani applicants or no 2027 cycle |
@@ -72,6 +72,15 @@ ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, un
 | Inria internships 10760, 10711, 10712 (closing 25 and 17 Dec 2026), 10661 and 10662 (2-month placements), 10564 (not read) and others closed before 13 Dec 2026 | Deadline too close, short placement, not read, or closed |
 | TMU Terence Grier Entrance Scholarship, Ted Rogers Legacy Scholarship, guaranteed renewable scholarship | International eligibility not confirmed on the pages read, or restricted to Canadian secondary school students |
 | IMPRS-CBP (Frankfurt/Mainz), IMPRS Genome Science salary in a search summary | Call timeline not yet published; the search-summary salary conflicted with the official page, which was used |
+| Cardiff VC scholarships, Newcastle Australia, Macquarie, Griffith, NTU (Nottingham Trent), Ulster, City St George's, UCL GREAT, La Trobe High Achiever, Deakin international scholarships, Monash MITS, Otago global scholarships, AUT regulations PDF | Official pages blocked (403 or Cloudflare "Just a moment"); search-summary facts not used |
+| Portsmouth GREAT (Indonesia and Kenya only), Hull GREAT (Bangladesh and Turkey only), Hull undergraduate fee waiver (2026/27), Manchester GREAT (September 2026 only), Tees GREAT (January 2027 entry, deadline passed) | Pakistan not eligible, wrong intake year, or deadline passed |
+| UniSC Global Future, Western Sydney University, RGU undergraduate discount, Keele, Dundee South Asia GBP 1,000 | Pakistan not on the eligible list, intake year ambiguous, no intake year given, not accepting Pakistan, or low value |
+| Karolinska Institutet Amgen Scholars | Enrolment at a Bologna-area institution required |
+| Canterbury (NZ) international first-year scholarships | Semester 1 2027 rounds closed in October 2026; Semester 2 2027 dates only for China and India awards; the main award page still shows 2026 start dates |
+| Blue Book (European Commission), Council of the EU and European Parliament traineeships | Open to EU member-state nationals (and a limited number of candidate-country nationals) only |
+| CERN short-term internships 2027 | The page says applications from Pakistani nationals cannot currently be considered (associate-membership ceiling reached) |
+| UNDP, IOM, UNAIDS, UNEP, IFAD, OHCHR internship pages; UN Secretariat internship FAQ | Official pages blocked (403 or Cloudflare) |
+| RMIT Foundation Academic Scholarships, Fast Track Pathway Scholarship, International Welcome Bursary | Pathway or onshore-only awards, not degree-level scholarships for new offshore applicants |
 
 ## 3. Included but flagged
 - York University PISE: York pages differ by one day on the student deadline (27 January 2027 on the application guide, 26 January 2027 on the incoming-students page). The listing shows 26 January 2027 and explains the difference.
@@ -80,3 +89,6 @@ ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, un
 - IMPRS-EBM Freiburg: the apply page's requirements accordion is not in the page text, so the document list is marked "Not specified by the official source"; the application portal opens 18 December 2026.
 - Inria internship listings: several pages show no remuneration line in the text read; those listings leave the salary empty. All carry the ZRR security note.
 - MPI for Behavioral Economics internship: the page gives recurring deadlines (31 December and 30 June) without a year; 31 December 2026 follows from its own rule.
+- Westminster International Undergraduate Excellence Award: the page shows 7 June 2026 in a summary table but 'Monday 7 June 2027 at 5PM' in the deadline line; the listing uses 2027 and says so.
+- Inria 10776 internship: the vacancy lists good written and oral communication skills in both French and English among the skills required. The listing now states this in the language details and eligibility (earlier text said 'not specified' and has been corrected).
+- CDU Global Merit, Global Research and Bachelor of Nursing scholarships: the official source link is each award's 2027 terms PDF; the application link is the CDU scholarships page with an anchor.

@@ -57,3 +57,16 @@ lund-university-phd-student-political-science-crest-residual-emissions-999008|lu
 federation-university-2027-global-merit-scholarship-25-percent-international|federation-university-2027-global-achiever-scholarship-15-percent-international
 # Batch 13: TMU President's Entrance Scholarship (12 awards, 90% average, CAD 40,000) vs International Student Leadership Award Fall (up to 53, 86%, CAD 10,000) - distinct awards
 toronto-metropolitan-university-presidents-entrance-scholarship-2027-international|toronto-metropolitan-university-international-student-leadership-award-fall-2027
+# Batch 15: Exeter Pakistan PGT award (GBP 10,000, automatic) vs UEA International Postgraduate Merit Scholarship - different universities, different awards
+university-of-exeter-postgraduate-taught-scholarship-pakistan-2027-28-gbp-10000|uea-international-postgraduate-merit-scholarship-september-2027-pakistan
+# Batch 15: Charles Darwin University awards - VCIHAS (50%, application), Global Merit (30%, automatic), Global Research (45%, research degrees), Bachelor of Nursing (up to 20%) are four separate awards with separate terms
+charles-darwin-university-vice-chancellors-international-high-achievers-scholarship-2027|charles-darwin-university-global-merit-scholarship-2027-30-percent
+charles-darwin-university-vice-chancellors-international-high-achievers-scholarship-2027|charles-darwin-university-global-research-scholarship-2027-45-percent
+charles-darwin-university-vice-chancellors-international-high-achievers-scholarship-2027|charles-darwin-university-bachelor-of-nursing-scholarship-2027-international
+charles-darwin-university-global-merit-scholarship-2027-30-percent|charles-darwin-university-global-research-scholarship-2027-45-percent
+charles-darwin-university-global-merit-scholarship-2027-30-percent|charles-darwin-university-bachelor-of-nursing-scholarship-2027-international
+charles-darwin-university-global-research-scholarship-2027-45-percent|charles-darwin-university-bachelor-of-nursing-scholarship-2027-international
+# Batch 15: UQ International Excellence (25%), High Achievers (20%) and Faculty International (10%) are three separate awards, each with its own page and terms
+university-of-queensland-international-excellence-scholarship-2027-25-percent|university-of-queensland-international-high-achievers-scholarship-2027-20-percent
+university-of-queensland-international-excellence-scholarship-2027-25-percent|university-of-queensland-faculty-international-scholarship-2027-10-percent
+university-of-queensland-international-high-achievers-scholarship-2027-20-percent|university-of-queensland-faculty-international-scholarship-2027-10-percent

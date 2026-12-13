@@ -84,18 +84,27 @@ DOCS_CVCL = "A CV and a cover letter, submitted online on the Inria website."
 DIVERSITY = "The page states that, as part of Inria's diversity policy, all Inria positions are accessible to people with disabilities."
 
 
+INRIA_LANG = {
+    "10776": "The vacancy page lists good written and oral communication skills in both French and English among the skills required.",
+    "10745": "The vacancy page asks for good reading and writing skills in English, particularly for scientific literature, and says French is appreciated but not required.",
+    "10649": "The vacancy page asks for good English communication skills.",
+    "10713": "The vacancy page says the main communication language is English.",
+    "10525": "The vacancy page lists the languages as French and/or English.",
+}
+
+
 def inria_intern(*, ref, slug, title, team, centre, city, summary, paras, req, start, duration, deadline, dl_text, salary, salary_known,
                  meta_title, meta_desc, tips, docs=None, qual_text="Master's or equivalent"):
     url = BASE_URL + ref
     return acad_job(
         slug=slug, url=url, title=title, org=f"Inria, {team}", city=city, cat="internship", qual="student", exp="student", emp=["internship"],
         salary=salary, salary_known=salary_known, summary=summary, paras=paras, org_info=ABOUT + CENTRES[centre],
-        req=list(req) + [ZRR], docs=[docs or DOCS_NOTE],
+        req=list(req) + ([INRIA_LANG[ref]] if ref in INRIA_LANG else []) + [ZRR], docs=[docs or DOCS_NOTE],
         how=["Open the official Inria vacancy page and select Apply for this position.",
              "Submit your application online on the Inria website. The page warns that applications collected through other channels may not be processed, and that you must enter your e-mail address to save your application.",
              f"Apply by {dl_text}."],
         dates=f"- Application deadline: {dl_text}\n- Start date: {start}\n- Duration: {duration}",
-        lang="Not specified on the vacancy page.", deadline=deadline,
+        lang=INRIA_LANG.get(ref, "Not specified on the vacancy page."), deadline=deadline,
         deadline_note=f"The Inria vacancy page gives {dl_text} as the deadline to apply.",
         notes=("Title, team, tasks, level, duration, start date, remuneration line and deadline read on the official Inria vacancy page on 13 Dec 2026. "
                "The page names supervisors; no personal contact details are repeated here."),
