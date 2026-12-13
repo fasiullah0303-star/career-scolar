@@ -5,11 +5,11 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
 | scholarship | 29 | 150 | 121 |
-| job | 9 | 75 | 66 |
+| job | 18 | 75 | 57 |
 | internship | 9 | 75 | 66 |
-| **Total** | **47** | **300** | **253** |
+| **Total** | **56** | **300** | **244** |
 
-Country split: AT 1, AU 1, BE 1, CA 4, CH 4, DE 1, DK 5, FI 1, GB 8, IE 2, IT 3, NL 3, NZ 7, SE 5, US 1
+Country split: AT 1, AU 1, BE 1, CA 4, CH 4, DE 1, DK 5, FI 1, GB 8, IE 2, IT 3, NL 12, NZ 7, SE 5, US 1
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -62,3 +62,12 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch05 | scholarship | CA | Dalhousie University General Entrance Award Application (Fall 2027 Ent | 2027-02-15 | verified | https://www.dal.ca/admissions/money_matters/awards-financial-aid/scholarships/prospective_students.html | https://www.dal.ca/admissions/money_matters/awards-financial-aid/scholarships/prospective_students.html |
 | batch05 | internship | US | UN Women Internship Programme (Headquarters and Offices) | rolling | verified | https://www.unwomen.org/en/about-us/employment/internship-programme | https://www.unwomen.org/en/about-us/employment/internship-programme |
 | batch05 | internship | DE | EMBL TechDev Internship Programme (Technology Development Projects) | rolling | verified | https://www.embl.org/about/info/scientific-visitor-programme/fellowships/techdev/ | https://www.embl.org/about/info/scientific-visitor-programme/fellowships/techdev/ |
+| batch06 | job | NL | Assistant Professor in War and Conflict Studies, Leiden University (Th | 2027-01-15 | verified | https://careers.universiteitleiden.nl/job/Assistant-professor-in-war-and-conflict-studies/17037-en_US/ | https://careers.universiteitleiden.nl/job/Assistant-professor-in-war-and-conflict-studies/17037-en_US/ |
+| batch06 | job | NL | Postdoctoral Researcher in European Hard Security and Conflict Studies | 2027-01-15 | verified | https://careers.universiteitleiden.nl/job/Postdoctoral-researcher-in-european-hard-security-and-conflict-studies/17038-en_US/ | https://careers.universiteitleiden.nl/job/Postdoctoral-researcher-in-european-hard-security-and-conflict-studies/17038-en_US/ |
+| batch06 | job | NL | Assistant Professor in Economics (Tenure Track), Utrecht University Sc | 2027-01-16 | verified | https://www.uu.nl/en/organisation/working-at-utrecht-university/jobs/assistant-professor-in-economics-tenure-track | https://www.uu.nl/en/organisation/working-at-utrecht-university/jobs/assistant-professor-in-economics-tenure-track |
+| batch06 | job | NL | Postdoctoral Researcher in Transnational Retirement across Portugal an | 2027-01-30 | verified | https://www.uu.nl/en/organisation/working-at-utrecht-university/jobs/postdoctoral-researcher-in-transnational-retirement-across-portugal-and-brazil | https://www.uu.nl/en/organisation/working-at-utrecht-university/jobs/postdoctoral-researcher-in-transnational-retirement-across-portugal-and-brazil |
+| batch06 | job | NL | PhD Position in Responsible AI, University of Groningen (4 Years, Full | 2027-01-15 | verified | https://werkenbij.rug.nl/vacature/phd-position-in-responsible-ai-2649/ | https://werkenbij.rug.nl/vacature/phd-position-in-responsible-ai-2649/ |
+| batch06 | job | NL | Tenure Track Assistant Professor in Physics of Nanodevices, University | 2027-01-31 | verified | https://werkenbij.rug.nl/vacature/tenure-track-assistant-professor-physics-of-nanodevices-2616/ | https://werkenbij.rug.nl/vacature/tenure-track-assistant-professor-physics-of-nanodevices-2616/ |
+| batch06 | job | NL | Postdoc in Artificial Intelligence-Assisted Molecular Simulations, Uni | 2027-02-28 | verified | https://werkenbij.rug.nl/vacature/postdoc-in-artificial-intelligence-assisted-molecular-simulations-2633/ | https://werkenbij.rug.nl/vacature/postdoc-in-artificial-intelligence-assisted-molecular-simulations-2633/ |
+| batch06 | job | NL | Postdoctoral Researcher in Epidemiological Modelling for Climate-Resil | 2027-01-24 | verified | https://werkenbij.rug.nl/vacature/postdoctoral-researcher-epidemiological-modelling-for-climate-resilient-and-health-conscious-cities-2705/ | https://werkenbij.rug.nl/vacature/postdoctoral-researcher-epidemiological-modelling-for-climate-resilient-and-health-conscious-cities-2705/ |
+| batch06 | job | NL | Postdoctoral Position: Constraining the Proto-Milky Way, University of | 2027-01-21 | verified | https://werkenbij.rug.nl/vacature/postdoctoral-position-constraining-the-proto-milky-way-using-observations-and-cosmological-modeling-2626/ | https://werkenbij.rug.nl/vacature/postdoctoral-position-constraining-the-proto-milky-way-using-observations-and-cosmological-modeling-2626/ |
