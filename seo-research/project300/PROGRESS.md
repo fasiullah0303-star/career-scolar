@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 10 | 150 | 140 |
-| job | 1 | 75 | 74 |
-| internship | 2 | 75 | 73 |
-| **Total** | **13** | **300** | **287** |
+| scholarship | 15 | 150 | 135 |
+| job | 7 | 75 | 68 |
+| internship | 5 | 75 | 70 |
+| **Total** | **27** | **300** | **273** |
 
-Country split: BE 1, CA 1, CH 1, DK 3, FI 1, GB 1, IE 2, NL 1, NZ 1, SE 1
+Country split: AT 1, AU 1, BE 1, CA 1, CH 3, DK 5, FI 1, GB 2, IE 2, IT 1, NL 1, NZ 7, SE 1
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -28,3 +28,17 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch02 | scholarship | NZ | Massey University Postgraduate International Study Grants (2027 Intake | rolling | verified | https://www.massey.ac.nz/study/scholarships-and-awards/postgraduate-international-study-grants/ | https://www.massey.ac.nz/study/scholarships-and-awards/postgraduate-international-study-grants/ |
 | batch02 | scholarship | SE | Jönköping University Scholarship for Tuition-Paying Students (Autumn 2 | 2027-05-02 | verified | https://ju.se/en/education/how-to-apply/scholarships-and-funding/scholarships-from-jonkoping-university | https://ju.se/en/education/how-to-apply/scholarships-and-funding/scholarships-from-jonkoping-university |
 | batch02 | scholarship | IE | University of Galway School of Law Global Scholarship (2027) | 2027-03-31 | verified | https://www.universityofgalway.ie/business-public-policy-law/school-of-law/courses/postgraduatetaughtcourses/postgraduatescholarships/ | https://www.universityofgalway.ie/business-public-policy-law/school-of-law/courses/postgraduatetaughtcourses/postgraduatescholarships/ |
+| batch03 | scholarship | AU | UNSW Scholarships for Commencing International Students (Term 2, 2027) | 2027-02-26 | verified | https://www.scholarships.unsw.edu.au/faqs | https://www.scholarships.unsw.edu.au/ |
+| batch03 | scholarship | IT | Erasmus Mundus Joint Master in Imaging Scholarship (Intake 2027) | 2027-01-12 | verified | https://www.emjm-imaging.eu/application-and-admission/ | https://register.emjm-imaging.eu/ |
+| batch03 | scholarship | GB | University of Leeds Masters International Excellence Scholarships (Sep | 2027-02-28 | verified | https://www.leeds.ac.uk/scholarship/12/masters-international-excellence-scholarships-2027 | https://www.leeds.ac.uk/scholarship/12/masters-international-excellence-scholarships-2027 |
+| batch03 | scholarship | DK | Roskilde University Tuition Fee Waivers and Scholarships (September 20 | 2027-01-15 | verified | https://ruc.dk/en/step-5-tuition-fees-tuition-fee-waivers-and-scholarships | https://ruc.dk/en/step-1-application-deadlines |
+| batch03 | scholarship | DK | Copenhagen Business School (CBS) Scholarship for Non-EU/EEA Master's S | 2027-01-15 | verified | https://www.cbs.dk/en/study-programmes/master-programmes/application-and-admission | https://www.cbs.dk/en/study-programmes/master-programmes/application-and-admission |
+| batch03 | job | NZ | Lecturer in Tourism Marketing (Management, Marketing & Tourism), Unive | 2027-02-14 | verified | https://jobs.canterbury.ac.nz/jobdetails/ajid/SxKqa/Lecturer-Management-Marketing-Tourism,34262 | https://jobs.canterbury.ac.nz/jobdetails/ajid/SxKqa/Lecturer-Management-Marketing-Tourism,34262 |
+| batch03 | job | NZ | Lecturer or Senior Lecturer in Industrial Product Design (two posts),  | 2027-02-14 | verified | https://jobs.canterbury.ac.nz/jobdetails/ajid/g6xva/Lecturer-Teaching-and-Administration-Lecturer-Senior-Lecturer-in-Industrial-Product-Design,35026 | https://jobs.canterbury.ac.nz/jobdetails/ajid/g6xva/Lecturer-Teaching-and-Administration-Lecturer-Senior-Lecturer-in-Industrial-Product-Design,35026 |
+| batch03 | job | NZ | Lecturer or Senior Lecturer in Forensic Psychology, University of Cant | 2027-01-24 | verified | https://jobs.canterbury.ac.nz/jobdetails/ajid/GNKoa/Lecturer-Senior-Lecturer-in-Forensic-Psychology,33849 | https://jobs.canterbury.ac.nz/jobdetails/ajid/GNKoa/Lecturer-Senior-Lecturer-in-Forensic-Psychology,33849 |
+| batch03 | job | NZ | Lecturer or Senior Lecturer in Developmental Psychology, University of | 2027-01-24 | verified | https://jobs.canterbury.ac.nz/jobdetails/ajid/0cBoa/Lecturer-Senior-Lecturer-in-Developmental-Psychology,33826 | https://jobs.canterbury.ac.nz/jobdetails/ajid/0cBoa/Lecturer-Senior-Lecturer-in-Developmental-Psychology,33826 |
+| batch03 | job | NZ | Lecturer or Senior Lecturer in Information Systems, University of Cant | 2027-01-18 | verified | https://jobs.canterbury.ac.nz/jobdetails/ajid/E9Tqa/Lecturer-Senior-Lecturer-in-Information-Systems,34299 | https://jobs.canterbury.ac.nz/jobdetails/ajid/E9Tqa/Lecturer-Senior-Lecturer-in-Information-Systems,34299 |
+| batch03 | job | NZ | Lecturer or Senior Lecturer in Cognitive Psychology, University of Can | 2027-01-24 | verified | https://jobs.canterbury.ac.nz/jobdetails/ajid/SQAoa/Lecturer-Senior-Lecturer-in-Cognitive-Psychology,33824 | https://jobs.canterbury.ac.nz/jobdetails/ajid/SQAoa/Lecturer-Senior-Lecturer-in-Cognitive-Psychology,33824 |
+| batch03 | internship | CH | WIPO Internship Programme, Geneva (Undergraduate and Graduate Internsh | rolling | verified | https://www.wipo.int/en/web/working-at-wipo/internship-program | https://www.wipo.int/en/web/working-at-wipo/internship-program |
+| batch03 | internship | AT | UNIDO Paid Internship Programme (Vienna and Field Offices) | rolling | verified | https://careers.unido.org/content/Internship/?locale=en_US | https://careers.unido.org/content/Internship/?locale=en_US |
+| batch03 | internship | CH | WHO Global Internship Programme (Geneva Headquarters, Regional and Cou | rolling | verified | https://www.who.int/careers/internship-programme | https://www.who.int/careers/internship-programme |

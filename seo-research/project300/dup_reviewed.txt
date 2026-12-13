@@ -1,0 +1,4 @@
+# Pairs flagged by dupcheck as "same organisation + similar title" that were read and are DIFFERENT posts (different discipline / different vacancy page).
+university-of-canterbury-lecturer-senior-lecturer-forensic-psychology-2027|university-of-canterbury-lecturer-senior-lecturer-developmental-psychology-2027
+university-of-canterbury-lecturer-senior-lecturer-forensic-psychology-2027|university-of-canterbury-lecturer-senior-lecturer-cognitive-psychology-2027
+university-of-canterbury-lecturer-senior-lecturer-developmental-psychology-2027|university-of-canterbury-lecturer-senior-lecturer-cognitive-psychology-2027
