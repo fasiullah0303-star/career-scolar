@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 144 | 150 | 6 |
+| scholarship | 150 | 150 | 0 |
 | job | 77 | 75 | -2 |
-| internship | 42 | 75 | 33 |
-| **Total** | **263** | **300** | **37** |
+| internship | 47 | 75 | 28 |
+| **Total** | **274** | **300** | **26** |
 
-Country split: AT 4, AU 23, BE 4, CA 15, CH 8, DE 16, DK 5, FI 5, FR 35, GB 50, IE 3, IT 4, NL 32, NZ 8, PT 4, SE 40, US 7
+Country split: AT 4, AU 23, BE 5, CA 15, CH 9, DE 18, DK 5, ES 1, FI 5, FR 35, GB 51, IE 4, IT 5, NL 32, NO 1, NZ 8, PT 4, SE 40, US 9
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -278,3 +278,14 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch23 | scholarship | CA | University of Saskatchewan International Excellence Award: One CAD 10, | 2027-02-15 | verified | https://admissions.usask.ca/money/scholarships.php | https://admissions.usask.ca/money/scholarships.php |
 | batch23 | scholarship | CA | University of Ottawa International English Admission Scholarship: CAD  | rolling | verified | https://www.uottawa.ca/study/fees-financial-support/scholarships-awards-overview#international-english-admission-scholarship | https://www.uottawa.ca/study/fees-financial-support/scholarships-awards-overview#international-english-admission-scholarship |
 | batch23 | scholarship | CA | University of Ottawa International English Academic Excellence Scholar | rolling | verified | https://www.uottawa.ca/study/fees-financial-support/scholarships-awards-overview#international-english-academic-excellence-scholarship | https://www.uottawa.ca/study/fees-financial-support/scholarships-awards-overview#international-english-academic-excellence-scholarship |
+| batch24 | scholarship | IT | GrEnFIn Erasmus Mundus Joint Master 2027-2029 (Bologna, Munich, Paris) | 2027-01-07 | verified | https://site.unibo.it/grenfin-emjm/en | https://site.unibo.it/grenfin-emjm/en/notice_for_admission-grenfin-emjm-25-26_en-last-signed.pdf/@@download/file/AvvisoLM-GrEnFIn-EMJM-27-28_EN-2-PROT.pdf |
+| batch24 | scholarship | US | Amherst College Financial Aid for International Applicants 2027-28: CS | 2027-01-15 | verified | https://www.amherst.edu/offices/financialaid/international_students/appleton | https://www.amherst.edu/offices/financialaid/international_students/appleton |
+| batch24 | scholarship | GB | SOAS Master's Scholarships: International 2027/28: Over 150 Tuition Fe | 2027-04-09 | verified | https://www.soas.ac.uk/study/student-life/finance/scholarships/soas-masters-scholarships-international | https://www.soas.ac.uk/study/student-life/finance/scholarships/soas-masters-scholarships-international |
+| batch24 | scholarship | NO | BI Norwegian Business School Master International Scholarship: Full Tu | 2027-03-01 | verified | https://www.bi.no/en/programmes-and-individual-courses/scholarships/master-of-science-international-scholarship/ | https://www.bi.no/en/programmes-and-individual-courses/admissions/how-to-apply-full-time-programmes/ |
+| batch24 | scholarship | US | Grinnell College Need-Based Aid for International First-Year Applicant | 2027-01-15 | verified | https://www.grinnell.edu/admission/apply/international | https://www.grinnell.edu/admission/financial-aid/apply-aid |
+| batch24 | scholarship | IE | UCC International Merit-Based Scholarships 2027/28: 20% Tuition Reduct | rolling | verified | https://www.ucc.ie/en/scholarships/internationaltable/ | https://www.ucc.ie/en/scholarships/internationaltable/internschcacsssintmerbpg/ |
+| batch25 | internship | CH | ILO Internship Programme: Roster Calls for Graduate Students and Recen | rolling | verified | https://jobs.ilo.org/content/Internships/?locale=en_GB | https://jobs.ilo.org/content/Internships/?locale=en_GB |
+| batch25 | internship | DE | Max Planck Institutes in Computer Science Research Internships (Saarbr | rolling | verified | https://www.cis.mpg.de/internships/ | https://apply.cis.mpg.de/register/internship |
+| batch25 | internship | DE | Max Planck Institute for Human Cognitive and Brain Sciences Student In | rolling | verified | https://www.cbs.mpg.de/career/internships | https://www.cbs.mpg.de/career/internships |
+| batch25 | internship | BE | SCK CEN Academy Student Internships in Nuclear Science and Technology, | rolling | verified | https://www.sckcen.be/en/sck-cen-academy/msc-and-bsc-theses-internships | https://www.sckcen.be/en/sck-cen-academy/msc-and-bsc-theses-internships |
+| batch25 | internship | ES | CRG Barcelona Undergraduate and Master's Internships: Applications Acc | rolling | verified | https://www.crg.eu/ca/content/training/undergraduates-and-masters | https://www.crg.eu/ca/content/training/undergraduates-and-masters |
