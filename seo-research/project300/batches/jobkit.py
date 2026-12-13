@@ -44,3 +44,36 @@ def acad_job(*, slug, url, title, org, city, cat, qual, exp, emp, salary, summar
         language_details=lang, official_source_url=url, application_url=url, deadline_date=deadline, deadline_note=deadline_note,
         verification_notes=notes, meta_title=meta_title, meta_description=meta_desc,
         applicant_notes=bullets(list(tips) + ["Visa and work-permit sponsorship: " + visa_line]), faq=faq(pairs))
+
+
+def schol(*, slug, url, title, org, cc, city, levels, funding, field, minq, duration, coverage, summary, paras, orginfo, elig, docs, how, dates,
+          lang, deadline_note, notes, meta_title, meta_desc, tips, qa, cycle, deadline=None, app_url=None, rolling=False, language_req="unknown", org_type="university"):
+    d = dict(kind="scholarship", slug=slug, title=title, organization=org, organization_type=org_type, country_code=cc, city=city,
+             education_levels=levels, funding_types=funding, language_req=language_req, field_of_study=field, min_qualification=minq,
+             duration=duration, funding_coverage=coverage, summary=summary, overview="\n\n".join(paras), organization_info=orginfo,
+             eligibility=bullets(elig), required_documents=(bullets(docs) if isinstance(docs, list) else docs), application_procedure=steps(how),
+             important_dates=dates, language_details=lang, official_source_url=url, application_url=app_url or url,
+             deadline_note=deadline_note, verification_notes=notes, recurring=1, next_cycle_note=cycle,
+             meta_title=meta_title, meta_description=meta_desc, applicant_notes=bullets(tips), faq=faq(qa))
+    if rolling:
+        d["rolling"] = 1
+    else:
+        d["deadline_date"] = deadline
+    return base(**d)
+
+
+def intern(*, slug, url, title, org, otype, cc, city, salary, summary, overview, orginfo, elig, docs, how, dates, lang, dnote, notes, mt, md, tips, qa, cycle,
+           deadline=None, app_url=None, salary_verified=1):
+    """One internship programme page. Rolling (no deadline_date) unless `deadline` is given."""
+    d = dict(kind="job", slug=slug, title=title, organization=org, organization_type=otype, country_code=cc, city=city,
+             job_category="internship", qualification="student", experience_level="student", employment_types=["internship"],
+             salary_text=salary, salary_verified=salary_verified, summary=summary, overview=overview, organization_info=orginfo,
+             eligibility=bullets(elig), required_documents=(bullets(docs) if isinstance(docs, list) else docs), application_procedure=steps(how),
+             important_dates=dates, language_details=lang, official_source_url=url, application_url=app_url or url, deadline_note=dnote,
+             verification_notes=notes, recurring=1, next_cycle_note=cycle, meta_title=mt, meta_description=md,
+             applicant_notes=bullets(tips), faq=faq(qa))
+    if deadline:
+        d["deadline_date"] = deadline
+    else:
+        d["rolling"] = 1
+    return base(**d)

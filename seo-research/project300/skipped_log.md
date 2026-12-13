@@ -57,8 +57,26 @@ ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, un
 | Liverpool Achievement and Attainment (India) | Not for Pakistani applicants |
 | UNOOSA internship page | Specific to a disability-focused internship; text unclear |
 | Aalto, ASTRON, HZDR, ESO, DESY, PSI and other summer programmes | Already in the seed |
+| IMPRS-IDI (Heidelberg), Leicester Chancellor's International Scholarships, UTAS Aurora, ECU scholarships | Deadline too close (18 Dec 2026) or official page blocked (403 or Cloudflare) |
+| OSCE, IFRC, Chatham House, OPEC, MDC Berlin, OIST research internship, IAEA internships, OECD internships, UNHCR internships | Official pages blocked or script-only; the OECD page also says places go primarily to OECD member-country nationals |
+| Tyndall Summer Fellowship, EMA traineeship, Turing Internship Network, DKFZ summer internship | EU/Irish students only, EU/EEA nationals only, UK/Ireland PhD only, or the page shows a 2019 programme |
+| NMBU and UiT scholarships; Trento and Polito scholarships; USI waiver | No tuition scholarship for internationals, 2026/27 calls only, or no waiver |
+| ETH Amgen Scholars (Zurich) | Open to undergraduates from Europe only |
+| ETH Computer Science Student Summer Research Fellowship | Deadline 16 Dec 2026 is too close; ETH says it never extends it |
+| EPFL Summer Research Program (Life Sciences) and E3 | Closed (15 Nov and 1 Nov 2026) |
+| ISTA ISTernship | Paused for 2026 and 2027 cycles |
+| ISTA scientific internships | Already in the seed (batch 8); a duplicate was caught by the dupcheck |
+| UNFCCC Bonn internship postings | Closing 20 Dec 2026 or earlier; individual postings only |
+| UNITAR traineeships | All postings found have expired |
+| ILO Internship Roster | Opens twice a year (normally April and October); no open window |
+| Inria internships 10760, 10711, 10712 (closing 25 and 17 Dec 2026), 10661 and 10662 (2-month placements), 10564 (not read) and others closed before 13 Dec 2026 | Deadline too close, short placement, not read, or closed |
+| TMU Terence Grier Entrance Scholarship, Ted Rogers Legacy Scholarship, guaranteed renewable scholarship | International eligibility not confirmed on the pages read, or restricted to Canadian secondary school students |
+| IMPRS-CBP (Frankfurt/Mainz), IMPRS Genome Science salary in a search summary | Call timeline not yet published; the search-summary salary conflicted with the official page, which was used |
 
 ## 3. Included but flagged
 - York University PISE: York pages differ by one day on the student deadline (27 January 2027 on the application guide, 26 January 2027 on the incoming-students page). The listing shows 26 January 2027 and explains the difference.
 - Inria 10646 postdoc: the page's start date of 1 January 2027 precedes the deadline. Flagged in the listing.
 - Warwick Women of Pakistan Scholarship: the funding page gives only amount, eligibility, number of awards and deadline. Everything else reads "Not specified by the official source."
+- IMPRS-EBM Freiburg: the apply page's requirements accordion is not in the page text, so the document list is marked "Not specified by the official source"; the application portal opens 18 December 2026.
+- Inria internship listings: several pages show no remuneration line in the text read; those listings leave the salary empty. All carry the ZRR security note.
+- MPI for Behavioral Economics internship: the page gives recurring deadlines (31 December and 30 June) without a year; 31 December 2026 follows from its own rule.

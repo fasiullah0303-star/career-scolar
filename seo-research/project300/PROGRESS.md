@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 76 | 150 | 74 |
-| job | 63 | 75 | 12 |
-| internship | 18 | 75 | 57 |
-| **Total** | **157** | **300** | **143** |
+| scholarship | 85 | 150 | 65 |
+| job | 77 | 75 | -2 |
+| internship | 29 | 75 | 46 |
+| **Total** | **191** | **300** | **109** |
 
-Country split: AT 2, AU 4, BE 3, CA 7, CH 7, DE 5, DK 5, FI 1, FR 16, GB 38, IE 3, IT 3, NL 30, NZ 8, SE 23, US 2
+Country split: AT 3, AU 6, BE 3, CA 9, CH 8, DE 11, DK 5, FI 1, FR 25, GB 38, IE 3, IT 3, NL 30, NZ 8, SE 36, US 2
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -172,3 +172,37 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch12 | scholarship | GB | University of Liverpool Excellence Scholarship for International Postg | rolling | verified | https://www.liverpool.ac.uk/study/fees-and-funding/scholarships-and-bursaries/masters/liverpool-excellence-scholarship-postgraduate/ | https://www.liverpool.ac.uk/study/fees-and-funding/scholarships-and-bursaries/masters/liverpool-excellence-scholarship-postgraduate/ |
 | batch12 | scholarship | GB | University of Strathclyde Faculty of Engineering International Scholar | 2027-09-13 | verified | https://www.strath.ac.uk/studywithus/scholarships/facultyofengineeringinternationalscholarship-undergraduate-september2027/ | https://www.strath.ac.uk/studywithus/scholarships/facultyofengineeringinternationalscholarship-undergraduate-september2027/ |
 | batch12 | scholarship | GB | University of Liverpool Early Deposit Payment Award for International  | 2027-06-11 | verified | https://www.liverpool.ac.uk/study/fees-and-funding/scholarships-and-bursaries/masters/early-deposit-payment-award/ | https://www.liverpool.ac.uk/study/fees-and-funding/scholarships-and-bursaries/masters/early-deposit-payment-award/ |
+| batch13 | job | SE | Assistant Professor in Industrial Electrical Engineering with a Focus  | 2027-01-10 | verified | https://lu.varbi.com/en/what:job/jobID:969217/ | https://lu.varbi.com/en/what:job/jobID:969217/ |
+| batch13 | job | SE | Assistant Professor in Logistics and Supply Chain Management with a Fo | 2027-01-13 | verified | https://lu.varbi.com/en/what:job/jobID:987165/ | https://lu.varbi.com/en/what:job/jobID:987165/ |
+| batch13 | job | SE | Senior Lecturer in Epidemiology (Public Health and Climate and Health) | 2027-01-10 | verified | https://lu.varbi.com/en/what:job/jobID:918979/ | https://lu.varbi.com/en/what:job/jobID:918979/ |
+| batch13 | job | SE | Senior Lecturer in Communications Engineering with a Focus on Communic | 2027-01-10 | verified | https://lu.varbi.com/en/what:job/jobID:983590/ | https://lu.varbi.com/en/what:job/jobID:983590/ |
+| batch13 | job | SE | Senior Lecturer in Medical Bioinformatics with a Specialization in Com | 2027-01-31 | verified | https://lu.varbi.com/en/what:job/jobID:943434/ | https://lu.varbi.com/en/what:job/jobID:943434/ |
+| batch13 | job | SE | Postdoctoral Position in Electrical Engineering on Joint Communication | 2027-01-05 | verified | https://lu.varbi.com/en/what:job/jobID:994269/ | https://lu.varbi.com/en/what:job/jobID:994269/ |
+| batch13 | job | SE | Assistant Researcher in Computational Biology with a Focus on Precisio | 2027-01-07 | verified | https://lu.varbi.com/en/what:job/jobID:994895/ | https://lu.varbi.com/en/what:job/jobID:994895/ |
+| batch13 | job | SE | Associate Senior Lecturer / Assistant Professor in Medical Radiation P | 2027-01-07 | verified | https://lu.varbi.com/en/what:job/jobID:975369/ | https://lu.varbi.com/en/what:job/jobID:975369/ |
+| batch13 | job | SE | PhD Student in Political Science, CREST Project on Residual Emissions, | 2027-02-07 | verified | https://lu.varbi.com/en/what:job/jobID:999008/ | https://lu.varbi.com/en/what:job/jobID:999008/ |
+| batch13 | job | SE | Professor of Film Studies, Centre for Languages and Literature, Lund U | 2027-02-28 | verified | https://lu.varbi.com/en/what:job/jobID:972576/ | https://lu.varbi.com/en/what:job/jobID:972576/ |
+| batch13 | job | SE | Professor of Theatre Specialising in Artistic Practice, Malmo Theatre  | 2027-02-28 | verified | https://lu.varbi.com/en/what:job/jobID:982851/ | https://lu.varbi.com/en/what:job/jobID:982851/ |
+| batch13 | job | SE | Professor of New Testament Studies, Centre for Theology and Religious  | 2027-02-01 | verified | https://lu.varbi.com/en/what:job/jobID:944206/ | https://lu.varbi.com/en/what:job/jobID:944206/ |
+| batch13 | job | SE | Professor of Medical Virology (with the Possibility of a Combined Posi | 2027-01-08 | verified | https://lu.varbi.com/en/what:job/jobID:902067/ | https://lu.varbi.com/en/what:job/jobID:902067/ |
+| batch13 | scholarship | AT | ISTA Graduate School PhD Programme, 2027 Intake (Fully Funded, EUR 3,0 | 2027-01-08 | verified | https://phd.ista.ac.at/phd-application-admission/ | https://phd.ista.ac.at/phd-application-admission/ |
+| batch13 | scholarship | DE | IMPRS on Interdisciplinary Plant Biology (Cologne): Seven Fully Funded | 2027-01-05 | verified | https://www.mpipz.mpg.de/imprs-2027 | https://www.mpipz.mpg.de/imprs-2027 |
+| batch13 | scholarship | DE | IMPRS Gravity at the Extreme (AEI Potsdam): Fully Funded PhD Positions | 2027-01-04 | verified | https://www.aei.mpg.de/1523929/phd-positions-in-gravity-at-the-extreme-2027 | https://www.aei.mpg.de/1523929/phd-positions-in-gravity-at-the-extreme-2027 |
+| batch13 | scholarship | AU | Federation University 2027 Global Merit Scholarship for International  | 2027-11-07 | verified | https://www.federation.edu.au/study/scholarships/details/international/2027-global-merit-scholarship/ | https://www.federation.edu.au/study/scholarships/details/international/2027-global-merit-scholarship/ |
+| batch13 | scholarship | AU | Federation University 2027 Global Achiever Scholarship for Internation | 2027-11-07 | verified | https://www.federation.edu.au/study/scholarships/details/international/2027-global-achiever-scholarship | https://www.federation.edu.au/study/scholarships/details/international/2027-global-achiever-scholarship |
+| batch13 | scholarship | CA | TMU President's Entrance Scholarship 2027 (CAD 40,000, Canada, Interna | 2027-02-16 | verified | https://www.torontomu.ca/admissions/undergraduate/fees-funding/scholarships-awards/terms-conditions-2027/ | https://www.torontomu.ca/international/admissions/paying-for-your-education/scholarships-awards/#presidents-entrance-scholarship |
+| batch13 | scholarship | CA | TMU International Student Leadership Award (ISLA) Fall 2027 (CAD 10,00 | 2027-02-16 | verified | https://www.torontomu.ca/admissions/undergraduate/fees-funding/scholarships-awards/terms-conditions-2027/ | https://www.torontomu.ca/international/admissions/paying-for-your-education/scholarships-awards/#international-student-leadership-award-fall |
+| batch13 | scholarship | DE | IMPRS for Genome Science PhD Positions 2027 (Göttingen, Germany, Fully | 2027-01-15 | verified | https://www.mpg.de/27103974/phd-students-33-26 | https://uni-goettingen.de/de/application/556704.html |
+| batch13 | job | DE | EMBL EIPOD-LinC Interdisciplinary Postdoctoral Fellowships 2026 Call ( | 2027-02-01 | verified | https://www.embl.org/about/info/postdoctoral-programme/eipod-linc-exploring-life-in-context/ | https://www.embl.org/about/info/postdoctoral-programme/eipod-linc-exploring-life-in-context/ |
+| batch13 | scholarship | DE | IMPRS-EBM PhD Programme 2027 Recruitment (Freiburg, Germany, Funded Co | 2027-02-05 | verified | https://www.ie-freiburg.mpg.de/IMPRS-PhD-Program | https://www.ie-freiburg.mpg.de/apply-imprs-ebm |
+| batch14 | internship | CH | WMO Internship Programme, Geneva (CHF 1,500 Monthly Stipend, Students  | rolling | verified | https://wmo.int/jobs/wmo-internships | https://wmo.int/jobs/wmo-internships |
+| batch14 | internship | DE | Max Planck Institute for Behavioral Economics Student Internship, Bonn | 2026-12-31 | verified | https://www.econ.mpg.de/10833/Internships-Science | https://www.econ.mpg.de/10833/Internships-Science |
+| batch14 | internship | FR | Master's Internship in Signal Processing of Brain-Computer Interface ( | 2027-01-31 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10776 | https://jobs.inria.fr/public/classic/en/offres/2026-10776 |
+| batch14 | internship | FR | Internship on Neural-Network Methods for Hybrid Mechanistic Models of  | 2027-01-10 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10810 | https://jobs.inria.fr/public/classic/en/offres/2026-10810 |
+| batch14 | internship | FR | Master's Internship in Machine Learning for Interactive Visualization  | 2027-01-02 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10745 | https://jobs.inria.fr/public/classic/en/offres/2026-10745 |
+| batch14 | internship | FR | Master Internship in Uncertainty-Aware Video Processing for Structural | 2026-12-31 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10649 | https://jobs.inria.fr/public/classic/en/offres/2026-10649 |
+| batch14 | internship | FR | Master Internship in Active Learning for Foundational PDE Surrogates,  | 2026-12-31 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10713 | https://jobs.inria.fr/public/classic/en/offres/2026-10713 |
+| batch14 | internship | FR | Research Internship in Gray-Box Tunneling for Multi-Objective Combinat | 2026-12-31 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10556 | https://jobs.inria.fr/public/classic/en/offres/2026-10556 |
+| batch14 | internship | FR | Research Internship on Fitness Landscapes of Tree-Search Heuristics, I | 2026-12-31 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10525 | https://jobs.inria.fr/public/classic/en/offres/2026-10525 |
+| batch14 | internship | FR | Internship in Automated Quality Assessment of Brain MRI Scans (SynthQC | 2026-12-30 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10758 | https://jobs.inria.fr/public/classic/en/offres/2026-10758 |
+| batch14 | internship | FR | Master Internship on Dictionary Learning for Density Fitting and Patte | 2026-12-31 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10747 | https://jobs.inria.fr/public/classic/en/offres/2026-10747 |

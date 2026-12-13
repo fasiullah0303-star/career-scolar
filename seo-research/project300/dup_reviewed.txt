@@ -53,3 +53,7 @@ strathclyde-faculty-of-engineering-international-scholarship-undergraduate-septe
 strathclyde-faculty-of-engineering-international-scholarship-undergraduate-september-2027|strathclyde-engineering-deans-international-excellence-award-masters-september-2027
 # Batch 13: Lund Political Science PhD (CREST residual emissions, job 999008) vs the separate Lund Political Science PhD post (job 999027): different vacancy, project and reference number
 lund-university-phd-student-political-science-crest-residual-emissions-999008|lund-university-phd-student-political-science-3612-2027
+# Batch 13: Federation University Global Merit (25%, 75% average) vs Global Achiever (15%, no other scholarship) - two distinct awards on separate official pages
+federation-university-2027-global-merit-scholarship-25-percent-international|federation-university-2027-global-achiever-scholarship-15-percent-international
+# Batch 13: TMU President's Entrance Scholarship (12 awards, 90% average, CAD 40,000) vs International Student Leadership Award Fall (up to 53, 86%, CAD 10,000) - distinct awards
+toronto-metropolitan-university-presidents-entrance-scholarship-2027-international|toronto-metropolitan-university-international-student-leadership-award-fall-2027
