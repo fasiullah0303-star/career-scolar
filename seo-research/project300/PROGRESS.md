@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 22 | 150 | 128 |
+| scholarship | 29 | 150 | 121 |
 | job | 9 | 75 | 66 |
-| internship | 7 | 75 | 68 |
-| **Total** | **38** | **300** | **262** |
+| internship | 9 | 75 | 66 |
+| **Total** | **47** | **300** | **253** |
 
-Country split: AT 1, AU 1, BE 1, CA 1, CH 3, DK 5, FI 1, GB 8, IE 2, IT 3, NL 2, NZ 7, SE 3
+Country split: AT 1, AU 1, BE 1, CA 4, CH 4, DE 1, DK 5, FI 1, GB 8, IE 2, IT 3, NL 3, NZ 7, SE 5, US 1
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -53,3 +53,12 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch04 | job | GB | Lecturer in Public Policy and Administration, University of Manchester | 2027-02-15 | verified | https://www.jobs.manchester.ac.uk/Job/JobDetail?JobId=46392 | https://www.jobs.manchester.ac.uk/Job/JobDetail?JobId=46392 |
 | batch04 | internship | IT | FAO Internship Programme (Rome Headquarters and Field Offices) | rolling | verified | https://www.fao.org/employment/young-talent-programme/internship-programme/en | https://www.fao.org/employment/young-talent-programme/internship-programme/en |
 | batch04 | internship | IT | WFP Internship Programme (Headquarters, Regional Bureaux and Country O | rolling | verified | https://www.wfp.org/careers/contract-types | https://www.wfp.org/careers/contract-types |
+| batch05 | scholarship | SE | University of Gothenburg Axel Adler Scholarship 2027 (Tuition Fee Waiv | 2027-01-15 | verified | https://www.gu.se/en/study-in-gothenburg/apply/scholarships-for-fee-paying-students/axel-adler-scholarship | https://www.gu.se/en/study-in-gothenburg/apply/scholarships-for-fee-paying-students/axel-adler-scholarship |
+| batch05 | scholarship | SE | Richard C. Malmsten Memorial Foundation Scholarship 2027 (Gothenburg S | 2027-03-17 | verified | https://www.gu.se/en/study-in-gothenburg/apply/scholarships-for-fee-paying-students/scholarships-for-students-at-the-school-of-business-economics-and-law | https://www.gu.se/en/study-in-gothenburg/apply/scholarships-for-fee-paying-students/scholarships-for-students-at-the-school-of-business-economics-and-law |
+| batch05 | scholarship | NL | Philip Hans Franses Scholarship, Erasmus School of Economics (2027-202 | 2027-02-01 | verified | https://www.eur.nl/en/ese/education/master/fees-and-scholarships/scholarships-and-grants/philip-hans-franses-scholarship | https://www.eur.nl/en/ese/education/master/fees-and-scholarships/scholarships-and-grants/philip-hans-franses-scholarship |
+| batch05 | scholarship | CH | Biozentrum Basel MSc Physics of Life Scholarship (Fall 2027 Admission) | 2027-04-30 | verified | https://www.biozentrum.unibas.ch/education/degree-programms/msc-in-physics-of-life/scholarship | https://www.biozentrum.unibas.ch/education/degree-programms/msc-in-physics-of-life/scholarship |
+| batch05 | scholarship | CA | McMaster University Award of Excellence for International Undergraduat | 2027-02-19 | verified | https://future.mcmaster.ca/internationalawards/ | https://future.mcmaster.ca/internationalawards/ |
+| batch05 | scholarship | CA | University of Guelph Dr. Franco J. Vaccarino President's Scholarship ( | 2027-03-08 | verified | https://www.uoguelph.ca/registrar/finances-fees/vaccarino | https://www.uoguelph.ca/registrar/finances-fees/vaccarino |
+| batch05 | scholarship | CA | Dalhousie University General Entrance Award Application (Fall 2027 Ent | 2027-02-15 | verified | https://www.dal.ca/admissions/money_matters/awards-financial-aid/scholarships/prospective_students.html | https://www.dal.ca/admissions/money_matters/awards-financial-aid/scholarships/prospective_students.html |
+| batch05 | internship | US | UN Women Internship Programme (Headquarters and Offices) | rolling | verified | https://www.unwomen.org/en/about-us/employment/internship-programme | https://www.unwomen.org/en/about-us/employment/internship-programme |
+| batch05 | internship | DE | EMBL TechDev Internship Programme (Technology Development Projects) | rolling | verified | https://www.embl.org/about/info/scientific-visitor-programme/fellowships/techdev/ | https://www.embl.org/about/info/scientific-visitor-programme/fellowships/techdev/ |
