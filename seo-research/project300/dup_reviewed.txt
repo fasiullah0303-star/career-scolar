@@ -10,3 +10,8 @@ university-of-edinburgh-llm-european-and-transnational-law-scholarship-2027-28|u
 university-of-manchester-lecturer-political-theory-and-public-policy-hum-032904|university-of-manchester-lecturer-public-policy-and-administration-hum-032725
 # Leiden ISGA: an assistant professorship (vacancy 17037) and a postdoc (vacancy 17038) are two separate advertised posts
 leiden-university-assistant-professor-war-and-conflict-studies-the-hague|leiden-university-postdoctoral-researcher-european-hard-security-conflict-studies-the-hague
+# VU Amsterdam Dulin lab: a PhD post and a postdoc post advertised on separate vacancy pages (different roles, salary scales and requirements)
+vu-amsterdam-phd-position-high-throughput-single-molecule-biophysics-1365715|vu-amsterdam-postdoc-high-throughput-single-molecule-biophysics-instrumentation-1365961
+# UNICEF vs WHO / WFP internship programmes: different UN organisations with their own programmes and application systems
+unicef-internship-programme-headquarters-regional-and-country-offices|who-internship-programme-geneva-and-offices-worldwide
+unicef-internship-programme-headquarters-regional-and-country-offices|wfp-internship-programme-headquarters-and-country-offices

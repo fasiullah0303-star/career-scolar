@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 29 | 150 | 121 |
-| job | 18 | 75 | 57 |
-| internship | 9 | 75 | 66 |
-| **Total** | **56** | **300** | **244** |
+| scholarship | 32 | 150 | 118 |
+| job | 26 | 75 | 49 |
+| internship | 10 | 75 | 65 |
+| **Total** | **68** | **300** | **232** |
 
-Country split: AT 1, AU 1, BE 1, CA 4, CH 4, DE 1, DK 5, FI 1, GB 8, IE 2, IT 3, NL 12, NZ 7, SE 5, US 1
+Country split: AT 1, AU 1, BE 1, CA 4, CH 4, DE 1, DK 5, FI 1, GB 10, IE 2, IT 3, NL 20, NZ 7, SE 6, US 2
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -71,3 +71,15 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch06 | job | NL | Postdoc in Artificial Intelligence-Assisted Molecular Simulations, Uni | 2027-02-28 | verified | https://werkenbij.rug.nl/vacature/postdoc-in-artificial-intelligence-assisted-molecular-simulations-2633/ | https://werkenbij.rug.nl/vacature/postdoc-in-artificial-intelligence-assisted-molecular-simulations-2633/ |
 | batch06 | job | NL | Postdoctoral Researcher in Epidemiological Modelling for Climate-Resil | 2027-01-24 | verified | https://werkenbij.rug.nl/vacature/postdoctoral-researcher-epidemiological-modelling-for-climate-resilient-and-health-conscious-cities-2705/ | https://werkenbij.rug.nl/vacature/postdoctoral-researcher-epidemiological-modelling-for-climate-resilient-and-health-conscious-cities-2705/ |
 | batch06 | job | NL | Postdoctoral Position: Constraining the Proto-Milky Way, University of | 2027-01-21 | verified | https://werkenbij.rug.nl/vacature/postdoctoral-position-constraining-the-proto-milky-way-using-observations-and-cosmological-modeling-2626/ | https://werkenbij.rug.nl/vacature/postdoctoral-position-constraining-the-proto-milky-way-using-observations-and-cosmological-modeling-2626/ |
+| batch07 | job | NL | PhD Position in Applied Topology (Topological Phylogenetics), Vrije Un | 2027-01-07 | verified | https://workingat.vu.nl/vacancies/phd-position-in-applied-topology-amsterdam-1361513 | https://workingat.vu.nl/vacancies/phd-position-in-applied-topology-amsterdam-1361513 |
+| batch07 | job | NL | Two Postdoc Positions in Algebraic Topology, Vrije Universiteit Amster | 2027-01-07 | verified | https://workingat.vu.nl/vacancies/two-postdoc-positions-in-algebraic-topology-amsterdam-1359829 | https://workingat.vu.nl/vacancies/two-postdoc-positions-in-algebraic-topology-amsterdam-1359829 |
+| batch07 | job | NL | PhD Position in High-Throughput Single-Molecule Biophysics, Vrije Univ | 2027-01-31 | verified | https://workingat.vu.nl/vacancies/phd-position-in-high-throughput-single-molecule-biophysics-amsterdam-1365715 | https://workingat.vu.nl/vacancies/phd-position-in-high-throughput-single-molecule-biophysics-amsterdam-1365715 |
+| batch07 | job | NL | Postdoctoral Position in High-Throughput Single-Molecule Biophysics, V | 2027-01-31 | verified | https://workingat.vu.nl/vacancies/postdoctoral-position-in-high-throughput-single-molecule-biophysics-amsterdam-1365961 | https://workingat.vu.nl/vacancies/postdoctoral-position-in-high-throughput-single-molecule-biophysics-amsterdam-1365961 |
+| batch07 | job | NL | Postdoctoral Researcher: Leadership, AI and the Future of Work, Vrije  | 2027-01-05 | verified | https://workingat.vu.nl/vacancies/postdoctoral-researcher-leadership-ai-and-the-future-of-work-amsterdam-1361111 | https://workingat.vu.nl/vacancies/postdoctoral-researcher-leadership-ai-and-the-future-of-work-amsterdam-1361111 |
+| batch07 | job | NL | Postdoc Position: Mathematical Relativity, Radboud University | 2027-01-10 | verified | https://www.ru.nl/en/working-at/job-opportunities/postdoc-position-mathematical-relativity | https://www.ru.nl/en/working-at/job-opportunities/postdoc-position-mathematical-relativity |
+| batch07 | job | NL | Lecturer in Clinical Neurotechnology (European Master's in Neurotechno | 2027-01-02 | verified | https://www.ru.nl/en/working-at/job-opportunities/lecturer-in-clinical-neurotechnology | https://www.ru.nl/en/working-at/job-opportunities/lecturer-in-clinical-neurotechnology |
+| batch07 | job | NL | PhD Position: Occult and Spiritual Books in the United States (ERC OCC | 2027-02-08 | verified | https://www.ru.nl/en/working-at/job-opportunities/phd-position-occult-and-spiritual-books-in-the-united-states | https://www.ru.nl/en/working-at/job-opportunities/phd-position-occult-and-spiritual-books-in-the-united-states |
+| batch07 | scholarship | GB | Imperial College London President's PhD Scholarships (2027-28 Entry) | 2027-03-01 | verified | https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/presidents-phd-scholarships-20272028.php | https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/presidents-phd-scholarships-20272028.php |
+| batch07 | scholarship | SE | Stockholm University Scholarship Scheme (Master's, Autumn 2027) | 2027-01-15 | verified | https://www.su.se/english/education/how-to-apply/costs-fees-and-scholarships/scholarships | https://www.su.se/english/education/how-to-apply/costs-fees-and-scholarships/scholarships |
+| batch07 | scholarship | GB | Bath Global Excellence Scholarship (Taught Master's, September 2027) | 2027-02-04 | verified | https://www.bath.ac.uk/campaigns/bath-global-excellence-scholarship/ | https://www.bath.ac.uk/campaigns/bath-global-excellence-scholarship/ |
+| batch07 | internship | US | UNICEF Internship Programme (Headquarters, Regional and Country Office | rolling | verified | https://www.unicef.org/careers/internships | https://www.unicef.org/careers/internships |

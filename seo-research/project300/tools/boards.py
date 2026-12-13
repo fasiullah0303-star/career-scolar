@@ -33,9 +33,18 @@ for u in urls:
     d = None
     if dpat:
         m = re.search(dpat, b); d = m.group(1) if m else None
+    if not d and board == "twente":
+        m = re.search(r"€\s*[\d,]+\s*-\s*€\s*[\d,]+\s*(?:Deadline\s*)?(\d{1,2} [A-Z][a-z]{2} 20\d\d)", t)
+        if m:
+            import datetime
+            d = datetime.datetime.strptime(m.group(1), "%d %b %Y").strftime("%Y-%m-%d")
     if not d:
         m = re.search(r"(?:Closes on|Apply (?:no later than|before|by)|application deadline|Deadline for applications?|until)[:\s]*(\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+\s+20\d\d|\d{1,2}[-/]\d{1,2}[-/]20\d\d)", t, re.I)
         d = m.group(1) if m else "?"
     title = clean(re.search(r"<title>(.*?)</title>", b, re.S).group(1))[:80] if re.search(r"<title>", b) else u
+    if re.match(r"\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+\s+20\d\d$", d or ""):
+        import datetime
+        try: d = datetime.datetime.strptime(re.sub(r"(st|nd|rd|th)", "", d, count=1), "%d %B %Y").strftime("%Y-%m-%d")
+        except Exception: pass
     if d == "?" or (lo <= d <= hi) or not re.match(r"\d{4}-", d):
         print(d, "|", title, "|", u.replace(base, ""))

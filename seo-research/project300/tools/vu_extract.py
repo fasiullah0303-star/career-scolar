@@ -30,4 +30,4 @@ for u in sys.argv[1:]:
     if a < 0: a = txt.find("Your job"); 
     print(txt[a:e if e > a else a + 6000][:5200])
     k = txt.find("Are you interested in this position")
-    if k > 0: print("APPLY:", txt[k:k + 420].replace("\n", " "))
+    if k > 0: print("APPLY:", txt[k:k + 1100].replace("\n", " "))
