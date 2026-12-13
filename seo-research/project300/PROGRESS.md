@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 128 | 150 | 22 |
+| scholarship | 133 | 150 | 17 |
 | job | 77 | 75 | -2 |
 | internship | 42 | 75 | 33 |
-| **Total** | **247** | **300** | **53** |
+| **Total** | **252** | **300** | **48** |
 
-Country split: AT 4, AU 23, BE 4, CA 9, CH 8, DE 15, DK 5, FI 5, FR 35, GB 47, IE 3, IT 4, NL 32, NZ 8, PT 4, SE 36, US 5
+Country split: AT 4, AU 23, BE 4, CA 9, CH 8, DE 15, DK 5, FI 5, FR 35, GB 50, IE 3, IT 4, NL 32, NZ 8, PT 4, SE 38, US 5
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -262,3 +262,8 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch20 | scholarship | PT | EMLDS Erasmus Mundus Joint Master in Linguistic Data Science: EMJM Sch | 2027-01-29 | verified | https://emlds.fcsh.unl.pt/whentoapply/ | https://emlds.fcsh.unl.pt/for-applicants/application-submission/ |
 | batch20 | scholarship | FI | MSc European Forestry Erasmus Mundus Joint Master: EMJM Scholarships a | 2027-01-13 | verified | https://sites.uef.fi/europeanforestry/emjmd-scholarships-and-fees/ | https://sites.uef.fi/europeanforestry/how-to-apply/ |
 | batch20 | scholarship | DE | EDU_MIG Erasmus Mundus Master in Education, Migration and Diversity: S | 2027-02-15 | verified | https://www.edumig.org/copy-of-experience | https://www.edumig.org/ |
+| batch21 | scholarship | GB | Newcastle Vice-Chancellor's Excellence Award: Up to 50% Off Tuition fo | 2027-04-02 | verified | https://www.ncl.ac.uk/undergraduate/fees-funding/scholarships-bursaries/vc-excellence/ | https://www.ncl.ac.uk/undergraduate/fees-funding/scholarships-bursaries/vc-excellence/#how-to-apply |
+| batch21 | scholarship | GB | Newcastle Vice-Chancellor's International Award for Pakistan and Other | 2027-01-13 | verified | https://www.ncl.ac.uk/undergraduate/fees-funding/scholarships-bursaries/vc-international/ | https://www.ncl.ac.uk/undergraduate/fees-funding/scholarships-bursaries/vc-international/#how-to-apply |
+| batch21 | scholarship | GB | Aberdeen GBP 8,000 Automatic Tuition Waiver for Self-Funded Internatio | rolling | verified | https://www.abdn.ac.uk/study/funding/644/ | https://www.abdn.ac.uk/study/postgraduate-taught/ |
+| batch21 | scholarship | SE | Umeå University Scholarship Round 2027: Full and Partial Tuition Waive | 2027-03-05 | verified | https://www.umu.se/en/education/application-and-admission/scholarships/ | https://www.umu.se/en/education/application-and-admission/scholarships/#register-interest |
+| batch21 | scholarship | SE | Linköping University International Scholarship for Master's Students,  | 2027-04-05 | verified | https://liu.se/en/article/scholarships | https://liu.se/en/article/scholarships |

@@ -133,3 +133,17 @@ ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, un
 - Multiphase: one page gives 2 November 2026 as the start of applications and another 16 November 2026; the listing says so.
 - BIM A+: the scholarship text says a living allowance of about EUR 500 while the table shows a EUR 5,000 allowance; the listing says so.
 - EMLDS: the pages read do not state the monthly allowance; the listing says so.
+- ARURCOHE: fifth-edition scholarship terms are not stated on the pages read (call 1 January to 28 February 2027), so it was not listed.
+- Stowers Summer Scholars, IFAD, IIASA, Dundee South Asia and Global Excellence, Tilburg University Waiver, UBC international awards: pages returned 403 or a Cloudflare challenge to automated reading; facts from search snippets were not used.
+- Essex Global Talent Masters: the page was unreachable (HTTP 000) when read.
+- Heriot-Watt International Merit scholarships: amounts are only available through regional managers and the page lists personal contacts; not listed.
+- Maastricht NL-High Potential: the page gives conflicting deadlines (10 December 2026 and 1 February 2027); not listed.
+- Turku, Åbo Akademi, Jyväskylä, Oulu, University of Eastern Finland, LUT: the 2027 pages describe early-bird discounts or second-year waivers that need no first-year application, not scholarships with their own call; not listed.
+- Leiden University Excellence Scholarship (LExS): the 2027 deadline of 1 December 2026 has passed.
+- NL Scholarship (Utrecht, Groningen, Radboud, Twente, Wageningen): already in the seed from an earlier batch.
+- VLIR-UOS scholarships: Pakistan is not on the eligible-country lists read; not listed.
+- Friedrich-Ebert-Stiftung foreign-student scholarships: applicants from abroad must already be studying in Germany and the pages give no 2027 deadline; not listed.
+- Auckland and Otago international scholarships: the 2027 rounds have closed or are by invitation; not listed.
+- Newcastle Pakistan Future Leaders Scholarship (detail page needs JavaScript), TU Darmstadt RISE (TU Darmstadt students only), DKFZ internship (programme status unclear), Empa laboratories (no open positions), EMBL-EBI Dutch Embassy internships (Dutch-enrolled students only), UiB Brussels (Norwegian-language page): not listed.
+- Princeton aid: the policy page returned 403 and the international page gives no aid deadline; not listed.
+- Included but flagged: Aberdeen GBP 8,000 waiver (the page's country list is unexplained and lacks Pakistan), Newcastle VC's International Award (no separate deadline; the listing uses the UCAS equal consideration date), LiU scholarship window dates (read from the page), Constructor University (scholarship page says up to EUR 11,000, financing page says up to EUR 10,000), SFU USES (currency not named on the page), SI scholarships (Pakistan is not an eligible country).
