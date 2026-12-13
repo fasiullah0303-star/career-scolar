@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 41 | 150 | 109 |
-| job | 29 | 75 | 46 |
+| scholarship | 42 | 150 | 108 |
+| job | 38 | 75 | 37 |
 | internship | 13 | 75 | 62 |
-| **Total** | **83** | **300** | **217** |
+| **Total** | **93** | **300** | **207** |
 
-Country split: AT 2, AU 1, BE 2, CA 6, CH 4, DE 3, DK 5, FI 1, GB 13, IE 2, IT 3, NL 25, NZ 7, SE 7, US 2
+Country split: AT 2, AU 1, BE 2, CA 6, CH 4, DE 3, DK 5, FI 1, FR 1, GB 13, IE 2, IT 3, NL 28, NZ 7, SE 13, US 2
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -98,3 +98,13 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch08 | scholarship | BE | KU Leuven Faculty of Science Fee Waiver (Master's, 2027-2028) | 2027-03-01 | verified | https://www.kuleuven.be/scholarships/year/2027-2028/science-fee-waiver | https://www.kuleuven.be/scholarships/year/2027-2028/science-fee-waiver |
 | batch08 | scholarship | SE | Malmö University Master's Scholarship (Non-EU/EEA Students, Autumn 202 | 2027-01-15 | verified | https://mau.se/en/education/scholarships/ | https://mau.se/en/education/scholarships/ |
 | batch08 | internship | DE | ESO Summer Research Programme 2027 (Garching, Germany) | 2027-01-31 | verified | https://www.eso.org/sci/meetings/2027/SummerResearch2027.html | https://www.eso.org/sci/meetings/2027/SummerResearch2027/application_procedure.html |
+| batch09 | job | NL | PhD Position in Modelling Climate Resilience and Land-Use Change in Eu | 2027-01-07 | verified | https://workingat.vu.nl/vacancies/phd-position-in-modelling-climate-resilience-and-land-use-change-in-europe-amsterdam-1367339 | https://workingat.vu.nl/vacancies/phd-position-in-modelling-climate-resilience-and-land-use-change-in-europe-amsterdam-1367339 |
+| batch09 | job | NL | PhD: AI for Early Detection of Cardiometabolic Diseases Using Oral Hea | 2027-03-01 | verified | https://workingat.vu.nl/vacancies/phd-ai-for-early-detection-of-cardiometabolic-diseases-using-oral-health-data-amsterdam-1359175 | https://workingat.vu.nl/vacancies/phd-ai-for-early-detection-of-cardiometabolic-diseases-using-oral-health-data-amsterdam-1359175 |
+| batch09 | job | NL | PhD in Experimental Physics: How Do You Make the First Antimatter Mole | 2027-02-28 | verified | https://workingat.vu.nl/vacancies/phd-in-experimental-physics-how-do-you-make-the-first-antimatter-molecule-amsterdam-1050718 | https://workingat.vu.nl/vacancies/phd-in-experimental-physics-how-do-you-make-the-first-antimatter-molecule-amsterdam-1050718 |
+| batch09 | job | SE | Doctoral Students in Economics, Lund University School of Economics an | 2027-01-15 | verified | https://lu.varbi.com/en/what:job/jobID:989787/ | https://lu.varbi.com/en/what:job/jobID:989787/ |
+| batch09 | job | SE | Doctoral Student in Molecular Biophysics (MSCA LLIMIT, DC3: Galectin-9 | 2027-01-15 | verified | https://lu.varbi.com/en/what:job/jobID:994872/ | https://lu.varbi.com/en/what:job/jobID:994872/ |
+| batch09 | job | SE | Doctoral Student in Chemistry (MSCA LLIMIT, DC4: Design and Synthesis  | 2027-01-15 | verified | https://lu.varbi.com/en/what:job/jobID:994752/ | https://lu.varbi.com/en/what:job/jobID:994752/ |
+| batch09 | job | SE | PhD Student in Political Science, Lund University (Starting September  | 2027-02-07 | verified | https://lu.varbi.com/en/what:job/jobID:999027/ | https://lu.varbi.com/en/what:job/jobID:999027/ |
+| batch09 | job | SE | PhD Position in Media and Communication Studies, Lund University (Depa | 2027-02-28 | verified | https://lu.varbi.com/en/what:job/jobID:995305/ | https://lu.varbi.com/en/what:job/jobID:995305/ |
+| batch09 | job | SE | Doctoral Student in Media and Communication: Children and Digital Medi | 2027-02-28 | verified | https://lu.varbi.com/en/what:job/jobID:994380/ | https://lu.varbi.com/en/what:job/jobID:994380/ |
+| batch09 | scholarship | FR | Sciences Po Émile Boutmy Scholarship for Non-EU Undergraduate Students | 2027-01-13 | verified | https://www.sciencespo.fr/students/en/fees-funding/bursaries-financial-aid/emile-boutmy-scholarship/ | https://www.sciencespo.fr/students/en/fees-funding/bursaries-financial-aid/emile-boutmy-scholarship/ |

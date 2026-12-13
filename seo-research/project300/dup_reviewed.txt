@@ -21,3 +21,5 @@ university-of-twente-scholarship-uts-master-2027-28|nl-scholarship-at-the-univer
 ku-leuven-faculty-of-science-fee-waiver-2027-2028|the-science-leuven-scholarship-2027-2028
 # Malmo University Master's Scholarship (Sweden) vs DTU tuition fee waiver (Denmark): different universities, generic title words only
 malmo-university-masters-scholarship-autumn-2027|dtu-tuition-fee-waiver-non-eu-msc-autumn-2027
+# Lund Department of Communication: open-proposal PhD (jobID 995305) vs DigiRights project-specific doctoral post (jobID 994380, Swedish fieldwork); two separate vacancies with different projects and requirements
+lund-university-phd-position-media-and-communication-studies-3489-2027|lund-university-doctoral-student-media-communication-children-digital-media-digirights-3454
