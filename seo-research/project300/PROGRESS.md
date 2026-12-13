@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 103 | 150 | 47 |
+| scholarship | 110 | 150 | 40 |
 | job | 77 | 75 | -2 |
 | internship | 33 | 75 | 42 |
-| **Total** | **213** | **300** | **87** |
+| **Total** | **220** | **300** | **80** |
 
-Country split: AT 3, AU 16, BE 3, CA 9, CH 8, DE 11, DK 5, FI 2, FR 25, GB 46, IE 3, IT 3, NL 30, NZ 8, SE 36, US 5
+Country split: AT 3, AU 23, BE 3, CA 9, CH 8, DE 11, DK 5, FI 2, FR 25, GB 46, IE 3, IT 3, NL 30, NZ 8, SE 36, US 5
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -228,3 +228,10 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch16 | internship | US | United Nations Secretariat Internship Programme (New York, Geneva, Vie | rolling | verified | https://www.un.org/en/academic-impact/work4un-un-interns | https://careers.un.org/ |
 | batch16 | internship | US | United Nations Language Services Internships (Department for General A | rolling | verified | https://www.un.org/dgacm/en/content/internships | https://www.un.org/dgacm/en/content/internships |
 | batch16 | internship | US | World Bank Group Pioneers Internship Program (Paid, Washington, DC and | rolling | verified | https://www.worldbank.org/ext/en/careers/talent-programs/wbg-pioneers | https://worldbankgroup.csod.com/ux/ats/careersite/1/home?c=worldbankgroup |
+| batch17 | scholarship | AU | Adelaide University Academic Excellence Scholarship for International  | rolling | verified | https://adelaide.edu.au/study/scholarships/int/adelaide-academic-excellence-scholarship-50/ | https://adelaide.edu.au/study/scholarships/int/adelaide-academic-excellence-scholarship-50/ |
+| batch17 | scholarship | AU | Adelaide University Emerging Leaders Award for International Students  | rolling | verified | https://adelaide.edu.au/study/scholarships/int/adelaide-emerging-leaders-award-25/ | https://adelaide.edu.au/study/scholarships/int/adelaide-emerging-leaders-award-25/ |
+| batch17 | scholarship | AU | Adelaide University Merit Scholarship for International Students (15%  | rolling | verified | https://adelaide.edu.au/study/scholarships/int/adelaide-merit-scholarship-15/ | https://adelaide.edu.au/study/scholarships/int/adelaide-merit-scholarship-15/ |
+| batch17 | scholarship | AU | UniSQ International Student Support Scholarship 2027 (10% Tuition, Aut | rolling | verified | https://www.unisq.edu.au/scholarships/unisqi-international-student-support-scholarship-2027 | https://www.unisq.edu.au/scholarships/unisqi-international-student-support-scholarship-2027 |
+| batch17 | scholarship | AU | UniSQ International Excellence Scholarship 2027 (15% Tuition, 90% Aver | rolling | verified | https://www.unisq.edu.au/scholarships/unisqi-international-excellence-scholarship | https://www.unisq.edu.au/scholarships/unisqi-international-excellence-scholarship |
+| batch17 | scholarship | AU | University of Wollongong University Excellence Scholarship for Interna | rolling | verified | https://www.uow.edu.au/study/scholarships/international/university-excellence-scholarships/ | https://www.uow.edu.au/study/scholarships/international/university-excellence-scholarships/ |
+| batch17 | scholarship | AU | University of Western Australia Global Excellence Scholarship 2027 (Up | rolling | verified | https://www.uwa.edu.au/study/scholarships-and-fees/scholarships/international-scholarships/global-excellence-scholarship | https://www.uwa.edu.au/study/scholarships-and-fees/scholarships/international-scholarships/global-excellence-scholarship |
