@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 15 | 150 | 135 |
-| job | 7 | 75 | 68 |
-| internship | 5 | 75 | 70 |
-| **Total** | **27** | **300** | **273** |
+| scholarship | 22 | 150 | 128 |
+| job | 9 | 75 | 66 |
+| internship | 7 | 75 | 68 |
+| **Total** | **38** | **300** | **262** |
 
-Country split: AT 1, AU 1, BE 1, CA 1, CH 3, DK 5, FI 1, GB 2, IE 2, IT 1, NL 1, NZ 7, SE 1
+Country split: AT 1, AU 1, BE 1, CA 1, CH 3, DK 5, FI 1, GB 8, IE 2, IT 3, NL 2, NZ 7, SE 3
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -42,3 +42,14 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch03 | internship | CH | WIPO Internship Programme, Geneva (Undergraduate and Graduate Internsh | rolling | verified | https://www.wipo.int/en/web/working-at-wipo/internship-program | https://www.wipo.int/en/web/working-at-wipo/internship-program |
 | batch03 | internship | AT | UNIDO Paid Internship Programme (Vienna and Field Offices) | rolling | verified | https://careers.unido.org/content/Internship/?locale=en_US | https://careers.unido.org/content/Internship/?locale=en_US |
 | batch03 | internship | CH | WHO Global Internship Programme (Geneva Headquarters, Regional and Cou | rolling | verified | https://www.who.int/careers/internship-programme | https://www.who.int/careers/internship-programme |
+| batch04 | scholarship | NL | TU/e Scholarship for Excellence: Shaping the Future of Microchip Innov | 2027-01-01 | verified | https://www.tue.nl/en/education/become-a-tue-student/scholarships-and-grants/tue-scholarship-for-excellence-shaping-the-future-of-microchip-innovation | https://www.tue.nl/en/education/become-a-tue-student/scholarships-and-grants/tue-scholarship-for-excellence-shaping-the-future-of-microchip-innovation |
+| batch04 | scholarship | SE | Karlstad University Global Scholarship (Master's, Autumn 2027) | 2027-03-15 | verified | https://www.kau.se/en/karlstad-university-global-scholarship | https://www.kau.se/en/karlstad-university-global-scholarship |
+| batch04 | scholarship | SE | Örebro University Scholarship (Master's, 2027/2028) | 2027-04-13 | verified | https://www.oru.se/english/study/master-students/scholarships/ORUscholarship | https://www.oru.se/english/study/master-students/scholarships/ORUscholarship |
+| batch04 | scholarship | GB | Durham University Inspiring Excellence Postgraduate Scholarship (Taugh | 2027-03-15 | verified | https://www.durham.ac.uk/study/scholarships/international/durham-inspiring-excellence-scholarships/postgraduate/ | https://www.durham.ac.uk/study/scholarships/international/durham-inspiring-excellence-scholarships/postgraduate/ |
+| batch04 | scholarship | GB | Edinburgh Law School Tercentenary Award for Excellence (Taught LLM and | 2027-04-30 | verified | https://www.law.ed.ac.uk/study/masters-degrees/scholarships-funding | https://www.law.ed.ac.uk/study/masters-degrees/scholarships-funding#tercentenary-award-for-excellence |
+| batch04 | scholarship | GB | Edinburgh LLM in European and Transnational Law Scholarship (2027-28) | 2027-04-30 | verified | https://www.law.ed.ac.uk/study/masters-degrees/scholarships-funding | https://www.law.ed.ac.uk/study/masters-degrees/scholarships-funding#llm-european-and-transnational-law-scholarship |
+| batch04 | scholarship | GB | Edinburgh LLM in Comparative Private Law Scholarship (2027-28) | 2027-04-30 | verified | https://www.law.ed.ac.uk/study/masters-degrees/scholarships-funding | https://www.law.ed.ac.uk/study/masters-degrees/scholarships-funding#llm-comparative-private-law-scholarship |
+| batch04 | job | GB | Lecturer in Political Theory and Public Policy, University of Manchest | 2027-02-15 | verified | https://www.jobs.manchester.ac.uk/Job/JobDetail?JobId=46579 | https://www.jobs.manchester.ac.uk/Job/JobDetail?JobId=46579 |
+| batch04 | job | GB | Lecturer in Public Policy and Administration, University of Manchester | 2027-02-15 | verified | https://www.jobs.manchester.ac.uk/Job/JobDetail?JobId=46392 | https://www.jobs.manchester.ac.uk/Job/JobDetail?JobId=46392 |
+| batch04 | internship | IT | FAO Internship Programme (Rome Headquarters and Field Offices) | rolling | verified | https://www.fao.org/employment/young-talent-programme/internship-programme/en | https://www.fao.org/employment/young-talent-programme/internship-programme/en |
+| batch04 | internship | IT | WFP Internship Programme (Headquarters, Regional Bureaux and Country O | rolling | verified | https://www.wfp.org/careers/contract-types | https://www.wfp.org/careers/contract-types |
