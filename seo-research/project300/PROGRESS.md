@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 133 | 150 | 17 |
+| scholarship | 139 | 150 | 11 |
 | job | 77 | 75 | -2 |
 | internship | 42 | 75 | 33 |
-| **Total** | **252** | **300** | **48** |
+| **Total** | **258** | **300** | **42** |
 
-Country split: AT 4, AU 23, BE 4, CA 9, CH 8, DE 15, DK 5, FI 5, FR 35, GB 50, IE 3, IT 4, NL 32, NZ 8, PT 4, SE 38, US 5
+Country split: AT 4, AU 23, BE 4, CA 10, CH 8, DE 16, DK 5, FI 5, FR 35, GB 50, IE 3, IT 4, NL 32, NZ 8, PT 4, SE 40, US 7
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -267,3 +267,9 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch21 | scholarship | GB | Aberdeen GBP 8,000 Automatic Tuition Waiver for Self-Funded Internatio | rolling | verified | https://www.abdn.ac.uk/study/funding/644/ | https://www.abdn.ac.uk/study/postgraduate-taught/ |
 | batch21 | scholarship | SE | Umeå University Scholarship Round 2027: Full and Partial Tuition Waive | 2027-03-05 | verified | https://www.umu.se/en/education/application-and-admission/scholarships/ | https://www.umu.se/en/education/application-and-admission/scholarships/#register-interest |
 | batch21 | scholarship | SE | Linköping University International Scholarship for Master's Students,  | 2027-04-05 | verified | https://liu.se/en/article/scholarships | https://liu.se/en/article/scholarships |
+| batch22 | scholarship | SE | Swedish Institute Scholarship for Global Professionals 2027/28: Funded | 2027-02-24 | verified | https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/ | https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/ |
+| batch22 | scholarship | SE | Swedish Institute Pioneering Women in STEM Scholarship 2027/28: Funded | 2027-02-24 | verified | https://si.se/en/apply/scholarships/pioneeringwomeninstem/ | https://si.se/en/apply/scholarships/pioneeringwomeninstem/ |
+| batch22 | scholarship | DE | Constructor University Bremen Academic Achievement Scholarship, Fall 2 | rolling | verified | https://constructor.university/scholarships | https://constructor.university/admission-aid/application-information-undergraduate |
+| batch22 | scholarship | CA | SFU International Undergraduate Scholars Entrance Scholarship, Fall 20 | 2026-12-20 | verified | https://www.sfu.ca/students/financial-aid/entrance/highschool/uses.html | https://www.sfu.ca/students/financial-aid/entrance/highschool/uses.html |
+| batch22 | scholarship | US | Harvard College Need-Based Financial Aid for International Undergradua | 2027-02-01 | verified | https://college.harvard.edu/financial-aid/apply-financial-aid/prospective-students | https://college.harvard.edu/financial-aid/apply-financial-aid/prospective-students |
+| batch22 | scholarship | US | Yale College Need-Based Scholarship Aid for International Applicants,  | 2027-02-15 | verified | https://finaid.yale.edu/apply/prospective | https://finaid.yale.edu/apply/prospective |

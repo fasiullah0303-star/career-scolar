@@ -87,3 +87,5 @@ newcastle-university-vice-chancellors-excellence-scholarship-undergraduate-inter
 swedish-institute-scholarship-for-global-professionals-masters-sweden-2027-2028|swedish-institute-pioneering-women-in-stem-scholarship-masters-sweden-2027-2028
 # Reviewed batch 22: Harvard College vs Yale College need-based aid for international applicants are different institutions' separate aid programmes.
 harvard-college-need-based-financial-aid-international-undergraduate-applicants-2027-28|yale-college-need-based-scholarship-aid-international-applicants-2027-28
+# Reviewed batch 23: uOttawa International English Admission Scholarship (CAD 7,500 per term, automatic) vs International English Academic Excellence Scholarship (CAD 10,000, 90%+ average); two separate awards on one overview page, distinguished by fragment links.
+university-of-ottawa-international-english-admission-scholarship-undergraduate-2027-28|university-of-ottawa-international-english-academic-excellence-scholarship-90-percent-2027-28
