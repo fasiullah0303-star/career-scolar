@@ -44,6 +44,9 @@ def check(item, known, skip_self=None):
         xu = {urlkey(x.get("official_source_url")), urlkey(x.get("application_url"))} - {""}
         if iu & xu: why.append("same URL " + sorted(iu & xu)[0][:70])
         xw, xo = words(x["title"]), words(x["organization"])
+        if item.get("kind") and x.get("kind") and item["kind"] != x["kind"]:
+            if why: hits.append((src, x["title"], why))
+            continue  # a scholarship and a job cannot be the same listing; only slug/key/URL signals count across kinds
         if ow and xo and len(ow & xo) / max(1, min(len(ow), len(xo))) >= 0.6 and iw and xw and len(iw & xw) / max(1, min(len(iw), len(xw))) >= 0.6:
             why.append("same org + similar title")
         if iw and xw and len(iw & xw) / max(1, min(len(iw), len(xw))) >= 0.7 and len(iw & xw) >= 3 and "same org + similar title" not in why:

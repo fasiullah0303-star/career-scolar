@@ -8,3 +8,65 @@ university-of-edinburgh-law-tercentenary-award-for-excellence-2027-28|university
 university-of-edinburgh-llm-european-and-transnational-law-scholarship-2027-28|university-of-edinburgh-llm-comparative-private-law-scholarship-2027-28
 # Manchester Department of Politics: two different lectureships (different job references HUM-032904 and HUM-032725 and different vacancy pages)
 university-of-manchester-lecturer-political-theory-and-public-policy-hum-032904|university-of-manchester-lecturer-public-policy-and-administration-hum-032725
+# Leiden ISGA: an assistant professorship (vacancy 17037) and a postdoc (vacancy 17038) are two separate advertised posts
+leiden-university-assistant-professor-war-and-conflict-studies-the-hague|leiden-university-postdoctoral-researcher-european-hard-security-conflict-studies-the-hague
+# VU Amsterdam Dulin lab: a PhD post and a postdoc post advertised on separate vacancy pages (different roles, salary scales and requirements)
+vu-amsterdam-phd-position-high-throughput-single-molecule-biophysics-1365715|vu-amsterdam-postdoc-high-throughput-single-molecule-biophysics-instrumentation-1365961
+# UNICEF vs WHO / WFP internship programmes: different UN organisations with their own programmes and application systems
+unicef-internship-programme-headquarters-regional-and-country-offices|who-internship-programme-geneva-and-offices-worldwide
+unicef-internship-programme-headquarters-regional-and-country-offices|wfp-internship-programme-headquarters-and-country-offices
+# University of Twente Scholarship (UTS, EUR 3,000-22,000, merit) vs NL Scholarship at Twente (EUR 5,000 first year): two separate UT schemes with their own pages and forms
+university-of-twente-scholarship-uts-master-2027-28|nl-scholarship-at-the-university-of-twente-2027-28
+# KU Leuven Faculty of Science Fee Waiver (non-selective partial fee waiver by nationality, register by 1 March) vs Science@Leuven Scholarship (selective scholarship, 15 February): separate KU Leuven schemes with their own pages
+ku-leuven-faculty-of-science-fee-waiver-2027-2028|the-science-leuven-scholarship-2027-2028
+# Malmo University Master's Scholarship (Sweden) vs DTU tuition fee waiver (Denmark): different universities, generic title words only
+malmo-university-masters-scholarship-autumn-2027|dtu-tuition-fee-waiver-non-eu-msc-autumn-2027
+# Lund Department of Communication: open-proposal PhD (jobID 995305) vs DigiRights project-specific doctoral post (jobID 994380, Swedish fieldwork); two separate vacancies with different projects and requirements
+lund-university-phd-position-media-and-communication-studies-3489-2027|lund-university-doctoral-student-media-communication-children-digital-media-digirights-3454
+# Glasgow World Changers (GBP 5,000, automatic, 18 nationalities) vs Global Leadership (GBP 10,000, grades equivalent to first class, 350 awards): separate Glasgow schemes with their own pages and rules
+university-of-glasgow-world-changers-scholarship-2027-28|university-of-glasgow-global-leadership-scholarship-2027-28
+# Stirling Postgraduate Pakistan Scholarship (GBP 4,000, residents of Pakistan) vs Vice-Chancellor's PG International Scholarship (GBP 7,000, all international, application form): separate Stirling schemes
+stirling-vice-chancellors-postgraduate-international-scholarship-2027-28|stirling-postgraduate-pakistan-scholarship-2027-28
+# Waikato (New Zealand) vs Brunel (UK) Vice-Chancellor excellence awards: different universities, generic title words only
+waikato-vice-chancellors-international-excellence-scholarship-2027|brunel-vice-chancellors-postgraduate-international-excellence-award-2027-28
+# TUM merit waiver scholarship vs TUM financial-need waiver scholarship: two separate schemes on one TUM overview page, each with its own application form and criteria
+tum-waiver-scholarship-financial-need-bachelors-masters-non-eu|tum-waiver-scholarship-high-achieving-masters-students-non-eu
+# Inria PhD and postdoc on the same quantum-simulation topic and team: different level, salary, duration and deadline-linked posts
+inria-phd-digital-quantum-simulation-gauge-theories-saclay-2027|inria-postdoc-digital-quantum-simulation-gauge-theories-saclay-2027
+# Two different ITU TSB/SPD unpaid internships: vacancy notice 2474 (Strategic Initiatives, Partnerships and Communications) vs 2391 (AI and Smart Sustainable Cities Communications); different URLs and duties
+itu-unpaid-internship-junior-project-intern-strategic-initiatives-partnerships-geneva-2027|unpaid-internship-ai-and-smart-sustainable-cities-communications-inter
+# Four separate MINARET doctoral posts at Lund Sociology of Law: different job IDs, projects, countries and URLs
+lund-university-phd-sociology-of-law-islamic-ethics-governance-central-asia-978489|lund-university-phd-sociology-of-law-womens-legal-agency-central-asia-mena-980150
+lund-university-phd-sociology-of-law-islamic-ethics-governance-central-asia-978489|lund-university-phd-sociology-of-law-securitisation-of-religion-hybrid-regimes-980246
+lund-university-phd-sociology-of-law-islamic-ethics-governance-central-asia-978489|lund-university-phd-sociology-of-law-civil-islam-non-coercive-governance-980250
+lund-university-phd-sociology-of-law-womens-legal-agency-central-asia-mena-980150|lund-university-phd-sociology-of-law-securitisation-of-religion-hybrid-regimes-980246
+lund-university-phd-sociology-of-law-womens-legal-agency-central-asia-mena-980150|lund-university-phd-sociology-of-law-civil-islam-non-coercive-governance-980250
+lund-university-phd-sociology-of-law-securitisation-of-religion-hybrid-regimes-980246|lund-university-phd-sociology-of-law-civil-islam-non-coercive-governance-980250
+# Batch 12: Manchester master's vs undergraduate Global Futures awards (different level, amount, deadline); UEA automatic PG merit discount vs Stirling Pakistan PG scholarship (different universities)
+manchester-global-futures-scholarship-south-asia-masters-2027-pakistan|manchester-global-futures-scholarship-south-asia-undergraduate-2027-pakistan
+uea-international-postgraduate-merit-scholarship-september-2027-pakistan|stirling-postgraduate-pakistan-scholarship-2027-28
+# Batch 12: Swinburne general international scholarships vs Women in Engineering award (different award, eligibility); Strathclyde PGT scholarship vs Dean's Excellence Award (different value and selection)
+swinburne-international-scholarship-and-george-swinburne-excellence-scholarship-2027|swinburne-women-in-engineering-leadership-scholarship-2027
+strathclyde-faculty-of-engineering-international-scholarship-masters-september-2027|strathclyde-engineering-deans-international-excellence-award-masters-september-2027
+# Batch 12: Strathclyde undergraduate (15% fee reduction) vs postgraduate taught awards (different level, value, deadline)
+strathclyde-faculty-of-engineering-international-scholarship-undergraduate-september-2027|strathclyde-faculty-of-engineering-international-scholarship-masters-september-2027
+strathclyde-faculty-of-engineering-international-scholarship-undergraduate-september-2027|strathclyde-engineering-deans-international-excellence-award-masters-september-2027
+# Batch 13: Lund Political Science PhD (CREST residual emissions, job 999008) vs the separate Lund Political Science PhD post (job 999027): different vacancy, project and reference number
+lund-university-phd-student-political-science-crest-residual-emissions-999008|lund-university-phd-student-political-science-3612-2027
+# Batch 13: Federation University Global Merit (25%, 75% average) vs Global Achiever (15%, no other scholarship) - two distinct awards on separate official pages
+federation-university-2027-global-merit-scholarship-25-percent-international|federation-university-2027-global-achiever-scholarship-15-percent-international
+# Batch 13: TMU President's Entrance Scholarship (12 awards, 90% average, CAD 40,000) vs International Student Leadership Award Fall (up to 53, 86%, CAD 10,000) - distinct awards
+toronto-metropolitan-university-presidents-entrance-scholarship-2027-international|toronto-metropolitan-university-international-student-leadership-award-fall-2027
+# Batch 15: Exeter Pakistan PGT award (GBP 10,000, automatic) vs UEA International Postgraduate Merit Scholarship - different universities, different awards
+university-of-exeter-postgraduate-taught-scholarship-pakistan-2027-28-gbp-10000|uea-international-postgraduate-merit-scholarship-september-2027-pakistan
+# Batch 15: Charles Darwin University awards - VCIHAS (50%, application), Global Merit (30%, automatic), Global Research (45%, research degrees), Bachelor of Nursing (up to 20%) are four separate awards with separate terms
+charles-darwin-university-vice-chancellors-international-high-achievers-scholarship-2027|charles-darwin-university-global-merit-scholarship-2027-30-percent
+charles-darwin-university-vice-chancellors-international-high-achievers-scholarship-2027|charles-darwin-university-global-research-scholarship-2027-45-percent
+charles-darwin-university-vice-chancellors-international-high-achievers-scholarship-2027|charles-darwin-university-bachelor-of-nursing-scholarship-2027-international
+charles-darwin-university-global-merit-scholarship-2027-30-percent|charles-darwin-university-global-research-scholarship-2027-45-percent
+charles-darwin-university-global-merit-scholarship-2027-30-percent|charles-darwin-university-bachelor-of-nursing-scholarship-2027-international
+charles-darwin-university-global-research-scholarship-2027-45-percent|charles-darwin-university-bachelor-of-nursing-scholarship-2027-international
+# Batch 15: UQ International Excellence (25%), High Achievers (20%) and Faculty International (10%) are three separate awards, each with its own page and terms
+university-of-queensland-international-excellence-scholarship-2027-25-percent|university-of-queensland-international-high-achievers-scholarship-2027-20-percent
+university-of-queensland-international-excellence-scholarship-2027-25-percent|university-of-queensland-faculty-international-scholarship-2027-10-percent
+university-of-queensland-international-high-achievers-scholarship-2027-20-percent|university-of-queensland-faculty-international-scholarship-2027-10-percent

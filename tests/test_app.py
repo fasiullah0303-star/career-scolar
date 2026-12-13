@@ -122,9 +122,14 @@ def test_level_filter(client):
 
 
 def test_country_filter_includes_multi_country_programmes(client):
-    html = client.get("/scholarships?country=DE").get_data(as_text=True)
+    # The list is paginated and fills with German listings, so look for the main-country
+    # programme by name inside the same country filter instead of relying on page one.
+    html = client.get("/scholarships?country=DE&q=Humboldt").get_data(as_text=True)
     assert "Humboldt" in html        # main country
-    assert "GLOCAL" in html           # Germany is a partner country
+    # The list is paginated and fills with German listings, so look for the partner-country
+    # programme by name inside the same country filter instead of relying on page one.
+    partner = client.get("/scholarships?country=DE&q=GLOCAL").get_data(as_text=True)
+    assert "Global Markets, Local Creativities" in partner  # Germany is a partner country (the search box only echoes "GLOCAL")
 
 
 def test_closed_listings_hidden_by_default_and_in_archive(app, client):
