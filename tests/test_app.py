@@ -454,8 +454,10 @@ def test_compressed_static_files(client):
 def test_research_internships_page(client):
     html = client.get("/research-internships").get_data(as_text=True)
     assert "Research internships" in html
-    assert "CERN Summer Student" in html or "ETH Zurich" in html
-    assert "Postdoctoral Research Associate" not in html  # other job categories are left out
+    # The list is paged (newest first), so newly added internships push older ones to a later page: look at the first few pages.
+    pages = [html] + [client.get(f"/research-internships?page={n}").get_data(as_text=True) for n in (2, 3, 4)]
+    assert any("CERN Summer Student" in p or "ETH Zurich" in p for p in pages)
+    assert all("Postdoctoral Research Associate" not in p for p in pages)  # other job categories are left out
     assert "/research-internships" in client.get("/sitemap.xml").get_data(as_text=True)
 
 

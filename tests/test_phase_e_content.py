@@ -66,9 +66,10 @@ def test_the_examples_in_the_other_guides_match_the_listings():
     assert "€5,000 for the first year" in SEED["nl-scholarship-at-the-university-of-twente-2027-28"]["funding_coverage"] or \
         "5,000" in SEED["nl-scholarship-at-the-university-of-twente-2027-28"]["summary"]
     after = guide("scholarships-after-intermediate-fsc-a-levels-or-class-12")["body"]
-    scholarships = [x for x in SEED.values() if x["kind"] == "scholarship"]
+    # The guide quotes the launch seed (the first 171 entries); listings added later do not change that count.
+    scholarships = [x for x in list(SEED.values())[:171] if x["kind"] == "scholarship"]
     undergrad = [x for x in scholarships if {"undergrad", "bs"} & set(x.get("education_levels") or [])]
-    assert (len(undergrad), len(scholarships)) == (7, 74) and "seven of the 74 scholarships" in after
+    assert (len(undergrad), len(scholarships)) == (7, 74) and "seven of the first 74 scholarships" in after
     assert SEED["mit-undergraduate-financial-aid-regular-action-2027"]["deadline_date"] == "2027-01-04"
 
 

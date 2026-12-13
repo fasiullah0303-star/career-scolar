@@ -1,0 +1,10 @@
+# Pairs flagged by dupcheck as "same organisation + similar title" that were read and are DIFFERENT posts (different discipline / different vacancy page).
+university-of-canterbury-lecturer-senior-lecturer-forensic-psychology-2027|university-of-canterbury-lecturer-senior-lecturer-developmental-psychology-2027
+university-of-canterbury-lecturer-senior-lecturer-forensic-psychology-2027|university-of-canterbury-lecturer-senior-lecturer-cognitive-psychology-2027
+university-of-canterbury-lecturer-senior-lecturer-developmental-psychology-2027|university-of-canterbury-lecturer-senior-lecturer-cognitive-psychology-2027
+# Edinburgh Law School: three different named awards listed on one scholarships page (different programmes and amounts)
+university-of-edinburgh-law-tercentenary-award-for-excellence-2027-28|university-of-edinburgh-llm-european-and-transnational-law-scholarship-2027-28
+university-of-edinburgh-law-tercentenary-award-for-excellence-2027-28|university-of-edinburgh-llm-comparative-private-law-scholarship-2027-28
+university-of-edinburgh-llm-european-and-transnational-law-scholarship-2027-28|university-of-edinburgh-llm-comparative-private-law-scholarship-2027-28
+# Manchester Department of Politics: two different lectureships (different job references HUM-032904 and HUM-032725 and different vacancy pages)
+university-of-manchester-lecturer-political-theory-and-public-policy-hum-032904|university-of-manchester-lecturer-public-policy-and-administration-hum-032725
