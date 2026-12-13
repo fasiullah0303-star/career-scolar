@@ -1,0 +1,64 @@
+# Skipped and unusable candidates (Project 300)
+
+Rule applied: a candidate is published only when its official page was read during research, shows a current 2027 cycle, and does not contradict itself. Facts that appeared only in a search-engine summary were never used. Where an official page could not be read, nothing from the summary was published.
+
+## 1. Official page not readable by the research tool (403, 429, Cloudflare, JavaScript-only, timeout)
+No browser identity was spoofed and no block was bypassed. These sites were skipped, so no listing relies on them.
+
+ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, unhcr.org, imf.org, ctbto.org, ohchr.org, tilburguniversity.edu, ifad.org, icao.int, oecd.org, undp.org, unep.org, iom.int, iaea.org, iea.org, otago.ac.nz, cardiff.ac.uk, dundee.ac.uk, deakin.edu.au, maynoothuniversity.ie, tcd.ie, theory.gsi.de, vacatures.uva.nl, mq.edu.au, griffith.edu.au, wgtn.ac.nz, students.ubc.ca, unece.org, unaids.org, education.scripps.edu, erecruit.wmo.int, newcastle.edu.au, pca-cpa.org, unfccc.int, britishcouncil.pk, sps.ed.ac.uk, le.ac.uk (Leicester Chancellor's International PGT Scholarship), jobs.osce.org, ifrc.org, chathamhouse.org, opec.org, eu4m.eu, master-sucat.eu, bioceb.eu, ICC SuccessFactors vacancy listings (programme pages were readable, vacancies were not).
+
+## 2. Official page read, but not published
+| Candidate | Reason |
+|---|---|
+| Design by Umeå | Conflicting dates on the official pages |
+| Canterbury Lecturer in Finance; Senior Tutor/Clinical Educator; Southampton Senior Teaching Fellow | Not suitable after reading (requirements or dates) |
+| Inria 10805 and 10776 | French fluency required |
+| ILO internships | Application windows open in April and October only |
+| OPCW, UNFPA roster | No current open cycle |
+| Erasmus Trustfonds, Sheffield Ferguson, Carleton Prestige, Leiden LExS | Not open to Pakistani applicants or no 2027 cycle |
+| ESA, EIB, Council of Europe traineeships | Member-state nationals only |
+| Warwick Chancellor's, Durham Commonwealth, UBC International Scholars, NTNU/UiB, DAAD, Edinburgh LLM Access and Thai LLM | Closed, country-restricted or no 2027 call found |
+| Maastricht UM NL scholarships, TU Delft Excellence and van Effen, Polimi merit (15 Dec 2026), Geneva Excellence Master Fellowships, ETH ESOP and UNIL | Deadline already passed or window closed |
+| EC Blue Book traineeships, European Parliament Schuman | Mostly EU nationals or no open cycle |
+| SFU USES, Mitacs Globalink, ADB Internship, WBG Pioneers, ISTernship | Closed, paused or not open to the target group |
+| VU Assistant Professor in Accounting; VU PhD Human Neuroscience | Date conflict on the official page |
+| Twente PhD victim-offender mediation VR | Dutch required |
+| Adelaide GAE, Adelaide University HDR rounds | International applicants need an Australian or NZ qualification |
+| LiU International Scholarship | Stale page |
+| Bern, UEF | No 2027 call found |
+| TCD GEx | Not confirmed for 2027 |
+| Sussex Pakistan Scholarship (Masters) | 2026 scheme only |
+| Fermilab SULI and QCIPU | US citizens or residents only |
+| ESRF and ILL | No open call |
+| Liverpool Humanitarian, Aberdeen waiver | Not confirmed for 2027 |
+| Birmingham High Fliers (404), Birmingham Commonwealth Shared (closed 10 Dec 2026) | Page missing or closed |
+| Max Planck internships | Deadline passed |
+| Crick, Sanger, EMBL-EBI studentships | No 2027 call |
+| PRACE Summer of HPC | Window not open |
+| Twente EngD | No 2027 call found |
+| Heriot-Watt International Merit, Surrey Vietnam Flagship, Auckland International Excellence, Lancaster GREAT, UWA HDR, Manitoba International Excellence, Essex, Aston, Swansea Thrive Bursary | Not confirmed for Pakistan or the 2027 cycle |
+| SickKids SSuRe, UBC WLIURA, CSHL URP, Stanford and Salk SURF, EPFL SiL | Citizenship, enrolment or timing restrictions, or closed |
+| Newcastle UK Pakistan Future Leaders | Detail page unreadable, so eligibility could not be verified |
+| Southampton Dean of Medicine Global Talent Award | Pakistan not confirmed |
+| QUB Pakistan scholarships | 2026/27 only |
+| Kent International Scholarship Sept 2027 | Details still "coming soon" |
+| Kent Bestway | Closed |
+| Sheffield Hallam, UCB, Northumbria, UEA GREAT Pakistan 2027 | Not confirmed for 2027 |
+| EACEA Erasmus Mundus programmes (maiamaster, neurasmus, europubhealth, emsex, emmir, ectplus, global-coop, gem-msc, mastergeotech, master-cne, biopham, analyticalchemistry, issf, edumig, master-wocc, master-strains) | No readable 2027 deadline. EMABG and EMMIR are already in the seed |
+| Amgen Scholars at Karolinska | Requires enrolment at a Bologna-process university |
+| Weizmann Kupcinet-Getz | Israel is outside the target countries |
+| Outreachy | Summer cycle dates unconfirmed |
+| UVic, Saskatchewan, Dalhousie viewbook amounts | Unverified or already in the seed |
+| Swiss Government Excellence | Deadlines run through individual Swiss embassies |
+| Edinburgh Mastercard Foundation, Edinburgh Doctoral College health page | Closed or admission deadline (9 Nov 2026) passed |
+| Finnish universities (Turku, Tampere and others) | No usable first-year scholarship pages |
+| UOW Postgraduate Academic Excellence Scholarship | The eligibility text says "enrol in 2026" while a note says 2027 starts, so the cycle is ambiguous |
+| Liverpool Advancement Scholarship (Pakistan, GBP 5,000) | Listed only for January 2027 starts, not for September 2027 |
+| Liverpool Achievement and Attainment (India) | Not for Pakistani applicants |
+| UNOOSA internship page | Specific to a disability-focused internship; text unclear |
+| Aalto, ASTRON, HZDR, ESO, DESY, PSI and other summer programmes | Already in the seed |
+
+## 3. Included but flagged
+- York University PISE: York pages differ by one day on the student deadline (27 January 2027 on the application guide, 26 January 2027 on the incoming-students page). The listing shows 26 January 2027 and explains the difference.
+- Inria 10646 postdoc: the page's start date of 1 January 2027 precedes the deadline. Flagged in the listing.
+- Warwick Women of Pakistan Scholarship: the funding page gives only amount, eligibility, number of awards and deadline. Everything else reads "Not specified by the official source."

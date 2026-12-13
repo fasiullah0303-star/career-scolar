@@ -42,3 +42,14 @@ lund-university-phd-sociology-of-law-islamic-ethics-governance-central-asia-9784
 lund-university-phd-sociology-of-law-womens-legal-agency-central-asia-mena-980150|lund-university-phd-sociology-of-law-securitisation-of-religion-hybrid-regimes-980246
 lund-university-phd-sociology-of-law-womens-legal-agency-central-asia-mena-980150|lund-university-phd-sociology-of-law-civil-islam-non-coercive-governance-980250
 lund-university-phd-sociology-of-law-securitisation-of-religion-hybrid-regimes-980246|lund-university-phd-sociology-of-law-civil-islam-non-coercive-governance-980250
+# Batch 12: Manchester master's vs undergraduate Global Futures awards (different level, amount, deadline); UEA automatic PG merit discount vs Stirling Pakistan PG scholarship (different universities)
+manchester-global-futures-scholarship-south-asia-masters-2027-pakistan|manchester-global-futures-scholarship-south-asia-undergraduate-2027-pakistan
+uea-international-postgraduate-merit-scholarship-september-2027-pakistan|stirling-postgraduate-pakistan-scholarship-2027-28
+# Batch 12: Swinburne general international scholarships vs Women in Engineering award (different award, eligibility); Strathclyde PGT scholarship vs Dean's Excellence Award (different value and selection)
+swinburne-international-scholarship-and-george-swinburne-excellence-scholarship-2027|swinburne-women-in-engineering-leadership-scholarship-2027
+strathclyde-faculty-of-engineering-international-scholarship-masters-september-2027|strathclyde-engineering-deans-international-excellence-award-masters-september-2027
+# Batch 12: Strathclyde undergraduate (15% fee reduction) vs postgraduate taught awards (different level, value, deadline)
+strathclyde-faculty-of-engineering-international-scholarship-undergraduate-september-2027|strathclyde-faculty-of-engineering-international-scholarship-masters-september-2027
+strathclyde-faculty-of-engineering-international-scholarship-undergraduate-september-2027|strathclyde-engineering-deans-international-excellence-award-masters-september-2027
+# Batch 13: Lund Political Science PhD (CREST residual emissions, job 999008) vs the separate Lund Political Science PhD post (job 999027): different vacancy, project and reference number
+lund-university-phd-student-political-science-crest-residual-emissions-999008|lund-university-phd-student-political-science-3612-2027
