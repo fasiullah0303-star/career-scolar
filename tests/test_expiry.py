@@ -113,5 +113,5 @@ def test_new_seed_listings_are_verified_and_open():
             closing = deadline_to_utc(x.get("deadline_date"), x.get("deadline_time", ""), x.get("deadline_tz", ""))
             assert x["verification_status"] == "verified", x["slug"]
             assert x.get("official_source_url", "").startswith("https://"), x["slug"]
-            assert closing and closing > "2026-12-14", x["slug"]
+            assert (closing and closing > "2026-12-14") or (x.get("rolling") and not closing), x["slug"]  # rolling listings have no closing date
             assert len(x.get("meta_description", "")) <= 160, x["slug"]
