@@ -73,7 +73,7 @@ ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, un
 | TMU Terence Grier Entrance Scholarship, Ted Rogers Legacy Scholarship, guaranteed renewable scholarship | International eligibility not confirmed on the pages read, or restricted to Canadian secondary school students |
 | IMPRS-CBP (Frankfurt/Mainz), IMPRS Genome Science salary in a search summary | Call timeline not yet published; the search-summary salary conflicted with the official page, which was used |
 | Cardiff VC scholarships, Newcastle Australia, Macquarie, Griffith, NTU (Nottingham Trent), Ulster, City St George's, UCL GREAT, La Trobe High Achiever, Deakin international scholarships, Monash MITS, Otago global scholarships, AUT regulations PDF | Official pages blocked (403 or Cloudflare "Just a moment"); search-summary facts not used |
-| Portsmouth GREAT (Indonesia and Kenya only), Hull GREAT (Bangladesh and Turkey only), Hull undergraduate fee waiver (2026/27), Manchester GREAT (September 2026 only), Tees GREAT (January 2027 entry, deadline passed) | Pakistan not eligible, wrong intake year, or deadline passed |
+| Portsmouth GREAT (Indonesia and Kenya only), Hull GREAT (Bangladesh and Turkey only), Hull undergraduate fee waiver (2026/27), Tees GREAT (January 2027 entry, deadline passed) | Pakistan not eligible, wrong intake year, or deadline passed |
 | UniSC Global Future, Western Sydney University, RGU undergraduate discount, Keele, Dundee South Asia GBP 1,000 | Pakistan not on the eligible list, intake year ambiguous, no intake year given, not accepting Pakistan, or low value |
 | Karolinska Institutet Amgen Scholars | Enrolment at a Bologna-area institution required |
 | Canterbury (NZ) international first-year scholarships | Semester 1 2027 rounds closed in October 2026; Semester 2 2027 dates only for China and India awards; the main award page still shows 2026 start dates |
@@ -81,6 +81,17 @@ ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, un
 | CERN short-term internships 2027 | The page says applications from Pakistani nationals cannot currently be considered (associate-membership ceiling reached) |
 | UNDP, IOM, UNAIDS, UNEP, IFAD, OHCHR internship pages; UN Secretariat internship FAQ | Official pages blocked (403 or Cloudflare) |
 | RMIT Foundation Academic Scholarships, Fast Track Pathway Scholarship, International Welcome Bursary | Pathway or onshore-only awards, not degree-level scholarships for new offshore applicants |
+| Manchester, Nottingham, York, Anglia Ruskin, Lancaster, Imperial, Brunel, King's College London Business School and Norwich University of the Arts GREAT 2027 awards | Each university's own award page lists other countries and does not include Pakistan (Manchester: Germany, Greece, Nigeria only) |
+| Sheffield Hallam GREAT 2027 | The university page had not yet been updated for the 2027 round when read |
+| Bangor University international scholarships | The page shows no year or dates, so the cycle cannot be confirmed |
+| Queen's University Belfast Pakistan scholarship page | Page not found (404) |
+| ANU Chancellor's International Scholarship | The page says the scholarship is currently unavailable |
+| James Cook University International Excellence Scholarship | Official page blocked (403) |
+| Swansea Thrive scholarship | Round closed |
+| Edinburgh Napier and University of South Wales Pakistan awards | Cover 2026 or January and February 2027 intakes only |
+| Bradford Bestway scholarship | The 2026 window only; no 2027 window published |
+| Vaasa early-bird tuition discount | A payment discount rather than a merit scholarship; covered in the Vaasa International Excellence Scholarship listing |
+| Macquarie $5,000 Regional Scholarship | Official page blocked (403) |
 
 ## 3. Included but flagged
 - York University PISE: York pages differ by one day on the student deadline (27 January 2027 on the application guide, 26 January 2027 on the incoming-students page). The listing shows 26 January 2027 and explains the difference.

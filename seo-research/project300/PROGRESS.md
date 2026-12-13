@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 99 | 150 | 51 |
+| scholarship | 103 | 150 | 47 |
 | job | 77 | 75 | -2 |
-| internship | 29 | 75 | 46 |
-| **Total** | **205** | **300** | **95** |
+| internship | 33 | 75 | 42 |
+| **Total** | **213** | **300** | **87** |
 
-Country split: AT 3, AU 14, BE 3, CA 9, CH 8, DE 11, DK 5, FI 1, FR 25, GB 44, IE 3, IT 3, NL 30, NZ 8, SE 36, US 2
+Country split: AT 3, AU 16, BE 3, CA 9, CH 8, DE 11, DK 5, FI 2, FR 25, GB 46, IE 3, IT 3, NL 30, NZ 8, SE 36, US 5
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -220,3 +220,11 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch15 | scholarship | AU | University of Queensland International High Achievers Scholarship 2027 | rolling | verified | https://scholarships.uq.edu.au/scholarship/uq-international-high-achievers-scholarship | https://scholarships.uq.edu.au/scholarship/uq-international-high-achievers-scholarship |
 | batch15 | scholarship | AU | University of Queensland Faculty International Scholarship 2027 (10% T | rolling | verified | https://scholarships.uq.edu.au/scholarship/uq-faculty-international-scholarship | https://scholarships.uq.edu.au/scholarship/uq-faculty-international-scholarship |
 | batch15 | scholarship | AU | Victoria University Sydney and Brisbane 2027 International Scholarship | rolling | verified | https://www.vu.edu.au/vu-sydney/study-with-us/vu-sydney-scholarships | https://www.vu.edu.au/vu-sydney/study-with-us/vu-sydney-scholarships |
+| batch16 | scholarship | AU | RMIT University Future Leaders Scholarship for Pakistan and South Asia | rolling | verified | https://www.rmit.edu.au/scholarships/international-scholarships/future-leaders-scholarship | https://www.rmit.edu.au/scholarships/international-scholarships/future-leaders-scholarship |
+| batch16 | scholarship | AU | RMIT College of Design and Social Context Student Bursary 2027 (AUD 5, | 2027-02-19 | verified | https://www.rmit.edu.au/scholarships/international-scholarships/college-of-design-and-social-context-student-bursary | https://www.rmit.edu.au/scholarships/international-scholarships/college-of-design-and-social-context-student-bursary |
+| batch16 | scholarship | GB | Sheffield Hallam University Vice-Chancellor's Award for South Asia 202 | rolling | verified | https://www.shu.ac.uk/funding/scholarships-and-bursaries/vice-chancellors-awards | https://www.shu.ac.uk/funding/scholarships-and-bursaries/vice-chancellors-awards |
+| batch16 | scholarship | FI | University of Vaasa International Excellence Scholarship 2027 (EUR 4,0 | 2027-03-31 | verified | https://www.uwasa.fi/en/education/apply/general-information-about-applying/financing-your-studies | https://www.uwasa.fi/en/education/apply/general-information-about-applying/financing-your-studies |
+| batch16 | internship | GB | John Innes Centre International Undergraduate Summer School 2027 (Norw | 2027-01-15 | verified | https://jic.ac.uk/training-careers/summer-schools/international-undergraduate/ | https://opportunities.jic.ac.uk/summerProgramme/apply.asp?adm=x |
+| batch16 | internship | US | United Nations Secretariat Internship Programme (New York, Geneva, Vie | rolling | verified | https://www.un.org/en/academic-impact/work4un-un-interns | https://careers.un.org/ |
+| batch16 | internship | US | United Nations Language Services Internships (Department for General A | rolling | verified | https://www.un.org/dgacm/en/content/internships | https://www.un.org/dgacm/en/content/internships |
+| batch16 | internship | US | World Bank Group Pioneers Internship Program (Paid, Washington, DC and | rolling | verified | https://www.worldbank.org/ext/en/careers/talent-programs/wbg-pioneers | https://worldbankgroup.csod.com/ux/ats/careersite/1/home?c=worldbankgroup |

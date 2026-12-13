@@ -70,3 +70,11 @@ charles-darwin-university-global-research-scholarship-2027-45-percent|charles-da
 university-of-queensland-international-excellence-scholarship-2027-25-percent|university-of-queensland-international-high-achievers-scholarship-2027-20-percent
 university-of-queensland-international-excellence-scholarship-2027-25-percent|university-of-queensland-faculty-international-scholarship-2027-10-percent
 university-of-queensland-international-high-achievers-scholarship-2027-20-percent|university-of-queensland-faculty-international-scholarship-2027-10-percent
+# Batch 17: Adelaide University Academic Excellence (50%, application), Emerging Leaders (25%, automatic) and Merit (15%, automatic) are three separate awards with their own pages and grade thresholds
+adelaide-university-academic-excellence-scholarship-international-50-percent|adelaide-university-emerging-leaders-award-international-25-percent
+adelaide-university-academic-excellence-scholarship-international-50-percent|adelaide-university-merit-scholarship-international-15-percent
+adelaide-university-emerging-leaders-award-international-25-percent|adelaide-university-merit-scholarship-international-15-percent
+# Batch 17: Adelaide University Merit Scholarship (15%) vs Charles Darwin University Global Merit Scholarship (30%): different universities with separate award terms
+adelaide-university-merit-scholarship-international-15-percent|charles-darwin-university-global-merit-scholarship-2027-30-percent
+# Batch 17: UniSQ International Student Support (10%) and International Excellence (15%) are separate awards with separate pages and criteria
+university-of-southern-queensland-international-student-support-scholarship-2027-10-percent|university-of-southern-queensland-international-excellence-scholarship-2027-15-percent
