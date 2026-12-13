@@ -81,3 +81,5 @@ university-of-southern-queensland-international-student-support-scholarship-2027
 # Batch 19/20: Erasmus Mundus programmes run by different consortia with separate calls, deadlines and amounts
 erasmus-mundus-joint-master-flood-risk-management-frm-scholarship-2027-intake|erasmus-mundus-joint-master-groundwater-and-global-change-groundwatch-scholarship-2027-intake
 replay-erasmus-mundus-joint-master-game-design-scholarship-2027-2029|reanima-erasmus-mundus-joint-master-animation-scholarship-2027-call
+# Batch 21: Newcastle Vice-Chancellor's Excellence award (up to 50%, UCAS route, UK) vs Wollongong University Excellence Scholarship (30%, Australia): different universities and awards
+newcastle-university-vice-chancellors-excellence-scholarship-undergraduate-international-2027|university-of-wollongong-university-excellence-scholarship-international-undergraduate-30-percent

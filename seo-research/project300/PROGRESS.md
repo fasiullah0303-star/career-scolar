@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 123 | 150 | 27 |
+| scholarship | 128 | 150 | 22 |
 | job | 77 | 75 | -2 |
 | internship | 42 | 75 | 33 |
-| **Total** | **242** | **300** | **58** |
+| **Total** | **247** | **300** | **53** |
 
-Country split: AT 4, AU 23, BE 3, CA 9, CH 8, DE 14, DK 5, FI 4, FR 34, GB 47, IE 3, IT 4, NL 32, NZ 8, PT 3, SE 36, US 5
+Country split: AT 4, AU 23, BE 4, CA 9, CH 8, DE 15, DK 5, FI 5, FR 35, GB 47, IE 3, IT 4, NL 32, NZ 8, PT 4, SE 36, US 5
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -257,3 +257,8 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch19 | scholarship | PT | MINDER Erasmus Mundus Joint Master in Nuclear Decommissioning and Envi | 2027-01-15 | verified | https://www.up.pt/minder/web/apply.html | https://www.up.pt/minder/web/ |
 | batch19 | scholarship | GB | CLMCE Erasmus Mundus Joint Master in Children's Literature, Media and  | 2027-01-22 | verified | https://www.gla.ac.uk/postgraduate/erasmusmundus/clmce/scholarships/ | https://www.gla.ac.uk/postgraduate/erasmusmundus/clmce/howtoapply/ |
 | batch19 | scholarship | FR | DENSYS 2.0 Erasmus Mundus Joint Master in Decentralised Smart Energy S | 2027-01-27 | verified | https://densys.univ-lorraine.fr/fees-and-scholarships/ | https://densys.univ-lorraine.fr/application/ |
+| batch20 | scholarship | FR | MULTIPHASE Erasmus Mundus Joint Master: EMJM and Consortium Scholarshi | 2027-01-31 | verified | https://multiphase-master.eu/scholarships/scholarships-article | https://multiphase-master.eu/apply-multiphase/important-dates |
+| batch20 | scholarship | BE | RE:ANIMA Erasmus Mundus Joint Master in Animation: Scholarship, 2027 C | 2027-01-27 | verified | https://www.reanima.eu/application/scholarships | https://www.reanima.eu/application/application-requirements |
+| batch20 | scholarship | PT | EMLDS Erasmus Mundus Joint Master in Linguistic Data Science: EMJM Sch | 2027-01-29 | verified | https://emlds.fcsh.unl.pt/whentoapply/ | https://emlds.fcsh.unl.pt/for-applicants/application-submission/ |
+| batch20 | scholarship | FI | MSc European Forestry Erasmus Mundus Joint Master: EMJM Scholarships a | 2027-01-13 | verified | https://sites.uef.fi/europeanforestry/emjmd-scholarships-and-fees/ | https://sites.uef.fi/europeanforestry/how-to-apply/ |
+| batch20 | scholarship | DE | EDU_MIG Erasmus Mundus Master in Education, Migration and Diversity: S | 2027-02-15 | verified | https://www.edumig.org/copy-of-experience | https://www.edumig.org/ |
