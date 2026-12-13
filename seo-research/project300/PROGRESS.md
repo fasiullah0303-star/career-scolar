@@ -5,11 +5,11 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
 | scholarship | 54 | 150 | 96 |
-| job | 42 | 75 | 33 |
-| internship | 13 | 75 | 62 |
-| **Total** | **109** | **300** | **191** |
+| job | 63 | 75 | 12 |
+| internship | 14 | 75 | 61 |
+| **Total** | **131** | **300** | **169** |
 
-Country split: AT 2, AU 1, BE 2, CA 6, CH 4, DE 5, DK 5, FI 1, FR 1, GB 21, IE 3, IT 3, NL 28, NZ 8, SE 17, US 2
+Country split: AT 2, AU 1, BE 2, CA 6, CH 5, DE 5, DK 5, FI 1, FR 16, GB 21, IE 3, IT 3, NL 28, NZ 8, SE 23, US 2
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -124,3 +124,25 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch10 | job | SE | Post-Doctoral Fellow in Public International Law in the Middle East, L | 2027-01-18 | verified | https://lu.varbi.com/en/what:job/jobID:997507/ | https://lu.varbi.com/en/what:job/jobID:997507/ |
 | batch10 | job | SE | Post-Doctoral Fellow in AI-Based Design of De Novo Protein-Semiconduct | 2027-01-08 | verified | https://lu.varbi.com/en/what:job/jobID:987542/ | https://lu.varbi.com/en/what:job/jobID:987542/ |
 | batch10 | job | SE | Postdoc in Developmental Pragmatics (3 Years, ERC Project IRIS), Lund  | 2027-01-08 | verified | https://lu.varbi.com/en/what:job/jobID:994818/ | https://lu.varbi.com/en/what:job/jobID:994818/ |
+| batch11 | job | FR | PhD Position in Action Detection for Improving Autism Diagnosis, Inria | 2027-01-04 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10787 | https://jobs.inria.fr/public/classic/en/offres/2026-10787 |
+| batch11 | job | FR | PhD Position in Semantic Communications for People Re-Identification,  | 2027-01-04 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10788 | https://jobs.inria.fr/public/classic/en/offres/2026-10788 |
+| batch11 | job | FR | PhD Position in Foundation Models for Plant-Insect Interactions from V | 2027-01-04 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10791 | https://jobs.inria.fr/public/classic/en/offres/2026-10791 |
+| batch11 | job | FR | PhD Position in Synthetic Network Traffic Generation for Intrusion Det | 2027-01-26 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10752 | https://jobs.inria.fr/public/classic/en/offres/2026-10752 |
+| batch11 | job | FR | PhD Position in AI Agents and Privacy: Decisions with a Minimum of Per | 2027-02-28 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10766 | https://jobs.inria.fr/public/classic/en/offres/2026-10766 |
+| batch11 | job | FR | PhD Position in Digital Quantum Simulation for Gauge Theories and Quan | 2027-02-28 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10777 | https://jobs.inria.fr/public/classic/en/offres/2026-10777 |
+| batch11 | job | FR | Postdoctoral Position in Digital Quantum Simulation for Gauge Theories | 2027-02-28 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10778 | https://jobs.inria.fr/public/classic/en/offres/2026-10778 |
+| batch11 | job | FR | PhD Position in Visualizing Plausibility and Bias of Data for a Geogra | 2027-04-30 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10501 | https://jobs.inria.fr/public/classic/en/offres/2026-10501 |
+| batch11 | job | FR | PhD Position in Transitional Visualizations of Molecules, Inria AVIZ ( | 2027-04-30 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10743 | https://jobs.inria.fr/public/classic/en/offres/2026-10743 |
+| batch11 | job | FR | Postdoctoral Position in a Knowledge Graph for Natural Pest Regulation | 2027-01-04 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10793 | https://jobs.inria.fr/public/classic/en/offres/2026-10793 |
+| batch11 | job | FR | Postdoctoral Position in Neuro-Symbolic Explainability of Graph Neural | 2027-01-06 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10798 | https://jobs.inria.fr/public/classic/en/offres/2026-10798 |
+| batch11 | job | FR | Postdoctoral Position in Safe Hybrid RL-MPC Control for Deformable Obj | 2027-01-15 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10786 | https://jobs.inria.fr/public/classic/en/offres/2026-10786 |
+| batch11 | job | FR | Postdoctoral Position in Causal Inference and Digital Twins for Adjuva | 2027-01-30 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10646 | https://jobs.inria.fr/public/classic/en/offres/2026-10646 |
+| batch11 | job | FR | Postdoctoral Position in Low-Complexity Implicit Neural Representation | 2027-01-31 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10557 | https://jobs.inria.fr/public/classic/en/offres/2026-10557 |
+| batch11 | job | FR | Postdoctoral Position in Particle Picking in 2D Cryo-Electron Microsco | 2027-02-03 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10792 | https://jobs.inria.fr/public/classic/en/offres/2026-10792 |
+| batch11 | job | SE | Postdoctoral Fellow in X-ray Imaging and Data Analysis for Battery Ele | 2027-01-12 | verified | https://lu.varbi.com/en/what:job/jobID:994129/ | https://lu.varbi.com/en/what:job/jobID:994129/ |
+| batch11 | job | SE | Postdoctoral Position in Formulation Technology: AF4-SANS Characteriza | 2027-01-06 | verified | https://lu.varbi.com/en/what:job/jobID:989313/ | https://lu.varbi.com/en/what:job/jobID:989313/ |
+| batch11 | job | SE | PhD in Sociology of Law: Islamic Ethics and Administrative Reform in C | 2027-01-31 | verified | https://lu.varbi.com/en/what:job/jobID:978489/ | https://lu.varbi.com/en/what:job/jobID:978489/ |
+| batch11 | job | SE | PhD in Sociology of Law: Women's Legal Agency in Central Asia and MENA | 2027-01-31 | verified | https://lu.varbi.com/en/what:job/jobID:980150/ | https://lu.varbi.com/en/what:job/jobID:980150/ |
+| batch11 | job | SE | PhD in Sociology of Law: Securitisation of Religion in Hybrid Regimes, | 2027-01-31 | verified | https://lu.varbi.com/en/what:job/jobID:980246/ | https://lu.varbi.com/en/what:job/jobID:980246/ |
+| batch11 | job | SE | PhD in Sociology of Law: Civil Islam and Non-Coercive Governance, Lund | 2027-01-31 | verified | https://lu.varbi.com/en/what:job/jobID:980250/ | https://lu.varbi.com/en/what:job/jobID:980250/ |
+| batch11 | internship | CH | Unpaid Internship: Junior Project Intern, Strategic Initiatives, Partn | 2027-01-14 | verified | https://jobs.itu.int/job/Geneva-Unpaid-Internship-Junior-Project-Intern-Strategic-Initiatives%2C-Partnerships-and-Communications/1380281655/ | https://jobs.itu.int/job/Geneva-Unpaid-Internship-Junior-Project-Intern-Strategic-Initiatives%2C-Partnerships-and-Communications/1380281655/ |

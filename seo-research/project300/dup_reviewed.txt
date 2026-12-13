@@ -31,3 +31,14 @@ stirling-vice-chancellors-postgraduate-international-scholarship-2027-28|stirlin
 waikato-vice-chancellors-international-excellence-scholarship-2027|brunel-vice-chancellors-postgraduate-international-excellence-award-2027-28
 # TUM merit waiver scholarship vs TUM financial-need waiver scholarship: two separate schemes on one TUM overview page, each with its own application form and criteria
 tum-waiver-scholarship-financial-need-bachelors-masters-non-eu|tum-waiver-scholarship-high-achieving-masters-students-non-eu
+# Inria PhD and postdoc on the same quantum-simulation topic and team: different level, salary, duration and deadline-linked posts
+inria-phd-digital-quantum-simulation-gauge-theories-saclay-2027|inria-postdoc-digital-quantum-simulation-gauge-theories-saclay-2027
+# Two different ITU TSB/SPD unpaid internships: vacancy notice 2474 (Strategic Initiatives, Partnerships and Communications) vs 2391 (AI and Smart Sustainable Cities Communications); different URLs and duties
+itu-unpaid-internship-junior-project-intern-strategic-initiatives-partnerships-geneva-2027|unpaid-internship-ai-and-smart-sustainable-cities-communications-inter
+# Four separate MINARET doctoral posts at Lund Sociology of Law: different job IDs, projects, countries and URLs
+lund-university-phd-sociology-of-law-islamic-ethics-governance-central-asia-978489|lund-university-phd-sociology-of-law-womens-legal-agency-central-asia-mena-980150
+lund-university-phd-sociology-of-law-islamic-ethics-governance-central-asia-978489|lund-university-phd-sociology-of-law-securitisation-of-religion-hybrid-regimes-980246
+lund-university-phd-sociology-of-law-islamic-ethics-governance-central-asia-978489|lund-university-phd-sociology-of-law-civil-islam-non-coercive-governance-980250
+lund-university-phd-sociology-of-law-womens-legal-agency-central-asia-mena-980150|lund-university-phd-sociology-of-law-securitisation-of-religion-hybrid-regimes-980246
+lund-university-phd-sociology-of-law-womens-legal-agency-central-asia-mena-980150|lund-university-phd-sociology-of-law-civil-islam-non-coercive-governance-980250
+lund-university-phd-sociology-of-law-securitisation-of-religion-hybrid-regimes-980246|lund-university-phd-sociology-of-law-civil-islam-non-coercive-governance-980250
