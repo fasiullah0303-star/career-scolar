@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 110 | 150 | 40 |
+| scholarship | 111 | 150 | 39 |
 | job | 77 | 75 | -2 |
-| internship | 33 | 75 | 42 |
-| **Total** | **220** | **300** | **80** |
+| internship | 42 | 75 | 33 |
+| **Total** | **230** | **300** | **70** |
 
-Country split: AT 3, AU 23, BE 3, CA 9, CH 8, DE 11, DK 5, FI 2, FR 25, GB 46, IE 3, IT 3, NL 30, NZ 8, SE 36, US 5
+Country split: AT 3, AU 23, BE 3, CA 9, CH 8, DE 13, DK 5, FI 3, FR 32, GB 46, IE 3, IT 3, NL 30, NZ 8, SE 36, US 5
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -235,3 +235,13 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch17 | scholarship | AU | UniSQ International Excellence Scholarship 2027 (15% Tuition, 90% Aver | rolling | verified | https://www.unisq.edu.au/scholarships/unisqi-international-excellence-scholarship | https://www.unisq.edu.au/scholarships/unisqi-international-excellence-scholarship |
 | batch17 | scholarship | AU | University of Wollongong University Excellence Scholarship for Interna | rolling | verified | https://www.uow.edu.au/study/scholarships/international/university-excellence-scholarships/ | https://www.uow.edu.au/study/scholarships/international/university-excellence-scholarships/ |
 | batch17 | scholarship | AU | University of Western Australia Global Excellence Scholarship 2027 (Up | rolling | verified | https://www.uwa.edu.au/study/scholarships-and-fees/scholarships/international-scholarships/global-excellence-scholarship | https://www.uwa.edu.au/study/scholarships-and-fees/scholarships/international-scholarships/global-excellence-scholarship |
+| batch18 | scholarship | FI | Tampere University Tuition Fee Scholarship for Fee-Paying Master's App | 2027-01-07 | verified | https://www.tuni.fi/en/tau/financial-matters/tuition-fees-and-scholarships | https://www.tuni.fi/en/tau/masters-programmes/applying |
+| batch18 | internship | DE | Max Planck Institute for Astrophysics Student Internship, Garching (Th | rolling | verified | https://www.mpa-garching.mpg.de/428417/Internships | https://www.mpa-garching.mpg.de/428417/Internships |
+| batch18 | internship | DE | Max Planck Institute for the Study of Crime, Security and Law Student  | rolling | verified | https://www.csl.mpg.de/student-interns-and-lawyers-in-training | https://www.csl.mpg.de/student-interns-and-lawyers-in-training |
+| batch18 | internship | FR | Research Internship on World Models for Networking, Inria Saclay (Pala | 2026-12-31 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10661 | https://jobs.inria.fr/public/classic/en/offres/2026-10661 |
+| batch18 | internship | FR | Research Internship on Limiting Information Leakage in LLM-Based Syste | 2026-12-31 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10662 | https://jobs.inria.fr/public/classic/en/offres/2026-10662 |
+| batch18 | internship | FR | Internship on Self-Supervised Learning to Predict Clinical Measurement | 2026-12-31 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10692 | https://jobs.inria.fr/public/classic/en/offres/2026-10692 |
+| batch18 | internship | FR | Master's Internship on Collaborative 3D Sketching in Augmented Reality | 2027-01-31 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10727 | https://jobs.inria.fr/public/classic/en/offres/2026-10727 |
+| batch18 | internship | FR | Master's Internship on Real-Time CT-to-X-Ray Registration for Image-Gu | 2026-12-30 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10756 | https://jobs.inria.fr/public/classic/en/offres/2026-10756 |
+| batch18 | internship | FR | Master's Internship on Universal Brain MRI Segmentation from Foetus to | 2026-12-30 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10757 | https://jobs.inria.fr/public/classic/en/offres/2026-10757 |
+| batch18 | internship | FR | Master's Internship on Nonlinear Subspaces Learning for Gaussian Proce | 2027-01-01 | verified | https://jobs.inria.fr/public/classic/en/offres/2026-10779 | https://jobs.inria.fr/public/classic/en/offres/2026-10779 |
