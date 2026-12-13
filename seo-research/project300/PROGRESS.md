@@ -4,12 +4,12 @@ Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
-| scholarship | 139 | 150 | 11 |
+| scholarship | 144 | 150 | 6 |
 | job | 77 | 75 | -2 |
 | internship | 42 | 75 | 33 |
-| **Total** | **258** | **300** | **42** |
+| **Total** | **263** | **300** | **37** |
 
-Country split: AT 4, AU 23, BE 4, CA 10, CH 8, DE 16, DK 5, FI 5, FR 35, GB 50, IE 3, IT 4, NL 32, NZ 8, PT 4, SE 40, US 7
+Country split: AT 4, AU 23, BE 4, CA 15, CH 8, DE 16, DK 5, FI 5, FR 35, GB 50, IE 3, IT 4, NL 32, NZ 8, PT 4, SE 40, US 7
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -273,3 +273,8 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch22 | scholarship | CA | SFU International Undergraduate Scholars Entrance Scholarship, Fall 20 | 2026-12-20 | verified | https://www.sfu.ca/students/financial-aid/entrance/highschool/uses.html | https://www.sfu.ca/students/financial-aid/entrance/highschool/uses.html |
 | batch22 | scholarship | US | Harvard College Need-Based Financial Aid for International Undergradua | 2027-02-01 | verified | https://college.harvard.edu/financial-aid/apply-financial-aid/prospective-students | https://college.harvard.edu/financial-aid/apply-financial-aid/prospective-students |
 | batch22 | scholarship | US | Yale College Need-Based Scholarship Aid for International Applicants,  | 2027-02-15 | verified | https://finaid.yale.edu/apply/prospective | https://finaid.yale.edu/apply/prospective |
+| batch23 | scholarship | CA | Carleton University Prestige Scholarships 2027-28: CAD 20,000 to Full  | 2027-03-01 | verified | https://carleton.ca/awards/awards/scholarships/prestige/ | https://carleton.ca/awards/awards/scholarships/prestige/ |
+| batch23 | scholarship | CA | Carleton University President's Welcome Award for International Studen | 2027-04-01 | verified | https://admissions.carleton.ca/scholarships/usa-and-international-costs/ | https://admissions.carleton.ca/deadlines/ |
+| batch23 | scholarship | CA | University of Saskatchewan International Excellence Award: One CAD 10, | 2027-02-15 | verified | https://admissions.usask.ca/money/scholarships.php | https://admissions.usask.ca/money/scholarships.php |
+| batch23 | scholarship | CA | University of Ottawa International English Admission Scholarship: CAD  | rolling | verified | https://www.uottawa.ca/study/fees-financial-support/scholarships-awards-overview#international-english-admission-scholarship | https://www.uottawa.ca/study/fees-financial-support/scholarships-awards-overview#international-english-admission-scholarship |
+| batch23 | scholarship | CA | University of Ottawa International English Academic Excellence Scholar | rolling | verified | https://www.uottawa.ca/study/fees-financial-support/scholarships-awards-overview#international-english-academic-excellence-scholarship | https://www.uottawa.ca/study/fees-financial-support/scholarships-awards-overview#international-english-academic-excellence-scholarship |
