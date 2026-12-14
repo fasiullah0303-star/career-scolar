@@ -264,7 +264,8 @@ def enrich(row):
     d["path"] = f"/{'scholarships' if d['kind'] == 'scholarship' else 'jobs'}/{d['slug']}"
     d["excerpt"] = d["summary"] or plain_text(d["overview"], 180)
     d["faqs"] = parse_faq(d.get("faq"))
-    d["updated_human"] = human_date((d["updated_at"] or "")[:10])
+    # "Page last updated" is a real content change (see migration 013), never the day the row was imported.
+    d["updated_human"] = human_date((d.get("content_modified_at") or "")[:10]) if d.get("content_modified_at") else ""
     d["verified_days"] = V.age_days(d["last_verified_at"])
     d["reverify_days"] = V.REVERIFY_DAYS
     d["verification_state"], d["verification_state_label"] = V.describe(d["verification_status"], d["last_verified_at"], d["state"])
@@ -696,6 +697,21 @@ def by_ids(ids):
         "SELECT * FROM opportunities WHERE status = 'published' AND id IN (%s)" % ",".join("?" * len(ids)), ids,
     )
     return [enrich(r) for r in rows]
+
+
+def _value(row, key):
+    try:
+        return row[key]
+    except (KeyError, IndexError):
+        return None
+
+
+def changed_at(row):
+    """The last time a list page that shows this listing really changed because of it: when the listing was added or
+    when a reader-visible part of it was edited, whichever is later. (A listing's own page uses `content_modified_at`
+    alone: being created is not a modification of that page.) Returns an ISO timestamp or None."""
+    values = [v for v in (_value(row, "created_at"), _value(row, "content_modified_at")) if v]
+    return max(values) if values else None
 
 
 def count_view(opp_id):

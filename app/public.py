@@ -291,7 +291,7 @@ def _detail(kind, slug):
     settings = load_settings()
     checked = opp["verification_status"] != "awaiting"  # "last reviewed" only for a listing that was compared with its source
     page = SC.webpage(site, opp["path"], opp["title"], opp["meta_description"] or opp["summary"], settings,
-                      modified=opp["updated_at"], published=opp["created_at"], reviewed=opp["last_verified_at"] if checked else None)
+                      modified=opp["content_modified_at"], published=opp["published_date"], reviewed=opp["last_verified_at"] if checked else None)
     page.update(SC.listing_properties(opp))
     graph = [
         page,
@@ -512,10 +512,14 @@ def guide(slug):
     image = site + url_for("public.og_image", kind="guide", slug=row["slug"])
     article = {"@type": "Article", "headline": row["title"],
                "description": row["summary"], "image": image, "inLanguage": row["lang"],
-               "datePublished": (row["published_at"] or "")[:10], "dateModified": row["updated_at"][:10],
                "author": {"@type": "Person", "name": editor} if editor else {"@type": "Organization", "name": "Scholar Career"},
                "publisher": {"@type": "Organization", "name": "Scholar Career", "url": site + "/"},
                "mainEntityOfPage": site + f"/guides/{row['slug']}"}
+    # Real dates only: the publication date the guide carries, and a modification date once its text has really changed.
+    for key, value in (("datePublished", row["published_at"]), ("dateModified", row["content_modified_at"])):
+        real = SC.real_day(value)
+        if real:
+            article[key] = real
     crumbs = {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": site + "/"},
         {"@type": "ListItem", "position": 2, "name": "Guides", "item": site + "/guides"},
@@ -580,7 +584,7 @@ def _landing(spec, items, path, extra=None):
     from . import load_settings
     graph.append(SC.breadcrumb(site, crumbs, path))
     graph.insert(0, SC.webpage(site, path, spec["h1"], spec["meta"], load_settings(), page_type="CollectionPage",
-                               modified=max([o["updated_at"] for o in items if o.get("updated_at")], default=None)))
+                               modified=max([O.changed_at(o) for o in items if O.changed_at(o)], default=None)))
     if spec.get("faq"):
         graph.append({"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in spec["faq"]]})
@@ -646,7 +650,7 @@ def compare_page(slug):
     from . import load_settings
     faq = _compare_faq(page)
     graph = [SC.webpage(site, path, spec["h1"], spec["meta"], load_settings(), page_type="CollectionPage",
-                        modified=max([d["updated_at"] for d in page["unique"] if d.get("updated_at")], default=None)),
+                        modified=max([O.changed_at(d) for d in page["unique"] if O.changed_at(d)], default=None)),
              SC.breadcrumb(site, [("Home", "/"), ("Comparison tables", "/compare"), (spec["title"], path)], path),
              SC.item_list(site, spec["h1"], [{"path": d["path"], "title": d["title"]} for d in page["unique"]]),
              {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]

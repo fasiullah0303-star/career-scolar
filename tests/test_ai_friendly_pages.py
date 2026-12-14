@@ -2,7 +2,7 @@
 import re
 
 from app import opportunities as O
-from app.db import query
+from app.db import execute, query
 from tests.test_app import add_closed_listing, app, client  # noqa: F401  (shared fixtures)
 from tests.test_structured_data_and_quality import clone
 
@@ -86,5 +86,11 @@ def test_every_listing_page_has_a_complete_quick_answer(client):
 
 
 def test_page_shows_when_it_was_last_updated_next_to_the_last_check(client):
-    page = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", client.get(f"/scholarships/{RELIC}").get_data(as_text=True)))
-    assert re.search(r"last checked \d{1,2} \w{3} \d{4} · page last updated \d{1,2} \w{3} \d{4}", page)
+    flat = lambda: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", client.get(f"/scholarships/{RELIC}").get_data(as_text=True)))
+    # Nobody has edited this imported listing: it shows the last check and claims no update date it cannot back up.
+    page = flat()
+    assert re.search(r"last checked \d{1,2} \w{3} \d{4}", page) and "page last updated" not in page
+    # A real change to what readers see adds the date of that change beside the last check.
+    with client.application.app_context():
+        execute("UPDATE opportunities SET funding_coverage = funding_coverage || ' Travel grant included.' WHERE slug = ?", (RELIC,))
+    assert re.search(r"last checked \d{1,2} \w{3} \d{4} · page last updated \d{1,2} \w{3} \d{4}", flat())

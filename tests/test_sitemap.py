@@ -48,8 +48,9 @@ def robots_of(html):
 
 
 def set_updated(app, table, slug, value):
+    """Give a row a real modification date (content_modified_at), the only date a page's lastmod comes from."""
     with app.app_context():
-        execute(f"UPDATE {table} SET updated_at = ? WHERE slug = ?", (value, slug))
+        execute(f"UPDATE {table} SET content_modified_at = ? WHERE slug = ?", (value, slug))
 
 
 # ---------------------------------------------------------------- SITE_URL
@@ -144,9 +145,9 @@ def test_private_and_redirecting_pages_are_not_listed(client):
 def test_public_pages_guides_and_listings_are_all_there(client):
     paths = {urlsplit(u).path for u in sitemap(client)}
     for p in ("/", "/scholarships", "/jobs", "/research-internships", "/guides", "/deadlines", "/countries",
-              "/contact", "/cv-builder", "/photo-credits", "/about", "/faq", "/privacy", "/terms",
-              "/scholarships/gates-cambridge-scholarship-2027-28"):
+              "/contact", "/cv-builder", "/photo-credits", "/about", "/faq", "/privacy", "/terms"):
         assert p in paths, p
+    assert any(p.startswith("/scholarships/") for p in paths)      # (no fixed listing: closed ones leave the sitemap with time)
     assert any(p.startswith("/guides/") for p in paths)
     assert any(p.startswith("/jobs/") for p in paths)
 
@@ -208,30 +209,51 @@ def test_country_page_and_sitemap_agree_on_other_locations(app, client):
 def test_listing_and_guide_lastmod_is_their_real_update_date(app, client):
     with app.app_context():
         guide = query("SELECT slug FROM guides WHERE status = 'published' LIMIT 1", one=True)["slug"]
-    set_updated(app, "opportunities", "gates-cambridge-scholarship-2027-28", "2026-03-05T10:15:00Z")
+        listing = query("SELECT slug FROM opportunities WHERE kind = 'scholarship' AND status = 'published' AND deadline_utc > ? "
+                        "ORDER BY id LIMIT 1", (utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),), one=True)["slug"]
+    set_updated(app, "opportunities", listing, "2026-03-05T10:15:00Z")
     set_updated(app, "guides", guide, "2026-02-01T08:00:00Z")
     sm = sitemap(client)
-    assert sm[f"{SITE}/scholarships/gates-cambridge-scholarship-2027-28"] == "2026-03-05"
+    assert sm[f"{SITE}/scholarships/{listing}"] == "2026-03-05"
     assert sm[f"{SITE}/guides/{guide}"] == "2026-02-01"
 
 
-def test_list_pages_take_the_newest_date_of_what_they_show(app, client):
-    add_listing(app, "newest-scholarship", updated_at="2026-11-20T00:00:00Z")
-    with app.app_context():
-        execute("UPDATE opportunities SET updated_at = '2026-01-01T00:00:00Z' WHERE kind = 'scholarship' AND slug != 'newest-scholarship'")
-        execute("UPDATE guides SET updated_at = '2026-01-01T00:00:00Z'")
+def test_a_row_nobody_edited_has_no_invented_modification_date(app, client):
+    """Being imported is not a modification: an unedited listing has no lastmod, an unedited guide has its publication date."""
     sm = sitemap(client)
-    assert sm[f"{SITE}/scholarships"] == "2026-11-20"
+    with app.app_context():
+        listings = query("SELECT slug, kind, job_category FROM opportunities WHERE content_modified_at IS NULL AND status = 'published'")
+        guides = query("SELECT slug, published_at FROM guides WHERE status = 'published' AND content_modified_at IS NULL")
+    seen = 0
+    for r in listings:
+        url = f"{SITE}/{'scholarships' if r['kind'] == 'scholarship' else 'jobs'}/{r['slug']}"
+        if url in sm:
+            assert sm[url] is None, url
+            seen += 1
+    assert seen > 100
+    for g in guides:
+        assert sm[f"{SITE}/guides/{g['slug']}"] == (g["published_at"] or "")[:10] or not g["published_at"]
+
+
+def test_list_pages_take_the_newest_date_of_what_they_show(app, client):
+    add_listing(app, "newest-scholarship", created_at="2026-11-20T00:00:00Z", content_modified_at=None)
+    with app.app_context():
+        execute("UPDATE opportunities SET created_at = '2026-01-01T00:00:00Z', content_modified_at = NULL "
+                "WHERE kind = 'scholarship' AND slug != 'newest-scholarship'")
+        execute("UPDATE guides SET published_at = '2026-01-01T00:00:00Z', content_modified_at = NULL")
+    sm = sitemap(client)
+    assert sm[f"{SITE}/scholarships"] == "2026-11-20"             # a listing added on that day changed the list page
+    assert sm[f"{SITE}/scholarships/newest-scholarship"] is None  # ... but its own page has not been modified
     assert sm[f"{SITE}/guides"] == "2026-01-01"
     assert sm[f"{SITE}/"] >= "2026-11-20"
 
 
 def test_lastmod_is_never_in_the_future_and_bad_values_are_dropped(app, client):
     today = utcnow().strftime("%Y-%m-%d")
-    add_listing(app, "from-the-future", updated_at="2999-01-01T00:00:00Z")
-    add_listing(app, "no-date", updated_at="")
-    add_listing(app, "garbage-date", updated_at="not a date")
-    add_listing(app, "impossible-date", updated_at="2026-13-45T00:00:00Z")
+    add_listing(app, "from-the-future", content_modified_at="2999-01-01T00:00:00Z")
+    add_listing(app, "no-date", content_modified_at="")
+    add_listing(app, "garbage-date", content_modified_at="not a date")
+    add_listing(app, "impossible-date", content_modified_at="2026-13-45T00:00:00Z")
     sm = sitemap(client)  # none of this may break the file
     assert sm[f"{SITE}/scholarships/from-the-future"] == today
     for slug in ("no-date", "garbage-date", "impossible-date"):
