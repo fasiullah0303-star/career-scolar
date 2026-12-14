@@ -1,0 +1,226 @@
+/* Browser tests for the Smart Scholarship Matcher and Scholar AI. Run by tests/test_e2e_browser.py against tests/e2e/server.py.
+   node tests/e2e/run.js http://127.0.0.1:PORT       exit code 0 only when every check passed. */
+const { chromium } = require('playwright');
+const B = process.argv[2] || 'http://127.0.0.1:5077';
+const results = [], consoleErrors = [];
+const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail: ok ? undefined : detail }); };
+const PROFILES = {
+  pk: { nationality: 'PK', completed: 'bachelors', current_status: 'graduated', desired_degree: 'masters', grading_scale: 'cgpa4', grade: 3.4, countries: ['DE'], subjects: ['computer science'], funding: ['fully_funded'] },
+  de: { nationality: 'DE', completed: 'bachelors', current_status: 'graduated', desired_degree: 'masters' },
+  nomarks: { nationality: 'PK', completed: 'bachelors', current_status: 'graduated', desired_degree: 'masters', grade: null },
+  inter: { nationality: 'PK', completed: 'school', current_status: 'studying', current_level: 'intermediate', desired_degree: 'undergrad', results_awaited: true },
+  matric: { nationality: 'PK', completed: 'none', current_status: 'studying', current_level: 'matric', desired_degree: 'school' },
+};
+const LABELS = ['Eligible', 'Likely Match', 'Needs Verification', 'Insufficient Information', 'Not Eligible'];
+
+async function newPage(br, profile, size = { width: 1280, height: 900 }) {
+  const ctx = await br.newContext({ viewport: size });
+  await ctx.addInitScript((p) => { window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI)); if (p && !localStorage.getItem('cs_profile')) localStorage.setItem('cs_profile', JSON.stringify(p)); }, profile || null);
+  const pg = await ctx.newPage();
+  pg.on('pageerror', (e) => consoleErrors.push('pageerror: ' + e));
+  pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) consoleErrors.push(m.text()); });
+  pg.on('dialog', (d) => (d.type() === 'prompt' ? d.accept('Renamed chat') : d.accept()));
+  return { ctx, pg };
+}
+const T = async (name, fn) => { try { await fn(); } catch (e) { check(name + ' (threw)', false, String(e).split('\n')[0]); } };
+const cards = (pg) => pg.locator('.mx-result');
+const hrefs = (pg) => pg.$$eval('.mx-result h3 a', (a) => a.map((x) => x.getAttribute('href')));
+
+(async () => {
+  const br = await chromium.launch();
+
+  /* ---- 1/2/4: the seven-step wizard, complete academic details, student from Pakistan */
+  await T('wizard', async () => {
+    const { ctx, pg } = await newPage(br, null);
+    await pg.goto(B + '/scholarship-matcher/profile');
+    await pg.click('[data-next]');
+    check('step 1 requires nationality', /nationality/i.test(await pg.innerText('#e-nationality')));
+    await pg.focus('#f-nationality'); await pg.keyboard.type('Pakistan'); await pg.keyboard.press('Enter');          // keyboard only
+    check('keyboard Enter moves to step 2', (await pg.innerText('[data-step-count]')).includes('Step 2'));
+    await pg.click('[data-next]');
+    check('step 2 requires situation, qualification and level', /current situation/i.test(await pg.innerText('#e-current_status')) && /qualification/i.test(await pg.innerText('#e-completed')) && /study/i.test(await pg.innerText('#e-desired_degree')));
+    await pg.selectOption('#f-status', 'graduated'); await pg.selectOption('#f-completed', 'bachelors'); await pg.selectOption('#f-desired', 'masters'); await pg.click('[data-next]');
+    await pg.selectOption('#f-scale', 'cgpa4'); await pg.fill('#f-grade', '4.9'); await pg.click('[data-next]');
+    check('grade outside the scale is refused', /between 0 and 4/.test(await pg.innerText('#e-grade')));
+    await pg.fill('#f-grade', '3.4'); await pg.click('[data-next]');
+    await pg.check('input[name=countries][value=DE]', { force: true }); await pg.fill('#f-subjects', 'computer science, data'); await pg.click('[data-next]');
+    await pg.click('[data-next]'); await pg.check('input[name=funding][value=fully_funded]', { force: true }); await pg.click('[data-next]');
+    check('review shows the answers', (await pg.innerText('[data-review]')).includes('Pakistan') || (await pg.innerText('[data-review]')).includes('PK'));
+    await pg.click('[data-submit]'); await pg.waitForURL('**/results'); await pg.waitForSelector('.mx-result', { timeout: 20000 });
+    check('results appear after the wizard', await cards(pg).count() > 0);
+    await ctx.close();
+  });
+
+  /* ---- results: labels, no "Strong", paging, filters, empty state, sort, save, compare */
+  await T('results', async () => {
+    const { ctx, pg } = await newPage(br, PROFILES.pk);
+    await pg.goto(B + '/scholarship-matcher/results'); await pg.waitForSelector('.mx-result', { timeout: 20000 });
+    const text = await pg.innerText('body');
+    check('no old "Strong Match" wording', !/Strong Match|Strong matches/.test(text));
+    const cats = await pg.$$eval('.mx-cat', (e) => e.map((x) => x.textContent)); check('every card uses a defined status label', cats.length > 0 && cats.every((c) => LABELS.includes(c)), cats.slice(0, 5));
+    check('first page holds 20 cards', await cards(pg).count() === 20);
+    const total = parseInt((await pg.innerText('[data-count]')).match(/^(\d+)/)[1], 10);
+    check('count text shows the true total and what is shown', /showing 20/.test(await pg.innerText('[data-count]')) && total > 20);
+    check('preference caption is not called eligibility', (await pg.locator('.mx-scorecap').first().innerText()).includes('Preference') || (await pg.locator('.mx-scorecap').first().innerText()).includes('Not scored'));
+    let guard = 0;
+    while (await pg.locator('[data-more]').count() && guard++ < 20) { const n = await cards(pg).count(); await pg.click('[data-more]'); await pg.waitForFunction((n0) => document.querySelectorAll('.mx-result').length > n0 || !document.querySelector('[data-more]'), n, { timeout: 15000 }); }
+    const all = await hrefs(pg);
+    check('Load more reaches every result without duplicates', all.length === total && new Set(all).size === total, { shown: all.length, total, unique: new Set(all).size });
+    check('end-of-results message', /You have seen all/.test(await pg.innerText('.mx-more')));
+    await pg.selectOption('[data-f=country]', 'DE'); await pg.waitForFunction(() => /\d+ result/.test(document.querySelector('[data-count]').textContent));
+    await pg.waitForTimeout(600);
+    const de = await pg.$$eval('.mx-result .mx-meta span:first-child', (s) => s.map((x) => x.textContent));
+    check('country filter applies to the whole set, not one page', de.length > 0 && de.every((c) => c === 'Germany'), de.slice(0, 3));
+    await pg.fill('[data-f=subject]', 'zzzz-no-such-subject'); await pg.waitForSelector('.mx-empty', { timeout: 10000 });
+    check('empty search shows the empty state', /No Matching Scholarships Found/.test(await pg.innerText('[data-list]')));
+    await pg.click('[data-reset]'); await pg.waitForSelector('.mx-result', { timeout: 10000 });
+    check('reset brings the results back', await cards(pg).count() > 0);
+    await pg.selectOption('[data-sort]', 'deadline'); await pg.waitForTimeout(700);
+    check('sort change reloads from page 1', await cards(pg).count() === 20);
+    await pg.locator('.mx-result [data-save-id]').first().click();
+    check('saving updates the saved counter', (await pg.innerText('[data-saved-count]')).trim() !== '0');
+    const boxes = pg.locator('.mx-result input[type=checkbox]'); await boxes.nth(0).check(); await boxes.nth(1).check();
+    check('compare bar appears', await pg.isVisible('[data-comparebar]'));
+    await pg.click('[data-comparebar] a'); await pg.waitForSelector('.mx-table', { timeout: 15000 });
+    check('comparison table has two scholarships and an eligibility row', (await pg.locator('.mx-table thead th').count()) === 3 && (await pg.innerText('.mx-table')).includes('Eligibility'));
+    check('no CSP violations on results/compare', (await pg.evaluate(() => window.__csp)).length === 0);
+    await ctx.close();
+  });
+
+  /* ---- 5/7: a German student, unknown nationality eligibility, detail breakdown */
+  await T('germany and unknown nationality', async () => {
+    const { ctx, pg } = await newPage(br, PROFILES.de);
+    await pg.goto(B + '/scholarship-matcher/results'); await pg.waitForSelector('.mx-result', { timeout: 20000 });
+    const cats = await pg.$$eval('.mx-cat', (e) => e.map((x) => x.textContent));
+    check('a German profile gets no unproven "Eligible"', !cats.includes('Eligible'), cats);
+    check('most results ask for verification', cats.filter((c) => c === 'Needs Verification').length >= cats.length / 2);
+    const first = (await hrefs(pg))[0];
+    await pg.goto(B + first); await pg.waitForSelector('[data-breakdown] .mx-checks', { timeout: 15000 });
+    const body = await pg.innerText('[data-breakdown]');
+    check('detail explains the unknown nationality list', /nationalit/i.test(body) && /official/i.test(body));
+    check('detail separates eligibility from preference', /Preference match/.test(body) && /not eligibility|not a chance/i.test(body));
+    check('detail shows the official link', await pg.locator("a:has-text('Open official application page')").count() > 0);
+    await ctx.close();
+  });
+
+  /* ---- 3: missing marks;  6: school-level students */
+  await T('missing marks', async () => {
+    const { ctx, pg } = await newPage(br, PROFILES.nomarks);
+    await pg.goto(B + '/scholarship-matcher/results'); await pg.waitForSelector('.mx-result', { timeout: 20000 });
+    check('a student with no grade still gets results', await cards(pg).count() > 0);
+    check('missing marks are never shown as "Not met"', !(await pg.innerText('[data-list]')).includes('Minimum grade: Not met'));
+    await ctx.close();
+  });
+  await T('school level', async () => {
+    const { ctx, pg } = await newPage(br, null);
+    await pg.goto(B + '/scholarship-matcher/profile');
+    await pg.selectOption('#f-nationality', 'PK'); await pg.click('[data-next]');
+    check('studying-only fields are hidden until chosen', !(await pg.isVisible('#f-level')));
+    await pg.selectOption('#f-status', 'studying');
+    check('"what are you studying now" appears', await pg.isVisible('#f-level'));
+    await pg.selectOption('#f-level', 'matric'); await pg.selectOption('#f-completed', 'none'); await pg.selectOption('#f-desired', 'school');
+    check('"results awaited" is offered', await pg.isVisible('input[name=results_awaited]'));
+    await pg.click('[data-next]');
+    check('school students see no CGPA options', await pg.$$eval('#f-scale option[value^=cgpa]', (o) => o.every((x) => x.hidden && x.disabled)));
+    check('school note is shown and research fields are hidden', await pg.isVisible('[data-school-note]') && !(await pg.isVisible('[data-university-only]')));
+    for (let i = 0; i < 4; i++) await pg.click('[data-next]');
+    await pg.click('[data-submit]'); await pg.waitForURL('**/results');
+    await pg.waitForSelector('.mx-result, .mx-empty', { timeout: 20000 });
+    const empty = await pg.locator('.mx-empty').count(), n = await cards(pg).count();
+    check('matric profile: only school-level scholarships, or an honest empty state', empty === 1 || (await pg.$$eval('.mx-result .mx-meta span:nth-child(2)', (s) => s.every((x) => /Matric|Grade 10|Grade 9|Intermediate/.test(x.textContent)))), { empty, n });
+    await ctx.close();
+    const b = await newPage(br, PROFILES.inter);
+    await b.pg.goto(B + '/scholarship-matcher/results'); await b.pg.waitForSelector('.mx-result, .mx-empty', { timeout: 20000 });
+    check('an intermediate student still finishing school gets results', await b.pg.locator('.mx-result').count() > 0);
+    await b.ctx.close();
+  });
+
+  /* ---- dashboard + tracker */
+  await T('dashboard', async () => {
+    const { ctx, pg } = await newPage(br, PROFILES.pk);
+    await pg.goto(B + '/scholarship-matcher/results'); await pg.waitForSelector('.mx-result', { timeout: 20000 });
+    await pg.locator('.mx-result [data-save-id]').first().click();
+    await pg.goto(B + '/scholarship-matcher/dashboard'); await pg.waitForSelector('[data-cards] .mx-stat', { timeout: 15000 });
+    check('dashboard counts are real numbers', /\d/.test(await pg.innerText('[data-cards]')) && !/NaN|undefined/.test(await pg.innerText('[data-cards]')));
+    await pg.waitForSelector('.mx-bar-row', { timeout: 15000 });
+    await pg.waitForSelector('[data-saved] select', { timeout: 10000 }); await pg.selectOption('[data-saved] select', 'Preparing');
+    await pg.waitForSelector('.mx-col .mx-item', { timeout: 15000 });
+    check('tracker moves a saved scholarship to a status column', await pg.locator('.mx-col .mx-item').count() === 1);
+    await ctx.close();
+  });
+
+  /* ---- 10-15: Scholar AI */
+  await T('scholar ai', async () => {
+    const { ctx, pg } = await newPage(br, PROFILES.pk);
+    await pg.goto(B + '/scholarship-matcher/assistant');
+    check('welcome state', await pg.isVisible('[data-welcome]'));
+    await pg.fill('[data-input]', 'What is IELTS?'); await pg.keyboard.press('Enter'); await pg.waitForSelector('.ai-msg.assistant h4', { timeout: 15000 });
+    check('markdown renders and HTML is inert', (await pg.locator('.ai-msg strong').count()) > 0 && (await pg.locator('.ai-msg li').count()) >= 2 && (await pg.locator('.ai-msg img').count()) === 0 && !(await pg.evaluate(() => window.__xss)));
+    await pg.locator('[data-new]:visible').first().click();
+    check('New Chat starts a fresh conversation', (await pg.isVisible('[data-welcome]')) && (await pg.locator('.ai-msg').count()) === 0);
+    await pg.fill('[data-input]', 'Second chat question'); await pg.keyboard.press('Enter'); await pg.waitForSelector('.ai-msg.assistant', { timeout: 15000 });
+    check('the second chat has none of the first chat', !(await pg.innerText('[data-msgs]')).includes('IELTS'));
+    check('two conversations are listed', await pg.locator('.ai-item').count() === 2);
+    await pg.locator('.ai-item').nth(1).locator('.ai-open-chat').click();
+    const old = await pg.innerText('[data-msgs]'); check('reopening an old conversation restores it alone', old.includes('IELTS') && !old.includes('Second chat question'));
+    await pg.locator('.ai-item').first().locator('.ai-menu button').click(); await pg.click(".ai-menu-list button:has-text('Rename')");
+    check('rename works', (await pg.innerText('[data-list]')).includes('Renamed chat'));
+    await pg.fill('[data-search]', 'zzzz-nothing'); await pg.waitForTimeout(500); check('conversation search with no match', await pg.locator('.ai-item').count() === 0);
+    await pg.fill('[data-search]', ''); await pg.waitForTimeout(400);
+    const before = await pg.locator('.ai-item').count();
+    await pg.locator('.ai-item').first().locator('.ai-menu button').click(); await pg.click(".ai-menu-list button:has-text('Delete')");
+    check('delete (after confirmation) removes only that conversation', (await pg.locator('.ai-item').count()) === before - 1);
+    await pg.reload(); check('conversations survive a reload', (await pg.locator('.ai-item').count()) === before - 1);
+    /* failures */
+    for (const [mode, expect] of [['model', /unavailable/i], ['timeout', /too long/i], ['ratelimit', /busy/i], ['key', /unavailable/i]]) {
+      await pg.locator('[data-new]:visible').first().click(); await pg.fill('[data-input]', 'MODE:' + mode); await pg.keyboard.press('Enter');
+      await pg.waitForSelector('.ai-msg.error', { timeout: 15000 });
+      const t = await pg.locator('.ai-msg.error').last().innerText();
+      check('Groq ' + mode + ' shows a calm error with retry', expect.test(t) && !/gsk_|fake-model|Traceback/.test(t) && (await pg.locator('.ai-msg.error button').count()) > 0, t.slice(0, 80));
+    }
+    await pg.locator('[data-new]:visible').first().click(); await pg.fill('[data-input]', 'SLOW answer'); await pg.keyboard.press('Enter'); await pg.click('[data-stop]');
+    await pg.waitForSelector('.ai-msg.error', { timeout: 10000 }); check('Stop ends a slow answer', true);
+    await pg.fill('[data-input]', 'offline now'); await ctx.setOffline(true); await pg.keyboard.press('Enter'); await pg.waitForSelector('.ai-msg.error:last-child', { timeout: 10000 }); await ctx.setOffline(false);
+    check('offline shows an error, not a blank page', (await pg.locator('.ai-msg.error').last().innerText()).length > 5);
+    await pg.goto(B + '/scholarship-matcher/assistant?s=1'); await pg.waitForSelector('[data-context]:not([hidden])', { timeout: 10000 });
+    check('scholarship context banner', (await pg.innerText('[data-context] strong')).length > 3);
+    check('no CSP violations in Scholar AI', (await pg.evaluate(() => window.__csp)).length === 0);
+    await ctx.close();
+  });
+
+  /* ---- 18: mobile navigation and the AI drawer */
+  await T('mobile', async () => {
+    const { ctx, pg } = await newPage(br, PROFILES.pk, { width: 390, height: 800 });
+    await pg.goto(B + '/scholarship-matcher');
+    await pg.click('[data-sidebar-open]'); await pg.waitForTimeout(400);
+    check('site menu opens on mobile and links to the Matcher', await pg.locator('#sidebar a[href="/scholarship-matcher"]').first().isVisible());
+    await pg.click('.sb-close');
+    await pg.goto(B + '/scholarship-matcher/assistant'); await pg.click('[data-open-side]'); await pg.waitForTimeout(400);
+    check('conversation drawer opens on mobile', await pg.locator('#ai-side [data-new]').isVisible() && await pg.evaluate(() => document.querySelector('.ai-app').classList.contains('side-open')));
+    await pg.locator('#ai-side [data-new]').click(); await pg.waitForTimeout(500);
+    check('drawer closes after New Chat', !(await pg.evaluate(() => document.querySelector('.ai-app').classList.contains('side-open'))));
+    await pg.goto(B + '/scholarship-matcher/profile');
+    check('wizard fits a phone screen', await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await ctx.close();
+  });
+
+  /* ---- overflow on every new page at seven widths */
+  await T('overflow', async () => {
+    const { ctx, pg } = await newPage(br, PROFILES.pk); const over = {};
+    for (const w of [360, 390, 430, 768, 1024, 1280, 1440]) {
+      await pg.setViewportSize({ width: w, height: 800 });
+      for (const p of ['/scholarship-matcher', '/scholarship-matcher/profile', '/scholarship-matcher/results', '/scholarship-matcher/dashboard', '/scholarship-matcher/assistant', '/scholarship-matcher/scholarship/1', '/scholarship-matcher/compare', '/']) {
+        await pg.goto(B + p); await pg.waitForTimeout(350);
+        const sw = await pg.evaluate(() => document.documentElement.scrollWidth); if (sw > w + 1) over[w + p] = sw;
+      }
+    }
+    check('no horizontal overflow at 360-1440px on any matcher page', Object.keys(over).length === 0, over);
+    await ctx.close();
+  });
+
+  check('no console errors or page errors during the run', consoleErrors.length === 0, consoleErrors.slice(0, 5));
+  await br.close();
+  const failed = results.filter((r) => !r.ok);
+  console.log(JSON.stringify({ passed: results.length - failed.length, failed: failed.length, failures: failed }, null, 1));
+  process.exit(failed.length ? 1 : 0);
+})().catch((e) => { console.error('harness crashed:', e); process.exit(2); });

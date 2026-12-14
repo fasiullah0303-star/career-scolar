@@ -17,42 +17,53 @@ Added to the existing site. Nothing in the existing pages, routes, tables or tes
 | `/admin/matcher` | AI settings, usage, data-quality gaps, health | admin login |
 
 ## Where student data lives
-Profile, saved scholarships, application tracker and chats are in the visitor's browser (`localStorage`: `cs_profile`, `cs_saved`, `cs_apps`, `cs_ai_chats`).
-The server stores no profile and no chat text. The only new tables are `ai_usage_log` (sizes, status, error codes) and `matcher_events` (a count per match run), both pruned after 90 days (`scholar_ai.usage.prune`).
-"Delete my data" on the dashboard clears all of it from the device.
+Profile, saved scholarships, application tracker and chats are in the visitor's browser (`localStorage`: `cs_profile`, `cs_saved`, `cs_apps`, `cs_ai_chats`, `cs_ai_active`).
+The server stores no profile and no chat text. The new tables are `ai_usage_log` (sizes, status, error codes), `matcher_events` (a count per match run) and `eligibility_review` (admin data-completion record, no student data).
+Retention (admin-editable in `/admin/matcher`): usage and event rows are pruned after `data_retention_days` (default 90, range 30-730) by `scholar_ai.usage.prune_if_due()` (at most once a day, from a match request) and by `flask --app wsgi prune-matcher [--days N] [--dry-run]`. Browser chats are never removed while open or used in the last 30 days; older chats are removed from the browser only after `chat_retention_days` (default 180, 0 = keep until the visitor deletes). "Delete my data" on the dashboard clears everything from the device. The privacy page states these numbers from the settings.
 
 ## Matching (app/matcher)
 Eligibility and preference are separate outputs. A preference score never changes eligibility.
 
-Core checks (decide the status): deadline, degree level, nationality. Other checks (qualification for the degree level, minimum marks, language, subject, age) are reported; only a failed one changes the status.
+**Eligibility statuses** (rules only, never AI): `eligible`, `likely_match`, `needs_verification`, `insufficient_information`, `not_eligible`.
+* Core checks: deadline, degree level, nationality. Detail checks: qualification, marks, language, subject, age.
+* Any failed check: Not eligible. Two or more core checks unknown: Insufficient information. One core unknown, or the record is not verified: Needs verification.
+* **Eligible** only when the admin eligibility review is marked `complete` and every detail check passed on verified data. Otherwise a record with no failed check is **Likely match**.
+* A missing student value or missing record value is "unknown", never a pass and never a zero.
+* Nationality passes only for an explicit eligible list that includes the student, or `ALL`. "Open to international applicants" with no list stays unknown. A host-country national passes only when the record says international applicants are not eligible. `is_worldwide` is not used.
+* Marks: a CGPA is compared only with a CGPA on the same scale, a percentage only with a percentage; there is no conversion. A blank minimum passes only on a completed review. Language: only "no test needed" passes; holding a test is reported as unknown because the minimum score is not compared.
+* Education: school level (Matric / Grade 9-10), Intermediate, Undergraduate, Master's, PhD, Other. School-level students are never asked for university GPA; results awaited is a valid state and is reported as unknown for qualification checks, not as a fail.
+* Age passes/fails only from the admin review (`age_policy`, bounds); an unknown policy is unknown.
 
-* Any failed check: **Not eligible**.
-* Otherwise, two or more core checks unknown: **Not enough information**; one unknown, or a listing that is not fully verified: **Needs verification**.
-* Otherwise **Eligible on the criteria we could check** (never "confirmed").
-* Category: Strong Match = eligible and score >= `STRONG_MIN_SCORE` (70); Possible Match = eligible below that; Needs Verification; Not Eligible. Weights and thresholds are in `app/matcher/config.py`.
+**Preference score** (`scoring.py`, weights in `config.WEIGHTS`): Country 20, Education 15, Academic 20, Field 20, Funding 15, Language 10. A factor counts only if the student expressed a preference and the record states the fact; the score is points earned divided by points available, scaled to 0-100. No applicable factor gives "Not scored". Labels: Excellent (85+), Good (70+), Partial (50+), Low; fewer than two applicable factors cap the label at Partial. The detail page shows the breakdown table and an explanation.
 
-What the data can and cannot support (224 seeded scholarships): `eligible_countries` is filled for 14, `min_marks` for 2, `language_req` is `unknown` for 180, and there is no age column. So most results honestly read "Needs verification" on those points.
+**Paging.** `POST /scholarship-matcher/api/match` takes `{profile, filters, sort, page, per_page}` (per_page <= 50) and returns `results, total, page, per_page, pages, has_more, summary, countries`. Filtering and sorting happen on the whole set before slicing, so Load more never repeats or skips a record and filters apply to all results. With `ids` it returns exactly those records (saved/tracked lists). Sorts: best, score, deadline, verified, funded (ties broken by id). Rate limit 120 requests / 10 min / visitor.
 
-**Nationality rule:** it passes only when the record has an explicit eligible list that includes the student, or `ALL`. "Open to international applicants" with no list is *not* proof (many such awards exclude EU/EEA or other regions), so it stays "Needs verification" with a note to check the official page. `is_worldwide` only means "no single host country" and is not used for nationality. Until `eligible_countries` is filled in the admin, few listings can reach "Eligible". Filling these fields in the admin makes matching more precise; the admin page lists the gaps.
-Grades: a CGPA is only compared with a CGPA on the same scale, a percentage with a percentage. Anything else is "not compared". Free-text minimums with several different numbers are never parsed.
+**Admin data-completion workflow** (`/admin/eligibility`): queue with tabs (all, not started, in progress, complete, ready) and search; one review form per scholarship (missing fields, official source URL, verification status, last verified date, age policy and bounds, notes, completion status). "Complete" is refused until the record is verified, has an official URL, eligible countries, education levels, a known language requirement, a known age policy and a deadline or rolling flag. Saves are audited. Only official sources should be entered; nothing is scraped.
+
+Current data (seed): about 16 of 223 records have `eligible_countries`, 2 have `min_marks`, 44 have a known language requirement, none has an age policy and no review is complete, so **Eligible is currently 0 and most results read Needs verification or Likely match**. That is intentional; it rises as the admin completes reviews.
 
 ## Scholar AI (app/scholar_ai)
 * Provider interface in `provider.py`; Groq implementation in `groq_client.py` (standard library, no SDK). Another provider = another class.
 * `GROQ_API_KEY` is read from the server environment only. It is never rendered, logged or returned.
-* Model: there is **no built-in default** (Groq retires models, so a name in the code can silently break every chat). Scholar AI stays off until a model is chosen in Admin > Matcher (it is checked against Groq's live `/models` list when you save, and "Check available models" shows the list) or set in `GROQ_MODEL`. A model Groq later retires gives a calm "temporarily unavailable" message to students and shows as `model_unavailable` in the admin error list.
-* Limits (admin-editable): daily total, per-visitor per hour. Timeout 20 s, 2 retries with backoff on 429/5xx/timeouts.
-* Scholarship facts in the prompt come from the database by id, never from the browser. The profile is sent only if the visitor ticks "Use my profile", and only whitelisted fields.
+* Model: there is **no built-in default**. Scholar AI stays off until a model is chosen in Admin > Matcher (checked against Groq's live `/models` list on save; "Check available models" shows the list) or set in `GROQ_MODEL`. A model Groq later retires gives a calm "temporarily unavailable" message and shows as `model_unavailable` in the admin error list.
+* Reliability: 12 s per attempt, 20 s total budget, up to 2 retries on 429/5xx/timeouts/network errors (a `Retry-After` of 5 s or less is honoured); 400/401/403/404 are never retried. At most `AI_MAX_CONCURRENT` (default 2) requests run per worker process; others wait up to 3 s then get a "busy" reply without spending quota. With `--workers 2` that is at most 4 in flight, and gunicorn's 60 s timeout is never reached.
+* Limits (admin-editable): daily total, per-visitor per hour.
+* Scholarship facts in the prompt come from the database by id, never from the browser. Replies about a scholarship always end with the official source link and a "confirm on the official website" line, added by the server. The profile is sent only if the visitor ticks "Use my profile", only whitelisted fields; never name, email or institution.
 * The AI explains and advises. Eligibility is only ever computed by the rules.
-* Replies are not streamed (a loading indicator and a Stop button are used instead).
+* Replies are not streamed (loading indicator and Stop button instead). Chats: new chat is isolated, search, rename, delete with confirm, retry, copy, mobile drawer.
+* **Live Groq call has not been tested**: no key was available to this development session. Treat it as pending until the owner sets the key in Railway and runs the smoke test below.
 
-## Deploying on Railway (not done yet)
-1. Confirm in the Railway dashboard that a volume is mounted and `DATABASE_PATH` points into it (for example `/data/career_scholar.db`). Admin > System shows what the app sees.
-2. Take a backup first: `flask --app wsgi backup`.
-3. Set `GROQ_API_KEY` in Railway variables only, then choose a model in Admin > Matcher (or set `GROQ_MODEL`). Without a model Scholar AI stays off.
-4. Deploy. Migration `014_matcher.sql` runs at start and only creates two tables.
-5. Smoke test: `/`, `/scholarships`, `/jobs`, `/guides`, `/cv-builder`, `/sitemap.xml`, `/robots.txt`, the matcher pages, a profile run, one Scholar AI message, `/admin/matcher`. Read the logs.
+## Deploying on Railway (not done; needs explicit approval)
+1. Confirm a volume is mounted and `DATABASE_PATH` points into it (for example `/data/career_scholar.db`). Admin > System shows what the app sees.
+2. **Back up first**: `flask --app wsgi backup` (copy the file off the volume too).
+3. Set `GROQ_API_KEY` in Railway variables only; optionally `GROQ_MODEL` and `AI_MAX_CONCURRENT`. Then choose a model in Admin > Matcher.
+4. Deploy. Migrations `014_matcher.sql` and `015_eligibility_review.sql` run at start and only create tables and an index (`IF NOT EXISTS`, safe to re-run). Nothing is altered or dropped.
+5. Smoke test: `/`, `/scholarships`, `/jobs`, `/guides`, `/cv-builder`, `/sitemap.xml`, `/robots.txt`, the matcher pages, a profile run, Load more, one Scholar AI message, `/admin/matcher`, `/admin/eligibility`. Read the logs.
 
-Rollback: redeploy the previous commit. Migration 014 only adds tables, so old code ignores them; they can stay or be dropped by hand. If anything touches data, restore the pre-deploy backup.
+Rollback: redeploy the previous commit. Migrations 014/015 only add tables, so old code ignores them; they can stay (or be dropped by hand: `eligibility_review`, `matcher_events`, `ai_usage_log`). If anything touches data, stop the app, restore the pre-deploy backup file over `DATABASE_PATH`, and start the previous commit.
+
+## Tests
+`pytest` runs unit, API, migration, retention and admin tests. `tests/test_e2e_browser.py` (marker `e2e`) starts a seeded server with a fake Groq provider and drives Chromium via Playwright (`node tests/e2e/run.js`); it is skipped if node or Playwright is missing.
 
 ## Future tables (design only, not created)
 Each has `id INTEGER PRIMARY KEY`, `created_at`, `updated_at` (UTC ISO text, like the rest of the schema).

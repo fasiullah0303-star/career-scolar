@@ -15,6 +15,18 @@ MODELS_URL = "https://api.groq.com/openai/v1/models"
 MODEL_GONE = ("model_not_found", "model_decommissioned", "model_terms_required")
 RETRIES = 2          # extra attempts for temporary failures (429, 5xx, timeouts)
 BACKOFF = (0.5, 1.5)
+ATTEMPT_TIMEOUT = 12  # seconds for one request to Groq
+TOTAL_BUDGET = 20     # seconds for the whole call including retries and waits: a web worker thread is never held longer
+MAX_RETRY_AFTER = 5   # a provider asking us to wait longer than this is treated as "busy", not waited for
+
+
+def _retry_after(exc):
+    """Seconds the provider asked us to wait (Retry-After header), or None."""
+    try:
+        v = float(exc.headers.get("Retry-After")) if exc.headers else None
+        return v if v is not None and v >= 0 else None
+    except (TypeError, ValueError, AttributeError):
+        return None
 
 
 def _error_code(exc):
@@ -32,21 +44,30 @@ class GroqProvider(Provider):
     def configured(self):
         return bool(os.environ.get("GROQ_API_KEY", "").strip())
 
-    def complete(self, messages, model, max_tokens=700, timeout=20):
+    def complete(self, messages, model, max_tokens=700, timeout=ATTEMPT_TIMEOUT, budget=TOTAL_BUDGET):
+        """One chat completion. Retries only temporary failures (429, 5xx, timeouts, network), at most RETRIES times, and
+        never past `budget` seconds in total. Authentication errors, retired models and bad requests are not retried."""
         key = os.environ.get("GROQ_API_KEY", "").strip()
         if not key:
             raise AIError("not_configured", "Scholar AI is not switched on yet.")
         body = json.dumps({"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": 0.3}).encode()
+        end = time.monotonic() + budget
         last = None
         for attempt in range(RETRIES + 1):
+            left = end - time.monotonic()
+            if left < 1:
+                break
             try:
-                return self._once(body, key, timeout, model)
+                return self._once(body, key, min(timeout, left), model)
             except AIError as exc:
                 last = exc
                 if not exc.retryable or attempt == RETRIES:
                     raise
-                time.sleep(BACKOFF[min(attempt, len(BACKOFF) - 1)])
-        raise last  # pragma: no cover
+                pause = min(BACKOFF[min(attempt, len(BACKOFF) - 1)] if exc.retry_after is None else exc.retry_after, MAX_RETRY_AFTER)
+                if exc.retry_after is not None and exc.retry_after > MAX_RETRY_AFTER or end - time.monotonic() <= pause + 1:
+                    raise
+                time.sleep(pause)
+        raise last or AIError("timeout", "Scholar AI took too long to answer. Please try again.", retryable=True)
 
     def list_models(self, timeout=10):
         """Ids of the models this key can use right now (Groq's live list). Raises AIError when it cannot be read."""
@@ -81,7 +102,7 @@ class GroqProvider(Provider):
             if exc.code == 404 or (exc.code == 400 and _error_code(exc) in MODEL_GONE):
                 raise AIError("model_unavailable", "Scholar AI is temporarily unavailable.") from None
             if exc.code == 429:
-                raise AIError("provider_rate_limit", "Scholar AI is busy right now. Please try again in a minute.", retryable=True) from None
+                raise AIError("provider_rate_limit", "Scholar AI is busy right now. Please try again in a minute.", retryable=True, retry_after=_retry_after(exc)) from None
             if exc.code >= 500:
                 raise AIError("provider_error", "Scholar AI had a temporary problem. Please try again.", retryable=True) from None
             raise AIError("provider_rejected", "Scholar AI could not answer that request.") from None

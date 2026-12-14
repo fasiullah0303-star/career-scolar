@@ -4,9 +4,9 @@
 class AIError(Exception):
     """A failure the chat route can show to a student. `code` is stored in the usage log; `message` is shown."""
 
-    def __init__(self, code, message, retryable=False):
+    def __init__(self, code, message, retryable=False, retry_after=None):
         super().__init__(message)
-        self.code, self.message, self.retryable = code, message, retryable
+        self.code, self.message, self.retryable, self.retry_after = code, message, retryable, retry_after
 
 
 class Provider:
@@ -15,6 +15,6 @@ class Provider:
     def configured(self):
         raise NotImplementedError
 
-    def complete(self, messages, model, max_tokens=700, timeout=20):
+    def complete(self, messages, model, max_tokens=700, timeout=12, budget=20):
         """Return {"text": str, "prompt_tokens": int, "completion_tokens": int, "model": str} or raise AIError."""
         raise NotImplementedError

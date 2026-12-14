@@ -77,7 +77,7 @@ def compare():
 def assistant():
     from ..scholar_ai import usage
     return _app_page("matcher/assistant.html", "Scholar AI | Scholar Career", "Ask Scholar AI about scholarships, eligibility and applications.",
-                     "/scholarship-matcher/assistant", ai_ready=usage.configured())
+                     "/scholarship-matcher/assistant", ai_ready=usage.configured(), chat_retention_days=usage.chat_retention_days())
 
 
 def _scholarship_or_404(opp_id):
@@ -91,7 +91,8 @@ def _scholarship_or_404(opp_id):
 def detail(opp_id):
     opp = _scholarship_or_404(opp_id)
     from flask import make_response
-    html = render_template("matcher/detail.html", o=opp, meta=_meta(f"{opp['title']}: eligibility check | Scholar Career",
+    from . import review as R
+    html = render_template("matcher/detail.html", o=opp, review=R.load([opp_id]).get(opp_id) or R.default(), meta=_meta(f"{opp['title']}: eligibility check | Scholar Career",
                            f"Check your profile against {opp['title']}.", f"/scholarship-matcher/scholarship/{opp_id}"))
     return _private(make_response(html))
 
@@ -103,30 +104,48 @@ def _json_body():
     return data if isinstance(data, dict) else {}
 
 
+def _int(v, default, lo, hi):
+    try:
+        return max(lo, min(hi, int(v)))
+    except (TypeError, ValueError):
+        return default
+
+
 @bp.post("/api/match")
 def api_match():
-    """Body: {"profile": {...}, "ids": [optional scholarship ids]}. Eligibility is always computed here, never in the browser."""
-    if rate_limited("matcher", 60, 10):
+    """Body: {"profile": {...}} plus either
+         "ids": [scholarship ids]            -> those scholarships only (detail and comparison pages), or
+         "filters", "sort", "page", "per_page" -> one ranked page of results (the results page, "Load more").
+    Eligibility is always computed here, never in the browser."""
+    if rate_limited("matcher", 120, 10):
         return jsonify(error="Too many requests. Please wait a few minutes and try again."), 429
     body = _json_body()
     ids = body.get("ids")
-    if ids is not None and (not isinstance(ids, list) or len(ids) > 10 or not all(isinstance(i, int) and not isinstance(i, bool) for i in ids)):
+    if ids is not None and (not isinstance(ids, list) or len(ids) > 50 or not all(isinstance(i, int) and not isinstance(i, bool) for i in ids)):
         return jsonify(error="Invalid scholarship list."), 400
     if body.get("profile") is None and ids:
         # Facts only (comparison page without a profile): no eligibility is computed or shown.
         results = engine.match({}, ids, with_facts=True)
         for r in results:
-            for k in ("status", "status_label", "category", "category_label", "checks", "reasons"):
+            for k in ("status", "status_label", "status_reason", "category", "category_label", "checks", "breakdown", "confidence", "score_label", "score_explanation"):
                 r[k] = None
             r["score"] = None
         return jsonify(results=results, summary=None, disclaimer=K.DISCLAIMER)
     profile, errors = validate_profile(body.get("profile"))
     if errors:
         return jsonify(error="Some profile answers need fixing.", fields=errors), 400
-    results = engine.match(profile, ids or None, with_facts=bool(ids))
-    if not ids:
-        execute("INSERT INTO matcher_events (created_at, event, results) VALUES (?, 'match_run', ?)", (iso_utc(), len(results)))
-    return jsonify(results=results, summary=engine.summary(results), disclaimer=K.DISCLAIMER)
+    if ids:
+        results = engine.match(profile, ids, with_facts=True)
+        return jsonify(results=results, summary=engine.summary(results), disclaimer=K.DISCLAIMER, score_note=K.SCORE_NOTE)
+    sort = body.get("sort") if isinstance(body.get("sort"), str) and body.get("sort") in engine.SORTS else "best"
+    out = engine.page_of(profile, body.get("filters"), sort, _int(body.get("page"), 1, 1, 10000), _int(body.get("per_page"), 20, 1, engine.MAX_PER_PAGE))
+    if out["page"] == 1 and not body.get("filters") and sort == "best":
+        # One count per fresh match run (not per filter change or page): a number only, no profile.
+        execute("INSERT INTO matcher_events (created_at, event, results) VALUES (?, 'match_run', ?)", (iso_utc(), out["summary"]["total"]))
+        from ..scholar_ai import usage
+        usage.prune_if_due()
+    out.update(disclaimer=K.DISCLAIMER, score_note=K.SCORE_NOTE)
+    return jsonify(out)
 
 
 @bp.get("/api/stats")

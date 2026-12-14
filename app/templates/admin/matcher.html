@@ -10,6 +10,8 @@
     <div class="field"><label for="m">Model ID (checked against Groq's live list when you save)</label><input class="input" id="m" name="ai_model" value="{{ model_setting }}" maxlength="80"></div>
     <div class="field"><label for="d">Daily request limit (all visitors)</label><input class="input" id="d" name="ai_daily_limit" value="{{ daily }}" inputmode="numeric"></div>
     <div class="field"><label for="hr">Requests per visitor per hour</label><input class="input" id="hr" name="ai_hourly_ip_limit" value="{{ hourly }}" inputmode="numeric"></div>
+    <div class="field"><label for="dr">Keep usage counts on the server for (days, 30 to 730)</label><input class="input" id="dr" name="data_retention_days" value="{{ retention }}" inputmode="numeric"><p class="hint">Counts and sizes only (no chat text, no profiles, no IP addresses). Older rows are deleted automatically once a day.</p></div>
+    <div class="field"><label for="cr">Remove unused conversations from the visitor's browser after (days, 0 = never)</label><input class="input" id="cr" name="chat_retention_days" value="{{ chat_retention }}" inputmode="numeric"><p class="hint">Housekeeping done by the visitor's own browser. A conversation used in the last 30 days, and the open one, is never removed.</p></div>
     <label><input type="checkbox" name="ai_enabled" value="yes" {{ 'checked' if enabled == 'yes' }}> Scholar AI switched on</label>
     <button class="btn btn-primary" type="submit">Save settings</button></form>
   <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="models">

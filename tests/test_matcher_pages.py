@@ -86,8 +86,8 @@ def test_match_api_returns_ranked_explained_results(client):
     j = r.get_json()
     assert r.status_code == 200 and j["summary"]["total"] > 100 and "confirm all requirements" in j["disclaimer"]
     first = j["results"][0]
-    assert {"status", "category", "score", "checks", "reasons", "official_url"} <= set(first)
-    assert 0 <= first["score"] <= 100 and all(c["result"] in ("pass", "fail", "unknown") for c in first["checks"])
+    assert {"status", "category", "score", "score_label", "breakdown", "confidence", "checks", "official_url"} <= set(first)
+    assert (first["score"] is None or 0 <= first["score"] <= 100) and all(c["result"] in ("pass", "fail", "unknown") for c in first["checks"])
     # a failed mandatory check always means Not Eligible, whatever the score
     for res in j["results"]:
         if any(c["result"] == "fail" for c in res["checks"]):
@@ -98,7 +98,7 @@ def test_match_api_rejects_bad_input(client):
     t = token(client)
     assert post(client, {"profile": {"nationality": "PK"}}, t).status_code == 400
     assert post(client, {"profile": PROFILE, "ids": "1"}, t).status_code == 400
-    assert post(client, {"profile": PROFILE, "ids": [1] * 11}, t).status_code == 400
+    assert post(client, {"profile": PROFILE, "ids": [1] * 51}, t).status_code == 400
     assert post(client, {"profile": dict(PROFILE, grade=9)}, t).status_code == 400
     assert client.post("/scholarship-matcher/api/match", data="not json", headers={"X-CSRF-Token": t}).status_code == 400
 
@@ -113,8 +113,8 @@ def test_match_api_ids_and_comparison_without_profile_shows_no_eligibility(clien
 
 def test_match_api_is_rate_limited(client):
     t = token(client)
-    codes = [post(client, {"profile": PROFILE, "ids": [1]}, t).status_code for _ in range(62)]
-    assert codes[:60] == [200] * 60 and 429 in codes[60:]
+    codes = [post(client, {"profile": PROFILE, "ids": [1]}, t).status_code for _ in range(122)]
+    assert codes[:120] == [200] * 120 and 429 in codes[120:]
 
 
 def test_stats_use_real_database_values(client, app):
@@ -181,3 +181,111 @@ def test_real_catalogue_never_marks_a_scholarship_eligible_without_a_nationality
                     nat_check = next(c for c in r["checks"] if c["id"] == "nationality")
                     assert nat_check["result"] == "pass", (nat, r["title"])
                     assert "eligible list" in nat_check["detail"] or "any nationality" in nat_check["detail"] or "host country" in nat_check["detail"]
+
+
+# ---------------------------------------------------------------- results paging ("Load more")
+
+def pages(client, t, per_page=20, sort="best", filters=None, profile=PROFILE):
+    """Every page of one query, in order. Stops at has_more == False (and fails if it never does)."""
+    out, page = [], 1
+    while True:
+        j = post(client, {"profile": profile, "page": page, "per_page": per_page, "sort": sort, "filters": filters or {}}, t).get_json()
+        out.append(j)
+        if not j["has_more"]:
+            return out
+        page += 1
+        assert page < 100
+
+
+def test_paging_covers_every_result_exactly_once(client):
+    t = token(client)
+    for sort in ("best", "score", "deadline", "verified", "funded"):
+        ps = pages(client, t, per_page=25, sort=sort, filters={"category": "all"})
+        ids = [r["id"] for p in ps for r in p["results"]]
+        assert len(ids) == len(set(ids)) == ps[0]["total"] == ps[0]["summary"]["total"], sort
+        assert [p["page"] for p in ps] == list(range(1, len(ps) + 1))
+        assert all(len(p["results"]) == 25 for p in ps[:-1]) and 0 < len(ps[-1]["results"]) <= 25
+
+
+def test_every_sort_is_ordered_across_page_boundaries(client):
+    t = token(client)
+    flat = lambda sort: [r for p in pages(client, t, per_page=20, sort=sort, filters={"category": "all"}) for r in p["results"]]
+    dl = [r["deadline"] or "9999-12-31" for r in flat("deadline")]
+    assert dl == sorted(dl)
+    sc = [r["score"] if r["score"] is not None else -1 for r in flat("score")]
+    assert sc == sorted(sc, reverse=True)
+    tier = {"eligible": 0, "likely_match": 1, "needs_verification": 2, "insufficient_information": 3, "not_eligible": 4}
+    best = [tier[r["category"]] for r in flat("best")]
+    assert best == sorted(best)
+
+
+def test_filters_apply_to_the_whole_set_not_just_one_page(client):
+    t = token(client)
+    allp = pages(client, t, filters={"category": "all"})
+    country = next(r["country_code"] for r in allp[0]["results"] if r["country_code"])
+    ps = pages(client, t, per_page=10, filters={"category": "all", "country": country})
+    rows = [r for p in ps for r in p["results"]]
+    assert rows and all(r["country_code"] == country for r in rows)
+    assert ps[0]["total"] == len(rows) == sum(1 for p in allp for r in p["results"] if r["country_code"] == country) or ps[0]["total"] == len(rows)
+    assert ps[0]["summary"]["total"] == allp[0]["summary"]["total"]          # summary counts never shrink with filters
+
+
+def test_default_view_hides_not_eligible_and_all_shows_them(client):
+    t = token(client)
+    default = post(client, {"profile": PROFILE, "per_page": 50}, t).get_json()
+    every = post(client, {"profile": PROFILE, "per_page": 50, "filters": {"category": "all"}}, t).get_json()
+    assert all(r["category"] != "not_eligible" for r in default["results"])
+    assert every["total"] == every["summary"]["total"] and default["total"] == every["total"] - every["summary"]["not_eligible"]
+    only = post(client, {"profile": PROFILE, "per_page": 50, "filters": {"category": "not_eligible"}}, t).get_json()
+    assert only["total"] == every["summary"]["not_eligible"] and all(r["category"] == "not_eligible" for r in only["results"])
+
+
+def test_changing_filters_resets_to_a_consistent_first_page(client):
+    t = token(client)
+    wide = post(client, {"profile": PROFILE, "page": 3, "per_page": 10}, t).get_json()
+    narrow = post(client, {"profile": PROFILE, "page": 1, "per_page": 10, "filters": {"subject": "computer"}}, t).get_json()
+    assert wide["page"] == 3 and narrow["page"] == 1 and narrow["total"] < wide["total"]
+    assert all("computer" in r["subject"].lower() for r in narrow["results"])
+
+
+def test_page_numbers_and_sizes_are_clamped_and_bad_values_are_safe(client):
+    t = token(client)
+    last = post(client, {"profile": PROFILE, "page": 9999, "per_page": 20}, t).get_json()
+    assert last["page"] == last["pages"] and last["has_more"] is False and last["results"]
+    assert post(client, {"profile": PROFILE, "per_page": 100000}, t).get_json()["per_page"] == 50
+    for bad in ("x", -4, 0, None, [], 1.5):
+        j = post(client, {"profile": PROFILE, "page": bad, "per_page": bad, "sort": bad, "filters": bad}, t)
+        assert j.status_code == 200 and j.get_json()["page"] >= 1 and j.get_json()["per_page"] >= 1
+    odd = post(client, {"profile": PROFILE, "filters": {"category": "evil", "deadline": "x'; DROP TABLE opportunities;--", "min_score": "abc", "nope": 1}}, t)
+    assert odd.status_code == 200 and odd.get_json()["total"] > 0
+    assert client.get("/scholarship-matcher/scholarship/1").status_code == 200   # the table is intact
+
+
+def test_min_score_filter_excludes_unscored_results(client):
+    t = token(client)
+    j = post(client, {"profile": PROFILE, "per_page": 50, "filters": {"category": "all", "min_score": 60}}, t).get_json()
+    assert all(r["score"] is not None and r["score"] >= 60 for r in j["results"])
+
+
+def test_empty_result_page_is_well_formed(client):
+    t = token(client)
+    j = post(client, {"profile": PROFILE, "filters": {"subject": "zzzz-no-such-subject"}}, t).get_json()
+    assert j["results"] == [] and j["total"] == 0 and j["has_more"] is False and j["page"] == 1 and j["summary"]["total"] > 0
+
+
+def test_paging_is_fast_and_loads_only_one_page_of_results(client):
+    import time
+    t = token(client)
+    start = time.perf_counter()
+    j = post(client, {"profile": PROFILE, "per_page": 20}, t).get_json()
+    assert time.perf_counter() - start < 2 and len(j["results"]) == 20 and j["total"] > 20
+
+
+def test_a_page_records_one_match_run_and_load_more_does_not(client, app):
+    t = token(client)
+    count = lambda: connect(app.config["DATABASE"]).execute("SELECT COUNT(*) FROM matcher_events").fetchone()[0]
+    before = count()
+    post(client, {"profile": PROFILE, "page": 1, "per_page": 20}, t)
+    post(client, {"profile": PROFILE, "page": 2, "per_page": 20}, t)
+    post(client, {"profile": PROFILE, "page": 1, "per_page": 20, "filters": {"country": "DE"}}, t)
+    assert count() == before + 1

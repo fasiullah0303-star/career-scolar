@@ -17,7 +17,7 @@
           {{ row('Subject', o.field_of_study) }}{{ row('Funding', o.funding|join(', ')) }}{{ row('What is covered', o.funding_coverage) }}
           {{ row('International applicants', T.label(T.INTL_ELIGIBLE, o.international_eligible)) }}{{ row('Duration', o.duration) }}</dl></section>
       <section class="mx-panel"><h2>Eligibility and academic requirements</h2><dl class="mx-facts">
-        {{ row('Eligibility', o.eligibility) }}{{ row('Minimum qualification', o.min_qualification) }}{{ row('Minimum marks', o.min_marks) }}{{ row('Age limit', '') }}</dl></section>
+        {{ row('Eligibility', o.eligibility) }}{{ row('Minimum qualification', o.min_qualification) }}{{ row('Minimum marks', o.min_marks) }}{{ row('Age limit', ('No age limit on the official page' if review.age_policy == 'none' else ('Age limit: ' ~ (('from ' ~ review.age_min) if review.age_min is not none else '') ~ (' up to ' ~ review.age_max if review.age_max is not none else '')) if review.age_policy == 'limited' else '')) }}</dl></section>
       <section class="mx-panel"><h2>Language requirements</h2><dl class="mx-facts">{{ row('Language', o.language_label) }}{{ row('Details', o.language_details) }}</dl></section>
       <section class="mx-panel"><h2>Required documents</h2><p>{% if o.docs_unconfirmed %}The official page lists the documents. We have not confirmed a list.{% else %}{{ (o.required_documents or 'Not specified')|text }}{% endif %}</p></section>
       <section class="mx-panel"><h2>Application procedure</h2><div>{{ (o.application_procedure or 'Not specified')|text }}</div></section>

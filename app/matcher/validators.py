@@ -5,10 +5,12 @@ import re
 from .. import countries as C
 from .grading import SCALES, valid_grade
 
-COMPLETED = ("school", "intermediate", "bachelors", "masters", "phd")
+COMPLETED = ("none", "school", "intermediate", "bachelors", "masters", "phd")
+CURRENT_LEVELS = ("matric", "intermediate", "undergrad", "masters", "phd", "other")
 CURRENT = ("studying", "graduated", "working")
-DESIRED = ("undergrad", "masters", "phd", "postdoc")
-DEGREE_OPTIONS = [("undergrad", "Bachelor's"), ("masters", "Master's"), ("phd", "PhD"), ("postdoc", "Postdoctoral")]
+DESIRED = ("school", "intermediate", "undergrad", "masters", "phd", "postdoc")
+DEGREE_OPTIONS = [("school", "School level (Matric / Grade 9-10)"), ("intermediate", "Intermediate (Grade 11-12 / A-levels)"), ("undergrad", "Bachelor's"),
+                  ("masters", "Master's"), ("phd", "PhD"), ("postdoc", "Postdoctoral")]
 FUNDING_PREFS = ("fully_funded", "tuition", "partial", "stipend", "accommodation", "travel")
 TEST_STATUS = ("have", "planned", "none")
 AGE_RANGES = ("", "under18", "18-24", "25-34", "35plus")
@@ -63,6 +65,10 @@ def validate_profile(raw):
     p["completed"] = comp if comp in COMPLETED else ""
     cur = str(raw.get("current_status") or "graduated")
     p["current_status"] = cur if cur in CURRENT else "graduated"
+    level = str(raw.get("current_level") or "")
+    p["current_level"] = level if level in CURRENT_LEVELS and p["current_status"] == "studying" else ""
+    # Not an error on the server: profiles saved in a browser before this field existed must keep working. The form asks for it.
+    p["results_awaited"] = bool(raw.get("results_awaited"))
     des = str(raw.get("desired_degree") or "")
     if des not in DESIRED:
         errors["desired_degree"] = "Choose the degree you want to study."

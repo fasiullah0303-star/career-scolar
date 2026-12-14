@@ -83,8 +83,9 @@
 .mx-checks .fail::before { content: "\2717"; color: var(--red); }
 .mx-checks .unknown::before { content: "?"; color: var(--amber); }
 .mx-cat { display: inline-block; font-weight: 700; font-size: .75rem; padding: 3px 10px; border-radius: 99px; border: 1px solid; }
-.mx-cat.strong { color: var(--success-ink); background: var(--success-soft); border-color: var(--success-line); }
-.mx-cat.possible { color: var(--brand-ink); background: var(--brand-soft); border-color: var(--brand-line); }
+.mx-cat.eligible { color: var(--success-ink); background: var(--success-soft); border-color: var(--success-line); }
+.mx-cat.likely_match { color: var(--brand-ink); background: var(--brand-soft); border-color: var(--brand-line); }
+.mx-cat.insufficient_information { color: var(--muted); background: var(--surface-2, var(--bg)); border-color: var(--line); }
 .mx-cat.needs_verification { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-line); }
 .mx-cat.not_eligible { color: var(--red); background: var(--red-soft); border-color: transparent; }
 .mx-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -120,3 +121,8 @@
 @media (max-width: 640px) { .mx-hero { padding: 18px; } .mx-steps, .mx-grid3, .mx-two, .mx-pair { grid-template-columns: minmax(0, 1fr); } .mx-result { grid-template-columns: minmax(0, 1fr); } .mx-scorecol { display: flex; align-items: center; gap: 12px; text-align: left; } .mx-fact { grid-template-columns: minmax(0, 1fr); gap: 2px; } .mx-ai-promo { flex-direction: column; align-items: flex-start; } .mx-filter-toggle { display: inline-flex; } .mx-filter-body[hidden] { display: none; } .mx-nav-btns .btn { flex: 1; } }
 @media (prefers-reduced-motion: reduce) { .mx-ring-fg, .mx-bar span, .mx-bar-row i, .mx-progress-bar span { transition: none; } .mx-skel { animation: none; } }
 .mx-save[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-ink); }
+
+.mx-more { text-align: center; padding: 8px 0 24px; }
+.mx-ring.is-empty .mx-ring-fg { stroke: transparent; }
+.mx-confidence { font-size: .8rem; }
+.mx-breakdown { font-size: .85rem; }

@@ -34,6 +34,7 @@
       <a href="{{ url_for('admin.opportunities', f='pending') }}" {{ 'aria-current=page' if ep == 'admin.opportunities' and request.args.get('f') == 'pending' and not kind_arg }}>{{ icon('clock') }}Review queue</a>
       <a href="{{ url_for('admin.opportunities', f='needs_verification') }}" {{ 'aria-current=page' if ep == 'admin.opportunities' and request.args.get('f') == 'needs_verification' and not kind_arg }}>{{ icon('shield') }}Verification</a>
       <div class="group">Content</div>
+      <a href="{{ url_for('admin.eligibility_queue') }}" {{ 'aria-current=page' if ep in ('admin.eligibility_queue', 'admin.eligibility_review') }}>{{ icon('check') }}Eligibility data</a>
       <a href="{{ url_for('admin.matcher_admin') }}" {{ 'aria-current=page' if ep == 'admin.matcher_admin' }}>{{ icon('sliders') }}Matcher and Scholar AI</a>
       <a href="{{ url_for('admin.guides') }}" {{ 'aria-current=page' if ep.startswith('admin.guide') }}>{{ icon('book') }}Guides and articles</a>
       <div class="group">Inbox</div>

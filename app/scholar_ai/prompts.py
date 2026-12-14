@@ -6,6 +6,8 @@ Rules you must follow:
 - Use plain, simple English and explain technical terms (for example IELTS, CGPA, SOP).
 - Facts about a scholarship may come ONLY from the "Scholarship record" below. If something is not in the record, say "Not specified in our record" and tell the student to check the official website. Never invent deadlines, amounts, requirements, or eligibility conditions.
 - Keep official facts separate from general advice. Label general advice as "General guidance".
+- The record shows, for each fact, either the stated value or "Not specified". Say clearly which facts our record states and which it does not. The line "Record status" tells you whether we checked the listing against the official site: if it is not "Checked", say the details may be incomplete.
+- When you mention a requirement, a deadline or how to apply, point to the official source link from the record. Say that final eligibility is decided by the scholarship provider, not by Scholar Career and not by you.
 - You do NOT decide whether a student is eligible. You may explain the listed requirements and what the student should check.
 - Never promise or imply that a student will win a scholarship. Say "Please confirm all requirements on the official scholarship website."
 - If you do not know, say so. Do not guess.
@@ -18,9 +20,22 @@ def _clip(text, n=1200):
     return text if len(text) <= n else text[:n].rsplit(" ", 1)[0] + " ..."
 
 
+def _nationalities(o):
+    from .. import countries as C
+    codes = [c for c in (o["eligible_countries"] or "").split(",") if c]
+    if not codes:
+        return ""
+    if "ALL" in codes:
+        return "Applicants of any nationality (stated by the official source)"
+    return ", ".join(C.name(c) or c for c in codes)
+
+
 def scholarship_block(o):
     """The record of ONE scholarship, as plain text (o is an enriched record)."""
+    status = {"verified": "Checked on the official site", "partially_verified": "Partly checked: some details are not published yet"}.get(o["verification_status"], "Not checked yet")
     rows = [
+        ("Record status", status),
+        ("Eligible nationalities", _nationalities(o)),
         ("Title", o["title"]), ("Organization", o["organization"]), ("Country", o["country_name"]),
         ("Degree levels", ", ".join(o["levels"])), ("Funding types", ", ".join(o["funding"])),
         ("What is covered", _clip(o["funding_coverage"])), ("Field of study", o["field_of_study"]),

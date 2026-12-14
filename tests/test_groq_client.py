@@ -154,3 +154,98 @@ def test_list_models_without_a_key_never_calls_the_network(monkeypatch):
     with pytest.raises(AIError) as e:
         G.GroqProvider().list_models()
     assert e.value.code == "not_configured" and calls == []
+
+
+# ---------------------------------------------------------------- time budget and Retry-After
+
+class Clock:
+    """A fake monotonic clock: sleeping advances it, and so does every (simulated) slow request."""
+    def __init__(self):
+        self.now = 1000.0
+
+    def monotonic(self):
+        return self.now
+
+    def sleep(self, s):
+        self.now += s
+
+
+def slow_script(monkeypatch, clock, outcomes, cost=12.0):
+    """Every request 'takes' `cost` seconds of the fake clock, then yields the next outcome. Records each request's timeout."""
+    seen = []
+
+    def fake(req, timeout=None):
+        seen.append(timeout)
+        clock.now += min(cost, timeout or cost)
+        out = outcomes[min(len(seen) - 1, len(outcomes) - 1)]
+        if isinstance(out, Exception):
+            raise out
+        return out
+    monkeypatch.setattr(G.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(G.time, "monotonic", clock.monotonic)
+    monkeypatch.setattr(G.time, "sleep", clock.sleep)
+    return seen
+
+
+def test_total_time_is_capped_even_when_every_attempt_times_out(monkeypatch):
+    clock = Clock()
+    seen = slow_script(monkeypatch, clock, [socket.timeout()] * 5)
+    start = clock.now
+    with pytest.raises(AIError) as e:
+        G.GroqProvider().complete(MSGS, "m")
+    assert clock.now - start <= 20.01                           # the old code could hold a thread for about 62 seconds
+    assert G.TOTAL_BUDGET == 20 and G.ATTEMPT_TIMEOUT == 12 and G.RETRIES == 2
+    assert all(t <= G.ATTEMPT_TIMEOUT + 1e-9 for t in seen) and e.value.code == "timeout"
+    assert len(seen) < 5                                       # and it stopped retrying once the budget was nearly spent
+
+
+def test_retries_are_limited_to_two_extra_attempts(monkeypatch):
+    clock = Clock()
+    seen = slow_script(monkeypatch, clock, [http_error(500)] * 9, cost=0.1)
+    with pytest.raises(AIError) as e:
+        G.GroqProvider().complete(MSGS, "m")
+    assert len(seen) == 3 and e.value.code == "provider_error"
+
+
+@pytest.mark.parametrize("status,code", [(401, "invalid_key"), (403, "invalid_key"), (404, "model_unavailable"), (400, "provider_rejected"), (422, "provider_rejected")])
+def test_non_retryable_errors_make_exactly_one_request(monkeypatch, status, code):
+    calls = script(monkeypatch, http_error(status))
+    with pytest.raises(AIError) as e:
+        G.GroqProvider().complete(MSGS, "m")
+    assert len(calls) == 1 and e.value.code == code and not e.value.retryable
+
+
+def rate_limited_with(seconds):
+    return urllib.error.HTTPError(G.URL, 429, "x", {"Retry-After": str(seconds)}, io.BytesIO(b"{}"))
+
+
+def test_retry_after_is_honoured_when_short(monkeypatch):
+    clock = Clock()
+    seen = slow_script(monkeypatch, clock, [rate_limited_with(3), ok()], cost=0.1)
+    start = clock.now
+    assert G.GroqProvider().complete(MSGS, "m")["text"] == "Hello"
+    assert len(seen) == 2 and clock.now - start >= 3
+
+
+def test_a_long_retry_after_is_not_waited_for(monkeypatch):
+    clock = Clock()
+    seen = slow_script(monkeypatch, clock, [rate_limited_with(120), ok()], cost=0.1)
+    start = clock.now
+    with pytest.raises(AIError) as e:
+        G.GroqProvider().complete(MSGS, "m")
+    assert e.value.code == "provider_rate_limit" and len(seen) == 1 and clock.now - start < 1
+
+
+def test_a_bad_retry_after_header_falls_back_to_the_normal_backoff(monkeypatch):
+    clock = Clock()
+    err = urllib.error.HTTPError(G.URL, 429, "x", {"Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT"}, io.BytesIO(b"{}"))
+    seen = slow_script(monkeypatch, clock, [err, ok()], cost=0.1)
+    assert G.GroqProvider().complete(MSGS, "m")["text"] == "Hello" and len(seen) == 2
+
+
+def test_error_messages_never_contain_the_key_the_model_or_provider_text(monkeypatch):
+    for out in (http_error(401), http_error(404), http_error(429), http_error(500), socket.timeout(), urllib.error.URLError("boom gsk_unit_test")):
+        script(monkeypatch, out)
+        with pytest.raises(AIError) as e:
+            G.GroqProvider().complete(MSGS, "secret-model-name")
+        assert "gsk_unit_test" not in e.value.message and "secret-model-name" not in e.value.message and "boom" not in e.value.message

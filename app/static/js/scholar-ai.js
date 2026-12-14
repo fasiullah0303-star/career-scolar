@@ -5,10 +5,10 @@
   var app = document.querySelector("[data-ai]");
   if (!app) return;
   var CSRF = app.getAttribute("data-csrf") || "", READY = app.getAttribute("data-ready") === "yes";
-  var KEY = "cs_ai_chats", ACTIVE = "cs_ai_active", MAX_CHATS = 50, MAX_LEN = 2000;
+  var KEY = "cs_ai_chats", ACTIVE = "cs_ai_active", MAX_LEN = 2000;
   var $ = function (s, c) { return (c || app).querySelector(s); }, $$ = function (s, c) { return Array.prototype.slice.call((c || app).querySelectorAll(s)); };
   function get(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
-  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; /* storage full or blocked */ } }
   function h(tag, attrs) {
     var el = document.createElement(tag);
     Object.keys(attrs || {}).forEach(function (k) { if (k === "class") el.className = attrs[k]; else if (k === "text") el.textContent = attrs[k]; else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), attrs[k]); else if (attrs[k] !== false && attrs[k] != null) el.setAttribute(k, attrs[k]); });
@@ -19,7 +19,25 @@
   function uid() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
 
   var chats = get(KEY, []), activeId = get(ACTIVE, null), busy = null, scholarship = null;
-  function save() { chats.sort(function (a, b) { return b.updatedAt - a.updatedAt; }); if (chats.length > MAX_CHATS) chats.length = MAX_CHATS; put(KEY, chats); }
+  /* Housekeeping that cannot surprise anyone: the open conversation and anything used in the last 30 days are never removed.
+     Older conversations go only when the site's retention period (data-retention-days, 0 = never) has passed, or when there are
+     more than HARD_MAX of them (oldest first). If the list is still too long because everything is recent, nothing is deleted. */
+  var DAY = 86400000, RECENT = 30 * DAY, HARD_MAX = 200, RETAIN = parseInt(app.getAttribute("data-retention-days") || "0", 10) || 0;
+  function tidy() {
+    var now = Date.now(), before = chats.length;
+    chats = chats.filter(function (c) { return c.id === activeId || now - c.updatedAt < RECENT || !RETAIN || now - c.updatedAt < RETAIN * DAY; });
+    chats.sort(function (a, b) { return b.updatedAt - a.updatedAt; });
+    for (var i = chats.length - 1; chats.length > HARD_MAX && i >= 0; i--) { var c = chats[i]; if (c.id !== activeId && now - c.updatedAt >= RECENT) chats.splice(i, 1); }
+    return before - chats.length;
+  }
+  function notice(msg) { var n = $("[data-notice]"); if (!n) return; n.textContent = msg || ""; n.hidden = !msg; }
+  function save() {
+    var removed = tidy(), ok = put(KEY, chats);
+    if (!ok) notice("Your browser could not save this conversation (storage is full or blocked). Delete old conversations, or allow site storage, or it will be lost when you leave this page.");
+    else if (chats.length >= HARD_MAX) notice("You have " + chats.length + " conversations saved in this browser. Delete the ones you no longer need.");
+    else if (removed) notice(removed + " old conversation" + (removed === 1 ? " was" : "s were") + " removed from this browser after " + (RETAIN || "many") + " days without use (the site's retention period).");
+    else notice("");
+  }
   function active() { return chats.filter(function (c) { return c.id === activeId; })[0] || null; }
 
   /* ---------- safe, minimal Markdown: headings, bold, links (https only), bullet and numbered lists, simple tables */
@@ -157,8 +175,8 @@
   var st; $("[data-search]").addEventListener("input", function () { clearTimeout(st); st = setTimeout(renderList, 200); });
   $("[data-clear-all]").addEventListener("click", function () { if (confirm("Delete all your Scholar AI conversations on this device?")) { stop(); chats = []; activeId = null; put(KEY, []); put(ACTIVE, null); showChat(); renderList(); } });
   var collapse = $("[data-collapse]"); collapse.addEventListener("click", function () { var c = app.classList.toggle("collapsed"); collapse.setAttribute("aria-expanded", String(!c)); });
-  function closeDrawer() { app.classList.remove("drawer"); $("[data-scrim]").hidden = true; }
-  $("[data-open-side]").addEventListener("click", function () { app.classList.add("drawer"); $("[data-scrim]").hidden = false; });
+  function closeDrawer() { app.classList.remove("side-open"); $("[data-scrim]").hidden = true; }
+  $("[data-open-side]").addEventListener("click", function () { app.classList.add("side-open"); $("[data-scrim]").hidden = false; });
   $("[data-scrim]").addEventListener("click", closeDrawer);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeDrawer(); closeMenus(); } });
 

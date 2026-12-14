@@ -11,7 +11,7 @@
   <li><strong>Contact form:</strong> your name, email, subject and message, so we can reply.</li>
   <li><strong>Listing reports:</strong> the reason and details you give, and your email only if you choose to add it.</li>
   <li><strong>Opportunity alerts:</strong> your email, your chosen interests and the time you gave consent.</li>
-  <li><strong>Scholarship Matcher and Scholar AI:</strong> your matching profile (nationality, education, grades, study and funding preferences, language test status), your saved scholarships, application tracker and Scholar AI conversations are stored only in your browser on your device. When you ask for matches, the profile is sent to our server to compute the result and is not saved there. When you send a message to Scholar AI, that conversation's recent messages, and your profile only if you tick "Use my profile", are sent through our server to our AI provider (Groq) to produce an answer. We record only counts, such as how many AI requests were made and their size, never the text of messages. You can delete all of this from your dashboard.</li>
+  <li><strong>Scholarship Matcher and Scholar AI:</strong> your matching profile (nationality, education, grades, study and funding preferences, language test status), your saved scholarships, application tracker and Scholar AI conversations are stored only in your browser on your device. When you ask for matches, the profile is sent to our server to compute the result and is not saved there. When you send a message to Scholar AI, that conversation's recent messages, and your profile only if you tick "Use my profile", are sent through our server to our AI provider (Groq) to produce an answer. What is sent to the AI provider for a question about one scholarship: the scholarship's public details from our database, your message and the recent messages of that conversation, and, only if you tick "Use my profile", your nationality, completed qualification, desired degree, subjects, preferred countries and language-test status. Your name, email and institution are never sent. We record only counts, such as how many AI requests were made and their size, never the text of messages. You can delete all of this from your dashboard.</li>
   <li><strong>Saved opportunities, the CV builder, theme and view settings:</strong> stored only in your browser. They are not sent to us.</li>
 </ul>
 <p>We do not ask for, or store, CVs, ID numbers or payment details in this version of the site.</p>
@@ -21,7 +21,9 @@
 <ul>
   <li>Contact messages and listing reports: up to 24 months.</li>
   <li>Alert subscriptions: until you ask us to remove you.</li>
-  <li>Rate-limiting records: 2 days. Error logs: 90 days.</li>
+  <li>Rate-limiting records: 2 days (they hold your IP address). Error logs: 90 days.</li>
+  <li>Matcher and Scholar AI usage counts on our server (number of requests, sizes, error types; no message text, no profile, no IP address): {{ settings.data_retention_days or 90 }} days.</li>
+  <li>Your matching profile, saved scholarships, tracker and Scholar AI conversations are kept in your own browser until you delete them. As housekeeping, conversations you have not used for {{ settings.chat_retention_days or 180 }} days are removed from your browser the next time you open Scholar AI; the conversation you have open and anything used in the last 30 days is never removed.</li>
 </ul>
 <h2>Third parties</h2>
 <p>Scholar AI uses Groq to generate answers. Messages you choose to send are processed by Groq under its own terms. Do not type passwords, ID numbers or other sensitive details into the chat.</p>

@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% block title %}Eligibility review{% endblock %}
+{% block content %}
+<div class="admin-top"><div><h1>{{ o.title }}</h1><p class="sub">{{ o.organization }} · <a href="{{ url_for('admin.eligibility_queue') }}">Back to the list</a></p></div>
+  <div class="actions"><a class="btn btn-navy btn-sm" href="{{ url_for('admin.opportunity_edit', opp_id=o.id) }}">Edit listing fields</a>{% if o.official_source_url %}<a class="btn btn-ghost btn-sm" href="{{ o.official_source_url }}" target="_blank" rel="noopener">Open official source</a>{% endif %}</div></div>
+<div class="panel"><h2>What the listing records now</h2>
+  <dl class="kv"><dt>Eligible nationalities</dt><dd>{{ o.eligible_countries.strip(',') or 'Not recorded' }}</dd>
+    <dt>Degree levels</dt><dd>{{ o.education_levels.strip(',') or 'Not recorded' }}</dd>
+    <dt>Minimum qualification</dt><dd>{{ o.min_qualification or 'Not recorded' }}</dd>
+    <dt>Minimum marks</dt><dd>{{ o.min_marks or 'Not recorded' }}</dd>
+    <dt>Field of study</dt><dd>{{ o.field_of_study or 'Not recorded' }}</dd>
+    <dt>Language requirement</dt><dd>{{ T.label(T.LANGUAGE_REQS, o.language_req) }}</dd>
+    <dt>Deadline</dt><dd>{{ o.deadline_date or ('Rolling' if o.rolling else 'Not recorded') }}</dd>
+    <dt>Verification</dt><dd>{{ T.label(T.VERIFICATION, o.verification_status) }}{% if o.last_verified_at %}, last on {{ o.last_verified_at[:10] }}{% endif %}</dd></dl>
+  {% if missing %}<p><strong>Still missing or unconfirmed:</strong> {{ missing|join(', ') }}.</p>{% else %}<p>Nothing is missing.</p>{% endif %}
+  <p class="muted">Enter only what the official page states. If it does not say, leave the field empty. Nothing is filled in automatically and nothing is copied from other websites.</p></div>
+<div class="panel"><h2>Review</h2>
+  {% if blockers %}<p class="storage-warn" role="alert">Cannot be marked complete yet: {{ blockers|join('; ') }}.</p>{% endif %}
+  <form method="post" class="form-grid"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field"><label for="rc">Completion status</label><select class="input" id="rc" name="completion">{% for v, l in R.COMPLETION %}<option value="{{ v }}" {{ 'selected' if rev.completion == v }}>{{ l }}</option>{% endfor %}</select>
+      <p class="hint">Complete means you read the official page and every mandatory requirement is captured in the fields above (an empty minimum-marks or field-of-study value then means "no such requirement"). Only complete, verified listings can ever be shown to students as Eligible.</p></div>
+    <div class="field"><label for="ra">Age limit</label><select class="input" id="ra" name="age_policy">{% for v, l in R.AGE_POLICY %}<option value="{{ v }}" {{ 'selected' if rev.age_policy == v }}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="rmin">Minimum age</label><input class="input" id="rmin" name="age_min" inputmode="numeric" value="{{ rev.age_min if rev.age_min is not none else '' }}"></div>
+    <div class="field"><label for="rmax">Maximum age</label><input class="input" id="rmax" name="age_max" inputmode="numeric" value="{{ rev.age_max if rev.age_max is not none else '' }}"></div>
+    <div class="field"><label for="rn">Internal note (not shown to students)</label><input class="input" id="rn" name="note" maxlength="500" value="{{ rev.note }}"></div>
+    <button class="btn btn-primary" type="submit">Save review</button></form>
+  {% if rev.reviewed_at %}<p class="muted">Last saved {{ rev.reviewed_at[:16].replace('T', ' ') }} UTC.</p>{% endif %}</div>
+{% endblock %}

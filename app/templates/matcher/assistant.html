@@ -3,7 +3,7 @@
 {% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/matcher.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/scholar-ai.css') }}"><script src="{{ url_for('static', filename='js/scholar-ai.js') }}" defer></script>{% endblock %}
 {% block content %}
 <div class="wrap page-body mx">
-<div class="ai-app" data-ai data-csrf="{{ csrf_token() }}" data-ready="{{ 'yes' if ai_ready else 'no' }}" data-scholarship="{{ request.args.get('s', '')|int or '' }}">
+<div class="ai-app" data-ai data-csrf="{{ csrf_token() }}" data-ready="{{ 'yes' if ai_ready else 'no' }}" data-scholarship="{{ request.args.get('s', '')|int or '' }}" data-retention-days="{{ chat_retention_days }}">
   <aside class="ai-side" id="ai-side" aria-label="Conversations">
     <div class="ai-brand"><span class="ai-logo" aria-hidden="true">{{ icon('cap') }}</span><strong>Scholar AI</strong><button class="icon-btn ai-collapse" type="button" data-collapse aria-label="Collapse conversation list" aria-expanded="true">{{ icon('chevron') }}</button></div>
     <button class="btn btn-primary btn-block" type="button" data-new>{{ icon('plus', 'icon-sm') }}New Chat</button>
@@ -13,6 +13,7 @@
   </aside>
   <section class="ai-main" aria-label="Chat">
     <header class="ai-top"><button class="icon-btn ai-open" type="button" data-open-side aria-label="Open conversations" aria-controls="ai-side">{{ icon('menu') }}</button><h1 class="ai-title" data-title>New chat</h1><button class="btn btn-ghost btn-sm" type="button" data-new>{{ icon('plus', 'icon-sm') }}New</button></header>
+    <p class="mx-disclaimer ai-notice" role="status" data-notice hidden></p>
     <div class="ai-context" data-context hidden></div>
     <div class="ai-scroll" data-scroll tabindex="-1"><div class="ai-welcome" data-welcome>
       <span class="ai-logo ai-logo-lg" aria-hidden="true">{{ icon('cap') }}</span><h2>How Can Scholar AI Help You Today?</h2>
