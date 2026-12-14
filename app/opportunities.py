@@ -1,7 +1,7 @@
 """Opportunity queries: public filtering, status, enrichment and saving."""
 
 import re
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from . import countries as C
 from . import sources as SRC
@@ -171,6 +171,51 @@ _FAQ_TOPICS = {
 }
 
 
+def _procedure_steps(text):
+    """The numbered steps stored in application_procedure, without their numbers."""
+    steps = []
+    for line in (text or "").splitlines():
+        line = re.sub(r"^[\s\-•*]*(\d+[.)])?\s*", "", line).strip()
+        if line:
+            steps.append(line)
+    return steps
+
+
+def _apply_answer(d):
+    """How to apply, in the listing's own words: its first stored application steps and where the application is made.
+    Empty when the listing holds no steps, so no generic "use the official page" answer is produced."""
+    steps = _procedure_steps(d.get("application_procedure"))
+    if not steps:
+        return ""
+    picked, size = [], 0
+    for step in steps[:3]:
+        text = plain_text(step, 300)
+        if not text.endswith((".", "!", "?", "…")):
+            text += "."
+        # stop before a step that points at "above"/"below" (it means the page, which an FAQ answer is read apart from)
+        if picked and (size + len(text) > 420 or re.search(r"\b(above|below)\b", text, re.I)):
+            break
+        picked.append(text)
+        size += len(text) + 1
+    answer = " ".join(picked)
+    if len(steps) > len(picked):
+        answer += f" The Application process section on this page lists all {len(steps)} steps."
+    host = SRC.host(d["application_url"])
+    return answer if not host or host in answer else answer + f" The application is made on {host}."
+
+
+def _is_bare_deadline(question, answer, d):
+    """True when a hand-written deadline answer is only the date (e.g. "13 January 2027.") and that date is the
+    listing's own deadline, so it can be written as a full sentence from the same stored date."""
+    a = answer.strip().rstrip(".")
+    if "deadline" not in question.lower() or not d.get("deadline_date") or len(re.findall(r"\w+", a)) > 3:
+        return False
+    try:
+        return datetime.strptime(a, "%d %B %Y").date().isoformat() == d["deadline_date"]
+    except ValueError:
+        return False
+
+
 def derived_faqs(d):
     """Answer-first questions whose answers are the listing's own stored facts, in the words students search with.
     A question is added only when the listing states the answer; nothing is guessed (no stipend or accommodation
@@ -205,22 +250,25 @@ def derived_faqs(d):
             out.append(("language", "Is an English test required?", "Yes. The listing records TOEFL as required."))
     else:
         text = plain_text((d.get("salary_text") or "").strip(), 220) if d.get("salary_verified") else ""
-        out.append(("pay", "What pay or support does the listing state?",
-                    (f"As stated by the source: {text}" if text else "The pay is not stated on the pages we checked. The official job description is the place to confirm it.")))
+        if text:   # "not stated" is not an answer worth a question of its own; the summary box already says "Not specified"
+            out.append(("pay", "What pay or support does the listing state?", f"As stated by the source: {text}"))
     docs = [re.sub(r"^[\s\-•*\d.)]+", "", ln).strip() for ln in (d.get("required_documents") or "").splitlines()]
     docs = [x for x in docs if x]
     if docs and not d["docs_unconfirmed"] and d["kind"] == "scholarship":
         out.append(("documents", "What documents are required?", "; ".join(docs[:6]).rstrip(".") + ("; and more, see Required documents." if len(docs) > 6 else ".")
                     + " The official application page has the final list."))
     if d.get("application_url") and d["state"] != "closed":
-        out.append(("apply", "How can students apply?",
-                    f"Apply on the official application page ({SRC.host(d['application_url'])}). The Application process section lists the steps we hold."))
+        how = _apply_answer(d)
+        if how:
+            out.append(("apply", "How can students apply?" if d["kind"] == "scholarship" else "How do I apply?", how))
     return out
 
 
 def all_faqs(d):
     """Hand-written questions first, then the derived ones for topics they do not already answer."""
     written = [(q, a) for q, a in d["faqs"]]
+    deadline = next((a for topic, _q, a in derived_faqs(d) if topic == "deadline"), "")
+    written = [(q, deadline if deadline and _is_bare_deadline(q, a, d) else a) for q, a in written]
     covered = set()
     for q, _a in written:
         for topic, words in _FAQ_TOPICS.items():
