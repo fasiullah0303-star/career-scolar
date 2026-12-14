@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/matcher.css') }}"><script src="{{ url_for('static', filename='js/matcher.js') }}" defer></script>{% endblock %}
+{% block content %}
+<div class="wrap page-body mx" data-mx-page="compare" data-csrf="{{ csrf_token() }}">
+  <a class="mx-back" href="{{ url_for('matcher.results') }}">&larr; Back to results</a>
+  <h1>Compare scholarships</h1>
+  <p class="mx-muted">"Not specified" means our record does not say. It does not mean the benefit is not offered.</p>
+  <div class="mx-tablewrap" data-compare aria-live="polite"><div class="mx-skel"></div></div>
+</div>
+{% endblock %}

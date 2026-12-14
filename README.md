@@ -68,6 +68,9 @@ Copy `.env.example` to `.env` and fill it in, **or** set the same names in your 
 | `INDEXNOW_ENABLED` | Optional | `1` switches IndexNow on (default off). Needs `SITE_URL` to be a public https address. Tells Bing and other IndexNow engines when a public page changes; it does not submit to Google. See `docs/ai-search-visibility.md` section 6 |
 | `INDEXNOW_KEY` | Optional | Your own IndexNow key (8-128 letters, digits or dashes). If unset, a stable key is derived from `SECRET_KEY`. The key file is served at `/<key>.txt` only while IndexNow is on |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Optional | For hosts without a console (Railway, Render). If no admin exists yet, this admin is created on start. The password needs 12+ characters. Remove `ADMIN_PASSWORD` after your first login. If an admin already exists, these are ignored unless you also set `ADMIN_RESET=yes` for one deploy: then that email becomes the **only** admin with that password and all other admin accounts are removed. Remove `ADMIN_RESET` and `ADMIN_PASSWORD` afterwards |
+| `GROQ_API_KEY` | For Scholar AI | Your Groq API key. Set it **only** in the host's variables (never in code, never in the browser, never in GitHub). Without it Scholar AI stays off and says so. The Matcher itself does not need it |
+| `GROQ_MODEL` | For Scholar AI | The Groq model id to use, when you prefer a variable to the admin page. There is **no built-in default**, because Groq retires models: choose one in Admin > Matcher > "Check available models" (it is checked against Groq's live list) or set this. Without a model Scholar AI stays off |
+| `AI_MAX_CONCURRENT` | Optional | How many Scholar AI answers one server process may generate at the same time (default `2`; the Procfile runs 2 processes with 4 threads each, so at most 4 of 8 threads can be busy with AI). Extra chats get a calm "busy, try again" |
 | `SEED_ON_START` | Optional | `1` (default): a brand-new database is filled with the launch listings and guides on first start. `0`: start empty |
 
 Google AdSense, Google Analytics, Search Console, the site owner name, contact email and postal address are **not** environment variables. You set them in **Admin → Settings**.
@@ -173,7 +176,8 @@ PythonAnywhere paid plans: **Tasks** tab, e.g. `cd ~/career-scholar && ~/.virtua
 |---|---|---|
 | Daily | `flask --app wsgi backup` | Copies the database into `BACKUP_DIR`. Also download a copy to your own computer now and then |
 | Daily | `flask --app wsgi check-deadlines` | Prints listings that closed or close within 7 days, so you know what to replace |
-| Weekly | `flask --app wsgi prune` | Clears old rate-limit records and old error logs |
+| Weekly | `flask --app wsgi prune` | Clears old rate-limit records and old error logs, and Matcher and Scholar AI usage counts past their retention period |
+| Optional | `flask --app wsgi prune-matcher --dry-run` | Shows how many Matcher and Scholar AI usage-count rows are past the retention period (set in Admin > Matcher, 90 days by default). Cleanup also runs by itself at most once a day, so this job is optional |
 
 Closed listings move to the archive automatically when their deadline passes. You do not need a job for that.
 

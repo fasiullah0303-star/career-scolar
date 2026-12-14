@@ -13,6 +13,15 @@
     <img class="hc-art" src="{{ url_for('static', filename='img/hero-scholar.svg') }}" alt="" width="560" height="360" fetchpriority="high">
   </section>
 
+
+  <section class="mx-home" aria-labelledby="mx-home-title">
+    <div><p class="mx-eyebrow">{{ icon('sliders', 'icon-sm') }}Smart Scholarship Matcher</p>
+      <h2 id="mx-home-title">Find Scholarships That Match Your Profile</h2>
+      <p>Discover scholarships based on your education, nationality, academic performance, subject, and preferred study destination. Free, with no account.</p>
+      <ul class="mx-home-feats"><li>Personalized Matches</li><li>Eligibility Insights</li><li>Scholarship Guidance</li><li>Deadline Tracking</li></ul>
+      <div class="mx-actions"><a class="btn btn-primary" href="{{ url_for('matcher.profile') }}">Find My Scholarships{{ icon('arrow', 'icon-sm') }}</a><a class="btn btn-ghost" href="{{ url_for('matcher.index') }}#how">How It Works</a></div></div>
+  </section>
+
   <section class="opps" id="opportunities" data-live aria-labelledby="opps-title">
     <h2 id="opps-title" class="sr-only">Opportunities</h2>
     <div class="opps-bar">

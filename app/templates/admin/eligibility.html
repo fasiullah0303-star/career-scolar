@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+{% block title %}Eligibility data{% endblock %}
+{% block content %}
+<div class="admin-top"><div><h1>Eligibility data</h1><p class="sub">{{ total }} scholarship{{ '' if total == 1 else 's' }} shown. The matcher can only call a scholarship Eligible after you complete its review from the official page. Unknown stays unknown.</p></div></div>
+<nav class="filter-tabs" aria-label="Completion status">
+  {% for c, l in [('all', 'All'), ('pending', 'Not started'), ('in_progress', 'In progress'), ('complete', 'Complete'), ('ready', 'Ready to complete')] %}<a href="{{ url_for('admin.eligibility_queue', f=c if c != 'all' else None, q=q or None) }}" {{ 'aria-current=page' if f == c }}>{{ l }}{% if counts[c] is defined %} ({{ counts[c] }}){% endif %}</a>{% endfor %}
+</nav>
+<form method="get" class="admin-search" role="search">{% if f != 'all' %}<input type="hidden" name="f" value="{{ f }}">{% endif %}
+  <div class="search-input"><label class="sr-only" for="eq">Search scholarships</label><input class="input" id="eq" name="q" value="{{ q }}" placeholder="Search title or organisation"></div><button class="btn btn-navy" type="submit">Search</button></form>
+<div class="panel table-wrap">
+  {% if rows %}<table class="data">
+    <thead><tr><th>Scholarship</th><th>Missing or unconfirmed</th><th>Official source</th><th>Verification</th><th>Last verified</th><th>Review</th></tr></thead>
+    <tbody>{% for r in rows %}{% set o = r.o %}
+      <tr><td><a href="{{ url_for('admin.eligibility_review', opp_id=o.id) }}">{{ o.title }}</a><br><span class="muted">{{ o.organization }}</span></td>
+        <td>{% if r.missing %}{{ r.missing|join(', ') }}{% else %}<span class="muted">Nothing missing</span>{% endif %}</td>
+        <td>{% if o.official_source_url %}<a href="{{ o.official_source_url }}" target="_blank" rel="noopener">Open source</a>{% else %}<span class="muted">None</span>{% endif %}</td>
+        <td><span class="badge b-{{ o.verification_status }}">{{ T.label(T.VERIFICATION, o.verification_status) }}</span></td>
+        <td>{{ (o.last_verified_at or '')[:10] or 'Never' }}</td>
+        <td><span class="badge {{ 'b-verified' if r.rev.completion == 'complete' else 'b-partially_verified' if r.rev.completion == 'in_progress' else '' }}">{{ R.label(r.rev.completion) }}</span>{% if r.ready and r.rev.completion != 'complete' %}<br><span class="muted">Ready to complete</span>{% endif %}</td></tr>
+    {% endfor %}</tbody></table>
+  {% else %}<p class="muted pad">No scholarships match this view.</p>{% endif %}
+</div>
+{% if pages > 1 %}<nav class="filter-tabs" aria-label="Pages">{% for n in range(1, pages + 1) %}<a href="{{ url_for('admin.eligibility_queue', f=f if f != 'all' else None, q=q or None, page=n) }}" {{ 'aria-current=page' if n == page }}>{{ n }}</a>{% endfor %}</nav>{% endif %}
+{% endblock %}

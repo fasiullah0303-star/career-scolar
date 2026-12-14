@@ -705,3 +705,132 @@ def system():
     migrations = query("SELECT * FROM schema_migrations ORDER BY version")
     from .persistence import describe_current_app
     return render_template("admin/system.html", errors=errors, log=log, migrations=migrations, storage=describe_current_app())
+
+
+@bp.route("/matcher", methods=["GET", "POST"])
+@login_required
+def matcher_admin():
+    """Matcher and Scholar AI: real counts from our own tables, and the AI settings. No student data is stored, so none is shown."""
+    from .scholar_ai import usage
+    from .scholar_ai.provider import AIError
+    models = None
+    if request.method == "POST" and request.form.get("action") == "models":
+        try:
+            models = usage.provider().list_models()
+        except AIError as exc:
+            flash(exc.message, "error")
+    elif request.method == "POST":
+        model = clean(request.form.get("ai_model"), 80)
+        daily, hourly = request.form.get("ai_daily_limit", ""), request.form.get("ai_hourly_ip_limit", "")
+        enabled = "yes" if request.form.get("ai_enabled") == "yes" else "no"
+        # Blank retention fields mean "leave as they are" (older forms do not send them).
+        keep = request.form.get("data_retention_days", "").strip() or str(usage.retention_days())
+        chat_keep = request.form.get("chat_retention_days", "").strip() or str(usage.chat_retention_days())
+        lo, hi = usage.RETENTION_RANGE
+        if not (daily.isdigit() and hourly.isdigit()) or not re.fullmatch(r"[A-Za-z0-9._:/-]*", model):
+            flash("Limits must be whole numbers and the model name may use letters, digits and . _ : / - only.", "error")
+            return redirect(url_for("admin.matcher_admin"))
+        if not (keep.isdigit() and lo <= int(keep) <= hi) or not (chat_keep.isdigit() and (int(chat_keep) == 0 or lo <= int(chat_keep) <= hi)):
+            flash(f"Retention must be between {lo} and {hi} days (browser conversations may also be 0 for 'never remove').", "error")
+            return redirect(url_for("admin.matcher_admin"))
+        verified = None   # True: found in Groq's live list. False: not found. None: could not be checked.
+        if model and usage.provider().configured():
+            try:
+                verified = model in usage.provider().list_models()
+            except AIError:
+                verified = None
+        if verified is False:
+            flash(f"Groq does not list the model \"{model}\" for your key, so it was not saved. Use 'Check available models' to see the current list.", "error")
+            return redirect(url_for("admin.matcher_admin"))
+        for key, value in (("ai_model", model), ("ai_daily_limit", daily), ("ai_hourly_ip_limit", hourly), ("ai_enabled", enabled), ("data_retention_days", keep), ("chat_retention_days", chat_keep)):
+            execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", (key, value))
+        audit("update", "matcher_settings", detail=f"model={model or 'none'} verified={verified} daily={daily} hourly={hourly} enabled={enabled} keep={keep} chat_keep={chat_keep}")
+        if model and verified is None:
+            flash("Settings saved, but the model could not be checked against Groq's live list (is GROQ_API_KEY set and Groq reachable?). Chats will fail if the name is wrong.", "error")
+        else:
+            flash("Scholar AI settings saved.", "success")
+        return redirect(url_for("admin.matcher_admin"))
+    day = iso_utc()[:10]
+    since = iso_utc(utcnow() - __import__("datetime").timedelta(days=30))
+    ai = query("SELECT status, COUNT(*) n, SUM(prompt_tokens) pt, SUM(completion_tokens) ct FROM ai_usage_log WHERE created_at >= ? GROUP BY status", (since,))
+    errors = query("SELECT error_code, COUNT(*) n FROM ai_usage_log WHERE created_at >= ? AND status != 'ok' GROUP BY error_code ORDER BY n DESC", (since,))
+    runs = query("SELECT COUNT(*) n FROM matcher_events WHERE event = 'match_run' AND created_at >= ?", (since,), one=True)["n"]
+    open_n = query("SELECT COUNT(*) n FROM opportunities WHERE kind = 'scholarship' AND status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?)", (iso_utc(),), one=True)["n"]
+    expired = query("SELECT id, title, deadline_date FROM opportunities WHERE kind = 'scholarship' AND status = 'published' AND deadline_utc < ? ORDER BY deadline_utc DESC LIMIT 25", (iso_utc(),))
+    expired_n = query("SELECT COUNT(*) n FROM opportunities WHERE kind = 'scholarship' AND status = 'published' AND deadline_utc < ?", (iso_utc(),), one=True)["n"]
+    gaps = {label: query(f"SELECT COUNT(*) n FROM opportunities WHERE kind = 'scholarship' AND status = 'published' AND {cond}", one=True)["n"]
+            for label, cond in (("No deadline", "deadline_date IS NULL AND rolling = 0"), ("No list of eligible nationalities", "eligible_countries = ''"),
+                                ("No minimum marks", "min_marks = ''"), ("No field of study", "field_of_study = ''"),
+                                ("Not fully verified", "verification_status != 'verified'"))}
+    return render_template("admin/matcher.html", ai=ai, errors=errors, runs=runs, open_n=open_n, expired=expired, expired_n=expired_n, gaps=gaps,
+                           used_today=usage.used_today(), daily=usage.daily_limit(), hourly=usage.hourly_ip_limit(), model=usage.model(),
+                           model_setting=usage.setting("ai_model"), enabled=usage.setting("ai_enabled"), key_set=usage.provider().configured(), models=models,
+                           retention=usage.retention_days(), chat_retention=usage.chat_retention_days())
+
+
+# ---------------------------------------------------------------- eligibility data completion (Matcher)
+
+ELIG_PER_PAGE = 40
+
+
+@bp.route("/eligibility")
+@login_required
+def eligibility_queue():
+    """Every published scholarship with the eligibility facts it still lacks. Nothing is filled in automatically."""
+    from .matcher import review as R
+    f = request.args.get("f", "all")
+    f = f if f in ("all", "pending", "in_progress", "complete", "ready") else "all"
+    q = clean(request.args.get("q"), 80)
+    try:
+        page = max(1, int(request.args.get("page", "1")))
+    except ValueError:
+        page = 1
+    reviews = R.load()
+    rows = []
+    for o in query("SELECT * FROM opportunities WHERE kind = 'scholarship' AND status = 'published' ORDER BY title"):
+        if q and q.lower() not in (o["title"] + " " + o["organization"]).lower():
+            continue
+        rev = reviews.get(o["id"]) or R.default()
+        miss = R.missing(o, rev)
+        ready = not R.blockers(o, rev)
+        if f in ("pending", "in_progress", "complete") and rev["completion"] != f:
+            continue
+        if f == "ready" and not (ready and rev["completion"] != "complete"):
+            continue
+        rows.append({"o": o, "rev": rev, "missing": miss, "ready": ready})
+    # least complete first, so the work that matters most is at the top
+    rows.sort(key=lambda r: (r["rev"]["completion"] == "complete", -len(r["missing"]), r["o"]["title"]))
+    total = len(rows)
+    counts = {"all": 0, "pending": 0, "in_progress": 0, "complete": 0}
+    for o in query("SELECT id FROM opportunities WHERE kind = 'scholarship' AND status = 'published'"):
+        counts["all"] += 1
+        counts[(reviews.get(o["id"]) or R.default())["completion"]] += 1
+    pages = max(1, -(-total // ELIG_PER_PAGE))
+    page = min(page, pages)
+    return render_template("admin/eligibility.html", rows=rows[(page - 1) * ELIG_PER_PAGE: page * ELIG_PER_PAGE], total=total, page=page, pages=pages,
+                           f=f, q=q, counts=counts, R=R)
+
+
+@bp.route("/eligibility/<int:opp_id>", methods=["GET", "POST"])
+@login_required
+def eligibility_review(opp_id):
+    from .matcher import review as R
+    row = query("SELECT * FROM opportunities WHERE id = ? AND kind = 'scholarship'", (opp_id,), one=True)
+    if not row:
+        abort(404)
+    rev = R.load([opp_id]).get(opp_id) or R.default()
+    if request.method == "POST":
+        new, err = R.parse_form(request.form)
+        if err is None and new["completion"] == "complete":
+            blockers = R.blockers(row, new)
+            if blockers:
+                err = "This review cannot be marked complete yet: " + "; ".join(blockers) + ". Fix the listing fields first, or leave it in progress."
+        if err:
+            flash(err, "error")
+            rev = {**rev, **(new or {})}
+        else:
+            R.save(opp_id, new, current_admin()["id"])
+            audit("update", "eligibility_review", opp_id, detail=f"completion={new['completion']} age_policy={new['age_policy']}")
+            flash("Eligibility review saved.", "success")
+            return redirect(url_for("admin.eligibility_review", opp_id=opp_id))
+    return render_template("admin/eligibility_review.html", o=row, rev=rev, missing=R.missing(row, rev), blockers=R.blockers(row, rev), R=R)

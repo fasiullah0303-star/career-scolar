@@ -43,7 +43,7 @@ log = logging.getLogger(__name__)
 MAX_URLS = 45000  # the sitemap protocol allows 50,000 URLs (and 50 MB) per file; a larger site is split (see sitemap_parts)
 
 # Pages that exist only as templates or forms: always public, with no database date.
-PLAIN_PAGES = ("/contact", "/cv-builder", "/photo-credits")
+PLAIN_PAGES = ("/contact", "/cv-builder", "/photo-credits", "/scholarship-matcher")
 
 _DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 _PRINTED_DATE = re.compile(r"Last updated:\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})")
@@ -220,6 +220,13 @@ PRIVATE_PATHS = (
     ("/admin", "the admin area, including /admin/login"),
     ("/api/", "JSON endpoints used by the page scripts"),
     ("/saved", "a visitor's own saved list"),
+    ("/scholarship-matcher/profile", "a student's own profile form"),
+    ("/scholarship-matcher/results", "a student's own matches"),
+    ("/scholarship-matcher/dashboard", "a student's own dashboard"),
+    ("/scholarship-matcher/compare", "a student's own comparison"),
+    ("/scholarship-matcher/assistant", "Scholar AI chat"),
+    ("/scholarship-matcher/scholarship/", "per-student eligibility pages"),
+    ("/scholarship-matcher/api/", "JSON endpoints used by the matcher and Scholar AI"),
     ("/unsubscribe/", "personal links from alert emails"),
     ("/calendar/", ".ics downloads: files for calendar apps, not pages to index"),
 )

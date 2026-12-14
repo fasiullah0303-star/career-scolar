@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon with context %}
+{% from "matcher/_macros.html" import ring %}
+{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/matcher.css') }}"><script src="{{ url_for('static', filename='js/matcher.js') }}" defer></script>{% endblock %}
+{% macro row(label, value) %}<div class="mx-fact"><dt>{{ label }}</dt><dd>{{ value if value else 'Not specified' }}</dd></div>{% endmacro %}
+{% block content %}
+<div class="wrap page-body mx" data-mx-page="detail" data-id="{{ o.id }}" data-deadline="{{ o.deadline_utc or '' }}" data-csrf="{{ csrf_token() }}">
+  <a class="mx-back" href="{{ url_for('matcher.results') }}">&larr; Back to results</a>
+  <header class="mx-head"><div><h1>{{ o.title }}</h1>
+    <p class="mx-muted">{{ o.organization }}{% if o.country_name %} · {{ o.country_name }}{% endif %}</p>
+    <p>{% for f in o.funding %}<span class="badge">{{ f }}</span> {% endfor %}<span class="badge">{{ o.verification_short }}{% if o.verified_human %}: {{ o.verified_human }}{% endif %}</span></p></div></header>
+  <div class="mx-detail">
+    <div class="mx-detail-main">
+      <section class="mx-panel"><h2>Overview</h2><p>{{ o.summary or o.excerpt or 'Not specified' }}</p>
+        <dl class="mx-facts">
+          {{ row('Organization', o.organization) }}{{ row('Country', o.country_name) }}{{ row('Degree levels', o.levels|join(', ')) }}
+          {{ row('Subject', o.field_of_study) }}{{ row('Funding', o.funding|join(', ')) }}{{ row('What is covered', o.funding_coverage) }}
+          {{ row('International applicants', T.label(T.INTL_ELIGIBLE, o.international_eligible)) }}{{ row('Duration', o.duration) }}</dl></section>
+      <section class="mx-panel"><h2>Eligibility and academic requirements</h2><dl class="mx-facts">
+        {{ row('Eligibility', o.eligibility) }}{{ row('Minimum qualification', o.min_qualification) }}{{ row('Minimum marks', o.min_marks) }}{{ row('Age limit', ('No age limit on the official page' if review.age_policy == 'none' else ('Age limit: ' ~ (('from ' ~ review.age_min) if review.age_min is not none else '') ~ (' up to ' ~ review.age_max if review.age_max is not none else '')) if review.age_policy == 'limited' else '')) }}</dl></section>
+      <section class="mx-panel"><h2>Language requirements</h2><dl class="mx-facts">{{ row('Language', o.language_label) }}{{ row('Details', o.language_details) }}</dl></section>
+      <section class="mx-panel"><h2>Required documents</h2><p>{% if o.docs_unconfirmed %}The official page lists the documents. We have not confirmed a list.{% else %}{{ (o.required_documents or 'Not specified')|text }}{% endif %}</p></section>
+      <section class="mx-panel"><h2>Application procedure</h2><div>{{ (o.application_procedure or 'Not specified')|text }}</div></section>
+      <section class="mx-panel"><h2>Important dates</h2><dl class="mx-facts">{{ row('Deadline', (o.deadline_human ~ (' ' ~ o.deadline_time if o.deadline_time else '')) if o.deadline_human else '') }}{{ row('Last verified', o.verified_human) }}</dl></section>
+      <section class="mx-panel"><h2>Your eligibility breakdown</h2><div data-breakdown><p class="mx-muted">Build a profile to see how this scholarship fits you.</p></div></section>
+    </div>
+    <aside class="mx-detail-side">
+      <div class="mx-panel mx-sticky">
+        {% if o.official_source_url or o.application_url %}<a class="btn btn-primary btn-block btn-lg" href="{{ o.application_url or o.official_source_url }}" target="_blank" rel="noopener">Open official application page{{ icon('external', 'icon-sm') }}</a>{% endif %}
+        {% if o.official_source_url and o.application_url and o.application_url != o.official_source_url %}<a class="btn btn-ghost btn-block" href="{{ o.official_source_url }}" target="_blank" rel="noopener">Official information page</a>{% endif %}
+        <div class="mx-side-score" data-side hidden>{{ ring() }}<p class="mx-status" data-status></p><p class="mx-muted" data-score-note>Preference match: how well it fits your wishes. It is not eligibility.</p></div>
+        <p><strong>Deadline:</strong> {{ o.deadline_human or 'Not announced' }}<br><span data-countdown>{% if o.days_left is not none %}{{ o.days_left }} day{{ '' if o.days_left == 1 else 's' }} left{% endif %}</span></p>
+        <button type="button" class="btn btn-ghost btn-block mx-save" data-save-id="{{ o.id }}" aria-pressed="false">{{ icon('bookmark', 'icon-sm') }}<span data-save-text data-off="Save scholarship">Save scholarship</span></button>
+        <a class="btn btn-ghost btn-block" href="{{ url_for('matcher.assistant', s=o.id) }}">Ask Scholar AI</a>
+        <a class="btn btn-ghost btn-block" href="{{ o.path }}">Full listing page</a>
+        <p class="mx-disclaimer">Please confirm all requirements on the official scholarship website.</p>
+      </div></aside>
+  </div>
+</div>
+{% endblock %}

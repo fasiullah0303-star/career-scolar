@@ -1,0 +1,6 @@
+{% macro ring(id="") -%}
+<svg class="mx-ring" viewBox="0 0 64 64" role="img" aria-label="Preference match score" data-ring>
+  <circle class="mx-ring-bg" cx="32" cy="32" r="26"/><circle class="mx-ring-fg" cx="32" cy="32" r="26" data-ring-fg/>
+  <text x="32" y="37" text-anchor="middle" class="mx-ring-num" data-ring-num>0%</text>
+</svg>
+{%- endmacro %}

@@ -81,7 +81,20 @@ def register(app):
         from .utils import utcnow
         execute("DELETE FROM rate_events WHERE at < ?", (iso_utc(utcnow() - timedelta(days=2)),))
         execute("DELETE FROM system_errors WHERE created_at < ?", (iso_utc(utcnow() - timedelta(days=90)),))
+        from .scholar_ai import usage
+        usage.prune()
         click.echo("Pruned.")
+
+    @app.cli.command("prune-matcher")
+    @click.option("--days", type=int, default=None, help="Keep this many days (default: the retention set in Admin > Matcher, 90 unless changed).")
+    @click.option("--dry-run", is_flag=True, help="Only count what would be deleted.")
+    def prune_matcher(days, dry_run):
+        """Delete Matcher and Scholar AI usage counts older than the retention period (counts only: no chat text, no profiles, no IPs)."""
+        from .scholar_ai import usage
+        if days is not None and days < usage.RETENTION_RANGE[0]:
+            raise click.ClickException(f"Refusing to keep less than {usage.RETENTION_RANGE[0]} days.")
+        for table, n in usage.prune(days, dry_run).items():
+            click.echo(f"{table}: {n} row(s) {'would be ' if dry_run else ''}deleted")
 
     @app.cli.command("send-alerts")
     @click.option("--dry-run", is_flag=True, help="Show who would get an email without sending anything.")

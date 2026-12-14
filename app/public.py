@@ -771,11 +771,11 @@ STATIC_PAGES = {
     "about": ("About Scholar Career", "Who runs Scholar Career, how listings are checked, and what the site does and does not do."),
     "faq": ("Frequently asked questions", "Answers about how Scholar Career checks listings, applying, deadlines and costs."),
     "privacy": ("Privacy Policy", "What Scholar Career collects, why, how long it is kept and your rights."),
-    "terms": ("Terms and Conditions", "The terms for using Scholar Career."),
+    "terms": ("Terms and Conditions", "The terms for using Scholar Career: what the site offers, how to use it, what we do not guarantee, and how to contact us about a problem."),
     "disclaimer": ("Disclaimer", "Scholar Career lists opportunities from official sources but does not award scholarships or jobs."),
-    "cookies": ("Cookie Policy", "Which cookies and similar technologies Scholar Career uses."),
+    "cookies": ("Cookie Policy", "Which cookies and similar technologies Scholar Career uses, why each is used, and how to change your choice at any time."),
     "editorial": ("How listings are checked", "How Scholar Career researches, writes, checks and corrects its listings and guides, and how advertising is kept separate."),
-    "copyright": ("Copyright Policy", "How Scholar Career handles copyright, images and takedown requests."),
+    "copyright": ("Copyright Policy", "How Scholar Career handles copyright, images and takedown requests, and how to report content you believe should be removed."),
 }
 
 

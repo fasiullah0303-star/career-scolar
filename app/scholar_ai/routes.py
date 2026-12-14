@@ -1,0 +1,112 @@
+"""POST /scholarship-matcher/api/ai/chat: validates, limits, calls the provider, logs size only."""
+import os
+import threading
+import time
+
+from flask import Blueprint, current_app, jsonify, request
+
+from .. import opportunities as O
+from ..db import query
+from ..matcher.validators import validate_profile
+from ..security import rate_limited
+from . import prompts, usage
+from .provider import AIError
+
+bp = Blueprint("scholar_ai", __name__, url_prefix="/scholarship-matcher/api/ai")
+
+MAX_MESSAGE = 2000     # characters in one message
+MAX_TURNS = 12         # messages of the active conversation sent with a request
+MAX_TOTAL = 8000       # characters across the request
+
+# At most this many AI calls run at the same time in one server process. Gunicorn runs a few worker threads per process
+# (see the Procfile); AI calls are slow, so without a cap a burst of chats could use every thread and stall the whole site.
+# Extra requests wait up to SLOT_WAIT seconds for a free slot and are then told the assistant is busy. Nothing is queued.
+_cap = os.environ.get("AI_MAX_CONCURRENT", "2").strip()
+MAX_CONCURRENT = int(_cap) if _cap.isdigit() and int(_cap) >= 1 else 2
+SLOT_WAIT = 3
+_slots = threading.BoundedSemaphore(MAX_CONCURRENT)
+
+FOOTER = "Please confirm all requirements on the official scholarship website."
+
+
+def parse_messages(raw):
+    """(messages, error). Only role and content survive; the last message must come from the student."""
+    if not isinstance(raw, list) or not raw:
+        return None, "Write a message first."
+    msgs = []
+    for m in raw[-MAX_TURNS:]:
+        if not isinstance(m, dict) or m.get("role") not in ("user", "assistant") or not isinstance(m.get("content"), str):
+            return None, "That conversation could not be read."
+        text = m["content"].strip()
+        if len(text) > MAX_MESSAGE:
+            return None, f"Please keep each message under {MAX_MESSAGE} characters."
+        msgs.append({"role": m["role"], "content": text})
+    if msgs[-1]["role"] != "user" or not msgs[-1]["content"]:
+        return None, "Write a message first."
+    if sum(len(m["content"]) for m in msgs) > MAX_TOTAL:
+        return None, "This conversation is too long. Start a new chat."
+    return [m for m in msgs if m["content"]], None
+
+
+@bp.get("/status")
+def status():
+    return jsonify(ready=usage.configured())
+
+
+@bp.post("/chat")
+def chat():
+    body = request.get_json(silent=True)
+    body = body if isinstance(body, dict) else {}
+    messages, err = parse_messages(body.get("messages"))
+    if err:
+        return jsonify(error=err), 400
+    if not usage.configured():
+        usage.record("not_configured", "not_configured")
+        return jsonify(error="Scholar AI is not switched on yet. Please check back soon."), 503
+    if usage.used_today() >= usage.daily_limit():
+        usage.record("limited", "daily_limit")
+        return jsonify(error="Scholar AI has reached its daily limit. Please try again tomorrow."), 429
+    if rate_limited("ai_chat", usage.hourly_ip_limit(), 60, record=False):
+        usage.record("limited", "ip_limit")
+        return jsonify(error="You have sent many messages. Please wait a while and try again."), 429
+
+    scholarship = None
+    sid = body.get("scholarship_id")
+    if sid is not None:
+        row = query("SELECT * FROM opportunities WHERE id = ? AND kind = 'scholarship' AND status = 'published'", (sid,), one=True) if isinstance(sid, int) and not isinstance(sid, bool) else None
+        if not row:
+            return jsonify(error="That scholarship could not be found."), 400
+        scholarship = O.enrich(row)
+    profile = None
+    if body.get("profile") is not None:
+        profile, _errors = validate_profile(body.get("profile"))  # whitelisted fields only; invalid values are dropped
+
+    if not _slots.acquire(timeout=SLOT_WAIT):
+        usage.record("limited", "busy")
+        return jsonify(error="Scholar AI is busy answering other students. Please try again in a moment.", code="busy"), 503
+    try:
+        rate_limited("ai_chat", usage.hourly_ip_limit(), 60)   # counts against this visitor only once a slot was really used
+        started = time.monotonic()
+        model = usage.model()
+        out = usage.provider().complete([{"role": "system", "content": prompts.build(scholarship, profile)}] + messages, model)
+    except AIError as exc:
+        usage.record("error", exc.code, model, latency_ms=int((time.monotonic() - started) * 1000), has_scholarship=bool(scholarship))
+        return jsonify(error=exc.message, code=exc.code), (503 if exc.code in ("invalid_key", "not_configured", "model_unavailable") else 502)
+    except Exception as exc:   # a bug or an unexpected provider failure: a safe message, the class name only (never the content) in the log
+        current_app.logger.error("Scholar AI unexpected error: %s", type(exc).__name__)
+        usage.record("error", "unexpected", model, latency_ms=int((time.monotonic() - started) * 1000), has_scholarship=bool(scholarship))
+        return jsonify(error="Scholar AI had a problem. Please try again.", code="unexpected"), 502
+    finally:
+        _slots.release()
+    usage.record("ok", "", out["model"], out["prompt_tokens"], out["completion_tokens"], int((time.monotonic() - started) * 1000), bool(scholarship))
+    return jsonify(reply=_with_source(out["text"], scholarship))
+
+
+def _with_source(text, scholarship):
+    """When the question is about one scholarship, every reply ends with its official link and the confirm-on-the-official-site
+    reminder, added here by the server so it never depends on what the model chose to write."""
+    if not scholarship:
+        return text
+    url = scholarship["application_url"] or scholarship["official_source_url"] or ""
+    tail = ("\n\nOfficial source: " + url + "\n" if url else "\n\n") + FOOTER
+    return text if FOOTER in text and (not url or url in text) else text.rstrip() + tail

@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{% block title %}Matcher and Scholar AI{% endblock %}
+{% block content %}
+<div class="admin-top"><h1>Matcher and Scholar AI</h1></div>
+<div class="panel"><h2>Scholar AI settings</h2>
+  <p class="muted">GROQ_API_KEY: <strong>{{ 'set on the server' if key_set else 'not set' }}</strong> (the key is only ever read from the server environment).
+    Model in use: {% if model %}<code>{{ model }}</code>{% else %}<strong>none chosen</strong>. Scholar AI stays switched off until you choose one{% endif %}.
+    Groq retires models from time to time, so there is no built-in default: choose a model from the live list (use "Check available models").</p>
+  <form method="post" class="form-grid"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field"><label for="m">Model ID (checked against Groq's live list when you save)</label><input class="input" id="m" name="ai_model" value="{{ model_setting }}" maxlength="80"></div>
+    <div class="field"><label for="d">Daily request limit (all visitors)</label><input class="input" id="d" name="ai_daily_limit" value="{{ daily }}" inputmode="numeric"></div>
+    <div class="field"><label for="hr">Requests per visitor per hour</label><input class="input" id="hr" name="ai_hourly_ip_limit" value="{{ hourly }}" inputmode="numeric"></div>
+    <div class="field"><label for="dr">Keep usage counts on the server for (days, 30 to 730)</label><input class="input" id="dr" name="data_retention_days" value="{{ retention }}" inputmode="numeric"><p class="hint">Counts and sizes only (no chat text, no profiles, no IP addresses). Older rows are deleted automatically once a day.</p></div>
+    <div class="field"><label for="cr">Remove unused conversations from the visitor's browser after (days, 0 = never)</label><input class="input" id="cr" name="chat_retention_days" value="{{ chat_retention }}" inputmode="numeric"><p class="hint">Housekeeping done by the visitor's own browser. A conversation used in the last 30 days, and the open one, is never removed.</p></div>
+    <label><input type="checkbox" name="ai_enabled" value="yes" {{ 'checked' if enabled == 'yes' }}> Scholar AI switched on</label>
+    <button class="btn btn-primary" type="submit">Save settings</button></form>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="models">
+    <button class="btn" type="submit" {{ '' if key_set else 'disabled' }}>Check available models</button></form>
+  {% if models %}<p class="muted">Models Groq lists for your key right now (some are speech or safety models, not chat):</p><ul>{% for m in models %}<li><code>{{ m }}</code></li>{% endfor %}</ul>{% endif %}
+  {% if model and errors | selectattr('error_code', 'equalto', 'model_unavailable') | list %}<p class="storage-warn" role="alert"><strong>Groq reported that the chosen model is unavailable.</strong> Pick another model above.</p>{% endif %}
+  <p>Used today: <strong>{{ used_today }}</strong> of {{ daily }}.</p></div>
+<div class="panel"><h2>Last 30 days</h2>
+  <p>Matches run: <strong>{{ runs }}</strong> (a count only; no profile is stored).</p>
+  <table class="data"><thead><tr><th>AI status</th><th>Requests</th><th>Prompt tokens</th><th>Completion tokens</th></tr></thead><tbody>
+  {% for r in ai %}<tr><td>{{ r.status }}</td><td>{{ r.n }}</td><td>{{ r.pt or 0 }}</td><td>{{ r.ct or 0 }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No AI requests yet.</td></tr>{% endfor %}</tbody></table>
+  {% if errors %}<h3>Errors and limits</h3><ul>{% for e in errors %}<li>{{ e.error_code or 'unknown' }}: {{ e.n }}</li>{% endfor %}</ul>{% endif %}</div>
+<div class="panel"><h2>Scholarship data quality</h2><p class="muted">Matching can only check what is recorded. Filling these gaps makes results more precise.</p>
+  <p>Open scholarships: <strong>{{ open_n }}</strong>. Expired but still published: <strong>{{ expired_n }}</strong>.</p>
+  <ul>{% for k, v in gaps.items() %}<li>{{ k }}: {{ v }}</li>{% endfor %}</ul>
+  {% if expired %}<h3>Expired (latest 25)</h3><ul>{% for o in expired %}<li><a href="/admin/opportunities/{{ o.id }}">{{ o.title }}</a> <span class="muted">{{ o.deadline_date }}</span></li>{% endfor %}</ul>{% endif %}</div>
+<div class="panel"><h2>Website health</h2><p class="muted">These need a connected service. Nothing is estimated.</p>
+  <ul><li>Google Analytics visitors: Not connected</li><li>Search Console impressions and clicks: Not connected</li><li>Indexed pages: Not connected</li><li>Uptime: Not connected</li><li>Page performance: Not connected</li><li>Errors: see <a href="{{ url_for('admin.system') }}">System and logs</a></li></ul></div>
+{% endblock %}

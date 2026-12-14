@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon with context %}
+{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/matcher.css') }}"><script src="{{ url_for('static', filename='js/matcher.js') }}" defer></script>{% endblock %}
+{% macro opts(items, blank='Choose...') %}<option value="">{{ blank }}</option>{% for v, l in items %}<option value="{{ v }}">{{ l }}</option>{% endfor %}{% endmacro %}
+{% block content %}
+<div class="wrap page-body mx" data-mx-page="profile" data-csrf="{{ csrf_token() }}">
+  <a class="mx-back" href="{{ url_for('matcher.index') }}">&larr; Back to Matcher</a>
+  <div class="mx-progress" aria-live="polite"><div class="mx-progress-bar"><span data-progress-fill></span></div>
+    <p><span data-step-count>Step 1 of 7</span>: <strong data-step-title>Personal profile</strong></p></div>
+  <noscript><div class="flash flash-error inline-flash">The profile form needs JavaScript turned on in your browser.</div></noscript>
+  <form class="mx-form" novalidate data-profile-form>
+    <fieldset class="mx-step" data-step="1" data-title="Personal profile"><legend class="sr-only">Personal profile</legend>
+      <p class="mx-muted">We only ask what is needed to match you. Nothing here is a name or contact detail.</p>
+      <div class="field"><label for="f-nationality">Nationality <span class="req">required</span></label><select class="input" id="f-nationality" name="nationality" required aria-describedby="e-nationality">{{ opts(countries) }}</select><p class="mx-err" id="e-nationality" role="alert"></p></div>
+      <div class="field"><label for="f-residence">Country of residence</label><select class="input" id="f-residence" name="residence">{{ opts(countries) }}</select></div>
+      <div class="field"><label for="f-age">Age range <span class="mx-muted">(optional)</span></label><select class="input" id="f-age" name="age_range">{{ opts([('under18','Under 18'),('18-24','18 to 24'),('25-34','25 to 34'),('35plus','35 or older')], 'Prefer not to say') }}</select><p class="mx-help">Some scholarships have age limits. We do not store age limits for most listings, so this is only for your own reference.</p></div>
+      <div class="field"><label for="f-language">Preferred language</label><select class="input" id="f-language" name="language"><option value="en">English</option></select></div>
+    </fieldset>
+    <fieldset class="mx-step" data-step="2" data-title="Education" hidden><legend class="sr-only">Education</legend>
+      <div class="field"><label for="f-status">Your current situation <span class="req">required</span></label><select class="input" id="f-status" name="current_status" required aria-describedby="e-current_status">{{ opts([('studying','I am currently studying'),('graduated','I have finished my studies'),('working','I am working')], 'Choose...') }}</select><p class="mx-err" id="e-current_status" role="alert"></p></div>
+      <div class="field" data-when-studying hidden><label for="f-level">What are you studying now? <span class="req">required</span></label><select class="input" id="f-level" name="current_level" aria-describedby="e-current_level">{{ opts([('matric','Matric / Secondary school (Grade 9-10)'),('intermediate','Intermediate / Higher secondary (Grade 11-12, A-levels)'),('undergrad',"Bachelor's / Undergraduate"),('masters',"Master's"),('phd','PhD'),('other','Other recognised programme')], 'Choose...') }}</select><p class="mx-err" id="e-current_level" role="alert"></p></div>
+      <div class="field"><label for="f-completed">Highest qualification you have completed <span class="req">required</span></label><select class="input" id="f-completed" name="completed" required aria-describedby="e-completed">{{ opts([('none','None yet (still in school, before Matric)'),('school','School (Grade 10 / Matric / O-levels)'),('intermediate','Intermediate / Grade 12 / A-levels'),('bachelors',"Bachelor's degree"),('masters',"Master's degree"),('phd','PhD')]) }}</select><p class="mx-err" id="e-completed" role="alert"></p></div>
+      <label class="mx-check" data-when-studying hidden><input type="checkbox" name="results_awaited"> My exams are finished and my results are still awaited</label>
+      <div class="field"><label for="f-desired">Level you want a scholarship for <span class="req">required</span></label><select class="input" id="f-desired" name="desired_degree" required aria-describedby="e-desired_degree">{{ opts(degrees) }}</select><p class="mx-err" id="e-desired_degree" role="alert"></p></div>
+      <div class="field"><label for="f-year">Graduation year, actual or expected <span class="mx-muted">(optional)</span></label><input class="input" id="f-year" name="graduation_year" type="number" inputmode="numeric" min="1980" max="2040"></div>
+      <div class="field"><label for="f-inst">Current or last school or institution <span class="mx-muted">(optional)</span></label><input class="input" id="f-inst" name="institution" maxlength="80" autocomplete="organization"></div>
+    </fieldset>
+    <fieldset class="mx-step" data-step="3" data-title="Academic performance" hidden><legend class="sr-only">Academic performance</legend>
+      <p class="mx-muted" data-school-note hidden>You do not need a university grade. Enter your latest marks as a percentage, or leave this blank if your results are awaited. A blank result is never counted as zero.</p>
+      <div class="field"><label for="f-scale">Grading system</label><select class="input" id="f-scale" name="grading_scale">{{ opts([('cgpa4','CGPA out of 4'),('cgpa5','CGPA out of 5'),('cgpa10','CGPA out of 10'),('percentage','Percentage')]) }}</select>
+        <p class="mx-help">We never compare a percentage with a CGPA. Pick the system your result is written in.</p></div>
+      <div class="field"><label for="f-grade">Your result <span class="mx-muted">(optional)</span></label><input class="input" id="f-grade" name="grade" type="number" inputmode="decimal" step="any" min="0" aria-describedby="e-grade"><p class="mx-err" id="e-grade" role="alert"></p></div>
+      <div class="field"><label for="f-ach">Academic achievements <span class="mx-muted">(optional)</span></label><input class="input" id="f-ach" name="achievements" maxlength="200"></div>
+      <div data-university-only><label class="mx-check"><input type="checkbox" name="research_experience"> I have research experience</label>
+      <label class="mx-check"><input type="checkbox" name="work_experience"> I have work experience</label></div>
+    </fieldset>
+    <fieldset class="mx-step" data-step="4" data-title="Study preferences" hidden><legend class="sr-only">Study preferences</legend>
+      <div class="field"><span class="mx-label" id="l-countries">Countries you would like to study in</span>
+        <div class="mx-chips" role="group" aria-labelledby="l-countries">{% for code, name in destinations %}<label class="mx-chip"><input type="checkbox" name="countries" value="{{ code }}"><span>{{ name }}</span></label>{% endfor %}</div></div>
+      <div class="field"><label for="f-subjects">Subjects you want to study</label><input class="input" id="f-subjects" name="subjects" maxlength="160" placeholder="For example: computer science, public health"><p class="mx-help">Separate subjects with commas.</p></div>
+      <div class="field"><label for="f-research">Research interests <span class="mx-muted">(optional)</span></label><input class="input" id="f-research" name="research_interests" maxlength="160"></div>
+      <div class="field"><label for="f-unis">Preferred universities <span class="mx-muted">(optional)</span></label><input class="input" id="f-unis" name="universities" maxlength="160"></div>
+    </fieldset>
+    <fieldset class="mx-step" data-step="5" data-title="Language" hidden><legend class="sr-only">Language</legend>
+      <p class="mx-muted">We only compare whether you have a test. Minimum scores differ by programme, so check the official page for the score needed.</p>
+      {% for t, label in [('ielts','IELTS'),('toefl','TOEFL')] %}
+      <div class="mx-pair"><div class="field"><label for="f-{{ t }}-s">{{ label }} status</label><select class="input" id="f-{{ t }}-s" name="{{ t }}_status"><option value="none">I have not taken it</option><option value="planned">I plan to take it</option><option value="have">I have a score</option></select></div>
+      <div class="field"><label for="f-{{ t }}-n">{{ label }} score</label><input class="input" id="f-{{ t }}-n" name="{{ t }}_score" type="number" inputmode="decimal" step="any" min="0" aria-describedby="e-{{ t }}_score"><p class="mx-err" id="e-{{ t }}_score" role="alert"></p></div></div>
+      {% endfor %}
+      <div class="field"><label for="f-otherlang">Other language qualification <span class="mx-muted">(optional)</span></label><input class="input" id="f-otherlang" name="other_language" maxlength="80"></div>
+      <label class="mx-check"><input type="checkbox" name="english_medium"> My previous studies were taught in English <span class="mx-help">(some scholarships accept this instead of a test)</span></label>
+    </fieldset>
+    <fieldset class="mx-step" data-step="6" data-title="Funding" hidden><legend class="sr-only">Funding</legend>
+      <p class="mx-muted">Choose what matters to you. These change your preference score, not your eligibility.</p>
+      <div class="mx-cards-pick">{% for v, l in [('fully_funded','Fully funded'),('tuition','Tuition fee coverage'),('partial','Partial funding'),('stipend','Monthly stipend'),('accommodation','Accommodation support'),('travel','Travel support')] %}<label class="mx-pick"><input type="checkbox" name="funding" value="{{ v }}"><span>{{ l }}</span></label>{% endfor %}</div>
+    </fieldset>
+    <fieldset class="mx-step" data-step="7" data-title="Review" hidden><legend class="sr-only">Review</legend>
+      <p class="mx-muted">Check your answers. Your profile is saved in this browser only.</p>
+      <div data-review></div>
+    </fieldset>
+    <p class="mx-err" role="alert" data-form-error></p>
+    <div class="mx-nav-btns"><button class="btn btn-ghost" type="button" data-prev hidden>Previous</button><button class="btn btn-primary" type="button" data-next>Next</button><button class="btn btn-primary" type="submit" data-submit hidden>Find Matching Scholarships</button></div>
+  </form>
+</div>
+{% endblock %}

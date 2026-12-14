@@ -256,8 +256,12 @@ def create_app(test_config=None):
 
     from .admin import bp as admin_bp
     from .public import bp as public_bp
+    from .matcher.routes import bp as matcher_bp
+    from .scholar_ai.routes import bp as scholar_ai_bp
     app.register_blueprint(public_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(matcher_bp)
+    app.register_blueprint(scholar_ai_bp)
 
     @app.errorhandler(400)
     def bad_request(e):

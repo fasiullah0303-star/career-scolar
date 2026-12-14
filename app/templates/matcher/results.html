@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon with context %}
+{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/matcher.css') }}"><script src="{{ url_for('static', filename='js/matcher.js') }}" defer></script>{% endblock %}
+{% block content %}
+<div class="wrap page-body mx" data-mx-page="results" data-csrf="{{ csrf_token() }}">
+  <header class="mx-head"><div><h1>Scholarships Matched for You</h1><p class="mx-muted" data-count aria-live="polite"></p></div>
+    <div class="mx-actions"><a class="btn btn-ghost btn-sm" href="{{ url_for('matcher.profile') }}">Edit profile</a><button class="btn btn-primary btn-sm" type="button" data-refresh>Update matches</button></div></header>
+  <p class="mx-disclaimer" data-disclaimer></p>
+  <div class="mx-summary" data-summary hidden></div>
+  <div class="mx-comparebar" data-comparebar hidden><span data-compare-count></span><a class="btn btn-primary btn-sm" href="{{ url_for('matcher.compare') }}">Compare</a><button class="btn btn-ghost btn-sm" type="button" data-compare-clear>Clear</button></div>
+  <div class="mx-layout">
+    <aside class="mx-filters" aria-label="Filters"><button class="btn btn-ghost btn-sm mx-filter-toggle" type="button" aria-expanded="false" data-filter-toggle>{{ icon('sliders', 'icon-sm') }}Filters</button>
+      <div class="mx-filter-body" data-filter-body>
+        <div class="field"><label for="x-country">Country</label><select class="input" id="x-country" data-f="country"><option value="">All countries</option></select></div>
+        <div class="field"><label for="x-degree">Degree</label><select class="input" id="x-degree" data-f="degree"><option value="">All degrees</option>{% for g, l, codes in levels %}<option value="{{ codes|join(',') }}">{{ l }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="x-subject">Subject contains</label><input class="input" id="x-subject" data-f="subject" type="search" maxlength="60"></div>
+        <div class="field"><label for="x-funding">Funding type</label><select class="input" id="x-funding" data-f="funding"><option value="">Any funding</option>{% for v, l in funding_types %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="x-deadline">Deadline</label><select class="input" id="x-deadline" data-f="deadline"><option value="">Any</option><option value="30">Within 30 days</option><option value="90">Within 90 days</option><option value="none">Not announced</option></select></div>
+        <div class="field"><label for="x-status">Eligibility</label><select class="input" id="x-status" data-f="category"><option value="">All except Not Eligible</option><option value="eligible">Eligible</option><option value="likely_match">Likely Match</option><option value="needs_verification">Needs Verification</option><option value="insufficient_information">Insufficient Information</option><option value="not_eligible">Not Eligible</option><option value="all">Show everything</option></select></div>
+        <div class="field"><label for="x-score">Minimum preference score: <output data-score-out>0</output>%</label><input id="x-score" data-f="score" type="range" min="0" max="100" step="5" value="0"></div>
+        <button class="btn btn-ghost btn-sm" type="button" data-reset>Reset filters</button>
+      </div></aside>
+    <section aria-label="Results"><div class="mx-sortbar"><label for="x-sort">Sort by</label><select class="input" id="x-sort" data-sort><option value="best">Best match first</option><option value="score">Highest preference score</option><option value="deadline">Nearest deadline</option><option value="verified">Recently verified</option><option value="funded">Fully funded first</option></select></div>
+      <div data-list aria-live="polite" aria-busy="true"><div class="mx-skel"></div><div class="mx-skel"></div><div class="mx-skel"></div></div>
+      <div class="mx-more" data-more-box hidden></div></section>
+  </div>
+</div>
+{% endblock %}
