@@ -1,15 +1,15 @@
 # Scholar Career 300-opportunity project: progress register
 
-Rebuilt 2026-12-13 from `batches/batch*.json`. Targets: 150 scholarships, 75 education-related jobs, 75 internships.
+Rebuilt 2026-12-14 from `batches/batch*.json`. Targets: 150 scholarships, 75 education-related jobs, 75 internships.
 
 | Category | Done | Target | Shortfall |
 |---|---|---|---|
 | scholarship | 150 | 150 | 0 |
 | job | 77 | 75 | -2 |
-| internship | 47 | 75 | 28 |
-| **Total** | **274** | **300** | **26** |
+| internship | 55 | 75 | 20 |
+| **Total** | **282** | **300** | **18** |
 
-Country split: AT 4, AU 23, BE 5, CA 15, CH 9, DE 18, DK 5, ES 1, FI 5, FR 35, GB 51, IE 4, IT 5, NL 32, NO 1, NZ 8, PT 4, SE 40, US 9
+Country split: AT 4, AU 23, BE 6, CA 15, CH 9, DE 19, DK 5, ES 1, FI 5, FR 35, GB 52, IE 4, IT 6, NL 34, NO 1, NZ 8, PT 4, SE 40, US 11
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -289,3 +289,11 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch25 | internship | DE | Max Planck Institute for Human Cognitive and Brain Sciences Student In | rolling | verified | https://www.cbs.mpg.de/career/internships | https://www.cbs.mpg.de/career/internships |
 | batch25 | internship | BE | SCK CEN Academy Student Internships in Nuclear Science and Technology, | rolling | verified | https://www.sckcen.be/en/sck-cen-academy/msc-and-bsc-theses-internships | https://www.sckcen.be/en/sck-cen-academy/msc-and-bsc-theses-internships |
 | batch25 | internship | ES | CRG Barcelona Undergraduate and Master's Internships: Applications Acc | rolling | verified | https://www.crg.eu/ca/content/training/undergraduates-and-masters | https://www.crg.eu/ca/content/training/undergraduates-and-masters |
+| batch26 | internship | DE | International Tribunal for the Law of the Sea Registry Internship, Ham | 2026-12-31 | verified | https://www.itlos.org/en/main/the-registry/training/internship-programme/ | https://www.itlos.org/en/main/the-registry/training/internship-programme/ |
+| batch26 | internship | BE | UNRIC Internship Programme, Brussels: Three to Six Months at the Unite | rolling | verified | https://unric.org/en/unric-internship-programme/ | https://unric.org/en/brussels-vacancies/ |
+| batch26 | internship | GB | IMO Research Internship Programme, London: Two Weeks to Three Months f | rolling | verified | https://www.imo.org/en/ourwork/ero/pages/internship-default.aspx | https://www.imo.org/en/OurWork/ERO/Pages/Administrative-procedure-to-apply-to-the-programme.aspx |
+| batch27 | internship | US | WashU McKelvey International Student Research Internship, St. Louis (S | 2027-01-18 | verified | https://engineering.washu.edu/academics/undergraduate-research/international-student-research-internship-program.html | https://gradadmit.wustl.edu/apply/ |
+| batch27 | internship | US | Cold Spring Harbor Laboratory Undergraduate Research Program 2027: Pai | 2027-01-15 | verified | https://www.cshl.edu/education/undergraduate-research-program/ | https://cshl.embark.com/apply/urp2027 |
+| batch27 | internship | NL | CWI Amsterdam Research Internship for PhD Students in Mathematics and  | rolling | verified | https://www.cwi.nl/en/jobs/internships-for-phd-students-mfx/ | https://www.cwi.nl/en/jobs/internships-for-phd-students-mfx/ |
+| batch27 | internship | IT | UNICRI Internship Programme: Unpaid Two to Six Month Internships at th | rolling | verified | https://unicri.org/institute/join_us/jobs/internships | https://www.unicri.org/institute/join_us/jobs/vacancies/ |
+| batch27 | internship | NL | IRMCT Internship Programme, The Hague: Three to Six Month Legal and No | rolling | verified | https://www.irmct.org/en/recruitment/internship/internship-programme/progamme-guidelines | https://www.irmct.org/en/recruitment/internship/internship-programme/internship-postings |
