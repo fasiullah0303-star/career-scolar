@@ -6,10 +6,10 @@ Rebuilt 2026-12-14 from `batches/batch*.json`. Targets: 150 scholarships, 75 edu
 |---|---|---|---|
 | scholarship | 150 | 150 | 0 |
 | job | 77 | 75 | -2 |
-| internship | 55 | 75 | 20 |
-| **Total** | **282** | **300** | **18** |
+| internship | 57 | 75 | 18 |
+| **Total** | **284** | **300** | **16** |
 
-Country split: AT 4, AU 23, BE 6, CA 15, CH 9, DE 19, DK 5, ES 1, FI 5, FR 35, GB 52, IE 4, IT 6, NL 34, NO 1, NZ 8, PT 4, SE 40, US 11
+Country split: AT 4, AU 23, BE 6, CA 16, CH 10, DE 19, DK 5, ES 1, FI 5, FR 35, GB 52, IE 4, IT 6, NL 34, NO 1, NZ 8, PT 4, SE 40, US 11
 
 Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key, same URL, same slug, same organisation with a similar title) against the 171 launch listings, the live sitemap and all earlier batches before it is merged. Result so far: 0 duplicates.
 
@@ -297,3 +297,5 @@ Duplicate check: every batch is run through `tools/dupcheck.py` (same dedupe_key
 | batch27 | internship | NL | CWI Amsterdam Research Internship for PhD Students in Mathematics and  | rolling | verified | https://www.cwi.nl/en/jobs/internships-for-phd-students-mfx/ | https://www.cwi.nl/en/jobs/internships-for-phd-students-mfx/ |
 | batch27 | internship | IT | UNICRI Internship Programme: Unpaid Two to Six Month Internships at th | rolling | verified | https://unicri.org/institute/join_us/jobs/internships | https://www.unicri.org/institute/join_us/jobs/vacancies/ |
 | batch27 | internship | NL | IRMCT Internship Programme, The Hague: Three to Six Month Legal and No | rolling | verified | https://www.irmct.org/en/recruitment/internship/internship-programme/progamme-guidelines | https://www.irmct.org/en/recruitment/internship/internship-programme/internship-postings |
+| batch28 | internship | CH | United Nations Office at Geneva Internship Programme: Unpaid Two to Si | rolling | verified | https://www.ungeneva.org/en/about/careers | https://careers.un.org/jobopening?language=en&data=%257B%2522jle%2522:%255B%255D,%2522jc%2522:%255B%2522INT%2522%255D%257D |
+| batch28 | internship | CA | UNU-INWEH Internship Programme, Hamilton: Three to Six Month Water, En | rolling | verified | https://unu.edu/inweh/internship-programme | https://careers.unu.edu |
