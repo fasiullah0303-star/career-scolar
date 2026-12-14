@@ -11,7 +11,7 @@ def opp(**over):
             "country_flag": "", "levels": ["Master's"], "education_levels": ",masters,", "funding": ["Fully funded"], "funding_types": ",fully_funded,",
             "other_countries": "", "field_of_study": "Computer science", "deadline_date": "2999-01-01", "deadline_human": "1 Jan 2999", "days_left": 400,
             "state": "open", "state_label": "Open", "application_url": "", "official_source_url": "https://example.org/x", "last_verified_at": "2026-12-01T00:00:00Z",
-            "verification_status": "verified", "path": "/scholarships/s", "eligible_countries": "", "is_worldwide": 0, "international_eligible": "yes",
+            "verification_status": "verified", "path": "/scholarships/s", "eligible_countries": ",ALL,", "is_worldwide": 0, "international_eligible": "yes",
             "min_marks": "", "language_req": "none", "funding_coverage": "", "summary": "", "overview": ""}
     base.update(over)
     return base
@@ -46,6 +46,40 @@ def test_degree_mismatch_fails():
     assert by_id(r, "degree") == "fail" and r["status"] == K.NOT_ELIGIBLE
 
 
+def test_international_yes_without_a_list_is_never_eligible():
+    """Regression (audit C1): 'open to international students' does not mean any nationality. A German (EU) student must not be
+    shown 'Eligible' for a scholarship whose official text excludes EU/EEA nationals but whose record has no nationality list."""
+    o = opp(eligible_countries="", international_eligible="yes", country_code="NL", field_of_study="",
+            summary="Not open to EU/EEA nationals.")
+    r = engine.evaluate(o, prof(nationality="DE"))
+    assert by_id(r, "nationality") == "unknown"
+    assert r["status"] != K.ELIGIBLE and r["category"] != K.STRONG
+    assert r["status"] == K.NEEDS_VERIFICATION
+    detail = next(c for c in r["checks"] if c["id"] == "nationality")["detail"]
+    assert "not published" in detail and "official" in detail.lower()
+
+
+def test_is_worldwide_flag_does_not_prove_nationality():
+    """is_worldwide only means no single host country; it must not pass the nationality rule."""
+    r = engine.evaluate(opp(eligible_countries="", is_worldwide=1, international_eligible="unknown"), prof(nationality="DE"))
+    assert by_id(r, "nationality") == "unknown" and r["status"] != K.ELIGIBLE
+
+
+def test_host_country_national_is_not_assumed_eligible_for_an_international_scholarship():
+    r = engine.evaluate(opp(eligible_countries="", international_eligible="yes", country_code="NL"), prof(nationality="NL"))
+    assert by_id(r, "nationality") == "unknown" and r["status"] != K.ELIGIBLE
+
+
+def test_host_country_national_passes_when_listing_is_for_home_students():
+    r = engine.evaluate(opp(eligible_countries="", international_eligible="no", country_code="PK"), prof(nationality="PK"))
+    assert by_id(r, "nationality") == "pass"
+
+
+def test_all_nationalities_still_passes():
+    r = engine.evaluate(opp(eligible_countries=",ALL,", international_eligible="unknown"), prof(nationality="DE"))
+    assert by_id(r, "nationality") == "pass" and r["status"] == K.ELIGIBLE
+
+
 def test_degree_levels_missing_is_unknown_not_a_pass():
     r = engine.evaluate(opp(education_levels=""), prof())
     assert by_id(r, "degree") == "unknown" and r["status"] == K.NEEDS_VERIFICATION
@@ -58,17 +92,17 @@ def test_nationality_list_in_and_out():
 
 
 def test_international_not_allowed_fails_unless_home_student():
-    assert by_id(engine.evaluate(opp(international_eligible="no"), prof()), "nationality") == "fail"
-    assert by_id(engine.evaluate(opp(international_eligible="no"), prof(nationality="DE")), "nationality") == "pass"
+    assert by_id(engine.evaluate(opp(eligible_countries="", international_eligible="no"), prof()), "nationality") == "fail"
+    assert by_id(engine.evaluate(opp(eligible_countries="", international_eligible="no"), prof(nationality="DE")), "nationality") == "pass"
 
 
 def test_unknown_nationality_needs_verification():
-    r = engine.evaluate(opp(international_eligible="unknown"), prof())
+    r = engine.evaluate(opp(eligible_countries="", international_eligible="unknown"), prof())
     assert by_id(r, "nationality") == "unknown" and r["status"] == K.NEEDS_VERIFICATION and r["category"] == K.NEEDS_VERIFICATION
 
 
 def test_two_unknown_core_checks_is_insufficient_information():
-    r = engine.evaluate(opp(international_eligible="unknown", education_levels=""), prof())
+    r = engine.evaluate(opp(eligible_countries="", international_eligible="unknown", education_levels=""), prof())
     assert r["status"] == K.INSUFFICIENT
 
 

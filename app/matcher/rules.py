@@ -35,24 +35,27 @@ def check_degree(opp, profile):
 
 
 def check_nationality(opp, profile):
+    """Nationality is PASS only when the record itself proves it: an explicit eligible list that includes the student, or ALL.
+    "Open to international students" is not proof: such listings often exclude whole regions (for example EU/EEA nationals),
+    and the free-text restriction is not machine-readable. Those cases stay UNKNOWN, so they are never shown as eligible."""
     nat = profile.get("nationality")
     if not nat:
         return UNKNOWN, "No nationality in your profile."
     eligible = set(T.split_multi(opp.get("eligible_countries")))
-    if "ALL" in eligible or opp.get("is_worldwide"):
+    if "ALL" in eligible:
         return PASS, "Open to applicants of any nationality."
     if eligible:
         names = ", ".join(C.name(c) for c in sorted(eligible) if C.name(c))
         if nat in eligible:
             return PASS, "Your nationality is on the eligible list."
         return FAIL, f"The eligible nationalities listed are: {names}."
-    if nat == opp.get("country_code"):
-        return PASS, "You are a national of the host country."
     intl = opp.get("international_eligible")
-    if intl == "yes":
-        return PASS, "Open to international applicants (the specific nationality list is not published)."
     if intl == "no":
+        if nat == opp.get("country_code"):
+            return PASS, "The listing is for nationals of the host country, which you are."
         return FAIL, "The listing says international applicants are not eligible."
+    if intl == "yes":
+        return UNKNOWN, "Open to international applicants, but the list of eligible nationalities is not published. Check the official page for your country."
     return UNKNOWN, "The listing does not say which nationalities may apply."
 
 

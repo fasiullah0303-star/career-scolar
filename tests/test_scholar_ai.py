@@ -4,9 +4,12 @@ import re
 import pytest
 
 from app import create_app
+from werkzeug.security import generate_password_hash
+
 from app.db import connect
 from app.scholar_ai import usage
 from app.scholar_ai.provider import AIError, Provider
+from app.utils import iso_utc
 
 URL = "/scholarship-matcher/api/ai/chat"
 
@@ -33,6 +36,7 @@ def app(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "t.db"))
     monkeypatch.setenv("SITE_URL", "https://example.org")
     monkeypatch.setenv("GROQ_API_KEY", "gsk_secret_for_tests")
+    monkeypatch.setenv("GROQ_MODEL", "env-model")
     app = create_app({"TESTING": True})
     app.test_cli_runner().invoke(args=["seed"])
     return app
@@ -188,14 +192,101 @@ def test_api_key_never_appears_in_any_response(client, fake):
     assert secret not in r.get_data(as_text=True) and secret not in str(r.headers)
 
 
-def test_default_model_is_configurable(client, fake, app):
+def test_model_comes_from_the_admin_setting_then_the_environment(client, fake, app):
     chat(client, user("hi"))
-    assert fake.calls[0][1] == usage.DEFAULT_MODEL
+    assert fake.calls[0][1] == "env-model"
     conn = connect(app.config["DATABASE"])
     conn.execute("INSERT INTO settings (key, value) VALUES ('ai_model', 'custom-model')")
     conn.commit()
     chat(client, user("hi"))
     assert fake.calls[1][1] == "custom-model"
+
+
+def test_there_is_no_built_in_model_so_no_model_means_ai_is_off(client, fake, app, monkeypatch):
+    """Regression (audit C2): a hardcoded model name can be retired by Groq and silently break every chat."""
+    monkeypatch.delenv("GROQ_MODEL")
+    assert not hasattr(usage, "DEFAULT_MODEL")
+    with app.app_context():
+        assert usage.model() == ""
+    assert client.get("/scholarship-matcher/api/ai/status").get_json() == {"ready": False}
+    r = chat(client, user("hi"))
+    assert r.status_code == 503 and fake.calls == []
+
+
+def test_retired_model_gives_a_calm_503_and_is_logged_as_model_unavailable(client, monkeypatch, app):
+    f = Fake(error=AIError("model_unavailable", "Scholar AI is temporarily unavailable."))
+    monkeypatch.setattr(usage, "provider", lambda: f)
+    r = chat(client, user("hi"))
+    assert r.status_code == 503 and "env-model" not in r.get_data(as_text=True)
+    row = connect(app.config["DATABASE"]).execute("SELECT status, error_code FROM ai_usage_log").fetchone()
+    assert (row["status"], row["error_code"]) == ("error", "model_unavailable")
+
+
+def csrf(client, path):
+    return re.search(r'name="_csrf" value="([^"]+)"', client.get(path).get_data(as_text=True)).group(1)
+
+
+class ModelsProvider(Fake):
+    def __init__(self, models=None, error=None):
+        super().__init__()
+        self.models, self.list_error = models, error
+
+    def list_models(self, timeout=10):
+        if self.list_error:
+            raise self.list_error
+        return self.models
+
+
+@pytest.fixture()
+def admin(app, client):
+    """A logged-in admin client (the account is inserted the same way the main test suite does it)."""
+    conn = connect(app.config["DATABASE"])
+    conn.execute("INSERT INTO admin_users (email, password_hash, created_at) VALUES (?, ?, ?)", ("admin@example.com", generate_password_hash("correct horse battery staple"), iso_utc()))
+    conn.commit()
+    conn.close()
+    client.post("/admin/login", data={"_csrf": csrf(client, "/admin/login"), "email": "admin@example.com", "password": "correct horse battery staple"})
+    return client
+
+
+def saved(app, key):
+    row = connect(app.config["DATABASE"]).execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+    return row["value"] if row else None
+
+
+def post_settings(client, **over):
+    data = {"_csrf": csrf(client, "/admin/matcher"), "ai_model": "", "ai_daily_limit": "300", "ai_hourly_ip_limit": "20", "ai_enabled": "yes"}
+    data.update(over)
+    return client.post("/admin/matcher", data=data, follow_redirects=True)
+
+
+def test_admin_rejects_a_model_groq_does_not_list(admin, app, monkeypatch):
+    monkeypatch.setattr(usage, "provider", lambda: ModelsProvider(models=["good-model"]))
+    page = post_settings(admin, ai_model="retired-model").get_data(as_text=True)
+    assert "was not saved" in page and saved(app, "ai_model") in (None, "")
+
+
+def test_admin_saves_a_model_groq_lists(admin, app, monkeypatch):
+    monkeypatch.setattr(usage, "provider", lambda: ModelsProvider(models=["good-model"]))
+    page = post_settings(admin, ai_model="good-model").get_data(as_text=True)
+    assert "settings saved" in page and saved(app, "ai_model") == "good-model"
+
+
+def test_admin_saves_with_a_warning_when_the_live_list_cannot_be_read(admin, app, monkeypatch):
+    monkeypatch.setattr(usage, "provider", lambda: ModelsProvider(error=AIError("network", "x")))
+    page = post_settings(admin, ai_model="maybe-model").get_data(as_text=True)
+    assert "could not be checked" in page and saved(app, "ai_model") == "maybe-model"
+
+
+def test_admin_check_models_button_lists_models(admin, monkeypatch):
+    monkeypatch.setattr(usage, "provider", lambda: ModelsProvider(models=["m-one", "m-two"]))
+    page = admin.post("/admin/matcher", data={"_csrf": csrf(admin, "/admin/matcher"), "action": "models"}).get_data(as_text=True)
+    assert "m-one" in page and "m-two" in page
+
+
+def test_admin_page_says_when_no_model_is_chosen(admin, monkeypatch):
+    monkeypatch.delenv("GROQ_MODEL")
+    page = admin.get("/admin/matcher").get_data(as_text=True)
+    assert "none chosen" in page and "llama" not in page
 
 
 def test_chat_ui_has_new_chat_and_history_controls(client):

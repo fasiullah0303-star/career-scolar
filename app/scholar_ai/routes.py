@@ -75,6 +75,6 @@ def chat():
         out = usage.provider().complete([{"role": "system", "content": prompts.build(scholarship, profile)}] + messages, model)
     except AIError as exc:
         usage.record("error", exc.code, model, latency_ms=int((time.monotonic() - started) * 1000), has_scholarship=bool(scholarship))
-        return jsonify(error=exc.message, code=exc.code), (503 if exc.code in ("invalid_key", "not_configured") else 502)
+        return jsonify(error=exc.message, code=exc.code), (503 if exc.code in ("invalid_key", "not_configured", "model_unavailable") else 502)
     usage.record("ok", "", out["model"], out["prompt_tokens"], out["completion_tokens"], int((time.monotonic() - started) * 1000), bool(scholarship))
     return jsonify(reply=out["text"])

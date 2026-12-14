@@ -3,13 +3,19 @@
 {% block content %}
 <div class="admin-top"><h1>Matcher and Scholar AI</h1></div>
 <div class="panel"><h2>Scholar AI settings</h2>
-  <p class="muted">GROQ_API_KEY: <strong>{{ 'set on the server' if key_set else 'not set' }}</strong> (the key is only ever read from the server environment). Model in use: <code>{{ model }}</code>. The default was not checked against Groq's live model list from this code: check <a href="https://console.groq.com/docs/models" rel="noopener">Groq's models page</a> and enter an available model below.</p>
+  <p class="muted">GROQ_API_KEY: <strong>{{ 'set on the server' if key_set else 'not set' }}</strong> (the key is only ever read from the server environment).
+    Model in use: {% if model %}<code>{{ model }}</code>{% else %}<strong>none chosen</strong>. Scholar AI stays switched off until you choose one{% endif %}.
+    Groq retires models from time to time, so there is no built-in default: choose a model from the live list (use "Check available models").</p>
   <form method="post" class="form-grid"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-    <div class="field"><label for="m">Model ID (empty = default)</label><input class="input" id="m" name="ai_model" value="{{ model_setting }}" maxlength="80"></div>
+    <div class="field"><label for="m">Model ID (checked against Groq's live list when you save)</label><input class="input" id="m" name="ai_model" value="{{ model_setting }}" maxlength="80"></div>
     <div class="field"><label for="d">Daily request limit (all visitors)</label><input class="input" id="d" name="ai_daily_limit" value="{{ daily }}" inputmode="numeric"></div>
     <div class="field"><label for="hr">Requests per visitor per hour</label><input class="input" id="hr" name="ai_hourly_ip_limit" value="{{ hourly }}" inputmode="numeric"></div>
     <label><input type="checkbox" name="ai_enabled" value="yes" {{ 'checked' if enabled == 'yes' }}> Scholar AI switched on</label>
     <button class="btn btn-primary" type="submit">Save settings</button></form>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="models">
+    <button class="btn" type="submit" {{ '' if key_set else 'disabled' }}>Check available models</button></form>
+  {% if models %}<p class="muted">Models Groq lists for your key right now (some are speech or safety models, not chat):</p><ul>{% for m in models %}<li><code>{{ m }}</code></li>{% endfor %}</ul>{% endif %}
+  {% if model and errors | selectattr('error_code', 'equalto', 'model_unavailable') | list %}<p class="storage-warn" role="alert"><strong>Groq reported that the chosen model is unavailable.</strong> Pick another model above.</p>{% endif %}
   <p>Used today: <strong>{{ used_today }}</strong> of {{ daily }}.</p></div>
 <div class="panel"><h2>Last 30 days</h2>
   <p>Matches run: <strong>{{ runs }}</strong> (a count only; no profile is stored).</p>

@@ -712,16 +712,35 @@ def system():
 def matcher_admin():
     """Matcher and Scholar AI: real counts from our own tables, and the AI settings. No student data is stored, so none is shown."""
     from .scholar_ai import usage
-    if request.method == "POST":
+    from .scholar_ai.provider import AIError
+    models = None
+    if request.method == "POST" and request.form.get("action") == "models":
+        try:
+            models = usage.provider().list_models()
+        except AIError as exc:
+            flash(exc.message, "error")
+    elif request.method == "POST":
         model = clean(request.form.get("ai_model"), 80)
         daily, hourly = request.form.get("ai_daily_limit", ""), request.form.get("ai_hourly_ip_limit", "")
         enabled = "yes" if request.form.get("ai_enabled") == "yes" else "no"
         if not (daily.isdigit() and hourly.isdigit()) or not re.fullmatch(r"[A-Za-z0-9._:/-]*", model):
             flash("Limits must be whole numbers and the model name may use letters, digits and . _ : / - only.", "error")
+            return redirect(url_for("admin.matcher_admin"))
+        verified = None   # True: found in Groq's live list. False: not found. None: could not be checked.
+        if model and usage.provider().configured():
+            try:
+                verified = model in usage.provider().list_models()
+            except AIError:
+                verified = None
+        if verified is False:
+            flash(f"Groq does not list the model \"{model}\" for your key, so it was not saved. Use 'Check available models' to see the current list.", "error")
+            return redirect(url_for("admin.matcher_admin"))
+        for key, value in (("ai_model", model), ("ai_daily_limit", daily), ("ai_hourly_ip_limit", hourly), ("ai_enabled", enabled)):
+            execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", (key, value))
+        audit("update", "matcher_settings", detail=f"model={model or 'none'} verified={verified} daily={daily} hourly={hourly} enabled={enabled}")
+        if model and verified is None:
+            flash("Settings saved, but the model could not be checked against Groq's live list (is GROQ_API_KEY set and Groq reachable?). Chats will fail if the name is wrong.", "error")
         else:
-            for key, value in (("ai_model", model), ("ai_daily_limit", daily), ("ai_hourly_ip_limit", hourly), ("ai_enabled", enabled)):
-                execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", (key, value))
-            audit("update", "matcher_settings", detail=f"model={model or 'default'} daily={daily} hourly={hourly} enabled={enabled}")
             flash("Scholar AI settings saved.", "success")
         return redirect(url_for("admin.matcher_admin"))
     day = iso_utc()[:10]
@@ -738,4 +757,4 @@ def matcher_admin():
                                 ("Not fully verified", "verification_status != 'verified'"))}
     return render_template("admin/matcher.html", ai=ai, errors=errors, runs=runs, open_n=open_n, expired=expired, expired_n=expired_n, gaps=gaps,
                            used_today=usage.used_today(), daily=usage.daily_limit(), hourly=usage.hourly_ip_limit(), model=usage.model(),
-                           model_setting=usage.setting("ai_model"), enabled=usage.setting("ai_enabled"), key_set=usage.provider().configured())
+                           model_setting=usage.setting("ai_model"), enabled=usage.setting("ai_enabled"), key_set=usage.provider().configured(), models=models)

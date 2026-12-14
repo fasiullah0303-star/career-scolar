@@ -6,9 +6,9 @@ from ..db import execute, query
 from ..utils import iso_utc, utcnow
 from .groq_client import GroqProvider
 
-# Not verified against Groq's live model list from this code base: set the model in Admin > Scholar AI
-# (or GROQ_MODEL) after checking https://console.groq.com/docs/models.
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
+# There is deliberately no default model: Groq retires models regularly, so a name baked into the code can silently break
+# every chat. Scholar AI stays switched off until a model is chosen in Admin > Matcher (checked against Groq's live
+# model list) or set in the GROQ_MODEL environment variable.
 DEFAULTS = {"ai_model": "", "ai_daily_limit": "300", "ai_hourly_ip_limit": "20", "ai_enabled": "yes"}
 
 
@@ -17,7 +17,7 @@ def provider():
 
 
 def configured():
-    return provider().configured() and setting("ai_enabled") == "yes"
+    return provider().configured() and bool(model()) and setting("ai_enabled") == "yes"
 
 
 def setting(key):
@@ -26,7 +26,7 @@ def setting(key):
 
 
 def model():
-    return setting("ai_model") or os.environ.get("GROQ_MODEL", "").strip() or DEFAULT_MODEL
+    return setting("ai_model") or os.environ.get("GROQ_MODEL", "").strip()
 
 
 def _int(key, default):

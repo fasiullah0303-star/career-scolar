@@ -6,6 +6,9 @@ import pytest
 
 from app import create_app
 from app.db import connect
+from app.matcher import config as K
+from app.matcher import engine
+from app.matcher.validators import validate_profile
 
 PROFILE = {"nationality": "PK", "completed": "bachelors", "desired_degree": "masters", "grading_scale": "cgpa4", "grade": 3.4,
            "countries": ["DE", "GB"], "subjects": ["computer science"], "funding": ["fully_funded"]}
@@ -163,3 +166,18 @@ def test_new_pages_add_no_inline_scripts_and_expose_no_secrets(client, monkeypat
 def test_admin_matcher_page_needs_login(client):
     r = client.get("/admin/matcher")
     assert r.status_code == 302 and "/admin/login" in r.headers["Location"]
+
+
+def test_real_catalogue_never_marks_a_scholarship_eligible_without_a_nationality_list(app):
+    """Over the real seed data: every 'eligible' result must have a published list that includes the student, or ALL."""
+    with app.app_context():
+        for nat in ("DE", "NG", "PK", "US"):
+            profile, errors = validate_profile({"nationality": nat, "completed": "bachelors", "current_status": "graduated", "desired_degree": "masters"})
+            assert not errors
+            results = engine.match(profile)
+            assert results
+            for r in results:
+                if r["status"] == K.ELIGIBLE:
+                    nat_check = next(c for c in r["checks"] if c["id"] == "nationality")
+                    assert nat_check["result"] == "pass", (nat, r["title"])
+                    assert "eligible list" in nat_check["detail"] or "any nationality" in nat_check["detail"] or "host country" in nat_check["detail"]

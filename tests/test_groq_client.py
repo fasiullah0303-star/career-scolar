@@ -110,3 +110,47 @@ def test_other_client_errors_are_not_retried(monkeypatch):
     with pytest.raises(AIError) as e:
         G.GroqProvider().complete(MSGS, "m")
     assert e.value.code == "provider_rejected" and len(calls) == 1
+
+
+def err_with_code(status, code):
+    body = json.dumps({"error": {"message": "x", "type": "invalid_request_error", "code": code}}).encode()
+    return urllib.error.HTTPError(G.URL, status, "x", {}, io.BytesIO(body))
+
+
+@pytest.mark.parametrize("exc", [lambda: http_error(404), lambda: err_with_code(400, "model_decommissioned"), lambda: err_with_code(404, "model_not_found")])
+def test_retired_or_unknown_model_is_reported_once_without_retry(monkeypatch, exc):
+    calls = script(monkeypatch, exc())
+    with pytest.raises(AIError) as e:
+        G.GroqProvider().complete(MSGS, "gone-model")
+    assert e.value.code == "model_unavailable" and len(calls) == 1
+    assert "gone-model" not in e.value.message and "decommission" not in e.value.message.lower()
+
+
+def test_other_400_with_unrelated_code_is_still_provider_rejected(monkeypatch):
+    script(monkeypatch, err_with_code(400, "invalid_request"))
+    with pytest.raises(AIError) as e:
+        G.GroqProvider().complete(MSGS, "m")
+    assert e.value.code == "provider_rejected"
+
+
+def test_list_models_reads_ids_and_sends_the_key_only_in_the_header(monkeypatch):
+    calls = script(monkeypatch, Resp(json.dumps({"data": [{"id": "b-model"}, {"id": "a-model"}, {"id": "a-model"}, {"nope": 1}]}).encode()))
+    assert G.GroqProvider().list_models() == ["a-model", "b-model"]
+    assert calls[0].full_url == G.MODELS_URL and calls[0].get_header("Authorization") == "Bearer gsk_unit_test" and "gsk_unit_test" not in calls[0].full_url
+
+
+@pytest.mark.parametrize("out,code", [(http_error(401), "invalid_key"), (http_error(500), "provider_error"), (urllib.error.URLError("down"), "network"),
+                                      (Resp(b"not json"), "invalid_response"), (Resp(b'{"data": []}'), "invalid_response")])
+def test_list_models_failures(monkeypatch, out, code):
+    script(monkeypatch, out)
+    with pytest.raises(AIError) as e:
+        G.GroqProvider().list_models()
+    assert e.value.code == code and "gsk_unit_test" not in e.value.message
+
+
+def test_list_models_without_a_key_never_calls_the_network(monkeypatch):
+    monkeypatch.delenv("GROQ_API_KEY")
+    calls = script(monkeypatch, ok())
+    with pytest.raises(AIError) as e:
+        G.GroqProvider().list_models()
+    assert e.value.code == "not_configured" and calls == []
