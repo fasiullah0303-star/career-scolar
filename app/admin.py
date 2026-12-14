@@ -705,3 +705,37 @@ def system():
     migrations = query("SELECT * FROM schema_migrations ORDER BY version")
     from .persistence import describe_current_app
     return render_template("admin/system.html", errors=errors, log=log, migrations=migrations, storage=describe_current_app())
+
+
+@bp.route("/matcher", methods=["GET", "POST"])
+@login_required
+def matcher_admin():
+    """Matcher and Scholar AI: real counts from our own tables, and the AI settings. No student data is stored, so none is shown."""
+    from .scholar_ai import usage
+    if request.method == "POST":
+        model = clean(request.form.get("ai_model"), 80)
+        daily, hourly = request.form.get("ai_daily_limit", ""), request.form.get("ai_hourly_ip_limit", "")
+        enabled = "yes" if request.form.get("ai_enabled") == "yes" else "no"
+        if not (daily.isdigit() and hourly.isdigit()) or not re.fullmatch(r"[A-Za-z0-9._:/-]*", model):
+            flash("Limits must be whole numbers and the model name may use letters, digits and . _ : / - only.", "error")
+        else:
+            for key, value in (("ai_model", model), ("ai_daily_limit", daily), ("ai_hourly_ip_limit", hourly), ("ai_enabled", enabled)):
+                execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", (key, value))
+            audit("update", "matcher_settings", detail=f"model={model or 'default'} daily={daily} hourly={hourly} enabled={enabled}")
+            flash("Scholar AI settings saved.", "success")
+        return redirect(url_for("admin.matcher_admin"))
+    day = iso_utc()[:10]
+    since = iso_utc(utcnow() - __import__("datetime").timedelta(days=30))
+    ai = query("SELECT status, COUNT(*) n, SUM(prompt_tokens) pt, SUM(completion_tokens) ct FROM ai_usage_log WHERE created_at >= ? GROUP BY status", (since,))
+    errors = query("SELECT error_code, COUNT(*) n FROM ai_usage_log WHERE created_at >= ? AND status != 'ok' GROUP BY error_code ORDER BY n DESC", (since,))
+    runs = query("SELECT COUNT(*) n FROM matcher_events WHERE event = 'match_run' AND created_at >= ?", (since,), one=True)["n"]
+    open_n = query("SELECT COUNT(*) n FROM opportunities WHERE kind = 'scholarship' AND status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?)", (iso_utc(),), one=True)["n"]
+    expired = query("SELECT id, title, deadline_date FROM opportunities WHERE kind = 'scholarship' AND status = 'published' AND deadline_utc < ? ORDER BY deadline_utc DESC LIMIT 25", (iso_utc(),))
+    expired_n = query("SELECT COUNT(*) n FROM opportunities WHERE kind = 'scholarship' AND status = 'published' AND deadline_utc < ?", (iso_utc(),), one=True)["n"]
+    gaps = {label: query(f"SELECT COUNT(*) n FROM opportunities WHERE kind = 'scholarship' AND status = 'published' AND {cond}", one=True)["n"]
+            for label, cond in (("No deadline", "deadline_date IS NULL AND rolling = 0"), ("No list of eligible nationalities", "eligible_countries = ''"),
+                                ("No minimum marks", "min_marks = ''"), ("No field of study", "field_of_study = ''"),
+                                ("Not fully verified", "verification_status != 'verified'"))}
+    return render_template("admin/matcher.html", ai=ai, errors=errors, runs=runs, open_n=open_n, expired=expired, expired_n=expired_n, gaps=gaps,
+                           used_today=usage.used_today(), daily=usage.daily_limit(), hourly=usage.hourly_ip_limit(), model=usage.model(),
+                           model_setting=usage.setting("ai_model"), enabled=usage.setting("ai_enabled"), key_set=usage.provider().configured())

@@ -1,0 +1,154 @@
+"""Pages and JSON endpoints of the Smart Scholarship Matcher. Matching itself is in engine.py."""
+from flask import Blueprint, abort, current_app, jsonify, render_template, request, url_for
+
+from .. import countries as C
+from .. import opportunities as O
+from .. import taxonomy as T
+from ..db import execute, query
+from ..security import rate_limited
+from ..utils import iso_utc
+from . import config as K
+from . import engine
+from .validators import DEGREE_OPTIONS, validate_profile
+
+bp = Blueprint("matcher", __name__, url_prefix="/scholarship-matcher")
+
+
+def _meta(title, description, path, noindex=True):
+    from ..public import page_meta
+    return page_meta(title, description, path=path, noindex=noindex)
+
+
+def _private(response):
+    """Pages that depend on a visitor's own browser data: not indexed, not cached by shared caches."""
+    response.headers["X-Robots-Tag"] = "noindex, follow"
+    return response
+
+
+@bp.route("")
+def index():
+    samples = [o for o in O.verified(12) if o["kind"] == "scholarship"][:3]
+    return render_template("matcher/index.html", samples=samples, open_count=O.open_count("scholarship"), disclaimer=K.DISCLAIMER,
+                           meta=_meta("Smart Scholarship Matcher | Scholar Career",
+                                      "Find scholarships that match your education, nationality, grades, subject and study destination. "
+                                      "Free, no account needed, and every result links to the official source.",
+                                      "/scholarship-matcher", noindex=False))
+
+
+def _app_page(template, title, description, path, **ctx):
+    from flask import make_response
+    html = render_template(template, meta=_meta(title, description, path), **ctx)
+    return _private(make_response(html))
+
+
+def _destinations():
+    """Countries that host at least one published scholarship, most listings first (real data)."""
+    rows = query("SELECT country_code, COUNT(*) n FROM opportunities WHERE kind = 'scholarship' AND status = 'published' "
+                 "AND country_code IS NOT NULL GROUP BY country_code ORDER BY n DESC, country_code LIMIT 16")
+    return [(r["country_code"], C.name(r["country_code"])) for r in rows if C.name(r["country_code"])]
+
+
+@bp.route("/profile")
+def profile():
+    return _app_page("matcher/profile.html", "Build your scholarship profile | Scholar Career",
+                     "Answer a few questions so Scholar Career can match you with scholarships.", "/scholarship-matcher/profile",
+                     countries=C.ordered(), degrees=DEGREE_OPTIONS, destinations=_destinations())
+
+
+@bp.route("/results")
+def results():
+    return _app_page("matcher/results.html", "Your scholarship matches | Scholar Career", "Scholarships matched to your profile.",
+                     "/scholarship-matcher/results", countries=C.ordered(), funding_types=T.FUNDING_TYPES, levels=T.LEVEL_GROUPS)
+
+
+@bp.route("/dashboard")
+def dashboard():
+    return _app_page("matcher/dashboard.html", "Your scholarship dashboard | Scholar Career", "Your matches, saved scholarships and deadlines.",
+                     "/scholarship-matcher/dashboard")
+
+
+@bp.route("/compare")
+def compare():
+    return _app_page("matcher/compare.html", "Compare scholarships | Scholar Career", "Compare two or three scholarships side by side.",
+                     "/scholarship-matcher/compare")
+
+
+@bp.route("/assistant")
+def assistant():
+    from ..scholar_ai import usage
+    return _app_page("matcher/assistant.html", "Scholar AI | Scholar Career", "Ask Scholar AI about scholarships, eligibility and applications.",
+                     "/scholarship-matcher/assistant", ai_ready=usage.configured())
+
+
+def _scholarship_or_404(opp_id):
+    row = query("SELECT * FROM opportunities WHERE id = ? AND kind = 'scholarship' AND status = 'published'", (opp_id,), one=True)
+    if not row:
+        abort(404)
+    return O.enrich(row)
+
+
+@bp.route("/scholarship/<int:opp_id>")
+def detail(opp_id):
+    opp = _scholarship_or_404(opp_id)
+    from flask import make_response
+    html = render_template("matcher/detail.html", o=opp, meta=_meta(f"{opp['title']}: eligibility check | Scholar Career",
+                           f"Check your profile against {opp['title']}.", f"/scholarship-matcher/scholarship/{opp_id}"))
+    return _private(make_response(html))
+
+
+# ---------------------------------------------------------------- JSON
+
+def _json_body():
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
+
+
+@bp.post("/api/match")
+def api_match():
+    """Body: {"profile": {...}, "ids": [optional scholarship ids]}. Eligibility is always computed here, never in the browser."""
+    if rate_limited("matcher", 60, 10):
+        return jsonify(error="Too many requests. Please wait a few minutes and try again."), 429
+    body = _json_body()
+    ids = body.get("ids")
+    if ids is not None and (not isinstance(ids, list) or len(ids) > 10 or not all(isinstance(i, int) and not isinstance(i, bool) for i in ids)):
+        return jsonify(error="Invalid scholarship list."), 400
+    if body.get("profile") is None and ids:
+        # Facts only (comparison page without a profile): no eligibility is computed or shown.
+        results = engine.match({}, ids, with_facts=True)
+        for r in results:
+            for k in ("status", "status_label", "category", "category_label", "checks", "reasons"):
+                r[k] = None
+            r["score"] = None
+        return jsonify(results=results, summary=None, disclaimer=K.DISCLAIMER)
+    profile, errors = validate_profile(body.get("profile"))
+    if errors:
+        return jsonify(error="Some profile answers need fixing.", fields=errors), 400
+    results = engine.match(profile, ids or None, with_facts=bool(ids))
+    if not ids:
+        execute("INSERT INTO matcher_events (created_at, event, results) VALUES (?, 'match_run', ?)", (iso_utc(), len(results)))
+    return jsonify(results=results, summary=engine.summary(results), disclaimer=K.DISCLAIMER)
+
+
+@bp.get("/api/stats")
+def api_stats():
+    """Real counts of the open scholarships on the site, for the dashboard charts."""
+    opps = [o for o in engine.load_scholarships() if o["state"] != "closed"]
+    country, level, funding = {}, {}, {}
+    for o in opps:
+        if o["country_name"]:
+            country[o["country_name"]] = country.get(o["country_name"], 0) + 1
+        for name in o["levels"]:
+            level[name] = level.get(name, 0) + 1
+        for name in o["funding"]:
+            funding[name] = funding.get(name, 0) + 1
+    top = lambda d, n=None: [{"label": k, "n": v} for k, v in sorted(d.items(), key=lambda kv: -kv[1])[:n]]
+    resp = jsonify(open=len(opps), countries=top(country, 10), levels=top(level), funding=top(funding))
+    resp.headers["Cache-Control"] = "public, max-age=600"
+    return resp
+
+
+@bp.get("/api/scholarship/<int:opp_id>")
+def api_scholarship(opp_id):
+    o = _scholarship_or_404(opp_id)
+    return jsonify({k: o[k] for k in ("id", "title", "organization", "country_name", "deadline_human", "path", "official_source_url", "application_url")}
+                   | {"funding": o["funding"], "levels": o["levels"]})

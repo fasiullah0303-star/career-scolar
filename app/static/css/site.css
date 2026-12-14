@@ -1760,3 +1760,12 @@ th[aria-sort="descending"] .sort-ind::after { content: "\2193"; opacity: 1; }
 }
 .vlog-title { margin-top: 22px; }
 .storage-warn { margin: 8px 0; padding: 10px 12px; border-left: 4px solid var(--red); background: var(--red-soft); color: var(--ink); border-radius: var(--r-sm); font-size: .9375rem; }
+
+/* Scholarship Matcher: small "New" tag in the sidebar */
+.sb-new { margin-left: auto; white-space: nowrap; padding: 2px 8px; border-radius: 99px; background: var(--brand-soft); color: var(--brand-ink); font-size: .6875rem; font-weight: 700; border: 1px solid var(--brand-line); }
+.mx-home { margin: 18px 0; padding: 22px; border: 1px solid var(--brand-line); border-radius: 16px; background: linear-gradient(135deg, var(--brand-soft), var(--surface)); }
+.mx-home h2 { margin-bottom: 6px; }
+.mx-home-feats { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.mx-home-feats li { padding: 4px 12px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); font-size: .875rem; font-weight: 600; }
+.mx-home .mx-eyebrow { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; color: var(--brand-ink); margin: 0 0 8px; }
+.mx-home .mx-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }

@@ -11,6 +11,7 @@
   <li><strong>Contact form:</strong> your name, email, subject and message, so we can reply.</li>
   <li><strong>Listing reports:</strong> the reason and details you give, and your email only if you choose to add it.</li>
   <li><strong>Opportunity alerts:</strong> your email, your chosen interests and the time you gave consent.</li>
+  <li><strong>Scholarship Matcher and Scholar AI:</strong> your matching profile (nationality, education, grades, study and funding preferences, language test status), your saved scholarships, application tracker and Scholar AI conversations are stored only in your browser on your device. When you ask for matches, the profile is sent to our server to compute the result and is not saved there. When you send a message to Scholar AI, that conversation's recent messages, and your profile only if you tick "Use my profile", are sent through our server to our AI provider (Groq) to produce an answer. We record only counts, such as how many AI requests were made and their size, never the text of messages. You can delete all of this from your dashboard.</li>
   <li><strong>Saved opportunities, the CV builder, theme and view settings:</strong> stored only in your browser. They are not sent to us.</li>
 </ul>
 <p>We do not ask for, or store, CVs, ID numbers or payment details in this version of the site.</p>
@@ -23,6 +24,7 @@
   <li>Rate-limiting records: 2 days. Error logs: 90 days.</li>
 </ul>
 <h2>Third parties</h2>
+<p>Scholar AI uses Groq to generate answers. Messages you choose to send are processed by Groq under its own terms. Do not type passwords, ID numbers or other sensitive details into the chat.</p>
 <ul>
   <li><strong>Fonts:</strong> the CV builder page loads font choices from Google Fonts, which receives your IP address and browser details when the fonts are downloaded. Other pages use fonts hosted on this site.</li>
   {% if gtm_id or settings.ga_measurement_id %}<li><strong>Analytics:</strong> we use Google Tag Manager and Google Analytics to count visits and the pages read. They load only after you allow analytics in the cookie banner or its Settings, and you can withdraw that at any time. When they load, Google receives your IP address and browser details and sets cookies on this site. See our <a href="{{ url_for('public.cookies') }}">Cookie Policy</a> for the cookie names and how long they last.</li>{% endif %}
