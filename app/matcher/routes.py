@@ -28,7 +28,17 @@ def _private(response):
 @bp.route("")
 def index():
     samples = [o for o in O.verified(12) if o["kind"] == "scholarship"][:3]
-    return render_template("matcher/index.html", samples=samples, open_count=O.open_count("scholarship"), disclaimer=K.DISCLAIMER,
+    from .. import load_settings
+    from .. import schema as SC
+    from ..public import json_ld
+    site = current_app.config["SITE_URL"]
+    title = "Smart Scholarship Matcher"
+    desc = ("Find scholarships that match your education, nationality, grades, subject and study destination. "
+            "Free, no account needed, and every result links to the official source.")
+    ld = json_ld({"@context": "https://schema.org", "@graph": [
+        SC.webpage(site, "/scholarship-matcher", title, desc, load_settings()),
+        SC.breadcrumb(site, [("Home", "/"), (title, "/scholarship-matcher")], "/scholarship-matcher")]})
+    return render_template("matcher/index.html", samples=samples, ld=ld, open_count=O.open_count("scholarship"), disclaimer=K.DISCLAIMER,
                            meta=_meta("Smart Scholarship Matcher | Scholar Career",
                                       "Find scholarships that match your education, nationality, grades, subject and study destination. "
                                       "Free, no account needed, and every result links to the official source.",
