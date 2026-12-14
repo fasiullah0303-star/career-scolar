@@ -1759,3 +1759,4 @@ th[aria-sort="descending"] .sort-ind::after { content: "\2193"; opacity: 1; }
   .cmp-table tbody th::before { content: none; }
 }
 .vlog-title { margin-top: 22px; }
+.storage-warn { margin: 8px 0; padding: 10px 12px; border-left: 4px solid var(--red); background: var(--red-soft); color: var(--ink); border-radius: var(--r-sm); font-size: .9375rem; }

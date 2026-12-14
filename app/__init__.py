@@ -263,4 +263,6 @@ def create_app(test_config=None):
     # Database setup, first-start content and first admin (safe with several workers).
     from . import bootstrap
     bootstrap.run(app, C)
+    from .persistence import log_startup_warnings
+    log_startup_warnings(app)   # production only: a log line when the database or the backups look like they are not on a volume
     return app

@@ -47,6 +47,33 @@ def register(app):
         dest = db_backup(current_app.config["DATABASE"], current_app.config["BACKUP_DIR"])
         click.echo(f"Backup written to {dest}")
 
+    @app.cli.command("db-info")
+    def db_info():
+        """Read-only: where the database file is, what is in it, when it was created, and storage warnings.
+
+        Run it on the host (for example `railway run flask --app wsgi db-info`, or in the service's shell). If
+        "database created" is later than the day the site first went live, the file was rebuilt at some deploy."""
+        from .persistence import describe_current_app
+        rep = describe_current_app()
+        f = rep["facts"]
+        click.echo(f"Database file:            {f['database_path']}  ({'set by DATABASE_PATH' if f['database_path_variable_set'] else 'DEFAULT, DATABASE_PATH is not set'})")
+        click.echo(f"Size:                     {f['size_bytes']} bytes")
+        click.echo(f"Inside the app folder:    {'yes' if f['inside_app_folder'] else 'no'}")
+        click.echo(f"Same disk as the code:    {'yes' if f['same_disk_as_the_code'] else 'no (a separate mount)'}")
+        click.echo(f"Database created:         {f['database_created']}   (the day migration 001_initial ran)")
+        click.echo(f"Latest migration:         {f['latest_migration']}")
+        click.echo(f"Listings created:         {f['oldest_listing_created']}  to  {f['newest_listing_created']}")
+        for d in f["listing_creation_days"]:
+            click.echo(f"    {d['day']}: {d['listings']} listings")
+        click.echo(f"Oldest admin account:     {f['oldest_admin_created']}")
+        click.echo(f"Oldest subscriber:        {f['oldest_subscriber_created']}")
+        click.echo("Rows: " + ", ".join(f"{k} {v}" for k, v in f["counts"].items()))
+        click.echo(f"Backups:                  {f['backup_files']} in {f['backup_folder']}  (newest: {f['newest_backup'] or 'none'})")
+        for w in rep["warnings"]:
+            click.echo(f"WARNING: {w}")
+        if not rep["warnings"]:
+            click.echo("No storage warnings. This is what the app can see from inside; confirm the volume in the host's dashboard.")
+
     @app.cli.command("prune")
     def prune():
         """Delete old rate-limit records and error logs older than 90 days."""

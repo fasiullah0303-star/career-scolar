@@ -703,4 +703,5 @@ def system():
     errors = query("SELECT * FROM system_errors ORDER BY created_at DESC LIMIT 100")
     log = query("SELECT a.*, u.email FROM audit_log a LEFT JOIN admin_users u ON u.id = a.admin_id ORDER BY a.created_at DESC LIMIT 100")
     migrations = query("SELECT * FROM schema_migrations ORDER BY version")
-    return render_template("admin/system.html", errors=errors, log=log, migrations=migrations)
+    from .persistence import describe_current_app
+    return render_template("admin/system.html", errors=errors, log=log, migrations=migrations, storage=describe_current_app())
