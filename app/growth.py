@@ -128,12 +128,12 @@ def deadlines_by_month():
                  "ORDER BY deadline_utc ASC", (iso_utc(),))
     months = {}
     for r in rows:
-        o = O.enrich(r)
+        o = O.enrich(r, light=True)   # the calendar rows show title, place and days left only
         d = parse_date(o["deadline_date"])
         key = d.strftime("%Y-%m")
         months.setdefault(key, {"label": d.strftime("%B %Y"), "items": []})["items"].append(o)
     undated = query("SELECT * FROM opportunities WHERE status = 'published' AND deadline_utc IS NULL ORDER BY published_date DESC")
-    return list(months.values()), [O.enrich(r) for r in undated]
+    return list(months.values()), [O.enrich(r, light=True) for r in undated]
 
 
 # ---------------------------------------------------------------- calendar files

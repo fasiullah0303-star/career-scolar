@@ -277,8 +277,9 @@ def all_faqs(d):
     return written + [(q, a) for topic, q, a in derived_faqs(d) if topic not in covered]
 
 
-def enrich(row):
-    """Turn a DB row into a dict with display-ready values."""
+def enrich(row, light=False):
+    """Turn a DB row into a dict with display-ready values. `light` skips the three most expensive parts (quick answer,
+    summary box rows, FAQs), which only a listing's own page shows; list pages of 450 rows do not need them."""
     d = dict(row)
     d["docs_unconfirmed"] = (d.get("required_documents") or "").strip() in PLACEHOLDER_DOCUMENTS
     d["state"] = open_state(row)
@@ -322,9 +323,10 @@ def enrich(row):
     d["official_source_kind"] = SRC.kind(d.get("official_source_url"))[1] if d.get("official_source_url") else ""
     d["official_deep"] = SRC.is_deep_link(d.get("official_source_url"))
     d["application_host"] = SRC.host(d.get("application_url"))
-    d["quick_answer"] = quick_answer(d)
-    d["summary_rows"] = summary_rows(d)
-    d["faq_all"] = all_faqs(d)
+    if not light:
+        d["quick_answer"] = quick_answer(d)
+        d["summary_rows"] = summary_rows(d)
+        d["faq_all"] = all_faqs(d)
     return d
 
 

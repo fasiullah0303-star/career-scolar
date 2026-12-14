@@ -3,6 +3,7 @@
 import ipaddress
 import re
 import unicodedata
+from functools import lru_cache
 from datetime import date, datetime, time, timedelta, timezone
 from urllib.parse import quote, urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -19,6 +20,9 @@ def iso_utc(dt=None):
     return (dt or utcnow()).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+# parse_iso and parse_date are pure functions of a short string and return immutable values, and list pages parse the same
+# few hundred stored dates on every request, so the results are remembered (strptime was a third of the /deadlines time).
+@lru_cache(maxsize=8192)
 def parse_iso(value):
     if not value:
         return None
@@ -28,6 +32,7 @@ def parse_iso(value):
         return None
 
 
+@lru_cache(maxsize=8192)
 def parse_date(value):
     if not value:
         return None

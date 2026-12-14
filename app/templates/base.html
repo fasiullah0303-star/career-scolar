@@ -25,7 +25,9 @@
 <meta name="google-adsense-account" content="ca-pub-6620264685340583">
 <meta name="theme-color" content="#070B14">
 {% if settings.bing_verification_token %}<meta name="msvalidate.01" content="{{ settings.bing_verification_token }}">{% endif %}
-<link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+<link rel="icon" href="{{ url_for('public.favicon') }}" sizes="48x48">
+<link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
 <link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin-var.woff2', v=None) }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
 {% if theme_js %}<script>{{ theme_js|safe }}</script>{% else %}<script src="{{ url_for('static', filename='js/theme.js') }}"></script>{% endif %}
