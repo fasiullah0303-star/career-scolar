@@ -70,3 +70,22 @@ charles-darwin-university-global-research-scholarship-2027-45-percent|charles-da
 university-of-queensland-international-excellence-scholarship-2027-25-percent|university-of-queensland-international-high-achievers-scholarship-2027-20-percent
 university-of-queensland-international-excellence-scholarship-2027-25-percent|university-of-queensland-faculty-international-scholarship-2027-10-percent
 university-of-queensland-international-high-achievers-scholarship-2027-20-percent|university-of-queensland-faculty-international-scholarship-2027-10-percent
+# Batch 17: Adelaide University Academic Excellence (50%, application), Emerging Leaders (25%, automatic) and Merit (15%, automatic) are three separate awards with their own pages and grade thresholds
+adelaide-university-academic-excellence-scholarship-international-50-percent|adelaide-university-emerging-leaders-award-international-25-percent
+adelaide-university-academic-excellence-scholarship-international-50-percent|adelaide-university-merit-scholarship-international-15-percent
+adelaide-university-emerging-leaders-award-international-25-percent|adelaide-university-merit-scholarship-international-15-percent
+# Batch 17: Adelaide University Merit Scholarship (15%) vs Charles Darwin University Global Merit Scholarship (30%): different universities with separate award terms
+adelaide-university-merit-scholarship-international-15-percent|charles-darwin-university-global-merit-scholarship-2027-30-percent
+# Batch 17: UniSQ International Student Support (10%) and International Excellence (15%) are separate awards with separate pages and criteria
+university-of-southern-queensland-international-student-support-scholarship-2027-10-percent|university-of-southern-queensland-international-excellence-scholarship-2027-15-percent
+# Batch 19/20: Erasmus Mundus programmes run by different consortia with separate calls, deadlines and amounts
+erasmus-mundus-joint-master-flood-risk-management-frm-scholarship-2027-intake|erasmus-mundus-joint-master-groundwater-and-global-change-groundwatch-scholarship-2027-intake
+replay-erasmus-mundus-joint-master-game-design-scholarship-2027-2029|reanima-erasmus-mundus-joint-master-animation-scholarship-2027-call
+# Batch 21: Newcastle Vice-Chancellor's Excellence award (up to 50%, UCAS route, UK) vs Wollongong University Excellence Scholarship (30%, Australia): different universities and awards
+newcastle-university-vice-chancellors-excellence-scholarship-undergraduate-international-2027|university-of-wollongong-university-excellence-scholarship-international-undergraduate-30-percent
+# Reviewed batch 22: two different SI scholarships (Global Professionals vs Pioneering Women in STEM) with different countries, fields and eligibility; same portal and dates.
+swedish-institute-scholarship-for-global-professionals-masters-sweden-2027-2028|swedish-institute-pioneering-women-in-stem-scholarship-masters-sweden-2027-2028
+# Reviewed batch 22: Harvard College vs Yale College need-based aid for international applicants are different institutions' separate aid programmes.
+harvard-college-need-based-financial-aid-international-undergraduate-applicants-2027-28|yale-college-need-based-scholarship-aid-international-applicants-2027-28
+# Reviewed batch 23: uOttawa International English Admission Scholarship (CAD 7,500 per term, automatic) vs International English Academic Excellence Scholarship (CAD 10,000, 90%+ average); two separate awards on one overview page, distinguished by fragment links.
+university-of-ottawa-international-english-admission-scholarship-undergraduate-2027-28|university-of-ottawa-international-english-academic-excellence-scholarship-90-percent-2027-28

@@ -5,7 +5,7 @@ Rule applied: a candidate is published only when its official page was read duri
 ## 1. Official page not readable by the research tool (403, 429, Cloudflare, JavaScript-only, timeout)
 No browser identity was spoofed and no block was bypassed. These sites were skipped, so no listing relies on them.
 
-ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, unhcr.org, imf.org, ctbto.org, ohchr.org, tilburguniversity.edu, ifad.org, icao.int, oecd.org, undp.org, unep.org, iom.int, iaea.org, iea.org, otago.ac.nz, cardiff.ac.uk, dundee.ac.uk, deakin.edu.au, maynoothuniversity.ie, tcd.ie, theory.gsi.de, vacatures.uva.nl, mq.edu.au, griffith.edu.au, wgtn.ac.nz, students.ubc.ca, unece.org, unaids.org, education.scripps.edu, erecruit.wmo.int, newcastle.edu.au, pca-cpa.org, unfccc.int, britishcouncil.pk, sps.ed.ac.uk, le.ac.uk (Leicester Chancellor's International PGT Scholarship), jobs.osce.org, ifrc.org, chathamhouse.org, opec.org, eu4m.eu, master-sucat.eu, bioceb.eu, ICC SuccessFactors vacancy listings (programme pages were readable, vacancies were not).
+ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, unhcr.org, imf.org, ctbto.org, ohchr.org, tilburguniversity.edu, ifad.org, icao.int, oecd.org, undp.org, unep.org, iom.int, stowers.org, iiasa.ac.at, iaea.org, bimaplus.org (admission requirements, programme structure and costs pages only), iaea.org, iea.org, otago.ac.nz, cardiff.ac.uk, dundee.ac.uk, deakin.edu.au, maynoothuniversity.ie, tcd.ie, theory.gsi.de, vacatures.uva.nl, mq.edu.au, griffith.edu.au, wgtn.ac.nz, students.ubc.ca, unece.org, unaids.org, education.scripps.edu, erecruit.wmo.int, newcastle.edu.au, pca-cpa.org, unfccc.int, britishcouncil.pk, sps.ed.ac.uk, le.ac.uk (Leicester Chancellor's International PGT Scholarship), jobs.osce.org, ifrc.org, chathamhouse.org, opec.org, eu4m.eu, master-sucat.eu, bioceb.eu, ICC SuccessFactors vacancy listings (programme pages were readable, vacancies were not).
 
 ## 2. Official page read, but not published
 | Candidate | Reason |
@@ -73,7 +73,7 @@ ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, un
 | TMU Terence Grier Entrance Scholarship, Ted Rogers Legacy Scholarship, guaranteed renewable scholarship | International eligibility not confirmed on the pages read, or restricted to Canadian secondary school students |
 | IMPRS-CBP (Frankfurt/Mainz), IMPRS Genome Science salary in a search summary | Call timeline not yet published; the search-summary salary conflicted with the official page, which was used |
 | Cardiff VC scholarships, Newcastle Australia, Macquarie, Griffith, NTU (Nottingham Trent), Ulster, City St George's, UCL GREAT, La Trobe High Achiever, Deakin international scholarships, Monash MITS, Otago global scholarships, AUT regulations PDF | Official pages blocked (403 or Cloudflare "Just a moment"); search-summary facts not used |
-| Portsmouth GREAT (Indonesia and Kenya only), Hull GREAT (Bangladesh and Turkey only), Hull undergraduate fee waiver (2026/27), Manchester GREAT (September 2026 only), Tees GREAT (January 2027 entry, deadline passed) | Pakistan not eligible, wrong intake year, or deadline passed |
+| Portsmouth GREAT (Indonesia and Kenya only), Hull GREAT (Bangladesh and Turkey only), Hull undergraduate fee waiver (2026/27), Tees GREAT (January 2027 entry, deadline passed) | Pakistan not eligible, wrong intake year, or deadline passed |
 | UniSC Global Future, Western Sydney University, RGU undergraduate discount, Keele, Dundee South Asia GBP 1,000 | Pakistan not on the eligible list, intake year ambiguous, no intake year given, not accepting Pakistan, or low value |
 | Karolinska Institutet Amgen Scholars | Enrolment at a Bologna-area institution required |
 | Canterbury (NZ) international first-year scholarships | Semester 1 2027 rounds closed in October 2026; Semester 2 2027 dates only for China and India awards; the main award page still shows 2026 start dates |
@@ -81,6 +81,42 @@ ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, un
 | CERN short-term internships 2027 | The page says applications from Pakistani nationals cannot currently be considered (associate-membership ceiling reached) |
 | UNDP, IOM, UNAIDS, UNEP, IFAD, OHCHR internship pages; UN Secretariat internship FAQ | Official pages blocked (403 or Cloudflare) |
 | RMIT Foundation Academic Scholarships, Fast Track Pathway Scholarship, International Welcome Bursary | Pathway or onshore-only awards, not degree-level scholarships for new offshore applicants |
+| Manchester, Nottingham, York, Anglia Ruskin, Lancaster, Imperial, Brunel, King's College London Business School and Norwich University of the Arts GREAT 2027 awards | Each university's own award page lists other countries and does not include Pakistan (Manchester: Germany, Greece, Nigeria only) |
+| Sheffield Hallam GREAT 2027 | The university page had not yet been updated for the 2027 round when read |
+| Bangor University international scholarships | The page shows no year or dates, so the cycle cannot be confirmed |
+| Queen's University Belfast Pakistan scholarship page | Page not found (404) |
+| ANU Chancellor's International Scholarship | The page says the scholarship is currently unavailable |
+| James Cook University International Excellence Scholarship | Official page blocked (403) |
+| Swansea Thrive scholarship | Round closed |
+| Edinburgh Napier and University of South Wales Pakistan awards | Cover 2026 or January and February 2027 intakes only |
+| Bradford Bestway scholarship | The 2026 window only; no 2027 window published |
+| Vaasa early-bird tuition discount | A payment discount rather than a merit scholarship; covered in the Vaasa International Excellence Scholarship listing |
+| Macquarie $5,000 Regional Scholarship | Official page blocked (403) |
+| Flinders Global/Kickstart/VC awards | Page says '2026 intake' while the deadlines line says 'Semester 1, 2027 - to be confirmed'; intake year ambiguous |
+| Trinity College Dublin Global Excellence / GOI postgraduate pages | Pages unreachable (HTTP 000) during research |
+| EPFL and ETH summer/internship calls | Deadline too close or already closed |
+| IAEA, OECD and CTBTO internship pages | Official pages blocked (403) |
+| ILO and WMO internship URLs | Pages returned 404 |
+| ICJ internships | No active vacancy on the page |
+| Inria 10564 internship | Offer page now reads 'cannot be found' |
+| Inria French-only internships 10605, 10746, 10770, 10775, 10794 | Vacancy text and required French; not suited to English-language listing |
+| Inria 10711 and 10712 internships | Deadline 17 December 2026, too close |
+| Max Planck institutes with closed 2026 windows (Infection Biology, CaCTüS, PKS Dresden, MPI-CS, MPI Polymer, IMPRS Erlangen) | Application windows already closed or not yet stated for 2027 |
+| MPI CBS Leipzig internships | Internships only offered from October 2027; no current window |
+| ISTernship (IST Austria) | Programme paused for 2026/2027 |
+| Francis Crick summer students | Widening-participation eligibility only (UK) |
+| London Met South Asia Bright Futures | Starts in January/May 2027; page wording uses 'guaranteed' |
+| AUT South Asia scholarship | Source PDF blocked during research |
+| ARCHMAT EMJM | EACEA scholarships conditional on funding renewal expected July 2027 |
+| UCL, City St George's and Cardiff GREAT awards | Pages blocked or not read |
+| Haaga-Helia AI business transformation | Not an Erasmus Mundus programme; study start unclear |
+| IMETE EMJM | Page describes self-paying students only |
+| SUFONAMA EMJM | Application page gives 15 January and 1 March without a year in the text read; intake year not stated |
+| RED-GLOBAL EMJM | Deadlines page gives '15 October to 1 May' with no year; the funding accordions were not in the page text |
+| Innovative Medicine IMIM EMJM | Scholarships page says 'Starting September 2025'; intake and scholarship availability for 2027 not confirmed on the pages read |
+| BIM A+ admission requirements page | Returned a bot-verification screen; not read (scholarship listing published from the pages that were readable and says so) |
+| Mitacs Globalink Research Internship 2027 | Student call closed on 16 September 2026 |
+| Santa Fe Institute undergraduate research | US-eligibility programme; not suitable for Pakistani applicants |
 
 ## 3. Included but flagged
 - York University PISE: York pages differ by one day on the student deadline (27 January 2027 on the application guide, 26 January 2027 on the incoming-students page). The listing shows 26 January 2027 and explains the difference.
@@ -92,3 +128,44 @@ ucl.ac.uk, unimelb.edu.au, lnu.se, monash.edu, perimeterinstitute.ca, uio.no, un
 - Westminster International Undergraduate Excellence Award: the page shows 7 June 2026 in a summary table but 'Monday 7 June 2027 at 5PM' in the deadline line; the listing uses 2027 and says so.
 - Inria 10776 internship: the vacancy lists good written and oral communication skills in both French and English among the skills required. The listing now states this in the language details and eligibility (earlier text said 'not specified' and has been corrected).
 - CDU Global Merit, Global Research and Bachelor of Nursing scholarships: the official source link is each award's 2027 terms PDF; the application link is the CDU scholarships page with an anchor.
+- CCD-STeDe: the site header shows an 'Application closed' banner on every page while the requirements page and a news post give the 2027/2029 first call as open until 15 February 2027; the listing flags this.
+- CLMCE and DENSYS: scholarship/application sub-pages still show the previous year's timetable; the listings use the dates on the how-to-apply page and home page and say so.
+- Multiphase: one page gives 2 November 2026 as the start of applications and another 16 November 2026; the listing says so.
+- BIM A+: the scholarship text says a living allowance of about EUR 500 while the table shows a EUR 5,000 allowance; the listing says so.
+- EMLDS: the pages read do not state the monthly allowance; the listing says so.
+- ARURCOHE: fifth-edition scholarship terms are not stated on the pages read (call 1 January to 28 February 2027), so it was not listed.
+- Stowers Summer Scholars, IFAD, IIASA, Dundee South Asia and Global Excellence, Tilburg University Waiver, UBC international awards: pages returned 403 or a Cloudflare challenge to automated reading; facts from search snippets were not used.
+- Essex Global Talent Masters: the page was unreachable (HTTP 000) when read.
+- Heriot-Watt International Merit scholarships: amounts are only available through regional managers and the page lists personal contacts; not listed.
+- Maastricht NL-High Potential: the page gives conflicting deadlines (10 December 2026 and 1 February 2027); not listed.
+- Turku, Åbo Akademi, Jyväskylä, Oulu, University of Eastern Finland, LUT: the 2027 pages describe early-bird discounts or second-year waivers that need no first-year application, not scholarships with their own call; not listed.
+- Leiden University Excellence Scholarship (LExS): the 2027 deadline of 1 December 2026 has passed.
+- NL Scholarship (Utrecht, Groningen, Radboud, Twente, Wageningen): already in the seed from an earlier batch.
+- VLIR-UOS scholarships: Pakistan is not on the eligible-country lists read; not listed.
+- Friedrich-Ebert-Stiftung foreign-student scholarships: applicants from abroad must already be studying in Germany and the pages give no 2027 deadline; not listed.
+- Auckland and Otago international scholarships: the 2027 rounds have closed or are by invitation; not listed.
+- Newcastle Pakistan Future Leaders Scholarship (detail page needs JavaScript), TU Darmstadt RISE (TU Darmstadt students only), DKFZ internship (programme status unclear), Empa laboratories (no open positions), EMBL-EBI Dutch Embassy internships (Dutch-enrolled students only), UiB Brussels (Norwegian-language page): not listed.
+- Princeton aid: the policy page returned 403 and the international page gives no aid deadline; not listed.
+- Included but flagged: Aberdeen GBP 8,000 waiver (the page's country list is unexplained and lacks Pakistan), Newcastle VC's International Award (no separate deadline; the listing uses the UCAS equal consideration date), LiU scholarship window dates (read from the page), Constructor University (scholarship page says up to EUR 11,000, financing page says up to EUR 10,000), SFU USES (currency not named on the page), SI scholarships (Pakistan is not an eligible country).
+- Tilburg, UBC, VUW, Perimeter Institute, Colby, Wellesley and the GrEnFIn programme website: pages returned 403 or a Cloudflare challenge to automated reading; facts from search snippets were not used (GrEnFIn was listed from the University of Bologna admission notice PDF instead).
+- Southampton Global Talent Award: the pages could not be decoded when read; not listed.
+- uOttawa scholarship detail pages (scholarships.uottawa.ca) were unreachable; the two uOttawa listings use the scholarships overview page only and say so.
+- UNHCR, IOM, IMF and UNDP internship pages returned 403; UNFPA, UNITAR, UNOPS and EBRD internship pages returned 404; not listed.
+- Constructor University Talent Scholarship exam (29 October 2026) has closed; Calgary, Manitoba and SFU Excellence entrance awards are automatic or region-based with passed or unclear deadlines; UBC International Scholars deadline has passed; not listed.
+- Dartmouth and Princeton international aid pages: no usable international deadline read; Bowdoin: international applicants submit aid materials only after admission, so no aid deadline exists to list.
+- MEXT, GKS, Taiwan and Italian MAECI scholarships: embassy-specific procedures or the 2027 call is not yet published; DAAD scholarships read had passed deadlines; not listed.
+- Summer in the Lab (EPFL, closed 30 November 2026), ISTernship (paused), HKUST and A*STAR (continuous, no stated call), DLR (speculative applications), TRIUMF (Canadian students only), ESS, MAX IV, Diamond and Tyndall (EU or Ireland only), Sanger and SI summer programmes: not listed; HZDR, CERN, UTRIP, UTSIP and Amgen UTokyo are already in the seed.
+- UMass Lowell Graduate International Excellence Scholarships: the page is labelled 'Academic Year 2025-2026' and gives a 15 January priority deadline without a year; not listed.
+- Included but flagged: SFU international award (currency not named), Carleton President's Welcome Award (CAD 2,000 on the admissions page versus CAD 3,000 on the awards page), USask International Excellence Award (admission deadline 15 February without a year, currency not named), uOttawa awards (no scholarship deadline; rolling).
+- ETH Zurich ESOP (Excellence Scholarship Opportunity Programme): the application window closed on 30 November 2026; not listed.
+- Simula internships: no open call, and applicants must already be permitted to work in Norway; Francis Crick Institute summer students (UK widening-participation applicants only), CRUK Cambridge Institute (UK, Republic of Ireland and Ugandan students; opens March 2027): not listed.
+- GSI/FAIR summer student programme page was unreachable (HTTP 000; the call normally reopens in December); KEK returned 404 with no 2027 call; MPL IMPRS internships are closed for 2027 and are for bachelor's students only; not listed.
+- HCCH internships (application period closed; reopens for October 2027 start) and OPCW internships (page says there are no current opportunities; paid and unpaid wording was inconsistent): not listed.
+- IAEA, INTRACEN, OHCHR, CTBTO, Interpol, IFRC, IDLO, SEI, PCA, UNECE internship pages returned 403 or a Cloudflare challenge; UNFCCC internships page is JavaScript-only; UNAIDS posting closed on 30 June 2026; Global Fund, UNODC and UNU-WIDER internship URLs returned 404; SIPRI posts internships only when available; not listed.
+- Institut Pasteur Amgen scholars (Bologna-process students only), DAAD RISE worldwide (German students; window October to November 2026), Wellcome summer internship (closed), and the Max Planck summer programmes of MPI-IB, CaCTuS and MPI-PKS (November 2026 deadlines passed): not listed.
+- CityU, CUHK, NTU, POSTECH, KAIST, HKU and HKUST research internship pages gave only estimates, exchange-only terms or no confirmed 2027 deadline; TCD Global Excellence page was unreachable; not listed.
+- Included but flagged (batches 24 to 26): SOAS (page lists 9 April, 30 April and 11 June 2027 rounds), BI Norwegian Business School (the page gives '1 March' without a year; 2027 inferred from the page update dates), Grinnell (banner says international applicants submit ISAFA instead of CSS Profile; admission is need-aware for internationals), UCC SEFS (summary says 'value varies' while the details say 20%), ILO roster and SCK CEN (benefit or allowance not confirmed in an official amount), IMO (needs a government or university request).
+- EPFL School of Life Sciences Summer Research Program (2027 portal closed), Mitacs Globalink Research Internship (summer 2027 call closed in September 2026), INSAIT Summer Undergraduate Research Fellowship (page shows the 2026 edition only), DAAD RISE Worldwide (German students only): not listed.
+- UNU institutes: UNU-WIDER page returned 403; UNU-IAS and UNU Resource Nexus internship pages do not state a stipend amount or the duty station, and the UNU-EHS call was a dated PDF; not listed. UNICRI, ITC-ILO and IRMCT pages exist but only UNICRI and IRMCT were listed; IRMCT postings page showed no open vacancy on 13 December 2026 (stated on the listing).
+- GCSP internships require Swiss nationality or a Swiss residence or work permit; Forschungszentrum Jülich internships are arranged by speculative application with no published call; ECMWF Code for Earth 2027 opens in February 2027 with no closing date; not listed.
+- Included but flagged (batch 27): Cold Spring Harbor Laboratory URP (page says any nationality is eligible but foreign students must attend a US college on a student visa, or a partner foreign university), WashU McKelvey programme (applications only to listed faculty; application link goes to the university's graduate admissions portal), UNICRI (duty station named only in each vacancy; Rome in the vacancy read).
