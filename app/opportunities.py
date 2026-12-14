@@ -1,7 +1,7 @@
 """Opportunity queries: public filtering, status, enrichment and saving."""
 
 import re
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from . import countries as C
 from . import sources as SRC
@@ -171,6 +171,51 @@ _FAQ_TOPICS = {
 }
 
 
+def _procedure_steps(text):
+    """The numbered steps stored in application_procedure, without their numbers."""
+    steps = []
+    for line in (text or "").splitlines():
+        line = re.sub(r"^[\s\-•*]*(\d+[.)])?\s*", "", line).strip()
+        if line:
+            steps.append(line)
+    return steps
+
+
+def _apply_answer(d):
+    """How to apply, in the listing's own words: its first stored application steps and where the application is made.
+    Empty when the listing holds no steps, so no generic "use the official page" answer is produced."""
+    steps = _procedure_steps(d.get("application_procedure"))
+    if not steps:
+        return ""
+    picked, size = [], 0
+    for step in steps[:3]:
+        text = plain_text(step, 300)
+        if not text.endswith((".", "!", "?", "…")):
+            text += "."
+        # stop before a step that points at "above"/"below" (it means the page, which an FAQ answer is read apart from)
+        if picked and (size + len(text) > 420 or re.search(r"\b(above|below)\b", text, re.I)):
+            break
+        picked.append(text)
+        size += len(text) + 1
+    answer = " ".join(picked)
+    if len(steps) > len(picked):
+        answer += f" The Application process section on this page lists all {len(steps)} steps."
+    host = SRC.host(d["application_url"])
+    return answer if not host or host in answer else answer + f" The application is made on {host}."
+
+
+def _is_bare_deadline(question, answer, d):
+    """True when a hand-written deadline answer is only the date (e.g. "13 January 2027.") and that date is the
+    listing's own deadline, so it can be written as a full sentence from the same stored date."""
+    a = answer.strip().rstrip(".")
+    if "deadline" not in question.lower() or not d.get("deadline_date") or len(re.findall(r"\w+", a)) > 3:
+        return False
+    try:
+        return datetime.strptime(a, "%d %B %Y").date().isoformat() == d["deadline_date"]
+    except ValueError:
+        return False
+
+
 def derived_faqs(d):
     """Answer-first questions whose answers are the listing's own stored facts, in the words students search with.
     A question is added only when the listing states the answer; nothing is guessed (no stipend or accommodation
@@ -205,22 +250,25 @@ def derived_faqs(d):
             out.append(("language", "Is an English test required?", "Yes. The listing records TOEFL as required."))
     else:
         text = plain_text((d.get("salary_text") or "").strip(), 220) if d.get("salary_verified") else ""
-        out.append(("pay", "What pay or support does the listing state?",
-                    (f"As stated by the source: {text}" if text else "The pay is not stated on the pages we checked. The official job description is the place to confirm it.")))
+        if text:   # "not stated" is not an answer worth a question of its own; the summary box already says "Not specified"
+            out.append(("pay", "What pay or support does the listing state?", f"As stated by the source: {text}"))
     docs = [re.sub(r"^[\s\-•*\d.)]+", "", ln).strip() for ln in (d.get("required_documents") or "").splitlines()]
     docs = [x for x in docs if x]
     if docs and not d["docs_unconfirmed"] and d["kind"] == "scholarship":
         out.append(("documents", "What documents are required?", "; ".join(docs[:6]).rstrip(".") + ("; and more, see Required documents." if len(docs) > 6 else ".")
                     + " The official application page has the final list."))
     if d.get("application_url") and d["state"] != "closed":
-        out.append(("apply", "How can students apply?",
-                    f"Apply on the official application page ({SRC.host(d['application_url'])}). The Application process section lists the steps we hold."))
+        how = _apply_answer(d)
+        if how:
+            out.append(("apply", "How can students apply?" if d["kind"] == "scholarship" else "How do I apply?", how))
     return out
 
 
 def all_faqs(d):
     """Hand-written questions first, then the derived ones for topics they do not already answer."""
     written = [(q, a) for q, a in d["faqs"]]
+    deadline = next((a for topic, _q, a in derived_faqs(d) if topic == "deadline"), "")
+    written = [(q, deadline if deadline and _is_bare_deadline(q, a, d) else a) for q, a in written]
     covered = set()
     for q, _a in written:
         for topic, words in _FAQ_TOPICS.items():
@@ -229,8 +277,9 @@ def all_faqs(d):
     return written + [(q, a) for topic, q, a in derived_faqs(d) if topic not in covered]
 
 
-def enrich(row):
-    """Turn a DB row into a dict with display-ready values."""
+def enrich(row, light=False):
+    """Turn a DB row into a dict with display-ready values. `light` skips the three most expensive parts (quick answer,
+    summary box rows, FAQs), which only a listing's own page shows; list pages of 450 rows do not need them."""
     d = dict(row)
     d["docs_unconfirmed"] = (d.get("required_documents") or "").strip() in PLACEHOLDER_DOCUMENTS
     d["state"] = open_state(row)
@@ -264,7 +313,8 @@ def enrich(row):
     d["path"] = f"/{'scholarships' if d['kind'] == 'scholarship' else 'jobs'}/{d['slug']}"
     d["excerpt"] = d["summary"] or plain_text(d["overview"], 180)
     d["faqs"] = parse_faq(d.get("faq"))
-    d["updated_human"] = human_date((d["updated_at"] or "")[:10])
+    # "Page last updated" is a real content change (see migration 013), never the day the row was imported.
+    d["updated_human"] = human_date((d.get("content_modified_at") or "")[:10]) if d.get("content_modified_at") else ""
     d["verified_days"] = V.age_days(d["last_verified_at"])
     d["reverify_days"] = V.REVERIFY_DAYS
     d["verification_state"], d["verification_state_label"] = V.describe(d["verification_status"], d["last_verified_at"], d["state"])
@@ -273,9 +323,10 @@ def enrich(row):
     d["official_source_kind"] = SRC.kind(d.get("official_source_url"))[1] if d.get("official_source_url") else ""
     d["official_deep"] = SRC.is_deep_link(d.get("official_source_url"))
     d["application_host"] = SRC.host(d.get("application_url"))
-    d["quick_answer"] = quick_answer(d)
-    d["summary_rows"] = summary_rows(d)
-    d["faq_all"] = all_faqs(d)
+    if not light:
+        d["quick_answer"] = quick_answer(d)
+        d["summary_rows"] = summary_rows(d)
+        d["faq_all"] = all_faqs(d)
     return d
 
 
@@ -696,6 +747,21 @@ def by_ids(ids):
         "SELECT * FROM opportunities WHERE status = 'published' AND id IN (%s)" % ",".join("?" * len(ids)), ids,
     )
     return [enrich(r) for r in rows]
+
+
+def _value(row, key):
+    try:
+        return row[key]
+    except (KeyError, IndexError):
+        return None
+
+
+def changed_at(row):
+    """The last time a list page that shows this listing really changed because of it: when the listing was added or
+    when a reader-visible part of it was edited, whichever is later. (A listing's own page uses `content_modified_at`
+    alone: being created is not a modification of that page.) Returns an ISO timestamp or None."""
+    values = [v for v in (_value(row, "created_at"), _value(row, "content_modified_at")) if v]
+    return max(values) if values else None
 
 
 def count_view(opp_id):

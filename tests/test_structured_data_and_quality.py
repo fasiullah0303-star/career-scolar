@@ -38,7 +38,7 @@ def test_home_describes_the_organisation_and_the_site(client):
     _, nodes = graph(client, "/")
     org = next(n for n in nodes if n["@type"] == "Organization")
     site = next(n for n in nodes if n["@type"] == "WebSite")
-    assert org["@id"] == f"{SITE}/#organization" and org["url"] == f"{SITE}/" and org["logo"]["url"].endswith("/static/img/favicon.svg")
+    assert org["@id"] == f"{SITE}/#organization" and org["url"] == f"{SITE}/" and org["logo"]["url"].endswith("/static/img/logo-512.png")
     assert org["founder"]["name"] and "description" in org
     assert site["publisher"] == {"@id": org["@id"]} and site["potentialAction"]["@type"] == "SearchAction"
     assert all(u.startswith("https://") for u in org.get("sameAs", []))

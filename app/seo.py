@@ -11,10 +11,16 @@ The sitemap lists exactly the pages that are allowed to be indexed. Every rule b
 * filtered, sorted and paged list pages, search, saved items, unsubscribe pages, redirects, the
   admin area and the JSON API are never included.
 
-`lastmod` is only written where the site knows a real change date: a listing's or guide's
-`updated_at`, the newest `updated_at` among the listings a list page shows, and the "Last updated"
-date printed on a policy page. A page with no such date gets no `lastmod`, because an invented
-date is worse than none.
+`lastmod` is only written where the site knows a real change date:
+
+* a listing: the day a reader-visible part of it was edited after it was created (`content_modified_at`). Being
+  imported is not a modification, so a listing nobody has edited has no `lastmod`;
+* a guide: the day its text was edited, else the day it was published (the publication date it carries);
+* a list, landing, country or comparison page: the newest day a listing it shows was added or edited, because that
+  is when the page itself changed;
+* a policy page: the "Last updated" date printed on it.
+
+A page with no such date gets no `lastmod`, because an invented date is worse than none.
 """
 
 import logging
@@ -27,6 +33,7 @@ from jinja2 import TemplateNotFound
 from . import compare as CP
 from . import countries as C
 from . import growth as GR
+from . import opportunities as O
 from . import taxonomy as T
 from .db import query
 from .utils import encode_path, iso_utc
@@ -93,31 +100,40 @@ def build_entries(static_pages, include_unchecked=False, redirected_guides=()):
         entries.setdefault(path, lastmod)
 
     rows = query(
-        "SELECT kind, slug, job_category, country_code, other_countries, source_type, verification_status, updated_at "
+        "SELECT kind, slug, job_category, country_code, other_countries, source_type, verification_status, created_at, content_modified_at "
         "FROM opportunities WHERE status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?)", (now,))
     # Closed programmes that repeat every cycle keep their page indexable (see public._detail).
     kept = query(
-        "SELECT kind, slug, source_type, verification_status, updated_at FROM opportunities "
+        "SELECT kind, slug, source_type, verification_status, created_at, content_modified_at FROM opportunities "
         "WHERE status = 'published' AND recurring = 1 AND deadline_utc IS NOT NULL AND deadline_utc < ?", (now,))
-    guides = query("SELECT slug, updated_at FROM guides WHERE status = 'published'")
+    guides = query("SELECT slug, published_at, content_modified_at FROM guides WHERE status = 'published'")
     guides = [g for g in guides if g["slug"] not in redirected_guides]
 
     def mod(r):
-        return day(r["updated_at"], today)
+        """A listing's own page: only a real edit counts."""
+        return day(r["content_modified_at"], today)
 
-    open_all = latest(mod(r) for r in rows)
-    guides_mod = latest(day(g["updated_at"], today) for g in guides)
+    def chg(r):
+        """A page that lists it: the day the listing was added or edited."""
+        return day(O.changed_at(r), today)
+
+    def guide_day(g):
+        """A guide's own page: its last text edit, else the day it was published."""
+        return day(g["content_modified_at"], today) or day(g["published_at"], today)
+
+    open_all = latest(chg(r) for r in rows)
+    guides_mod = latest(latest([day(g["published_at"], today), day(g["content_modified_at"], today)]) for g in guides)
     is_intern = [r for r in rows if r["kind"] == "job" and r["job_category"] == "internship"]
     is_job = [r for r in rows if r["kind"] == "job" and r["job_category"] != "internship"]
 
     # Home and the main list pages.
     add("/", latest([open_all, guides_mod]))
-    add("/scholarships", latest(mod(r) for r in rows if r["kind"] == "scholarship"))
-    add("/jobs", latest(mod(r) for r in is_job))
-    add("/research-internships", latest(mod(r) for r in is_intern))
+    add("/scholarships", latest(chg(r) for r in rows if r["kind"] == "scholarship"))
+    add("/jobs", latest(chg(r) for r in is_job))
+    add("/research-internships", latest(chg(r) for r in is_intern))
     add("/guides", guides_mod)
     add("/deadlines", open_all)
-    add("/countries", latest(mod(r) for r in rows if r["country_code"]))
+    add("/countries", latest(chg(r) for r in rows if r["country_code"]))
 
     # Pages with no database date.
     for path in PLAIN_PAGES:
@@ -129,7 +145,7 @@ def build_entries(static_pages, include_unchecked=False, redirected_guides=()):
     for slug, spec in GR.LANDINGS.items():
         items = GR.landing_items(spec)
         if len(items) >= GR.landing_min(spec):
-            add("/" + slug, latest(day(i["updated_at"], today) for i in items))
+            add("/" + slug, latest(day(O.changed_at(i), today) for i in items))
 
     # Comparison tables: the index, and each table that has enough real rows.
     compare_rows = CP.entries()
@@ -145,7 +161,7 @@ def build_entries(static_pages, include_unchecked=False, redirected_guides=()):
         for code in {r["country_code"], *T.split_multi(r["other_countries"])}:
             if code:
                 n, last = per_country.get(code, (0, None))
-                per_country[code] = (n + 1, latest([last, mod(r)]))
+                per_country[code] = (n + 1, latest([last, chg(r)]))
     resolvable = {GR.country_slug(code): code for code, _name in C.COUNTRIES}
     for code, (n, last) in per_country.items():
         slug = GR.country_slug(code) if C.valid(code) else None
@@ -165,7 +181,7 @@ def build_entries(static_pages, include_unchecked=False, redirected_guides=()):
         add(f"/{'scholarships' if r['kind'] == 'scholarship' else 'jobs'}/{r['slug']}", mod(r))
 
     for g in guides:
-        add(f"/guides/{g['slug']}", day(g["updated_at"], today))
+        add(f"/guides/{g['slug']}", guide_day(g))
 
     return list(entries.items())
 

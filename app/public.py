@@ -6,7 +6,7 @@ import re
 from urllib.parse import urlencode
 
 from flask import (Blueprint, Response, abort, current_app, flash, jsonify, redirect, render_template,
-                   request, url_for)
+                   request, send_from_directory, url_for)
 from markupsafe import Markup
 from werkzeug.datastructures import MultiDict
 
@@ -81,7 +81,7 @@ def home():
     settings = load_settings()
     ld = json_ld({
         "@context": "https://schema.org",
-        "@graph": [SC.organization(site, settings, logo_url=site + url_for("static", filename="img/favicon.svg", v=None), full=True),
+        "@graph": [SC.organization(site, settings, logo_url=site + url_for("static", filename="img/logo-512.png", v=None), full=True),
                    SC.website(site, settings)],
     })
     from .alerts import smtp_configured
@@ -238,6 +238,50 @@ def archive():
 JOBPOSTING_CATEGORIES = {"faculty", "postdoc", "research_software", "technical", "administration", "other"}
 
 
+# Pay and reference number are added to a JobPosting only when the listing's own verified text states them in one plain,
+# unambiguous form. Anything more complicated (several pay scales, "first year ... fourth year", no unit) is left out.
+_PAY_CURRENCIES = {"EUR", "GBP", "USD", "CAD", "AUD", "NZD", "CHF", "SEK", "NOK", "DKK", "SGD", "JPY"}
+_PAY_UNITS = {"month": "MONTH", "annum": "YEAR", "year": "YEAR", "week": "WEEK", "hour": "HOUR"}
+_AMOUNT = r"\d{1,3}(?:,\d{3})*(?:\.\d+)?"
+_PAY = re.compile(rf"^(?P<from>From\s+)?(?P<cur>[A-Z]{{3}})\s(?P<a>{_AMOUNT})(?:\s+to\s+(?P=cur)\s(?P<b>{_AMOUNT}))?(?:\s+gross)?\s+per\s+(?P<per>month|annum|year|week|hour)\b")
+_REFERENCE = re.compile(r"\bReference number\s+([A-Z0-9][A-Z0-9/\-]{3,})")
+
+
+def _number(text):
+    n = float(text.replace(",", ""))
+    return int(n) if n == int(n) else n
+
+
+def _base_salary(opp):
+    """schema.org MonetaryAmount from verified salary text such as "EUR 2,300 gross per month" or "GBP 43,099 to GBP 59,390
+    per annum"; None for anything else (the pay is then simply not marked up)."""
+    text = (opp.get("salary_text") or "").strip()
+    m = _PAY.match(text) if opp.get("salary_verified") and text else None
+    if not m or m["cur"] not in _PAY_CURRENCIES:
+        return None
+    value = {"@type": "QuantitativeValue", "unitText": _PAY_UNITS[m["per"]]}
+    low = _number(m["a"])
+    if m["b"]:
+        high = _number(m["b"])
+        if high <= low:
+            return None
+        value.update(minValue=low, maxValue=high)
+    elif m["from"]:
+        value["minValue"] = low
+    else:
+        value["value"] = low
+    return {"@type": "MonetaryAmount", "currency": m["cur"], "value": value}
+
+
+def _job_reference(opp):
+    """The employer's own reference number when the listing quotes it as "Reference number X"; else None."""
+    for key in ("important_dates", "overview"):
+        m = _REFERENCE.search(opp.get(key) or "")
+        if m:
+            return m.group(1)
+    return None
+
+
 def _job_posting(opp):
     """schema.org JobPosting for a genuine, open, verified employment vacancy, else None.
 
@@ -262,6 +306,12 @@ def _job_posting(opp):
     emp = [types[t] for t in T.split_multi(opp["employment_types"]) if t in types]
     if emp:
         posting["employmentType"] = emp
+    salary = _base_salary(opp)
+    if salary:
+        posting["baseSalary"] = salary
+    reference = _job_reference(opp)
+    if reference:
+        posting["identifier"] = {"@type": "PropertyValue", "name": opp["organization"], "value": reference}
     return posting
 
 
@@ -291,7 +341,7 @@ def _detail(kind, slug):
     settings = load_settings()
     checked = opp["verification_status"] != "awaiting"  # "last reviewed" only for a listing that was compared with its source
     page = SC.webpage(site, opp["path"], opp["title"], opp["meta_description"] or opp["summary"], settings,
-                      modified=opp["updated_at"], published=opp["created_at"], reviewed=opp["last_verified_at"] if checked else None)
+                      modified=opp["content_modified_at"], published=opp["published_date"], reviewed=opp["last_verified_at"] if checked else None)
     page.update(SC.listing_properties(opp))
     graph = [
         page,
@@ -512,10 +562,14 @@ def guide(slug):
     image = site + url_for("public.og_image", kind="guide", slug=row["slug"])
     article = {"@type": "Article", "headline": row["title"],
                "description": row["summary"], "image": image, "inLanguage": row["lang"],
-               "datePublished": (row["published_at"] or "")[:10], "dateModified": row["updated_at"][:10],
                "author": {"@type": "Person", "name": editor} if editor else {"@type": "Organization", "name": "Scholar Career"},
                "publisher": {"@type": "Organization", "name": "Scholar Career", "url": site + "/"},
                "mainEntityOfPage": site + f"/guides/{row['slug']}"}
+    # Real dates only: the publication date the guide carries, and a modification date once its text has really changed.
+    for key, value in (("datePublished", row["published_at"]), ("dateModified", row["content_modified_at"])):
+        real = SC.real_day(value)
+        if real:
+            article[key] = real
     crumbs = {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": site + "/"},
         {"@type": "ListItem", "position": 2, "name": "Guides", "item": site + "/guides"},
@@ -580,7 +634,7 @@ def _landing(spec, items, path, extra=None):
     from . import load_settings
     graph.append(SC.breadcrumb(site, crumbs, path))
     graph.insert(0, SC.webpage(site, path, spec["h1"], spec["meta"], load_settings(), page_type="CollectionPage",
-                               modified=max([o["updated_at"] for o in items if o.get("updated_at")], default=None)))
+                               modified=max([O.changed_at(o) for o in items if O.changed_at(o)], default=None)))
     if spec.get("faq"):
         graph.append({"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in spec["faq"]]})
@@ -646,7 +700,7 @@ def compare_page(slug):
     from . import load_settings
     faq = _compare_faq(page)
     graph = [SC.webpage(site, path, spec["h1"], spec["meta"], load_settings(), page_type="CollectionPage",
-                        modified=max([d["updated_at"] for d in page["unique"] if d.get("updated_at")], default=None)),
+                        modified=max([O.changed_at(d) for d in page["unique"] if O.changed_at(d)], default=None)),
              SC.breadcrumb(site, [("Home", "/"), ("Comparison tables", "/compare"), (spec["title"], path)], path),
              SC.item_list(site, spec["h1"], [{"path": d["path"], "title": d["title"]} for d in page["unique"]]),
              {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
@@ -818,6 +872,14 @@ def og_image(kind, slug):
                                  f"{opp['verification_label']} against the official source", urgent=opp["state"] == "closing")
     png = SI.cached_png(os.path.join(current_app.instance_path, "og-cache"), key, draw)
     resp = Response(png, mimetype="image/png")
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
+
+
+@bp.route("/favicon.ico")
+def favicon():
+    """Browsers and crawlers ask for /favicon.ico whatever the page's <link> says; serve the same mark as the SVG icon."""
+    resp = send_from_directory(current_app.static_folder, "img/favicon.ico", mimetype="image/x-icon")
     resp.headers["Cache-Control"] = "public, max-age=86400"
     return resp
 

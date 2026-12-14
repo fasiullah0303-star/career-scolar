@@ -16,7 +16,7 @@
 
   ready(function () {
     sidebar(); suggest(); liveResults(); viewToggle(); popovers();
-    navToggle(); dropdowns(); themeToggle(); flashes(); heroTabs(); combos(); drawer(); autosubmit(); loadingForms(); saved(); localTimes(); reveal(); articleToc(); toc(); shareButtons(); consent(); focusErrors(); analyticsEvents(); sortableTables();
+    navToggle(); dropdowns(); themeToggle(); flashes(); heroTabs(); combos(); drawer(); autosubmit(); loadingForms(); saved(); localTimes(); reveal(); articleToc(); toc(); shareButtons(); consent(); focusErrors(); sortableTables();
   });
 
   /* ---------- navigation */
@@ -615,43 +615,118 @@
     Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
   }
 
-  /* ---------- consent, analytics and ads (loaded only after "Accept") */
+  /* ---------- consent, analytics and ads (nothing from Google is requested until the visitor allows it) */
   function consent() {
     var body = document.body;
-    var ga = body.getAttribute("data-ga"), ads = body.getAttribute("data-adsense");
-    var reset = $("[data-reset-consent]");
-    if (reset) reset.addEventListener("click", function () { store.del("cs_consent"); location.reload(); });
-    if (!ga && !ads) return;
-    var choice = store.get("cs_consent", null);
+    var gtm = body.getAttribute("data-gtm"), ga = body.getAttribute("data-ga"), ads = body.getAttribute("data-adsense");
     var bar = $("[data-cookie-bar]");
-    if (choice === "yes") load();
-    else if (choice === null && bar) {
-      bar.hidden = false;
-      $$("[data-consent]", bar).forEach(function (b) {
-        b.addEventListener("click", function () {
-          var v = b.getAttribute("data-consent");
-          store.set("cs_consent", v);
-          bar.hidden = true;
-          if (v === "yes") load();
+    var KEY = "cs_consent_v2", VERSION = 2, MAX_AGE = 180 * 86400000;   // a choice is remembered on this device for 180 days, then we ask again
+    var wantsAnalytics = !!(gtm || ga), wantsAds = !!ads;
+    var loaded = { analytics: false, ads: false };
+    var opener = null;
+    store.del("cs_consent");                                            // the old yes/no key of the previous banner
+    if (!wantsAnalytics && !wantsAds) return;
+
+    function readChoice() {
+      var c = store.get(KEY, null), now = Date.now();
+      if (!c || c.v !== VERSION || typeof c.t !== "number" || c.t > now + 86400000 || now - c.t > MAX_AGE) return null;
+      return { analytics: c.analytics === true, ads: c.ads === true };
+    }
+    function gtag() { window.dataLayer.push(arguments); }               // gtag() must push the arguments object, not an array
+    function inject(src, crossOrigin) {
+      var s = document.createElement("script"); s.async = true; s.src = src;
+      if (crossOrigin) s.crossOrigin = crossOrigin;
+      document.head.appendChild(s);
+    }
+    // Remove Google's measurement cookies (set by script, so script can remove them): when analytics was not allowed, or was switched off.
+    function clearGoogleCookies() {
+      var host = location.hostname, parts = host.split("."), domains = ["", host, "." + host];
+      for (var i = 1; i < parts.length - 1; i++) domains.push("." + parts.slice(i).join("."));
+      document.cookie.split(";").forEach(function (c) {
+        var name = c.split("=")[0].replace(/^\s+|\s+$/g, "");
+        if (!/^(_ga|_ga_.+|_gid|_gat.*|_gcl_.+|_gac_.+|_dc_gtm_.+)$/.test(name)) return;
+        domains.forEach(function (d) {
+          document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/" + (d ? "; domain=" + d : "");
         });
       });
     }
-    function load() {
-      if (ga) {
-        var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ga);
-        document.head.appendChild(s);
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = function () { window.dataLayer.push(arguments); };
-        window.gtag("js", new Date());
-        window.gtag("config", ga, { anonymize_ip: true });
+    function loadAnalytics(choice) {
+      if (loaded.analytics) return;
+      loaded.analytics = true;
+      window.dataLayer = window.dataLayer || [];
+      // Consent Mode: storage is denied by default; analytics (and ads, only if allowed) is granted before any tag runs.
+      gtag("consent", "default", { analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
+      var ok = choice.ads ? "granted" : "denied";
+      gtag("consent", "update", { analytics_storage: "granted", ad_storage: ok, ad_user_data: ok, ad_personalization: ok });
+      if (gtm) {
+        window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+        inject("https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(gtm));
+      } else if (ga) {
+        inject("https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ga));
+        gtag("js", new Date());
+        gtag("config", ga, { anonymize_ip: true });
       }
-      if (ads && $$("ins.adsbygoogle").length) {
-        var a = document.createElement("script"); a.async = true; a.crossOrigin = "anonymous";
-        a.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(ads);
-        document.head.appendChild(a);
-        $$("ins.adsbygoogle").forEach(function () { (window.adsbygoogle = window.adsbygoogle || []).push({}); });
-      }
+      analyticsEvents();
     }
+    function loadAds() {
+      if (loaded.ads || !ads || !$$("ins.adsbygoogle").length) return;
+      loaded.ads = true;
+      inject("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(ads), "anonymous");
+      $$("ins.adsbygoogle").forEach(function () { (window.adsbygoogle = window.adsbygoogle || []).push({}); });
+    }
+
+    function apply(choice) {
+      var revoke = (loaded.analytics && !choice.analytics) || (loaded.ads && !choice.ads);
+      store.set(KEY, { v: VERSION, analytics: !!choice.analytics, ads: !!choice.ads, t: Date.now() });
+      if (bar) bar.hidden = true;
+      if (revoke) { clearGoogleCookies(); location.reload(); return; }   // reload so the Google scripts are gone from this page too
+      if (!choice.analytics) clearGoogleCookies();
+      if (choice.analytics && wantsAnalytics) loadAnalytics(choice);
+      if (choice.ads && wantsAds) loadAds();
+      if (opener && opener.focus) { opener.focus(); opener = null; }
+    }
+
+    var current = readChoice();
+    if (current) {
+      if (current.analytics && wantsAnalytics) loadAnalytics(current); else clearGoogleCookies();
+      if (current.ads && wantsAds) loadAds();
+    } else {
+      clearGoogleCookies();   // cookies left by an earlier version of the site that loaded analytics without asking
+    }
+    if (!bar) return;
+
+    var panel = $("[data-cb-panel]", bar), actions = $("[data-cb-actions]", bar), settingsBtn = $("[data-consent-settings]", bar);
+    function boxes() { return $$("[data-consent-category]", bar); }
+    function showSettings(on) {
+      panel.hidden = !on; actions.hidden = on;
+      settingsBtn.setAttribute("aria-expanded", on ? "true" : "false");
+    }
+    function open(withSettings) {
+      var c = readChoice() || { analytics: false, ads: false };
+      boxes().forEach(function (b) { b.checked = c[b.getAttribute("data-consent-category")] === true; });
+      showSettings(!!withSettings);
+      bar.hidden = false;
+      var t = $("#cb-title", bar); if (t) t.focus();
+    }
+    bar.addEventListener("click", function (e) {
+      var t = e.target.closest ? e.target.closest("button") : null;
+      if (!t) return;
+      if (t.hasAttribute("data-consent-accept")) apply({ analytics: wantsAnalytics, ads: wantsAds });
+      else if (t.hasAttribute("data-consent-reject")) apply({ analytics: false, ads: false });
+      else if (t.hasAttribute("data-consent-settings")) open(true);
+      else if (t.hasAttribute("data-consent-save")) {
+        var c = { analytics: false, ads: false };
+        boxes().forEach(function (b) { c[b.getAttribute("data-consent-category")] = b.checked; });
+        apply(c);
+      }
+    });
+    $$("[data-open-consent]").forEach(function (b) {
+      b.addEventListener("click", function () { opener = b; open(true); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !bar.hidden && readChoice()) { bar.hidden = true; if (opener && opener.focus) { opener.focus(); opener = null; } }
+    });
+    if (!current) { showSettings(false); bar.hidden = false; }          // first visit (or the 180 days are over): ask, without moving focus
   }
 
   function focusErrors() {

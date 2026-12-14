@@ -193,7 +193,7 @@ def test_google_tags_are_identical_on_listing_pages_after_the_new_wording(client
                 fp.pop("google_hosts"), want_fp.pop("google_hosts", None)
                 assert fp == want_fp, (prefix, slug)
                 assert not re.findall(r'<script[^>]+src="https?://(?!www\.googletagmanager\.com)[^"]*google', r.get_data(as_text=True))
-    assert query_ids(client.get("/scholarships/gates-cambridge-scholarship-2027-28").get_data(as_text=True)) == {"GTM-PD6ZQF8P": 2, "ca-pub-6620264685340583": 1}
+    assert query_ids(client.get("/scholarships/gates-cambridge-scholarship-2027-28").get_data(as_text=True)) == {"GTM-PD6ZQF8P": 1, "ca-pub-6620264685340583": 1}
 
 
 def query_ids(page):

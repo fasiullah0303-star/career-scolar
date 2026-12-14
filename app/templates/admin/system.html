@@ -2,6 +2,18 @@
 {% block title %}System{% endblock %}
 {% block content %}
 <div class="admin-top"><h1>System and logs</h1></div>
+<div class="panel"><h2>Database and storage</h2>
+  <p class="muted">Read-only. This is what the running app can see; it cannot see the host's dashboard.</p>
+  {% for w in storage.warnings %}<p class="storage-warn" role="alert">{{ w }}</p>{% endfor %}
+  {% set f = storage.facts %}
+  <ul>
+    <li>Database file: <code>{{ f.database_path }}</code> ({{ 'set by DATABASE_PATH' if f.database_path_variable_set else 'default: DATABASE_PATH is not set' }}), {{ f.size_bytes }} bytes</li>
+    <li>Database created (migration 001_initial ran): <strong>{{ f.database_created or 'unknown' }}</strong>. If this is later than the day the site first went live, the file was rebuilt at a deploy.</li>
+    <li>Listings were created on: {% for d in f.listing_creation_days %}{{ d.day }} ({{ d.listings }}){{ ', ' if not loop.last }}{% else %}none{% endfor %}</li>
+    <li>Rows: {% for k, v in f.counts.items() %}{{ k }} {{ v }}{{ ', ' if not loop.last }}{% endfor %}</li>
+    <li>Oldest admin account: {{ f.oldest_admin_created or '—' }}; oldest subscriber: {{ f.oldest_subscriber_created or '—' }}</li>
+    <li>Backups: {{ f.backup_files }} in <code>{{ f.backup_folder }}</code> (newest: {{ f.newest_backup or 'none' }})</li>
+  </ul></div>
 <div class="panel"><h2>Database migrations</h2><ul>{% for m in migrations %}<li>{{ m.version }} <span class="muted">applied {{ m.applied_at }}</span></li>{% endfor %}</ul>
   <p class="muted">Scheduled jobs (backup, prune, deadline check) run from your host's cron. See the README.</p></div>
 <div class="panel table-wrap"><h2>Recent errors</h2>

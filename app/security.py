@@ -99,13 +99,6 @@ def gtm_container_id():
     return value if GTM_ID_RE.match(value) else ""
 
 
-def csp_nonce():
-    """A per-request nonce so the one inline GTM snippet is allowed without 'unsafe-inline'."""
-    if "csp_nonce" not in g:
-        g.csp_nonce = secrets.token_urlsafe(16)
-    return g.csp_nonce
-
-
 # ---------------------------------------------------------------- headers
 
 def _load_theme_snippet():
@@ -127,7 +120,9 @@ def _load_theme_snippet():
 THEME_JS, THEME_JS_HASH = _load_theme_snippet()
 
 
-def content_security_policy(settings, gtm_id="", nonce=""):
+def content_security_policy(settings, gtm_id=""):
+    """The Content-Security-Policy header. Google Tag Manager is loaded by /static/js/site.js only after the visitor
+    allows analytics, so no inline script and no frame is needed for it: only the hosts the loaded tags talk to."""
     script = ["'self'"] + ([THEME_JS_HASH] if THEME_JS_HASH else [])
     connect = ["'self'"]
     img = ["'self'", "data:"]
@@ -137,12 +132,6 @@ def content_security_policy(settings, gtm_id="", nonce=""):
         script += ["https://www.googletagmanager.com"]
         connect += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"]
         img += ["https://*.google-analytics.com", "https://www.googletagmanager.com"]
-    if gtm_id:
-        if nonce:
-            script.append("'nonce-%s'" % nonce)  # the inline GTM loader in <head>
-        if frame == ["'none'"]:
-            frame = []
-        frame.append("https://www.googletagmanager.com")  # the <noscript> iframe (ns.html)
     if settings.get("adsense_publisher_id"):
         script += ["https://pagead2.googlesyndication.com", "https://*.googlesyndication.com", "https://*.google.com", "https://*.gstatic.com", "https://*.doubleclick.net", "https://*.adtrafficquality.google"]
         connect += ["https://*.googlesyndication.com", "https://*.google.com", "https://*.doubleclick.net", "https://*.adtrafficquality.google"]
@@ -166,8 +155,7 @@ def content_security_policy(settings, gtm_id="", nonce=""):
 
 def apply_security_headers(response, settings):
     gtm_id = gtm_container_id()
-    nonce = g.get("csp_nonce", "") if gtm_id else ""
-    response.headers.setdefault("Content-Security-Policy", content_security_policy(settings, gtm_id, nonce))
+    response.headers.setdefault("Content-Security-Policy", content_security_policy(settings, gtm_id))
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")

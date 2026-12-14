@@ -36,7 +36,14 @@ def organization(site, settings=None, logo_url=None, full=False):
     org["@id"] = site + "/#organization"
     org["description"] = DESCRIPTION
     if logo_url:
-        org["logo"] = {"@type": "ImageObject", "url": logo_url}
+        org["logo"] = {"@type": "ImageObject", "url": logo_url, "width": 512, "height": 512} if logo_url.endswith(".png") \
+            else {"@type": "ImageObject", "url": logo_url}
+    # The site's own contact page (and the contact email only when the owner has entered one in Settings): nothing else is known.
+    contact = {"@type": "ContactPoint", "contactType": "customer support", "url": site + "/contact"}
+    email = (settings.get("contact_email") or "").strip()
+    if email and "@" in email and " " not in email:
+        contact["email"] = email
+    org["contactPoint"] = contact
     owner = (settings.get("owner_name") or "").strip()
     if owner:
         org["founder"] = {"@type": "Person", "name": owner}

@@ -12,7 +12,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from . import countries as C
 from . import taxonomy as T
 from .db import close_db, connect, query
-from .security import THEME_JS, apply_security_headers, check_csrf, csp_nonce, csrf_token, current_admin, gtm_container_id
+from .security import THEME_JS, apply_security_headers, check_csrf, csrf_token, current_admin, gtm_container_id
 from .utils import _is_local_host, human_date, iso_utc, normalize_site_url, render_text
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -121,6 +121,13 @@ def create_app(test_config=None):
         # /scholarships/ or /jobs/some-slug/ (trailing slash) is the same page as the version without the slash:
         # send it there with a permanent redirect instead of a 404, but only when that page exists as a route.
         path = request.path
+        site = urlsplit(app.config["SITE_URL"])
+        if (request.method in ("GET", "HEAD") and site.scheme == "https" and site.hostname and not site.hostname.startswith("www.")
+                and (request.host or "").split(":")[0].lower() == "www." + site.hostname):
+            # www.<site> reaches this app only once its DNS record and Railway custom domain exist; when it does, it must not
+            # become a second copy of every page. One permanent hop to the canonical host, same path and query.
+            from flask import redirect as _redirect
+            return _redirect(f"{site.scheme}://{site.netloc}{path}" + ("?" + request.query_string.decode() if request.query_string else ""), 301)
         if request.method in ("GET", "HEAD") and len(path) > 1 and path.endswith("/") and not path.startswith("/admin"):
             stripped = path.rstrip("/")
             try:
@@ -165,6 +172,22 @@ def create_app(test_config=None):
                 response.headers["Cache-Control"] = "public, max-age=31536000"
             else:
                 response.headers["Cache-Control"] = "public, max-age=86400"
+        return response
+
+    @app.after_request
+    def _html_validators(response):
+        """Public HTML pages (and sitemap.xml / robots.txt) get a weak ETag of their own body and `Cache-Control: no-cache`, so a repeat visit or a crawler
+        revalidates and receives an empty 304 when nothing changed. `no-cache` means a cache must ask first: nothing is
+        served stale, so per-visitor or changing content stays correct. Left alone: admin and API paths, any response that
+        sets a cookie, anything that already chose its own Cache-Control (static files, sitemap, images, downloads)."""
+        if (request.method in ("GET", "HEAD") and response.status_code == 200
+                and response.mimetype in ("text/html", "application/xml", "text/xml", "text/plain")
+                and not request.path.startswith(("/admin", "/api/")) and not response.is_streamed
+                and "Set-Cookie" not in response.headers and "Cache-Control" not in response.headers):
+            import hashlib
+            response.set_etag(hashlib.sha256(response.get_data()).hexdigest()[:32], weak=True)
+            response.headers["Cache-Control"] = "no-cache"
+            response.make_conditional(request)
         return response
 
     @app.after_request
@@ -222,7 +245,6 @@ def create_app(test_config=None):
             alerts_on=_alerts_on(),
             gtm_id=gtm_container_id(),
             theme_js=THEME_JS,
-            csp_nonce=csp_nonce() if gtm_container_id() else "",
         )
 
     def _alerts_on():
@@ -264,4 +286,6 @@ def create_app(test_config=None):
     # Database setup, first-start content and first admin (safe with several workers).
     from . import bootstrap
     bootstrap.run(app, C)
+    from .persistence import log_startup_warnings
+    log_startup_warnings(app)   # production only: a log line when the database or the backups look like they are not on a volume
     return app

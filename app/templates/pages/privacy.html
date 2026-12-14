@@ -1,5 +1,5 @@
 {% extends "pages/_page.html" %}
-{% block lede %}<p>Last updated: 8 December 2026. This policy explains what {{ settings.site_name }} collects, why, and how long we keep it.</p>{% endblock %}
+{% block lede %}<p>Last updated: 14 December 2026. This policy explains what {{ settings.site_name }} collects, why, and how long we keep it.</p>{% endblock %}
 {% block body %}
 <h2>Who is responsible</h2>
 <p>{{ settings.owner_name or settings.site_name }} runs this website{% if settings.contact_email %} and can be contacted at {{ settings.contact_email }}{% endif %}{% if settings.postal_address %}, {{ settings.postal_address }}{% endif %}.</p>
@@ -11,7 +11,7 @@
   <li><strong>Contact form:</strong> your name, email, subject and message, so we can reply.</li>
   <li><strong>Listing reports:</strong> the reason and details you give, and your email only if you choose to add it.</li>
   <li><strong>Opportunity alerts:</strong> your email, your chosen interests and the time you gave consent.</li>
-  <li><strong>Saved opportunities and the CV builder:</strong> stored only in your browser. They are not sent to us.</li>
+  <li><strong>Saved opportunities, the CV builder, theme and view settings:</strong> stored only in your browser. They are not sent to us.</li>
 </ul>
 <p>We do not ask for, or store, CVs, ID numbers or payment details in this version of the site.</p>
 <h2>Why we use it</h2>
@@ -24,8 +24,9 @@
 </ul>
 <h2>Third parties</h2>
 <ul>
-  <li><strong>Fonts:</strong> pages load fonts from Google Fonts, which receives your IP address when the fonts are downloaded.</li>
-  <li><strong>Analytics and advertising:</strong> if we enable Google Analytics or Google AdSense, they run only after you accept them in the cookie banner. See our <a href="{{ url_for('public.cookies') }}">Cookie Policy</a>.</li>
+  <li><strong>Fonts:</strong> the CV builder page loads font choices from Google Fonts, which receives your IP address and browser details when the fonts are downloaded. Other pages use fonts hosted on this site.</li>
+  {% if gtm_id or settings.ga_measurement_id %}<li><strong>Analytics:</strong> we use Google Tag Manager and Google Analytics to count visits and the pages read. They load only after you allow analytics in the cookie banner or its Settings, and you can withdraw that at any time. When they load, Google receives your IP address and browser details and sets cookies on this site. See our <a href="{{ url_for('public.cookies') }}">Cookie Policy</a> for the cookie names and how long they last.</li>{% endif %}
+  {% if settings.adsense_publisher_id %}<li><strong>Advertising:</strong> Google AdSense runs only after you allow advertising in the cookie banner. See our <a href="{{ url_for('public.cookies') }}">Cookie Policy</a>.</li>{% endif %}
   <li><strong>Official sources:</strong> links to universities and employers take you to their own websites, which have their own privacy policies.</li>
 </ul>
 <h2>Your choices and rights</h2>

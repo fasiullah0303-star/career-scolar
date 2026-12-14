@@ -11,6 +11,7 @@ What these pages never do:
 """
 
 from . import growth as GR
+from . import opportunities as O
 from . import sources as SRC
 from . import taxonomy as T
 from .db import query
@@ -203,10 +204,10 @@ def indexable(page):
 
 
 def entries():
-    """[(slug, spec, n_rows, newest updated_at)] for the index page and the sitemap, in a fixed order."""
+    """[(slug, spec, n_rows, newest change: a listing added or edited)] for the index page and the sitemap, in a fixed order."""
     out = []
     for slug, spec in COMPARISONS.items():
         page = build(slug)
-        newest = max((d["updated_at"] for d in page["unique"] if d.get("updated_at")), default=None)
+        newest = max((O.changed_at(d) for d in page["unique"] if O.changed_at(d)), default=None)
         out.append((slug, spec, page["n_rows"], newest))
     return out

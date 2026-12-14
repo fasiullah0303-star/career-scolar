@@ -2,11 +2,15 @@
 
 `fingerprint()` reads a rendered page and its Content-Security-Policy header and returns only the
 Google-related parts: the Tag Manager loader and noscript, the AdSense and Search Console meta tags, the
-`data-ga` / `data-adsense` switches on <body>, every Google host the page loads from, every tracking or
+`data-ga` / `data-gtm` / `data-adsense` switches on <body>, every Google host the page loads from, every tracking or
 publisher ID, and the Google tokens of the CSP. `tests/fixtures/google_baseline.json` holds the
 fingerprints taken from the commit before the SEO work (see the generator at the bottom of this file).
 
 Run `python -m tests.google_guard --write` only when an integration is changed ON PURPOSE.
+
+Phase 2 (cookie consent) was such a change: Google Tag Manager is no longer in the page at all (no inline loader, no
+<noscript> iframe). /static/js/site.js loads it only after the visitor allows analytics, so the fingerprints now record
+`gtm_loader: null`, no noscript, and the Tag Manager ID once, as the `data-gtm` switch on <body>.
 """
 import hashlib
 import json
@@ -21,7 +25,7 @@ BASELINE = Path(__file__).resolve().parent / "fixtures" / "google_baseline.json"
 GTM_LOADER = re.compile(r'<script nonce="[^"]*">(\(function\(w,d,s,l,i\).*?)</script>', re.S)
 GTM_NOSCRIPT = re.compile(r"<noscript><iframe[^>]*googletagmanager[^>]*></iframe></noscript>")
 META_GOOGLE = re.compile(r'<meta name="google[^"]*"[^>]*>')
-BODY_SWITCHES = re.compile(r'<body[^>]*?(data-ga="[^"]*")\s+(data-adsense="[^"]*")', re.S)
+BODY_SWITCHES = re.compile(r'<body[^>]*?(data-ga="[^"]*")\s+(data-gtm="[^"]*")\s+(data-adsense="[^"]*")', re.S)
 ADS_INS = re.compile(r"<ins class=\"adsbygoogle\"[^>]*>")
 HOSTS = re.compile(r'(?:src|href)="(https?://[^"/]*(?:google|gstatic|doubleclick)[^"/]*)')
 IDS = re.compile(r"\b(GTM-[A-Z0-9]{4,12}|G-[A-Z0-9]{6,12}|UA-\d+-\d+|ca-pub-\d+)\b")
@@ -84,9 +88,9 @@ def static_hashes():
     """Hashes of the source that decides what Google code is emitted."""
     return {
         "site.js consent block": site_js_consent_hash(),
-        "base.html GTM loader": template_hash("base.html", "{% if gtm_id %}<!-- Google Tag Manager -->", "<!-- End Google Tag Manager -->"),
+        "base.html consent switches (no GTM loader in the page)": template_hash("base.html", "{#- Google Tag Manager, Google Analytics and AdSense are NOT in this page.", "{% include \"_icons.html\" %}"),
+        "base.html cookie banner": template_hash("base.html", '{% if consent_analytics or consent_ads %}\n<div class="cookie-bar"', "</body>"),
         "base.html verification+adsense meta": template_hash("base.html", "{% if settings.search_console_token %}", '<meta name="theme-color"'),
-        "base.html body switches+noscript": template_hash("base.html", '<body class=', "{% include \"_icons.html\" %}"),
         "_macros.html ad slot": template_hash("_macros.html", "{% if settings.adsense_publisher_id %}", "{% endif %}"),
     }
 
