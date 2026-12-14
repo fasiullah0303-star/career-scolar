@@ -2,7 +2,7 @@
 
 The expected values are in tests/fixtures/google_baseline.json, taken from the commit before the SEO work.
 If one of these tests fails, an SEO change touched an integration: undo that change instead of updating
-the baseline (regenerate it only for a deliberate integration change: python -m tests.google_guard --write).
+the baseline (the Phase 2 consent work is the one deliberate exception: see tests/google_guard.py) (regenerate it only for a deliberate integration change: python -m tests.google_guard --write).
 """
 import json
 import re
@@ -23,10 +23,10 @@ def now(tmp_path_factory):
 
 def test_the_baseline_describes_the_live_setup():
     d = BASE["default"]["/"][1]
-    assert d["ids"] == {GTM: 2, ADSENSE_META_ID: 1}          # nothing else is tracked or advertised
-    assert d["gtm_loader_count"] == 1 and len(d["gtm_noscript"]) == 1
+    assert d["ids"] == {GTM: 1, ADSENSE_META_ID: 1}          # nothing else is tracked or advertised; the GTM ID is only the data-gtm switch
+    assert d["gtm_loader"] is None and d["gtm_loader_count"] == 0 and d["gtm_noscript"] == []   # nothing loads before consent
     assert d["meta_google"] == [f'<meta name="google-adsense-account" content="{ADSENSE_META_ID}">']
-    assert d["body_switches"] == ['data-ga=""', 'data-adsense=""']
+    assert d["body_switches"] == ['data-ga=""', f'data-gtm="{GTM}"', 'data-adsense=""']
 
 
 @pytest.mark.parametrize("scenario", ["default", "all_on", "gtm_off"])
@@ -54,8 +54,8 @@ def test_no_new_tracking_ids_or_duplicate_tags_on_any_public_page(now):
             fp = now[scenario][path][1]
             ids = fp["ids"]
             assert all(i.startswith(("GTM-", "ca-pub-", "G-")) for i in ids), (scenario, path, ids)
-            assert ids.get(GTM, 0) in (0, 2), (scenario, path)                # loader + noscript only
-            assert fp["gtm_loader_count"] <= 1 and len(fp["gtm_noscript"]) <= 1
+            assert ids.get(GTM, 0) in (0, 1), (scenario, path)                # the data-gtm switch only
+            assert fp["gtm_loader_count"] == 0 and fp["gtm_noscript"] == [], (scenario, path)   # no loader, no noscript: GTM starts only after consent
             assert len(fp["meta_google"]) <= 2
 
 

@@ -12,7 +12,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from . import countries as C
 from . import taxonomy as T
 from .db import close_db, connect, query
-from .security import THEME_JS, apply_security_headers, check_csrf, csp_nonce, csrf_token, current_admin, gtm_container_id
+from .security import THEME_JS, apply_security_headers, check_csrf, csrf_token, current_admin, gtm_container_id
 from .utils import _is_local_host, human_date, iso_utc, normalize_site_url, render_text
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -222,7 +222,6 @@ def create_app(test_config=None):
             alerts_on=_alerts_on(),
             gtm_id=gtm_container_id(),
             theme_js=THEME_JS,
-            csp_nonce=csp_nonce() if gtm_container_id() else "",
         )
 
     def _alerts_on():

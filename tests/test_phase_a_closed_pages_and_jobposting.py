@@ -151,4 +151,4 @@ def test_google_tags_are_identical_on_closed_and_recurring_pages(app, client):
         r = client.get("/scholarships/" + slug)
         fp = GG.fingerprint(r.get_data(as_text=True), r.headers.get("Content-Security-Policy", ""))
         assert fp["gtm_loader"] == reference["gtm_loader"] and fp["gtm_noscript"] == reference["gtm_noscript"]
-        assert fp["meta_google"] == reference["meta_google"] and fp["ids"] == reference["ids"] == {"GTM-PD6ZQF8P": 2, "ca-pub-6620264685340583": 1}
+        assert fp["meta_google"] == reference["meta_google"] and fp["ids"] == reference["ids"] == {"GTM-PD6ZQF8P": 1, "ca-pub-6620264685340583": 1}

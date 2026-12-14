@@ -1,25 +1,43 @@
 {% extends "pages/_page.html" %}
-{% block lede %}<p>Last updated: 30 November 2026.</p>{% endblock %}
+{% block lede %}<p>Last updated: 14 December 2026. This page lists what {{ settings.site_name }} stores on your device, why, and what you can choose.</p>{% endblock %}
 {% block body %}
-<h2>Essential</h2>
+{% set has_analytics = gtm_id or settings.ga_measurement_id %}
+{% set has_ads = settings.adsense_publisher_id %}
+{% if has_analytics or has_ads %}
+<p>Nothing from Google is loaded, and no analytics or advertising cookie is set, until you press <strong>Accept all</strong> or switch a category on under <strong>Settings</strong> in the cookie banner. If you press <strong>Reject all</strong>, the site works the same. Your choice is remembered on this device for 180 days, then we ask again.</p>
+{% endif %}
+<h2>Essential (always on)</h2>
 <ul>
   <li><strong>cs_session</strong> (cookie): keeps forms secure (protection against cross-site request forgery) and keeps administrators signed in. It expires when you close your browser or after 8 hours for administrators.</li>
 </ul>
 <h2>Stored in your browser (not cookies, not sent to us)</h2>
 <ul>
-  <li><strong>Saved opportunities</strong>: the list of items you saved.</li>
-  <li><strong>CV builder draft</strong>: what you typed, so you don't lose it.</li>
-  <li><strong>Cookie choice</strong>: whether you accepted analytics or advertising cookies.</li>
+  <li><strong>cs_saved</strong>: the list of opportunities you saved.</li>
+  <li><strong>cs_cv_draft</strong> and <strong>cs_cv_theme</strong>: what you typed in the CV builder and the CV style you chose, so you don't lose them.</li>
+  <li><strong>cs_theme</strong> and <strong>cs_view</strong>: your light or dark theme and your grid or list view.</li>
+  {% if has_analytics or has_ads %}<li><strong>cs_consent_v2</strong>: your cookie choice and the date you made it.</li>{% endif %}
 </ul>
-<h2>Optional (only after you accept)</h2>
-{% if settings.ga_measurement_id or settings.adsense_publisher_id %}
+{% if has_analytics %}
+<h2>Analytics (only after you allow it)</h2>
+<p>We use Google Tag Manager and Google Analytics to count visits and see which pages are read, so we can improve the site. When you allow analytics, your browser loads scripts from Google, Google receives your IP address and browser details with each page view, and these cookies are set on {{ request.host }}:</p>
 <ul>
-  {% if settings.ga_measurement_id %}<li><strong>Google Analytics</strong>: measures visits so we can improve the site.</li>{% endif %}
-  {% if settings.adsense_publisher_id %}<li><strong>Google AdSense</strong>: shows adverts and measures them. Google's use of data is described in its own policies.</li>{% endif %}
+  <li><strong>_ga</strong>: tells one visitor from another. Set for 400 days in current browsers.</li>
+  <li><strong>_ga_&lt;property ID&gt;</strong> (for example <strong>_ga_MBEG5147HH</strong>): keeps the state of a visit. Set for 400 days in current browsers.</li>
 </ul>
-<p>You can change your choice at any time with the button below.</p>
-<p><button class="btn btn-ghost" type="button" data-reset-consent>Change my cookie choice</button></p>
-{% else %}
-<p>We do not currently use analytics or advertising cookies. If we add them, they will run only after you accept them in a banner.</p>
+<p>With analytics allowed, the site also keeps a short note in your browser's session storage (<strong>cs_ai_ref</strong>) so that a visit that arrives from an AI assistant is counted once per tab session. It disappears when you close the tab.</p>
+<p>If you reject analytics, none of this is loaded, and any Google Analytics cookie left on your device by an earlier visit is removed the next time you open a page.</p>
 {% endif %}
+{% if has_ads %}
+<h2>Advertising (only after you allow it)</h2>
+<p>Google AdSense shows adverts and measures them. Google's use of data is described in its own policies.</p>
+{% endif %}
+{% if has_analytics or has_ads %}
+<h2>Change your choice</h2>
+<p>You can change or withdraw your choice at any time. Withdrawing analytics reloads the page and removes the Google cookies.</p>
+<p><button class="btn btn-ghost" type="button" data-open-consent>Open cookie settings</button></p>
+{% else %}
+<p>We do not currently use analytics or advertising cookies. If we add them, they will run only after you allow them in a cookie banner.</p>
+{% endif %}
+<h2>Fonts</h2>
+<p>The CV builder page loads its font choices from Google Fonts. Your browser makes that request to Google's servers, which see your IP address and browser details. The rest of the site uses fonts hosted on this site.</p>
 {% endblock %}
