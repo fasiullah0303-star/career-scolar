@@ -62,4 +62,12 @@ class Fake(Provider):
 
 
 usage.provider = lambda: Fake()
+
+
+@app.get("/__reset_breaker")   # test-only: the browser test clears the shared provider cooldown between its rate-limit scenarios
+def _reset_breaker():
+    from app.db import execute
+    execute("DELETE FROM ai_provider_state")
+    return "ok"
+
 app.run(port=port, use_reloader=False, threaded=True)

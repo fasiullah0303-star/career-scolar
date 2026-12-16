@@ -7,6 +7,7 @@ class AIError(Exception):
     def __init__(self, code, message, retryable=False, retry_after=None):
         super().__init__(message)
         self.code, self.message, self.retryable, self.retry_after = code, message, retryable, retry_after
+        self.limit_requests = self.remaining_requests = None   # the provider's request allowance as it reported it (whole numbers only)
         self.limits = ""   # provider rate-limit numbers for the log (never a prompt, never a key)
 
 

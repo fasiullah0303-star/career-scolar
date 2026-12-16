@@ -10,7 +10,7 @@ from .. import opportunities as O
 from ..db import query
 from ..matcher.validators import validate_profile
 from ..security import client_ip, rate_limited
-from . import language, prompts, retrieval, usage
+from . import breaker, language, prompts, retrieval, usage
 from .provider import AIError
 
 bp = Blueprint("scholar_ai", __name__, url_prefix="/scholarship-matcher/api/ai")
@@ -63,15 +63,30 @@ def _too_fast(ip):
 RETRYABLE_FALLBACK = ("provider_rate_limit", "timeout", "provider_error", "network", "busy")
 
 
-def _fallback(records, latest, site):
-    """When the AI cannot answer right now but the listings for this question are already known, show them (names, our page, the
-    official link, all from the database) instead of nothing. Fixed English wording; no model is involved."""
-    if not records:
-        return None
+def _fallback(records, latest, site, seconds=60):
+    """While the AI cannot answer, never leave the student with nothing: the listings for this question when they are known,
+    otherwise our listing and matcher pages. All from our own database and site; no model is involved. Fixed English wording.
+    `seconds` is the wait the provider asked for (see breaker.wait_text); it is never presented as a reset time."""
     label, note = language.footer_parts("en")
-    lines = ["Scholar AI is too busy to write an explanation right now, but these are the matching listings from Scholar Career:"]
-    lines += [""] + retrieval.links_footer(records, site, label) + ["", note + " You can send your question again in a minute."]
+    if records:
+        lines = ["Scholar AI cannot write an explanation right now, but these are the matching listings from Scholar Career:", ""]
+        lines += retrieval.links_footer(records, site, label) + ["", note]
+    else:
+        base = (site or "").rstrip("/")
+        lines = ["Scholar AI cannot answer this right now. Meanwhile you can use Scholar Career directly:", "",
+                 f"- All scholarships: {base}/scholarships", f"- Scholarship Matcher: {base}/scholarship-matcher"]
+    lines += ["", f"You can send your question again {breaker.wait_text(seconds)}."]
     return "\n".join(lines)
+
+
+def _paused(sec, why, records, latest, state, status=503):
+    """The provider is cooling down or nearly out of allowance: answer at once, without calling it."""
+    usage.record("limited", why)
+    resp = jsonify(error=breaker.message(sec, why), code="provider_rate_limit", retry_after=int(sec),
+                   fallback=_fallback(records, latest, current_app.config.get("SITE_URL", ""), sec), state=state)
+    resp.status_code = status
+    resp.headers["Retry-After"] = str(int(sec))
+    return resp
 
 
 def _release(key):
@@ -138,9 +153,6 @@ def chat():
     if not usage.configured():
         usage.record("not_configured", "not_configured")
         return jsonify(error="Scholar AI is not switched on yet. Please check back soon."), 503
-    if usage.used_today() >= usage.daily_limit():
-        usage.record("limited", "daily_limit")
-        return jsonify(error="Scholar AI has reached its daily limit. Please try again tomorrow."), 429
     if rate_limited("ai_chat", usage.hourly_ip_limit(), 60, record=False):
         usage.record("limited", "ip_limit")
         return jsonify(error="You have sent many messages. Please wait a while and try again."), 429
@@ -186,6 +198,15 @@ def chat():
         else:
             hint = _hint(latest, len(messages))
 
+    site_url = current_app.config.get("SITE_URL", "")
+    state = {"shown": new_shown, "focus": new_focus}
+    if usage.used_today() >= breaker.daily_cap(usage.daily_limit()):   # our own cap: never above a safe share of the provider's allowance
+        usage.record("limited", "daily_limit")
+        return jsonify(error="Scholar AI has reached its daily limit. Please try again tomorrow.", code="daily_limit",
+                       fallback=_fallback(records, latest, site_url, 3600), state=state), 429
+    gate = breaker.blocked()   # shared by every worker: while the provider is cooling down no request is sent to it
+    if gate:
+        return _paused(gate[0], gate[1], records, latest, state)
     if _too_fast(client_ip()):
         return jsonify(error="You are sending messages very quickly. Please wait a second and try again.", code="too_fast", retry_after=2), 429
     claim = (client_ip(), hash(latest))
@@ -195,7 +216,7 @@ def chat():
         _release(claim)
         usage.record("limited", "busy")
         return jsonify(error="Scholar AI is busy answering other students. Please try again in a moment.", code="busy", retry_after=3,
-                       fallback=_fallback(records, latest, current_app.config.get("SITE_URL", "")), state={"shown": new_shown, "focus": new_focus}), 503
+                       fallback=_fallback(records, latest, site_url, 3), state=state), 503
     try:
         rate_limited("ai_chat", usage.hourly_ip_limit(), 60)   # counts against this visitor only once a slot was really used
         started = time.monotonic()
@@ -205,13 +226,19 @@ def chat():
     except AIError as exc:
         current_app.logger.warning("Scholar AI provider error code=%s model=%s ms=%s limits=[%s]", exc.code, model, int((time.monotonic() - started) * 1000), exc.limits)   # no prompt, no message, no key
         usage.record("error", exc.code, model, latency_ms=int((time.monotonic() - started) * 1000), has_scholarship=bool(scholarship))
-        extra = {}
+        extra, message = {}, exc.message
         if exc.code == "provider_rate_limit":
-            extra["retry_after"] = int(min(max(exc.retry_after or 8, 2), 60))   # seconds; the page shows a countdown and tries once more
+            try:   # one 429 is enough for every worker to stop sending requests for as long as the provider asked
+                wait = breaker.open_for(exc.retry_after, exc.limit_requests, exc.remaining_requests)
+            except Exception as bad:   # the breaker is a safeguard: it must never turn a rate limit into a crash
+                current_app.logger.error("Scholar AI breaker could not be updated: %s", type(bad).__name__)
+                wait = min(max(exc.retry_after or 8, 2), 60)
+            extra["retry_after"] = int(wait)   # the provider's own wait; the page counts down and retries once only when it is short
+            message = breaker.message(wait)
         if exc.code in RETRYABLE_FALLBACK:
-            extra["fallback"] = _fallback(records, latest, current_app.config.get("SITE_URL", ""))
-            extra["state"] = {"shown": new_shown, "focus": new_focus}
-        return jsonify(error=exc.message, code=exc.code, **extra), (503 if exc.code in ("invalid_key", "not_configured", "model_unavailable") else 502)
+            extra["fallback"] = _fallback(records, latest, site_url, extra.get("retry_after", 60))
+            extra["state"] = state
+        return jsonify(error=message, code=exc.code, **extra), (503 if exc.code in ("invalid_key", "not_configured", "model_unavailable") else 502)
     except Exception as exc:   # a bug or an unexpected provider failure: a safe message, the class name only (never the content) in the log
         current_app.logger.error("Scholar AI unexpected error: %s", type(exc).__name__)
         usage.record("error", "unexpected", model, latency_ms=int((time.monotonic() - started) * 1000), has_scholarship=bool(scholarship))
@@ -220,6 +247,10 @@ def chat():
         _slots.release()
         _release(claim)
     usage.prune_if_due()
+    try:
+        breaker.observe(out.get("limit_requests"), out.get("remaining_requests"))   # the provider's own allowance, whole numbers
+    except Exception as bad:
+        current_app.logger.error("Scholar AI breaker could not be updated: %s", type(bad).__name__)
     usage.record("ok", "", out["model"], out["prompt_tokens"], out["completion_tokens"], int((time.monotonic() - started) * 1000), bool(scholarship))
     text = _drop_repeated_intro(out["text"], len(messages) > 1)
     if out.get("truncated"):

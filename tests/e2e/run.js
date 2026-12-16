@@ -178,7 +178,7 @@ const hrefs = (pg) => pg.$$eval('.mx-result h3 a', (a) => a.map((x) => x.getAttr
     await pg.reload(); check('conversations survive a reload', (await pg.locator('.ai-item').count()) === before - 1);
     /* failures */
     for (const [mode, expect] of [['model', /unavailable/i], ['timeout', /too long/i], ['ratelimit', /busy/i], ['key', /unavailable/i]]) {
-      await pg.locator('[data-new]:visible').first().click(); await pg.fill('[data-input]', 'MODE:' + mode); await pg.keyboard.press('Enter');
+      await fetch(B + '/__reset_breaker'); await pg.locator('[data-new]:visible').first().click(); await pg.fill('[data-input]', 'MODE:' + mode); await pg.keyboard.press('Enter');
       await pg.waitForSelector('.ai-msg.error', { timeout: 15000 });
       const t = await pg.locator('.ai-msg.error').last().innerText();
       check('Groq ' + mode + ' shows a calm error with retry', expect.test(t) && !/gsk_|fake-model|Traceback/.test(t) && (await pg.locator('.ai-msg.error button').count()) > 0, t.slice(0, 80));
@@ -310,7 +310,7 @@ const hrefs = (pg) => pg.$$eval('.mx-result h3 a', (a) => a.map((x) => x.getAttr
 
     // failure then Retry: the question appears once, never duplicated
     const users0 = await pg.locator('.ai-msg.user').count();
-    await pg.fill('[data-input]', 'MODE:ratelimit try'); await pg.keyboard.press('Enter'); await pg.waitForSelector('.ai-msg.error', { timeout: 10000 });
+    await fetch(B + '/__reset_breaker'); await pg.fill('[data-input]', 'MODE:ratelimit try'); await pg.keyboard.press('Enter'); await pg.waitForSelector('.ai-msg.error', { timeout: 10000 });
     check('provider overload shows a friendly message and Retry', /busy right now/.test(await pg.innerText('.ai-msg.error')) && (await pg.locator('.ai-msg.error button', { hasText: 'Retry' }).count()) === 1);
     await pg.click('.ai-msg.error button:has-text("Retry")'); await pg.waitForSelector('.ai-msg.error', { timeout: 10000 }); await pg.waitForTimeout(300);
     check('Retry does not duplicate the question', (await pg.locator('.ai-msg.user').count()) === users0 + 1 && (await pg.locator('.ai-msg.error').count()) === 1);
@@ -320,17 +320,21 @@ const hrefs = (pg) => pg.$$eval('.mx-result h3 a', (a) => a.map((x) => x.getAttr
     {
       const { ctx: c2, pg: p2 } = await newPage(br, PROFILES.pk, { width: 1280, height: 800 });
       let posts = 0; p2.on('request', (r) => { if (r.url().endsWith('/api/ai/chat') && r.method() === 'POST') posts++; });
-      await p2.goto(B + '/scholarship-matcher/assistant'); await p2.fill('[data-input]', 'FLAKY question'); await p2.keyboard.press('Enter');
+      await fetch(B + '/__reset_breaker'); await p2.goto(B + '/scholarship-matcher/assistant'); await p2.fill('[data-input]', 'FLAKY question'); await p2.keyboard.press('Enter');
       await p2.waitForSelector('.ai-wait-note:not(:empty)', { timeout: 8000 });
       check('busy provider: the page shows a countdown', /Trying again in \d+ second/.test(await p2.innerText('.ai-wait-note')));
       await p2.waitForFunction(() => [...document.querySelectorAll('.ai-msg.assistant')].some((e) => /Recovered after the wait/.test(e.textContent)), null, { timeout: 15000 });
       check('after the wait it recovers by itself (one automatic provider retry; a 1.5 s send-pause bounce may add one more request) with no error bubble', posts >= 2 && posts <= 3 && (await p2.locator('.ai-msg.error').count()) === 0, posts);
-      await p2.fill('[data-input]', 'BUSY fully funded masters scholarships in Germany'); await p2.keyboard.press('Enter');
-      await p2.waitForFunction(() => [...document.querySelectorAll('.ai-msg.assistant')].some((e) => /too busy to write an explanation/.test(e.textContent)), null, { timeout: 10000 });
-      const fb = await p2.evaluate(() => { const e = [...document.querySelectorAll('.ai-msg.assistant')].pop(); return { links: e.querySelectorAll('a').length, err: e.classList.contains('error'), text: e.textContent.slice(0, 160) }; });
-      check('busy provider on a listing search: matching listings with links are shown instead of an error', fb.links >= 2 && !fb.err, JSON.stringify(fb));
+      await fetch(B + '/__reset_breaker'); await p2.fill('[data-input]', 'BUSY fully funded masters scholarships in Germany'); await p2.keyboard.press('Enter');
+      await p2.waitForFunction(() => [...document.querySelectorAll('.ai-msg.assistant')].some((e) => /cannot write an explanation right now/.test(e.textContent)), null, { timeout: 10000 });
+      const fb = await p2.evaluate(() => { const e = [...document.querySelectorAll('.ai-msg.assistant')].filter((x) => /cannot write an explanation right now/.test(x.textContent)).pop(); const last = [...document.querySelectorAll('.ai-msg')].pop(); return { links: e.querySelectorAll('a').length, err: e.classList.contains('error'), retry: !!last.querySelector('button'), text: e.textContent.slice(0, 160) }; });
+      check('busy provider on a listing search: matching listings with links are shown instead of an error', fb.links >= 2 && !fb.err && fb.retry, JSON.stringify(fb));
+      // a second question while the provider is cooling down gets the pages at once, with no countdown and no provider request
+      await p2.fill('[data-input]', 'what is a scholarship'); await p2.keyboard.press('Enter');
+      await p2.waitForFunction(() => [...document.querySelectorAll('.ai-msg.assistant')].some((e) => /Meanwhile you can use Scholar Career directly/.test(e.textContent)), null, { timeout: 10000 });
+      check('during a provider cooldown the page shows our own links at once, no countdown', (await p2.locator('.ai-wait-note:not(:empty)').count()) === 0);
       // Stop cancels the countdown
-      await p2.fill('[data-input]', 'FLAKY second'); await p2.keyboard.press('Enter'); await p2.waitForSelector('.ai-wait-note:not(:empty)', { timeout: 8000 });
+      await fetch(B + '/__reset_breaker'); await p2.fill('[data-input]', 'FLAKY second'); await p2.keyboard.press('Enter'); await p2.waitForSelector('.ai-wait-note:not(:empty)', { timeout: 8000 });
       const before = posts; await p2.click('[data-stop]'); await p2.waitForTimeout(3000);
       check('Stop cancels the automatic retry', posts === before && (await p2.locator('[data-stop]').isHidden()), [posts, before]);
       await c2.close();

@@ -63,6 +63,15 @@ def _limit_info(exc):
     return " ".join(parts)
 
 
+def _int_header(headers, name):
+    """A whole-number header value (the request counts Groq sends), or None."""
+    try:
+        v = headers.get(name) if headers else None
+        return int(str(v).strip()) if v is not None and str(v).strip().isdigit() else None
+    except Exception:
+        return None
+
+
 def _error_code(exc):
     """The provider's error code from a failed response body (never logged, only compared)."""
     try:
@@ -132,6 +141,8 @@ class GroqProvider(Provider):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
+                hdrs = getattr(resp, "headers", None)
+                seen = (_int_header(hdrs, "x-ratelimit-limit-requests"), _int_header(hdrs, "x-ratelimit-remaining-requests"))
         except urllib.error.HTTPError as exc:
             info = _limit_info(exc)   # read once, before anything else consumes the body
             if exc.code in (401, 403):
@@ -145,6 +156,8 @@ class GroqProvider(Provider):
             if exc.code == 429:
                 err = AIError("provider_rate_limit", "Scholar AI is busy right now. Please try again in a minute.", retryable=True, retry_after=_retry_after(exc))
                 err.limits = info
+                err.limit_requests = _int_header(exc.headers, "x-ratelimit-limit-requests")
+                err.remaining_requests = _int_header(exc.headers, "x-ratelimit-remaining-requests")
                 raise err from None
             if exc.code >= 500:
                 err = AIError("provider_error", "Scholar AI had a temporary problem. Please try again.", retryable=True)
@@ -168,6 +181,7 @@ class GroqProvider(Provider):
             usage = data.get("usage") or {}
             cut = data["choices"][0].get("finish_reason") == "length"
             return {"text": text.strip(), "truncated": cut, "model": str(data.get("model") or model),
-                    "prompt_tokens": int(usage.get("prompt_tokens") or 0), "completion_tokens": int(usage.get("completion_tokens") or 0)}
+                    "prompt_tokens": int(usage.get("prompt_tokens") or 0), "completion_tokens": int(usage.get("completion_tokens") or 0),
+                    "limit_requests": seen[0], "remaining_requests": seen[1]}
         except (KeyError, IndexError, TypeError, ValueError):
             raise AIError("invalid_response", "Scholar AI sent an answer we could not read.") from None

@@ -50,7 +50,7 @@ def script(monkeypatch, *outcomes):
 def test_success_returns_text_and_token_usage(monkeypatch):
     calls = script(monkeypatch, ok("Answer", (12, 5)))
     out = G.GroqProvider().complete(MSGS, "m1")
-    assert out == {"text": "Answer", "truncated": False, "model": "m1", "prompt_tokens": 12, "completion_tokens": 5}
+    assert out == {"text": "Answer", "truncated": False, "model": "m1", "prompt_tokens": 12, "completion_tokens": 5, "limit_requests": None, "remaining_requests": None}
     req = calls[0]
     assert req.get_header("Authorization") == "Bearer gsk_unit_test" and json.loads(req.data)["model"] == "m1"
 
@@ -353,3 +353,26 @@ def test_the_prompt_and_key_never_reach_the_log_when_the_provider_rejects(monkey
     text = e.value.limits
     for never in ("MY-PRIVATE", "gsk_", "history", "Bearer"):
         assert never not in text
+
+
+def test_the_providers_request_allowance_is_read_from_success_and_rejection_headers(monkeypatch):
+    from email.message import Message
+    def msg(d):
+        m = Message()
+        for k, v in d.items():
+            m[k] = v
+        return m
+    r = ok("Hi")
+    r.headers = msg({"x-ratelimit-limit-requests": "100", "x-ratelimit-remaining-requests": "42", "x-ratelimit-limit-tokens": "6000"})
+    script(monkeypatch, r)
+    out = G.GroqProvider().complete(MSGS, "m")
+    assert out["limit_requests"] == 100 and out["remaining_requests"] == 42
+    hdr = msg({"Retry-After": "864", "x-ratelimit-limit-requests": "100", "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "24h0m0s"})
+    calls = script(monkeypatch, urllib.error.HTTPError(G.URL, 429, "x", hdr, io.BytesIO(b"{}")))
+    with pytest.raises(AIError) as e:
+        G.GroqProvider().complete(MSGS, "m")
+    assert len(calls) == 1 and e.value.retry_after == 864 and e.value.limit_requests == 100 and e.value.remaining_requests == 0
+    r2 = ok("Hi")
+    r2.headers = msg({"x-ratelimit-limit-requests": "not-a-number"})
+    script(monkeypatch, r2)
+    assert G.GroqProvider().complete(MSGS, "m")["limit_requests"] is None

@@ -163,8 +163,10 @@
       .then(function (j) { c.messages.push({ role: "assistant", content: j.reply, ts: Date.now(), state: j.state || null }); })
       .catch(function (e) {
         if (e.name === "AbortError") c.messages.push({ role: "assistant", content: "Stopped. You can send your message again or regenerate.", ts: Date.now(), error: true });
-        else if (e.fallback) c.messages.push({ role: "assistant", content: e.fallback, ts: Date.now(), state: e.state || null });   /* busy: the matching listings from our own database, no AI needed */
-        else c.messages.push({ role: "assistant", content: navigator.onLine === false ? "You appear to be offline. Check your connection and retry." : e.message, ts: Date.now(), error: true });
+        else if (e.fallback) {   /* the AI cannot answer: our own listings or pages (no AI needed), then the honest reason and Retry */
+          c.messages.push({ role: "assistant", content: e.fallback, ts: Date.now(), state: e.state || null });
+          c.messages.push({ role: "assistant", content: e.message, ts: Date.now(), error: true });
+        } else c.messages.push({ role: "assistant", content: navigator.onLine === false ? "You appear to be offline. Check your connection and retry." : e.message, ts: Date.now(), error: true });
       })
       .then(function () { busy = null; setBusy(false); c.updatedAt = Date.now(); save(); if (c.id === activeId) showChat(); renderList(); $("[data-input]").focus(); });
   }

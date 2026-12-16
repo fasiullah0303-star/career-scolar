@@ -33,7 +33,8 @@ def test_every_provider_failure_is_a_json_error_the_page_can_show(client, monkey
     monkeypatch.setattr(usage, "provider", lambda: Fake(error=AIError(code, "Friendly.")))
     r = chat(client, user("hi"))
     j = r.get_json()
-    assert r.status_code == status and j["error"] == "Friendly." and j["code"] == code
+    assert r.status_code == status and j["code"] == code
+    assert j["error"] == ("Scholar AI is busy right now. Please try again in a minute." if code == "provider_rate_limit" else "Friendly.")
 
 
 def test_a_failed_request_can_be_repeated_and_then_succeeds(client, monkeypatch):
@@ -43,7 +44,7 @@ def test_a_failed_request_can_be_repeated_and_then_succeeds(client, monkeypatch)
         def complete(self, messages, model, **kw):
             state["n"] += 1
             if state["n"] == 1:
-                raise AIError("provider_rate_limit", "busy", retryable=True)
+                raise AIError("timeout", "slow", retryable=True)
             return {"text": "Now it works.", "model": model, "prompt_tokens": 1, "completion_tokens": 1}
 
     monkeypatch.setattr(usage, "provider", lambda: Flaky())
@@ -114,13 +115,20 @@ def test_server_busy_is_reported_not_queued_forever(client, monkeypatch):
 from tests.test_scholar_ai_retrieval import listings  # noqa: E402,F401
 
 
-def test_rate_limit_response_carries_a_wait_time_for_the_countdown(client, monkeypatch):
-    monkeypatch.setattr(usage, "provider", lambda: Fake(error=AIError("provider_rate_limit", "busy", retryable=True, retry_after=30)))
-    assert chat(client, user("hello there")).get_json()["retry_after"] == 30
-    monkeypatch.setattr(usage, "provider", lambda: Fake(error=AIError("provider_rate_limit", "busy", retryable=True)))
-    assert 2 <= chat(client, user("hello again")).get_json()["retry_after"] <= 60
-    monkeypatch.setattr(usage, "provider", lambda: Fake(error=AIError("provider_rate_limit", "busy", retryable=True, retry_after=9999)))
-    assert chat(client, user("hello third")).get_json()["retry_after"] == 60
+def _clock(monkeypatch):
+    from app.scholar_ai import breaker
+    import time as _t
+    c = {"t": _t.time()}
+    monkeypatch.setattr(breaker, "now", lambda: c["t"])
+    return c
+
+
+def test_rate_limit_response_carries_the_providers_own_wait_time(client, monkeypatch):
+    c = _clock(monkeypatch)
+    for retry_after, expect in ((30, 30), (None, 10), (864, 864), (9999999, 86400)):   # no header: a short default; nonsense: capped at a day
+        monkeypatch.setattr(usage, "provider", lambda ra=retry_after: Fake(error=AIError("provider_rate_limit", "busy", retryable=True, retry_after=ra)))
+        assert chat(client, user("hello there")).get_json()["retry_after"] == expect
+        c["t"] += expect + 1                                  # the wait is over: the next request may reach the provider again
 
 
 def test_when_the_ai_is_busy_a_listing_search_still_shows_the_matching_listings(client, monkeypatch, listings):
@@ -130,10 +138,12 @@ def test_when_the_ai_is_busy_a_listing_search_still_shows_the_matching_listings(
     assert "Echo UK" not in j["fallback"] and j["state"]["shown"] and "confirm all requirements" in j["fallback"]
 
 
-def test_no_fallback_for_a_plain_question_or_a_configuration_error(client, monkeypatch, listings):
+def test_a_plain_question_gets_our_own_pages_as_fallback_and_a_configuration_error_gets_none(client, monkeypatch, listings):
     monkeypatch.setattr(usage, "provider", lambda: Fake(error=AIError("provider_rate_limit", "busy", retryable=True)))
-    assert chat(client, user("What is IELTS?")).get_json().get("fallback") is None
+    fb = chat(client, user("What is IELTS?")).get_json()["fallback"]
+    assert "/scholarships" in fb and "/scholarship-matcher" in fb and "Alpha German" not in fb
     monkeypatch.setattr(usage, "provider", lambda: Fake(error=AIError("invalid_key", "off")))
+    _clock(monkeypatch)["t"] += 100000
     assert "fallback" not in chat(client, user("Fully funded masters scholarships in Germany")).get_json()
 
 
@@ -192,20 +202,26 @@ def test_many_students_at_once_all_recover_after_a_temporary_limit(client, monke
 
     monkeypatch.setattr(usage, "provider", lambda: Burst())
     app = client.application
-    out = {}
+    clock = _clock(monkeypatch)
+    out, first = {}, {}
+
+    def ask(i):
+        c = app.test_client()
+        return c.post("/scholarship-matcher/api/ai/chat", json=user("question number %d" % i), headers={"X-CSRF-Token": tok(c)})
 
     def student(i):
-        c = app.test_client()
-        t = tok(c)
-        r = c.post("/scholarship-matcher/api/ai/chat", json=user("question number %d" % i), headers={"X-CSRF-Token": t})
-        if r.status_code != 200:                      # the page retries once after the countdown
-            r = c.post("/scholarship-matcher/api/ai/chat", json=user("question number %d" % i), headers={"X-CSRF-Token": t})
-        out[i] = r.status_code
+        first[i] = ask(i).status_code
 
     th = [threading.Thread(target=student, args=(i,)) for i in range(6)]
     [t.start() for t in th]
     [t.join(20) for t in th]
-    assert sorted(out.values()) == [200] * 6 and state["n"] <= 6 + 3 + 3   # no storm of repeated provider calls
+    assert set(first.values()) <= {200, 502, 503} and 200 in first.values()
+    calls_in_first_round = state["n"]
+    assert calls_in_first_round <= 6                    # the breaker stopped the rest from reaching the provider
+    clock["t"] += 3                                    # the provider's 2 second wait is over: the page retries
+    for i, code in first.items():
+        out[i] = code if code == 200 else ask(i).status_code
+    assert sorted(out.values()) == [200] * 6 and state["n"] <= calls_in_first_round + 6   # no storm of repeated provider calls
 
 
 def test_the_server_log_shows_groqs_reason_but_no_prompt_history_or_key(client, monkeypatch, caplog):
