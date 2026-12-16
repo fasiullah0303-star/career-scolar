@@ -4,6 +4,7 @@ GROQ_API_KEY is read from the environment on every call and is never logged or r
 import json
 import os
 import random
+import re
 import socket
 import time
 import urllib.error
@@ -30,19 +31,43 @@ def _retry_after(exc):
         return None
 
 
+_SECRET = re.compile(r"(gsk_[A-Za-z0-9_\-]{4,}|Bearer\s+\S+|org_[A-Za-z0-9]+|[\w.+-]+@[\w-]+\.[\w.-]+|https?://\S+|sk-[A-Za-z0-9_\-]{6,})", re.I)
+
+
+def _clean(value, n):
+    """A short single-line text safe for the log: secrets, organisation ids, emails and web addresses removed, cut to n characters."""
+    text = _SECRET.sub("[removed]", " ".join(str(value or "").split()))
+    return text[:n]
+
+
 def _limit_info(exc):
-    """The numbers Groq sends about the limit (remaining and reset), as one short string for the log. Headers only: no key, no prompt."""
+    """What Groq said about a rejected request, as one short string for the log: HTTP status, error type and code, a cleaned and
+    shortened message, Retry-After, every x-ratelimit-* header and the request id. Never the request, the prompt, the history or the key."""
+    parts = [f"http={getattr(exc, 'code', '')}"]
     try:
-        keep = ("x-ratelimit-remaining-requests", "x-ratelimit-remaining-tokens", "x-ratelimit-reset-requests", "x-ratelimit-reset-tokens", "retry-after")
-        return " ".join(f"{k.replace('x-ratelimit-', '')}={str(exc.headers.get(k))[:12]}" for k in keep if exc.headers and exc.headers.get(k))
+        exc._raw = exc.read(4096)   # kept so _error_code can still compare the code
+        err = json.loads(exc._raw.decode("utf-8", "replace")).get("error")
+        if isinstance(err, dict):
+            for k, n in (("type", 40), ("code", 40), ("message", 200)):
+                if err.get(k):
+                    parts.append(f"{k}={_clean(err.get(k), n)!r}" if k == "message" else f"{k}={_clean(err.get(k), n)}")
     except Exception:
-        return ""
+        pass
+    try:
+        for k, v in (exc.headers.items() if exc.headers else []):
+            lk = k.lower()
+            if lk.startswith("x-ratelimit-") or lk in ("retry-after", "x-request-id"):
+                parts.append(f"{lk.replace('x-ratelimit-', '')}={_clean(v, 40)}")
+    except Exception:
+        pass
+    return " ".join(parts)
 
 
 def _error_code(exc):
     """The provider's error code from a failed response body (never logged, only compared)."""
     try:
-        err = json.loads(exc.read().decode("utf-8")).get("error")
+        raw = getattr(exc, "_raw", None)
+        err = json.loads((raw if raw is not None else exc.read()).decode("utf-8")).get("error")
         return str(err.get("code") or "") if isinstance(err, dict) else ""
     except (ValueError, UnicodeDecodeError, AttributeError, OSError):
         return ""
@@ -108,17 +133,26 @@ class GroqProvider(Provider):
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
+            info = _limit_info(exc)   # read once, before anything else consumes the body
             if exc.code in (401, 403):
-                raise AIError("invalid_key", "Scholar AI is temporarily unavailable.") from None
+                err = AIError("invalid_key", "Scholar AI is temporarily unavailable.")
+                err.limits = info
+                raise err from None
             if exc.code == 404 or (exc.code == 400 and _error_code(exc) in MODEL_GONE):
-                raise AIError("model_unavailable", "Scholar AI is temporarily unavailable.") from None
+                err = AIError("model_unavailable", "Scholar AI is temporarily unavailable.")
+                err.limits = info
+                raise err from None
             if exc.code == 429:
                 err = AIError("provider_rate_limit", "Scholar AI is busy right now. Please try again in a minute.", retryable=True, retry_after=_retry_after(exc))
-                err.limits = _limit_info(exc)
+                err.limits = info
                 raise err from None
             if exc.code >= 500:
-                raise AIError("provider_error", "Scholar AI had a temporary problem. Please try again.", retryable=True) from None
-            raise AIError("provider_rejected", "Scholar AI could not answer that request.") from None
+                err = AIError("provider_error", "Scholar AI had a temporary problem. Please try again.", retryable=True)
+                err.limits = info
+                raise err from None
+            err = AIError("provider_rejected", "Scholar AI could not answer that request.")
+            err.limits = info
+            raise err from None
         except (socket.timeout, TimeoutError):
             raise AIError("timeout", "Scholar AI took too long to answer. Please try again.", retryable=True) from None
         except urllib.error.URLError as exc:

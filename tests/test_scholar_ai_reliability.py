@@ -206,3 +206,19 @@ def test_many_students_at_once_all_recover_after_a_temporary_limit(client, monke
     [t.start() for t in th]
     [t.join(20) for t in th]
     assert sorted(out.values()) == [200] * 6 and state["n"] <= 6 + 3 + 3   # no storm of repeated provider calls
+
+
+def test_the_server_log_shows_groqs_reason_but_no_prompt_history_or_key(client, monkeypatch, caplog):
+    import io, urllib.error
+    from app.scholar_ai import groq_client as G
+    raw = b'{"error":{"message":"Rate limit reached in organization `org_zz9` on requests per minute (RPM). Limit 30, Used 30.","type":"requests","code":"rate_limit_exceeded"}}'
+    monkeypatch.setattr(G.time, "sleep", lambda s: None)
+    monkeypatch.setattr(G.urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(urllib.error.HTTPError(G.URL, 429, "x", {"Retry-After": "2", "x-ratelimit-remaining-requests": "0"}, io.BytesIO(raw))))
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_route_key_1234")
+    monkeypatch.setattr(usage, "provider", lambda: G.GroqProvider())
+    with caplog.at_level(logging.WARNING):
+        r = chat(client, {"messages": [{"role": "user", "content": "earlier PRIVATE-HISTORY-TEXT"}, {"role": "assistant", "content": "ok"}, {"role": "user", "content": "PRIVATE-LATEST-QUESTION"}]})
+    text = " ".join(x.getMessage() for x in caplog.records)
+    assert "code=provider_rate_limit" in text and "type=requests" in text and "code=rate_limit_exceeded" in text and "remaining-requests=0" in text and "retry-after=2" in text
+    for never in ("PRIVATE-HISTORY-TEXT", "PRIVATE-LATEST-QUESTION", "gsk_", "org_zz9", "You are Scholar AI"):
+        assert never not in text
