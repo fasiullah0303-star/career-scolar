@@ -95,7 +95,7 @@ def test_whole_conversation_too_long_is_trimmed_not_rejected(client, fake):
     msgs = [{"role": "user" if i % 2 == 0 else "assistant", "content": "y" * 1900} for i in range(11)] + [{"role": "user", "content": "q"}]
     assert chat(client, {"messages": msgs}).status_code == 200
     sent = fake.calls[-1][0][1:]
-    assert sent[-1]["content"] == "q" and sum(len(m["content"]) for m in sent) <= 12000
+    assert sent[-1]["content"].endswith("q") and sum(len(m["content"]) for m in sent) <= 12000   # two student messages in a row are one turn
 
 
 def test_only_recent_turns_and_only_what_the_client_sent_reach_the_ai(client, fake):
@@ -107,7 +107,8 @@ def test_only_recent_turns_and_only_what_the_client_sent_reach_the_ai(client, fa
     many = [{"role": "user" if i % 2 == 0 else "assistant", "content": f"m{i}"} for i in range(30)]
     many[-1] = {"role": "user", "content": "last"}
     chat(client, {"messages": many})
-    assert len(fake.calls[2][0]) == 1 + 12   # system prompt + 12 most recent
+    got = fake.calls[2][0]
+    assert 1 + 10 <= len(got) <= 1 + 12 and got[-1]["content"].endswith("last")   # system prompt + at most the 12 most recent (two student turns in a row are merged)
 
 
 def test_scholarship_context_comes_from_the_database_not_the_browser(client, fake, app):

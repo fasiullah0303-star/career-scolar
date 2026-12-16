@@ -29,21 +29,42 @@ _slots = threading.BoundedSemaphore(MAX_CONCURRENT)
 
 
 
+HISTORY_CLIP = 6000    # characters kept of one OLDER message; a normal AI reply (max_tokens 1400) is far shorter
+
+
 def parse_messages(raw):
-    """(messages, error). Only role and content survive; the last message must come from the student."""
+    """(messages, error).
+
+    Only the student's LATEST message is validated against MAX_MESSAGE. Earlier messages (including the assistant's own,
+    often long, replies) are history: they are never refused for their length. History is kept in order, malformed
+    entries are dropped, neighbours with the same role are merged, and when the chat is too long the OLDEST whole
+    messages are dropped first. The result always starts with a student message and ends with the latest student message."""
     if not isinstance(raw, list) or not raw:
         return None, "Write a message first."
-    msgs = []
+    items = []
     for m in raw[-MAX_TURNS:]:
         if not isinstance(m, dict) or m.get("role") not in ("user", "assistant") or not isinstance(m.get("content"), str):
             return None, "That conversation could not be read."
         text = m["content"].strip()
-        if len(text) > MAX_MESSAGE:
-            return None, f"Please keep each message under {MAX_MESSAGE} characters."
-        msgs.append({"role": m["role"], "content": text})
-    if msgs[-1]["role"] != "user" or not msgs[-1]["content"]:
+        if text:
+            items.append({"role": m["role"], "content": text})
+    if not items or items[-1]["role"] != "user":
         return None, "Write a message first."
-    msgs = [m for m in msgs if m["content"]]
+    latest = items.pop()
+    if len(latest["content"]) > MAX_MESSAGE:
+        return None, f"Please keep your message under {MAX_MESSAGE} characters (it is {len(latest['content'])} now)."
+    msgs = []
+    for m in items:   # history: clip absurd sizes (only a hand-made request has them), merge same-role neighbours
+        text = m["content"] if len(m["content"]) <= HISTORY_CLIP else m["content"][:HISTORY_CLIP].rsplit(" ", 1)[0] + " ..."
+        if msgs and msgs[-1]["role"] == m["role"]:
+            msgs[-1]["content"] += "\n\n" + text
+        else:
+            msgs.append({"role": m["role"], "content": text})
+    if msgs and msgs[-1]["role"] == "user":      # the student wrote twice in a row (an earlier answer failed): one message
+        latest["content"] = msgs.pop()["content"] + "\n\n" + latest["content"]
+        if len(latest["content"]) > MAX_MESSAGE * 2:
+            latest["content"] = latest["content"][-MAX_MESSAGE * 2:]
+    msgs.append(latest)
     while len(msgs) > 1 and sum(len(m["content"]) for m in msgs) > MAX_TOTAL:
         msgs.pop(0)   # a long chat loses its oldest messages instead of being refused
     while len(msgs) > 1 and msgs[0]["role"] != "user":
