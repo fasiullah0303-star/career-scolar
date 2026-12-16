@@ -197,3 +197,27 @@ def test_browser_cleanup_never_removes_the_open_chat_or_recent_chats():
     assert "HARD_MAX" in tidy and "c.id !== activeId && now - c.updatedAt >= RECENT" in tidy
     assert "MAX_CHATS" not in js                                   # the old silent 50-chat cap is gone
     assert "storage is full or blocked" in js                       # a failed save is shown, never swallowed
+
+
+def test_scholar_ai_privacy_text_matches_the_data_flow(app):
+    """The policy must say messages ARE transmitted (to our server and on to Groq), when the profile is sent, and what is stored."""
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", app.test_client().get("/privacy").get_data(as_text=True)))
+    for needle in ("sent to our server, which passes them on to our AI provider, Groq", "only if you tick \"Use my profile in this chat\"",
+                   "does not save the text of your messages", "rate-limit record that is deleted automatically after about 2 to 3 days",
+                   "Groq processes messages under its own terms", "looks up matching public listings"):
+        assert needle in text, needle
+    assert "They are not sent to us" not in text.split("Scholar AI, what is sent")[0].split("Scholar AI")[-1]
+
+
+def test_rate_limit_ip_records_are_removed_by_the_daily_cleanup(app):
+    from app.db import connect
+    from app.scholar_ai import usage
+    with connect(app.config["DATABASE"]) as db:
+        db.execute("DELETE FROM settings WHERE key = 'matcher_last_prune'")
+        db.execute("INSERT INTO rate_events (bucket, ip, at) VALUES ('ai_chat', '1.2.3.4', '2000-01-01T00:00:00Z')")
+        db.execute("INSERT INTO rate_events (bucket, ip, at) VALUES ('ai_chat', '5.6.7.8', ?)", (__import__("app.utils", fromlist=["iso_utc"]).iso_utc(),))
+    with app.app_context():
+        usage.prune_if_due()
+    with connect(app.config["DATABASE"]) as db:
+        ips = [r[0] for r in db.execute("SELECT ip FROM rate_events")]
+    assert "1.2.3.4" not in ips and "5.6.7.8" in ips

@@ -110,5 +110,7 @@ def prune_if_due():
             return
         execute("INSERT INTO settings (key, value) VALUES ('matcher_last_prune', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", (today,))
         prune()
+        # the rate-limit records hold an IP address: the privacy page promises they go within a few days, so this must not wait for a manual job
+        execute("DELETE FROM rate_events WHERE at < ?", (iso_utc(utcnow() - timedelta(days=2)),))
     except Exception:   # housekeeping only
         pass

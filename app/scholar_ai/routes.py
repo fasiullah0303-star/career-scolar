@@ -153,6 +153,7 @@ def chat():
         return jsonify(error="Scholar AI had a problem. Please try again.", code="unexpected"), 502
     finally:
         _slots.release()
+    usage.prune_if_due()
     usage.record("ok", "", out["model"], out["prompt_tokens"], out["completion_tokens"], int((time.monotonic() - started) * 1000), bool(scholarship))
     text = _drop_repeated_intro(out["text"], len(messages) > 1)
     if out.get("truncated"):
