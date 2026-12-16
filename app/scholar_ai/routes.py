@@ -10,7 +10,7 @@ from .. import opportunities as O
 from ..db import query
 from ..matcher.validators import validate_profile
 from ..security import rate_limited
-from . import language, prompts, usage
+from . import language, prompts, retrieval, usage
 from .provider import AIError
 
 bp = Blueprint("scholar_ai", __name__, url_prefix="/scholarship-matcher/api/ai")
@@ -105,6 +105,36 @@ def chat():
     if body.get("profile") is not None:
         profile, _errors = validate_profile(body.get("profile"))  # whitelisted fields only; invalid values are dropped
 
+    latest = messages[-1]["content"]
+    users = [m["content"] for m in messages if m["role"] == "user"]
+    shown, focus = _state(body)
+    search_text = focus_text = hint = None
+    clarify = False
+    records, new_shown, new_focus = [], shown, focus
+    if scholarship:
+        new_focus = scholarship["id"]
+    else:
+        ids, ambiguous = retrieval.resolve(latest, shown, focus)
+        if retrieval.is_search(latest, users[:-1]):
+            wants = retrieval.read_wants(users[-(retrieval.HISTORY_USER_TURNS + 1):])
+            records, _notes = retrieval.search(wants, profile)
+            search_text = retrieval.search_block(records, wants)
+            new_shown = [o["id"] for o in records]
+            new_focus = new_shown[0] if len(new_shown) == 1 else None
+        elif ambiguous:
+            clarify = True
+        elif ids:
+            records = retrieval.by_ids(ids, profile)
+            if records:
+                focus_text = retrieval.focus_block(records)
+                new_focus = records[0]["id"] if len(records) == 1 else None
+            else:
+                clarify = "none"
+        elif not shown and retrieval.has_ordinal(latest):
+            clarify = "none"
+        else:
+            hint = _hint(latest, len(messages))
+
     if not _slots.acquire(timeout=SLOT_WAIT):
         usage.record("limited", "busy")
         return jsonify(error="Scholar AI is busy answering other students. Please try again in a moment.", code="busy"), 503
@@ -112,7 +142,8 @@ def chat():
         rate_limited("ai_chat", usage.hourly_ip_limit(), 60)   # counts against this visitor only once a slot was really used
         started = time.monotonic()
         model = usage.model()
-        out = usage.provider().complete([{"role": "system", "content": prompts.build(scholarship, profile, len(messages) - 1)}] + messages, model)
+        prompt = prompts.build(scholarship, profile, len(messages) - 1, search_text, focus_text, hint, clarify)
+        out = usage.provider().complete([{"role": "system", "content": prompt}] + messages, model)
     except AIError as exc:
         usage.record("error", exc.code, model, latency_ms=int((time.monotonic() - started) * 1000), has_scholarship=bool(scholarship))
         return jsonify(error=exc.message, code=exc.code), (503 if exc.code in ("invalid_key", "not_configured", "model_unavailable") else 502)
@@ -126,7 +157,51 @@ def chat():
     text = _drop_repeated_intro(out["text"], len(messages) > 1)
     if out.get("truncated"):
         text = text.rstrip() + "\n\n(This answer was cut short. Send \"continue\" and I will carry on.)"
-    return jsonify(reply=_with_source(text, scholarship, messages[-1]["content"]))
+    site = current_app.config.get("SITE_URL", "")
+    text = _guard(text, records, scholarship, site)
+    reply = _with_source(text, scholarship, latest)
+    if records:
+        label, note = language.footer_parts(language.footer_language(latest, text))
+        lines = retrieval.links_footer(records, site, label)
+        if not language.has_reminder(reply):
+            lines.append(note)
+        reply = reply.rstrip() + "\n\n" + "\n".join(lines)
+    return jsonify(reply=reply, state={"shown": new_shown, "focus": new_focus})
+
+
+def _state(body):
+    """The listing ids the chat showed earlier and the one discussed last, as the browser kept them. Anything that is not a
+    plain list of integers is ignored; the ids are only ever looked up (published scholarships), never trusted."""
+    raw = body.get("shown")
+    shown = [i for i in raw if isinstance(i, int) and not isinstance(i, bool)][:retrieval.MAX_RESULTS] if isinstance(raw, list) else []
+    f = body.get("focus")
+    return shown, (f if isinstance(f, int) and not isinstance(f, bool) else None)
+
+
+_GREETING = re.compile(r"^\s*(?:hi+|hello+|hey+|salam|salaam|assalam[\w ]*|assalamu[\w ]*|aoa|namaste|good (?:morning|evening|afternoon)|how are you|kaise ho|kese ho|kya hal|kia hal)\b[^\n]{0,40}$", re.I)
+_WORRY = re.compile(r"\b(?:stress\w*|worried|worry|anxious|anxiety|scared|afraid|depress\w*|hopeless|overwhelm\w*|tension|pareshan|dar lag|ghabra\w*|nervous)\b", re.I)
+
+
+def _hint(text, n_messages):
+    if _WORRY.search(text):
+        return "worry"
+    if _GREETING.match(text) and len(text.split()) <= 7:
+        return "greeting"
+    return None
+
+
+def _guard(text, records, scholarship, site):
+    """Last line of defence on what the model wrote: no instruction text, no key-shaped strings, and no web address that is not an
+    official link of a listing in this very answer."""
+    if prompts.CANARY in text or re.search(r"\bgsk_[A-Za-z0-9]{8,}", text) or "RULES YOU MUST FOLLOW" in text.upper():
+        return "I can't share that, but I'm happy to help with scholarships, applications and studying abroad."
+    allowed = retrieval.allowed_urls(records + ([scholarship] if scholarship else []), site)
+    for o in ([scholarship] if scholarship else []):
+        for u in (o.get("application_url"), o.get("official_source_url")):
+            if u:
+                allowed.add(retrieval.norm_url(u))
+    host = retrieval.norm_url(site) if site else ""
+    return retrieval.scrub_urls(text, allowed, host)
 
 
 _INTRO = re.compile(r"^\s*(?:hello|hi|hey|dear|welcome)[^.!?\n]*[.!?]\s*(?:(?:i am|i'm|this is|my name is)[^.!?\n]*scholar ai[^.!?\n]*[.!?]\s*)?", re.I)

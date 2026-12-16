@@ -68,7 +68,7 @@ def user(text):
 
 def test_success_returns_reply_and_logs_only_sizes(client, fake, app):
     r = chat(client, user("What is IELTS?"))
-    assert r.status_code == 200 and r.get_json() == {"reply": "Fine answer."}
+    assert r.status_code == 200 and r.get_json()["reply"] == "Fine answer." and set(r.get_json()) == {"reply", "state"}
     conn = connect(app.config["DATABASE"])
     row = conn.execute("SELECT * FROM ai_usage_log").fetchone()
     assert (row["status"], row["prompt_tokens"], row["completion_tokens"]) == ("ok", 100, 20)
@@ -584,7 +584,8 @@ def test_each_language_reaches_the_model_and_the_reply_comes_back_intact(client,
     monkeypatch.setattr(usage, "provider", lambda: echo)
     question, answer = LANGS[lang]
     r = chat(client, user(question))
-    assert r.status_code == 200 and r.get_json()["reply"] == answer     # the real model reply, not a fallback or welcome
+    # the real model reply, not a fallback or welcome; a genuine scholarship search adds the listing links after it
+    assert r.status_code == 200 and r.get_json()["reply"].startswith(answer)
     assert echo.calls[-1][0][-1]["content"] == question                  # unchanged, script preserved
 
 

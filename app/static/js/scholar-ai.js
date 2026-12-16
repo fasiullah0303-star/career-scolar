@@ -148,11 +148,13 @@
     msgs.appendChild(wait); $("[data-welcome]").hidden = true; scrollDown(); setBusy(true);
     var ctl = new AbortController(); busy = ctl;
     var body = { messages: c.messages.filter(function (m) { return !m.error; }).slice(-12).map(function (m) { return { role: m.role, content: m.content }; }) };
+    var prev = null; c.messages.forEach(function (m) { if (m.role === "assistant" && !m.error && m.state) prev = m.state; });   /* listings shown earlier, so "the first one" can be resolved by the server */
+    if (prev) { body.shown = prev.shown || []; body.focus = prev.focus || null; }
     if (c.scholarshipId) body.scholarship_id = c.scholarshipId;
     if ($("[data-use-profile]").checked) { var p = get("cs_profile", null); if (p) body.profile = p; }
     fetch("/scholarship-matcher/api/ai/chat", { method: "POST", signal: ctl.signal, credentials: "same-origin", headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.reply) throw new Error(j.error || "Something went wrong. Please try again."); return j; }); })
-      .then(function (j) { c.messages.push({ role: "assistant", content: j.reply, ts: Date.now() }); })
+      .then(function (j) { c.messages.push({ role: "assistant", content: j.reply, ts: Date.now(), state: j.state || null }); })
       .catch(function (e) {
         if (e.name === "AbortError") c.messages.push({ role: "assistant", content: "Stopped. You can send your message again or regenerate.", ts: Date.now(), error: true });
         else c.messages.push({ role: "assistant", content: navigator.onLine === false ? "You appear to be offline. Check your connection and retry." : e.message, ts: Date.now(), error: true });
