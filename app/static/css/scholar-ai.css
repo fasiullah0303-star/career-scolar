@@ -87,3 +87,23 @@
   .ai-prompts { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-top: 8px; } .ai-prompt { min-height: 44px; padding: 8px 12px; }
   .ai-top { min-height: 48px; padding-block: 4px; } .ai-form textarea.input { max-height: 80px; } .ai-foot { display: none; }
 }
+
+/* ---- Chat layout v3: wider reading area, user messages on the right, assistant messages on the left, full screen ---- */
+.ai-msgs { display: flex; flex-direction: column; max-width: min(1080px, 100%); }
+.ai-msg { max-width: min(94%, 880px); }
+.ai-msg.assistant { align-self: flex-start; border-radius: 4px 18px 18px 18px; }
+.ai-msg.user { align-self: flex-end; max-width: min(78%, 720px); border-radius: 18px 18px 4px 18px; }
+.ai-msg.error { align-self: flex-start; }
+.ai-msg em { font-style: italic; }
+.ai-form, .ai-foot { max-width: min(1080px, 100%); }
+.ai-top .ai-expand { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ai-error { margin: 0 var(--ai-gutter, 16px); padding: 8px 12px; border: 1px solid var(--red); background: var(--red-soft); border-radius: 10px; font-size: .875rem; }
+.ai-error[hidden], .ai-count[hidden] { display: none; }
+.ai-count { align-self: center; font-size: .75rem; color: var(--muted); white-space: nowrap; } .ai-count.over { color: var(--red); font-weight: 700; }
+.ai-app.collapsed .ai-open { display: inline-grid; place-items: center; }
+
+html.ai-fs, html.ai-fs body { overflow: hidden; }
+.ai-app.expanded { position: fixed; inset: 0; z-index: 2000; width: 100%; height: var(--ai-vh, 100dvh); min-height: 0; border-radius: 0; border: 0; }
+.ai-app.expanded .ai-scroll { padding-top: 16px; }
+@media (max-width: 767px) { .ai-msg.user { max-width: 88%; } .ai-msg { max-width: 100%; } .ai-top .ai-expand span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ai-top .ai-expand { min-width: 44px; justify-content: center; font-size: 1.125rem; } }

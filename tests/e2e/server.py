@@ -41,6 +41,10 @@ class Fake(Provider):
         last = messages[-1]["content"]
         if last.startswith("MODE:"):
             raise FAILURES[last[5:].split()[0]]
+        if last.startswith("LONGREPLY"):    # a reply well over 2000 characters, as the real model can produce
+            return {"text": "Long answer. " + ("This sentence makes the answer long enough to pass two thousand characters. " * 40), "model": model, "prompt_tokens": 1, "completion_tokens": 1}
+        if last.startswith("ITALIC"):
+            return {"text": "Plain, *italic words* and **bold words** and a [link](http://127.0.0.1:" + str(port) + "/guides) and 2*3*4 and * not emphasis * and <script>window.__xss=1</script>\n\n* bullet one\n* bullet two", "model": model, "prompt_tokens": 1, "completion_tokens": 1}
         if last.startswith("SLOW"):
             time.sleep(6)
         time.sleep(0.3)

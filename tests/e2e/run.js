@@ -277,6 +277,85 @@ const hrefs = (pg) => pg.$$eval('.mx-result h3 a', (a) => a.map((x) => x.getAttr
     await ctx.close();
   });
 
+
+  /* ---- Scholar AI v3: long replies, alignment, italics, too-long input, retry, full screen */
+  await T('scholar ai v3', async () => {
+    const { ctx, pg } = await newPage(br, PROFILES.pk, { width: 1366, height: 768 });
+    await pg.goto(B + '/scholarship-matcher/assistant');
+    const send = async (t) => { const n = await pg.locator('.ai-msg.assistant:not(.error)').count(); await pg.fill('[data-input]', t); await pg.keyboard.press('Enter');
+      await pg.waitForFunction((k) => document.querySelectorAll('.ai-msg.assistant').length > k && !document.querySelector('.ai-typing'), n, { timeout: 15000 }); };
+    await send('LONGREPLY first');
+    const len = await pg.evaluate(() => JSON.parse(localStorage.getItem('cs_ai_chats'))[0].messages.slice(-1)[0].content.length);
+    check('the first reply is longer than 2000 characters', len > 2000, len);
+    await send('And a short follow-up'); await send('Third question'); await send('LONGREPLY again'); await send('Fourth, after two long replies');
+    check('follow-ups after long replies all get answers (no 2000-character error)', (await pg.locator('.ai-msg.error').count()) === 0 && (await pg.locator('.ai-msg.assistant').count()) === 5, await pg.locator('.ai-msg.error').allInnerTexts());
+
+    const a = await pg.evaluate(() => { const u = document.querySelector('.ai-msg.user').getBoundingClientRect(), s = document.querySelector('.ai-msg.assistant').getBoundingClientRect(), m = document.querySelector('.ai-msgs').getBoundingClientRect(); return { ul: u.left, ur: u.right, ua: u.width, sl: s.left, sr: s.right, sw: s.width, ml: m.left, mr: m.right }; });
+    check('user messages sit on the right, assistant messages on the left', a.ur >= a.mr - 2 && a.sl <= a.ml + 2 && a.ul > a.sl + 40 && a.sr < a.mr + 1, JSON.stringify(a));
+    check('both message types have a sensible maximum width', a.ua <= 740 && a.sw <= 900, JSON.stringify(a));
+
+    await send('ITALIC please');
+    const md = await pg.evaluate(() => { const el = [...document.querySelectorAll('.ai-msg.assistant')].pop(); return { em: [...el.querySelectorAll('em')].map((x) => x.textContent), strong: [...el.querySelectorAll('strong')].map((x) => x.textContent), a: [...el.querySelectorAll('a')].map((x) => x.getAttribute('href') + '|' + x.rel), li: el.querySelectorAll('li').length, text: el.textContent, scripts: el.querySelectorAll('script').length, xss: window.__xss || 0 }; });
+    check('italic text is rendered as emphasis, without literal asterisks around it', md.em.join() === 'italic words' && !/\*italic words\*/.test(md.text), JSON.stringify(md));
+    check('bold, links and lists still work', md.strong.includes('bold words') && md.a[0].startsWith(B + '/guides|noopener') && md.li === 2, JSON.stringify(md));
+    check('math like 2*3*4 and spaced asterisks stay literal, and no script runs', md.text.includes('2*3*4') && md.text.includes('* not emphasis *') && md.scripts === 0 && md.xss === 0, JSON.stringify(md));
+
+    // a message over 2000 characters is refused in the page, the text stays in the box, and nothing is added to the chat
+    const before = await pg.locator('.ai-msg.user').count();
+    await pg.fill('[data-input]', 'x'.repeat(2100)); await pg.keyboard.press('Enter'); await pg.waitForTimeout(200);
+    check('over-long message: clear inline error, text kept, nothing sent', /2100 characters/.test(await pg.innerText('[data-error]')) && (await pg.inputValue('[data-input]')).length === 2100 && (await pg.locator('.ai-msg.user').count()) === before);
+    await pg.fill('[data-input]', 'y'.repeat(2000)); await pg.waitForTimeout(100);
+    check('the error clears once the text fits', await pg.locator('[data-error]').isHidden());
+    await pg.fill('[data-input]', '');
+
+    // failure then Retry: the question appears once, never duplicated
+    const users0 = await pg.locator('.ai-msg.user').count();
+    await pg.fill('[data-input]', 'MODE:ratelimit try'); await pg.keyboard.press('Enter'); await pg.waitForSelector('.ai-msg.error', { timeout: 10000 });
+    check('provider overload shows a friendly message and Retry', /busy right now/.test(await pg.innerText('.ai-msg.error')) && (await pg.locator('.ai-msg.error button', { hasText: 'Retry' }).count()) === 1);
+    await pg.click('.ai-msg.error button:has-text("Retry")'); await pg.waitForSelector('.ai-msg.error', { timeout: 10000 }); await pg.waitForTimeout(300);
+    check('Retry does not duplicate the question', (await pg.locator('.ai-msg.user').count()) === users0 + 1 && (await pg.locator('.ai-msg.error').count()) === 1);
+
+    // full screen
+    await pg.goto(B + '/scholarship-matcher/assistant'); await pg.waitForSelector('.ai-msg.assistant');
+    const msgsBefore = await pg.locator('.ai-msg').count();
+    check('a Full screen button is visible', await pg.locator('[data-expand]').isVisible() && /Full screen/.test(await pg.innerText('[data-expand]')));
+    const r0 = await pg.evaluate(() => { const sc = document.querySelector('[data-scroll]'); sc.scrollTop = Math.floor((sc.scrollHeight - sc.clientHeight) / 2); return sc.scrollTop / Math.max(1, sc.scrollHeight - sc.clientHeight); });
+    await pg.click('[data-expand]'); await pg.waitForTimeout(400);
+    const f = await pg.evaluate(() => { const r = document.querySelector('.ai-app').getBoundingClientRect(), i = document.querySelector('[data-input]').getBoundingClientRect(), top = document.elementFromPoint(20, 20);
+      return { l: r.left, t: r.top, w: r.width, h: r.height, vw: innerWidth, vh: innerHeight, ib: i.bottom, it: i.top, topInApp: !!(top && top.closest('.ai-app')), cls: document.querySelector('.ai-app').classList.contains('expanded'), ratio: (() => { const sc = document.querySelector('[data-scroll]'); return sc.scrollTop / Math.max(1, sc.scrollHeight - sc.clientHeight); })(), pressed: document.querySelector('[data-expand]').getAttribute('aria-pressed'), label: document.querySelector('[data-expand]').innerText, fsEl: !!document.fullscreenElement, hScroll: document.documentElement.scrollWidth - innerWidth }; });
+    check('full screen: the chat covers the whole viewport and hides the site chrome', f.cls && Math.abs(f.w - f.vw) <= 1 && Math.abs(f.h - f.vh) <= 1 && f.l === 0 && f.t === 0 && f.topInApp, JSON.stringify(f));
+    check('full screen: the input stays visible, the button says Exit full screen', f.ib <= f.vh + 1 && f.it >= 0 && f.pressed === 'true' && /Exit full screen/.test(f.label) && f.hScroll <= 1, JSON.stringify(f));
+    check('full screen: the reading position is kept (same relative place)', Math.abs(f.ratio - r0) < 0.2, JSON.stringify([r0, f.ratio]));
+    await send('Typing while in full screen');
+    check('full screen: the user can keep chatting', (await pg.locator('.ai-msg').count()) === msgsBefore + 2);
+    await pg.keyboard.press('Escape'); await pg.waitForTimeout(400);
+    let e = await pg.evaluate(() => ({ cls: document.querySelector('.ai-app').classList.contains('expanded'), fsEl: !!document.fullscreenElement, n: document.querySelectorAll('.ai-msg').length, pressed: document.querySelector('[data-expand]').getAttribute('aria-pressed') }));
+    check('Escape leaves full screen and the conversation is intact', !e.cls && !e.fsEl && e.n === msgsBefore + 2 && e.pressed === 'false', JSON.stringify(e));
+    await pg.click('[data-expand]'); await pg.waitForTimeout(300); await pg.click('[data-expand]'); await pg.waitForTimeout(300);
+    e = await pg.evaluate(() => ({ cls: document.querySelector('.ai-app').classList.contains('expanded'), n: document.querySelectorAll('.ai-msg').length, header: (document.querySelector('header, .topbar') || { getBoundingClientRect: () => ({ height: 1 }) }).getBoundingClientRect().height > 0 }));
+    check('the Exit button returns to the normal layout, conversation intact', !e.cls && e.n === msgsBefore + 2 && e.header, JSON.stringify(e));
+    // the CSS fallback (no Fullscreen API, as on iPhone Safari)
+    await pg.evaluate(() => { Element.prototype.requestFullscreen = undefined; Element.prototype.webkitRequestFullscreen = undefined; });
+    await pg.click('[data-expand]'); await pg.waitForTimeout(300);
+    check('without the Fullscreen API the expanded layout still works', await pg.evaluate(() => document.querySelector('.ai-app').classList.contains('expanded') && !document.fullscreenElement));
+    await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);
+    check('and Escape closes it', await pg.evaluate(() => !document.querySelector('.ai-app').classList.contains('expanded')));
+    await ctx.close();
+
+    for (const [w, h] of [[320, 568], [360, 740], [390, 844], [430, 932]]) {
+      const c = await newPage(br, PROFILES.pk, { width: w, height: h });
+      await c.pg.goto(B + '/scholarship-matcher/assistant'); await c.pg.fill('[data-input]', 'ITALIC small screen'); await c.pg.keyboard.press('Enter'); await c.pg.waitForSelector('.ai-msg.assistant');
+      await c.pg.click('[data-expand]'); await c.pg.waitForTimeout(300);
+      const m = await c.pg.evaluate(() => { const r = document.querySelector('.ai-app').getBoundingClientRect(), i = document.querySelector('[data-input]').getBoundingClientRect(), s = document.querySelector('[data-send]').getBoundingClientRect(), x = document.querySelector('[data-expand]').getBoundingClientRect();
+        return { w: r.width, h: r.height, vw: innerWidth, vh: innerHeight, ib: i.bottom, sr: s.right, sb: s.bottom, sh: s.height, xh: x.height, xw: x.width, dw: document.documentElement.scrollWidth }; });
+      check(w + 'px expanded: fills the screen, nothing overflows, input and Send reachable', Math.abs(m.w - m.vw) <= 1 && Math.abs(m.h - m.vh) <= 1 && m.dw <= m.vw + 1 && m.ib <= m.vh + 1 && m.sr <= m.vw + 1 && m.sb <= m.vh + 1, JSON.stringify(m));
+      check(w + 'px: touch targets are comfortable (Send and the full-screen button at least 44px)', m.sh >= 44 && m.xh >= 44 && m.xw >= 44, JSON.stringify(m));
+      await c.pg.click('[data-expand]'); await c.pg.waitForTimeout(200);
+      check(w + 'px: exit returns to the normal layout', await c.pg.evaluate(() => !document.querySelector('.ai-app').classList.contains('expanded')));
+      await c.ctx.close();
+    }
+  });
+
   check('no console errors or page errors during the run', consoleErrors.length === 0, consoleErrors.slice(0, 5));
   await br.close();
   const failed = results.filter((r) => !r.ok);

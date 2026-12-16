@@ -68,7 +68,7 @@ def user(text):
 
 def test_success_returns_reply_and_logs_only_sizes(client, fake, app):
     r = chat(client, user("What is IELTS?"))
-    assert r.status_code == 200 and r.get_json() == {"reply": "Fine answer."}
+    assert r.status_code == 200 and r.get_json()["reply"] == "Fine answer." and set(r.get_json()) == {"reply", "state"}
     conn = connect(app.config["DATABASE"])
     row = conn.execute("SELECT * FROM ai_usage_log").fetchone()
     assert (row["status"], row["prompt_tokens"], row["completion_tokens"]) == ("ok", 100, 20)
@@ -95,7 +95,7 @@ def test_whole_conversation_too_long_is_trimmed_not_rejected(client, fake):
     msgs = [{"role": "user" if i % 2 == 0 else "assistant", "content": "y" * 1900} for i in range(11)] + [{"role": "user", "content": "q"}]
     assert chat(client, {"messages": msgs}).status_code == 200
     sent = fake.calls[-1][0][1:]
-    assert sent[-1]["content"] == "q" and sum(len(m["content"]) for m in sent) <= 12000
+    assert sent[-1]["content"].endswith("q") and sum(len(m["content"]) for m in sent) <= 12000   # two student messages in a row are one turn
 
 
 def test_only_recent_turns_and_only_what_the_client_sent_reach_the_ai(client, fake):
@@ -107,7 +107,8 @@ def test_only_recent_turns_and_only_what_the_client_sent_reach_the_ai(client, fa
     many = [{"role": "user" if i % 2 == 0 else "assistant", "content": f"m{i}"} for i in range(30)]
     many[-1] = {"role": "user", "content": "last"}
     chat(client, {"messages": many})
-    assert len(fake.calls[2][0]) == 1 + 12   # system prompt + 12 most recent
+    got = fake.calls[2][0]
+    assert 1 + 10 <= len(got) <= 1 + 12 and got[-1]["content"].endswith("last")   # system prompt + at most the 12 most recent (two student turns in a row are merged)
 
 
 def test_scholarship_context_comes_from_the_database_not_the_browser(client, fake, app):
@@ -351,10 +352,11 @@ def test_real_threads_never_exceed_the_cap(client, app, monkeypatch):
     t = tok(client)
     codes = []
 
-    def one():
+    def one(i=[0]):   # different texts: the same text at once from one address is refused as a duplicate
+        i[0] += 1
         c = app.test_client()
         c.get("/scholarship-matcher/assistant")
-        codes.append(c.post(URL, json=user("hi"), headers={"X-CSRF-Token": re.search(r'data-csrf="([^"]+)"', c.get("/scholarship-matcher/assistant").get_data(as_text=True)).group(1)}).status_code)
+        codes.append(c.post(URL, json=user("hi %d" % threading.get_ident()), headers={"X-CSRF-Token": re.search(r'data-csrf="([^"]+)"', c.get("/scholarship-matcher/assistant").get_data(as_text=True)).group(1)}).status_code)
     threads = [threading.Thread(target=one) for _ in range(8)]
     [x.start() for x in threads]
     [x.join(30) for x in threads]
@@ -583,7 +585,8 @@ def test_each_language_reaches_the_model_and_the_reply_comes_back_intact(client,
     monkeypatch.setattr(usage, "provider", lambda: echo)
     question, answer = LANGS[lang]
     r = chat(client, user(question))
-    assert r.status_code == 200 and r.get_json()["reply"] == answer     # the real model reply, not a fallback or welcome
+    # the real model reply, not a fallback or welcome; a genuine scholarship search adds the listing links after it
+    assert r.status_code == 200 and r.get_json()["reply"].startswith(answer)
     assert echo.calls[-1][0][-1]["content"] == question                  # unchanged, script preserved
 
 

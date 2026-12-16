@@ -42,10 +42,14 @@
 
   /* ---------- safe, minimal Markdown: headings, bold, links (https only), bullet and numbered lists, simple tables */
   function inline(parent, text) {
-    var re = /(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g, last = 0, m;
+    /* bold **x**, italic *x* (not a lone or spaced asterisk, not inside a word), links [text](https://...). Everything else stays plain text. */
+    var re = /(\*\*[^*]+\*\*|\*[^*\s][^*\n]*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g, last = 0, m;
     while ((m = re.exec(text))) {
+      var prev = m.index ? text.charAt(m.index - 1) : "", next = text.charAt(m.index + m[0].length);
+      if (m[0].charAt(0) === "*" && m[0].charAt(1) !== "*" && (/\w/.test(prev) || /\w/.test(next) || /\s$/.test(m[0].slice(0, -1)))) { re.lastIndex = m.index + 1; continue; }   /* 2*3*4, "a * b *": not emphasis */
       if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
-      if (m[0].charAt(0) === "*") parent.appendChild(h("strong", { text: m[0].slice(2, -2) }));
+      if (m[0].slice(0, 2) === "**") parent.appendChild(h("strong", { text: m[0].slice(2, -2) }));
+      else if (m[0].charAt(0) === "*") parent.appendChild(h("em", { text: m[0].slice(1, -1) }));
       else { var mm = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/.exec(m[0]); parent.appendChild(h("a", { href: mm[2], target: "_blank", rel: "noopener noreferrer", text: mm[1] })); }
       last = m.index + m[0].length;
     }
@@ -135,24 +139,29 @@
   /* ---------- sending */
   function setBusy(on) { $("[data-send]").hidden = on; $("[data-stop]").hidden = !on; $("[data-input]").disabled = on; }
   function stop() { if (busy) busy.abort(); }
+  function problem(msg) { var e = $("[data-error]"); if (!e) return; e.textContent = msg || ""; e.hidden = !msg; }
   function send(text) {
-    text = (text || "").trim(); if (!text || busy) return;
-    if (text.length > MAX_LEN) { alert("Please keep your message under " + MAX_LEN + " characters."); return; }
+    text = (text || "").trim(); if (!text || busy) return false;
+    if (text.length > MAX_LEN) { problem("Your message is " + text.length + " characters. Please shorten it to " + MAX_LEN + " or fewer. Your text is still in the box."); return false; }
+    problem("");
     var c = active(); if (!c) { newChat(); c = active(); }
     c.messages.push({ role: "user", content: text, ts: Date.now() });
     if (c.title === "New chat") c.title = text.replace(/\s+/g, " ").slice(0, 40) + (text.length > 40 ? "…" : "");
     c.updatedAt = Date.now(); save(); showChat(); renderList(); ask(c);
+    return true;
   }
   function ask(c) {
     var msgs = $("[data-msgs]"), wait = h("li", { "class": "ai-msg assistant", role: "status" }, h("span", { "class": "ai-typing" }, h("i"), h("i"), h("i")), h("span", { "class": "sr-only", text: "Scholar AI is writing" }));
     msgs.appendChild(wait); $("[data-welcome]").hidden = true; scrollDown(); setBusy(true);
     var ctl = new AbortController(); busy = ctl;
     var body = { messages: c.messages.filter(function (m) { return !m.error; }).slice(-12).map(function (m) { return { role: m.role, content: m.content }; }) };
+    var prev = null; c.messages.forEach(function (m) { if (m.role === "assistant" && !m.error && m.state) prev = m.state; });   /* listings shown earlier, so "the first one" can be resolved by the server */
+    if (prev) { body.shown = prev.shown || []; body.focus = prev.focus || null; }
     if (c.scholarshipId) body.scholarship_id = c.scholarshipId;
     if ($("[data-use-profile]").checked) { var p = get("cs_profile", null); if (p) body.profile = p; }
     fetch("/scholarship-matcher/api/ai/chat", { method: "POST", signal: ctl.signal, credentials: "same-origin", headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.reply) throw new Error(j.error || "Something went wrong. Please try again."); return j; }); })
-      .then(function (j) { c.messages.push({ role: "assistant", content: j.reply, ts: Date.now() }); })
+      .then(function (j) { c.messages.push({ role: "assistant", content: j.reply, ts: Date.now(), state: j.state || null }); })
       .catch(function (e) {
         if (e.name === "AbortError") c.messages.push({ role: "assistant", content: "Stopped. You can send your message again or regenerate.", ts: Date.now(), error: true });
         else c.messages.push({ role: "assistant", content: navigator.onLine === false ? "You appear to be offline. Check your connection and retry." : e.message, ts: Date.now(), error: true });
@@ -165,20 +174,60 @@
 
   /* ---------- wiring */
   $$("[data-new]").forEach(function (b) { b.addEventListener("click", newChat); });
-  $("[data-form]").addEventListener("submit", function (e) { e.preventDefault(); var i = $("[data-input]"), t = i.value; i.value = ""; autosize(); send(t); });
+  $("[data-form]").addEventListener("submit", function (e) {
+    e.preventDefault(); var i = $("[data-input]"), t = i.value;
+    if (busy || !t.trim()) return;                       /* a second click while an answer is being written does nothing */
+    if (send(t)) { i.value = ""; autosize(); count(); }   /* the text is cleared only once it was really sent; a refused message stays in the box */
+  });
   $("[data-stop]").addEventListener("click", stop);
   var input = $("[data-input]");
   function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 180) + "px"; }
-  input.addEventListener("input", autosize);
+  function count() { var n = input.value.length, c = $("[data-count]"); if (!c) return; c.hidden = n < MAX_LEN - 300; c.textContent = n + " / " + MAX_LEN; c.classList.toggle("over", n > MAX_LEN); if (n <= MAX_LEN) problem(""); }
+  input.addEventListener("input", function () { autosize(); count(); });
   input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("[data-form]").requestSubmit(); } });
   $$("[data-prompt]").forEach(function (b) { b.addEventListener("click", function () { send(b.getAttribute("data-prompt")); }); });
   var st; $("[data-search]").addEventListener("input", function () { clearTimeout(st); st = setTimeout(renderList, 200); });
   $("[data-clear-all]").addEventListener("click", function () { if (confirm("Delete all your Scholar AI conversations on this device?")) { stop(); chats = []; activeId = null; put(KEY, []); put(ACTIVE, null); showChat(); renderList(); } });
   var collapse = $("[data-collapse]"); collapse.addEventListener("click", function () { var c = app.classList.toggle("collapsed"); collapse.setAttribute("aria-expanded", String(!c)); });
   function closeDrawer() { app.classList.remove("side-open"); $("[data-scrim]").hidden = true; }
-  $("[data-open-side]").addEventListener("click", function () { app.classList.add("side-open"); $("[data-scrim]").hidden = false; });
+  $("[data-open-side]").addEventListener("click", function () {
+    var small = window.matchMedia("(max-width: 767px), (max-height: 520px) and (max-width: 1023px)").matches;
+    if (!small && app.classList.contains("collapsed")) { app.classList.remove("collapsed"); collapse.setAttribute("aria-expanded", "true"); return; }   /* desktop: bring the conversation list back */
+    app.classList.add("side-open"); $("[data-scrim]").hidden = false;
+  });
   $("[data-scrim]").addEventListener("click", closeDrawer);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeDrawer(); closeMenus(); } });
+
+  /* ---------- full screen. The browser Fullscreen API is used where it exists; the same layout is applied with CSS everywhere
+     else (iPhone Safari has no element fullscreen), and the conversation is never touched: only a class changes. */
+  var expandBtn = $("[data-expand]"), wasCollapsed = false;
+  function setExpanded(on) {
+    if (app.classList.contains("expanded") === on) return;
+    var sc = $("[data-scroll]"), ratio = sc.scrollHeight > sc.clientHeight ? sc.scrollTop / (sc.scrollHeight - sc.clientHeight) : 1;
+    app.classList.toggle("expanded", on); document.documentElement.classList.toggle("ai-fs", on);
+    if (on) { wasCollapsed = app.classList.contains("collapsed"); app.classList.add("collapsed"); }
+    else if (!wasCollapsed) app.classList.remove("collapsed");
+    if (expandBtn) { expandBtn.setAttribute("aria-pressed", String(on)); expandBtn.setAttribute("aria-label", on ? "Exit full screen" : "Open full screen"); $("[data-expand-label]").textContent = on ? "Exit full screen" : "Full screen"; }
+    collapse.setAttribute("aria-expanded", String(!app.classList.contains("collapsed")));
+    window.scrollTo(0, 0);
+    requestAnimationFrame(function () { sc.scrollTop = ratio * Math.max(0, sc.scrollHeight - sc.clientHeight); });   /* keep the reading position */
+  }
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function enterFull() {
+    setExpanded(true);
+    try {
+      var p = app.requestFullscreen ? app.requestFullscreen() : (app.webkitRequestFullscreen ? app.webkitRequestFullscreen() : null);
+      if (p && p.catch) p.catch(function () { /* refused or unsupported: the expanded layout already works */ });
+    } catch (e) { /* same */ }
+    var i = $("[data-input]"); if (i && !i.disabled) i.focus();
+  }
+  function exitFull() {
+    try { if (fsElement()) { var p = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen(); if (p && p.catch) p.catch(function () {}); } } catch (e) { /* same */ }
+    setExpanded(false);
+  }
+  if (expandBtn) expandBtn.addEventListener("click", function () { if (app.classList.contains("expanded")) exitFull(); else enterFull(); });
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { document.addEventListener(ev, function () { if (!fsElement() && app.classList.contains("expanded")) setExpanded(false); }); });   /* Esc or the browser's own exit */
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && app.classList.contains("expanded") && !$(".ai-menu-list")) exitFull(); });
 
   /* ---------- scholarship context (from a detail page: /assistant?s=ID). Only public listing facts; no profile is sent unless the box is ticked. */
   var sid = parseInt(app.getAttribute("data-scholarship"), 10);
