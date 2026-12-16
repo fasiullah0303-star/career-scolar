@@ -22,6 +22,8 @@ RESERVE_MIN = 3            # keep at least this many provider requests unused
 RESERVE_SHARE = 0.1        # ... or this share of the allowance, whichever is larger
 RESERVE_TTL = 900          # a "nearly used up" reading is trusted for this long (seconds), then one request is let through to re-read it
 DEFAULT_WAIT = 10          # when a 429 carries no Retry-After
+MAX_ESCALATED = 300        # a provider that keeps failing slowly rests at most this long (seconds) before the next single check
+PROBE_TTL = 15             # one check request owns the "is it back?" slot for this long at most (a crashed worker must not hold it)
 now = time.time
 
 
@@ -53,6 +55,71 @@ def open_for(retry_after, limit=None, remaining=None, provider=PROVIDER):
     if limit is not None:
         observe(limit, None, provider)   # the allowance itself; the "remaining 0" of a rejection is deliberately not kept: the wait above covers it
     return wait
+
+
+def _health(provider=PROVIDER):
+    return query("SELECT fail_count, probe_until FROM ai_provider_health WHERE provider = ?", (provider,), one=True)
+
+
+def _set_health(provider, fail_count, probe_until):
+    execute("INSERT INTO ai_provider_health (provider, fail_count, probe_until, updated_at) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(provider) DO UPDATE SET fail_count = excluded.fail_count, probe_until = excluded.probe_until, updated_at = excluded.updated_at",
+            (provider, fail_count, probe_until, iso_utc()))
+
+
+def fails(provider=PROVIDER):
+    """Slow or unavailable answers in a row (0 = healthy)."""
+    h = _health(provider)
+    return h["fail_count"] if h else 0
+
+
+def escalate(base, provider=PROVIDER):
+    """The provider was slow or unavailable (timeout, network, 5xx) while another provider can answer. It rests for `base` seconds the
+    first time and twice as long for every further failure in a row (never longer than MAX_ESCALATED). A failure of a request that was
+    already running when the rest began is the same outage: it does not make the rest longer. Returns the seconds of rest."""
+    t = now()
+    row = _row(provider)
+    if row and row["blocked_until"] > t:
+        return max(1, math.ceil(row["blocked_until"] - t))
+    n = fails(provider) + 1
+    wait = min(base * 2 ** min(n - 1, 10), max(MAX_ESCALATED, base))
+    _set_health(provider, n, 0)
+    open_for(wait, provider=provider)
+    return wait
+
+
+def recovered(provider=PROVIDER):
+    """The provider answered: it is healthy again."""
+    h = _health(provider)
+    if h and (h["fail_count"] or h["probe_until"]):
+        _set_health(provider, 0, 0)
+
+
+def probing(provider=PROVIDER):
+    """Seconds left while a single check request is testing a provider that has been failing, else 0. Everyone else is served by the other provider."""
+    h = _health(provider)
+    row = _row(provider)
+    t = now()
+    if h and h["fail_count"] and h["probe_until"] > t and not (row and row["blocked_until"] > t):
+        return max(1, math.ceil(h["probe_until"] - t))
+    return 0
+
+
+def claim_probe(provider=PROVIDER):
+    """True when this request may call the provider. A healthy provider (or one that is merely rate limited) always may. After failures
+    in a row, once the rest is over, exactly one request across every worker gets the slot (one atomic UPDATE); the rest are not allowed."""
+    from ..db import get_db
+    h = _health(provider)
+    row = _row(provider)
+    t = now()
+    if not h or not h["fail_count"]:
+        return True
+    if row and row["blocked_until"] > t:
+        return False
+    db = get_db()
+    cur = db.execute("UPDATE ai_provider_health SET probe_until = ? WHERE provider = ? AND fail_count > 0 AND probe_until <= ?", (t + PROBE_TTL, provider, t))
+    db.commit()
+    return cur.rowcount == 1
 
 
 def observe(limit, remaining, provider=PROVIDER):

@@ -28,7 +28,7 @@
   <p class="muted">Every question goes to the primary provider first. If it is rate-limited, out of quota or failing, the free backup answers instead. Students never see which one answered. A provider in cooldown receives no requests. OPENROUTER_API_KEY: <strong>{{ 'set on the server' if backup_key_set else 'not set' }}</strong>.</p>
   {% for p in providers %}
   <h3>{{ p.role }}: {{ 'Groq' if p.key == 'groq' else 'OpenRouter (free models)' }}</h3>
-  <p>Status: <strong>{% if not p.configured %}not configured{% elif p.state == 'ok' %}available{% elif p.state == 'cooldown' %}cooling down for about {{ p.seconds }} s{% elif p.state == 'reserve' %}keeping its last requests in reserve (about {{ p.seconds }} s){% elif p.state == 'cap' %}daily cap reached{% else %}{{ p.state }}{% endif %}</strong>.
+  <p>Status: <strong>{% if not p.configured %}not configured{% elif p.state == 'ok' %}available{% elif p.state == 'cooldown' %}cooling down for about {{ p.seconds }} s{% elif p.state == 'reserve' %}keeping its last requests in reserve (about {{ p.seconds }} s){% elif p.state == 'cap' %}daily cap reached{% else %}{{ p.state }}{% endif %}</strong>{% if p.fails %} ({{ p.fails }} slow or failed answer{{ 's' if p.fails != 1 }} in a row){% endif %}.
     Answers today: <strong>{{ p.used_today }}</strong> of our cap {{ p.cap }}.
     {% if p.limit is not none %}Provider-reported daily allowance: <strong>{{ p.limit }}</strong>{% if p.remaining is not none %}, remaining at last check: <strong>{{ p.remaining }}</strong>{% endif %}.{% else %}The provider has not reported an allowance yet.{% endif %}
     {% if p.paused %}Questions answered without calling it today (cooldown or cap): {{ p.paused }}.{% endif %}

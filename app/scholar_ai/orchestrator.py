@@ -23,6 +23,10 @@ GROQ_ATTEMPT = 12
 BACKUP_ATTEMPTS = 2      # at most this many backup models per question
 BACKUP_TIMEOUT = 20
 MIN_ATTEMPT = 3          # do not start an attempt with less time than this left
+PROBE_TIMEOUT = 6        # the one request that checks whether a failing primary is back
+FAST_MIN = 6             # the primary's timeout never drops below this (seconds) ...
+FAST_FACTOR = 4          # ... and is this many times its recent typical answer time, at most GROQ_ATTEMPT
+FAST_SAMPLES = 5         # needs this many recent answers before the timeout is shortened
 BACKUP = "openrouter"
 PRIMARY = "groq"
 # cooldown seconds per failure kind when another provider can answer instead
@@ -41,6 +45,15 @@ def _open(key, seconds, limit=None, remaining=None):
         return min(max(seconds or 8, 2), 60)
 
 
+def _guard(fn, default):
+    """Health bookkeeping is a safeguard, never a reason for a student to see an error."""
+    try:
+        return fn()
+    except Exception as bad:
+        current_app.logger.error("Scholar AI provider health could not be read or updated: %s", type(bad).__name__)
+        return default
+
+
 def _model_key(model):
     return f"{BACKUP}:{model}"
 
@@ -49,8 +62,11 @@ def availability():
     """[{key, state, seconds}] for each provider that can be used: state is ok | cooldown | reserve | cap."""
     out = []
     g = breaker.blocked(PRIMARY)
+    probe = _guard(lambda: breaker.probing(PRIMARY), 0) if usage.backup() else 0
     if g:
         out.append({"key": PRIMARY, "state": g[1], "seconds": g[0]})
+    elif probe:   # a single request is checking whether the primary is back: everyone else is served by the backup meanwhile
+        out.append({"key": PRIMARY, "state": "cooldown", "seconds": probe, "probe": True})
     elif usage.used_today(PRIMARY) >= breaker.daily_cap(usage.daily_limit(), PRIMARY):
         out.append({"key": PRIMARY, "state": "cap", "seconds": 0})
     else:
@@ -67,6 +83,8 @@ def availability():
                 out.append({"key": BACKUP, "state": "cooldown", "seconds": min(w[0] for w in waits)})
             else:
                 out.append({"key": BACKUP, "state": "ok", "seconds": 0})
+    if out[0].get("probe") and not any(a["key"] == BACKUP and a["state"] == "ok" for a in out):
+        out[0] = {"key": PRIMARY, "state": "ok", "seconds": 0}   # nobody else can answer, so the primary is tried even while one request checks it
     return out
 
 
@@ -81,6 +99,25 @@ def gate():
         return "daily_limit", 0
     best = min(resting, key=lambda a: a["seconds"])
     return best["seconds"], best["state"]
+
+
+def typical_ms(provider=PRIMARY):
+    """Median answer time of the last few successful answers of this provider in the last half hour (None with too few)."""
+    from ..db import query
+    from datetime import timedelta
+    from ..utils import iso_utc, utcnow
+    rows = query("SELECT latency_ms FROM ai_usage_log WHERE provider = ? AND status = 'ok' AND created_at >= ? ORDER BY id DESC LIMIT 20",
+                 (provider, iso_utc(utcnow() - timedelta(minutes=30))))
+    ms = sorted(r["latency_ms"] for r in rows)
+    return ms[len(ms) // 2] if len(ms) >= FAST_SAMPLES else None
+
+
+def primary_timeout():
+    """Seconds the primary may take when a backup can answer instead: shorter than the fixed limit when the primary has been answering fast."""
+    typical = typical_ms()
+    if typical is None:
+        return min(GROQ_ATTEMPT, TOTAL_BUDGET)
+    return min(GROQ_ATTEMPT, TOTAL_BUDGET, max(FAST_MIN, FAST_FACTOR * typical / 1000))
 
 
 def _attempt(name, model, call, has_scholarship):
@@ -105,20 +142,27 @@ def generate(messages, backup_messages, max_tokens, has_scholarship=False):
     backup_ok = bool(backup) and av.get(BACKUP, {}).get("state") == "ok"
     errors, attempts, out = [], 0, None
 
-    if av[PRIMARY]["state"] == "ok":
+    # After failures in a row only one request (across all workers) checks whether the primary is back; the others go straight to the backup.
+    # With no usable backup everyone may call the primary: there is nobody else to ask.
+    if av[PRIMARY]["state"] == "ok" and (not backup_ok or _guard(lambda: breaker.claim_probe(PRIMARY), True)):
         primary = usage.provider()
         model = usage.model()
         kw = {"max_tokens": max_tokens}
         if backup_ok and isinstance(primary, GroqProvider):   # a backup can answer: fail over at once instead of retrying and waiting here
-            kw.update(retries=0, timeout=min(GROQ_ATTEMPT, TOTAL_BUDGET), budget=min(GROQ_ATTEMPT, TOTAL_BUDGET))
+            wait = PROBE_TIMEOUT if _guard(lambda: breaker.probing(PRIMARY), 0) else primary_timeout()
+            kw.update(retries=0, timeout=wait, budget=wait)
         attempts += 1
         out, exc = _attempt(PRIMARY, model, lambda: primary.complete(messages, model, **kw), has_scholarship)
         if exc:
             errors.append(exc)
             if exc.code == "provider_rate_limit":
                 exc.retry_after = _open(PRIMARY, exc.retry_after, exc.limit_requests, exc.remaining_requests)
+            elif backup and exc.code in ("timeout", "provider_error", "network"):   # slow or down: rest longer for every failure in a row
+                _guard(lambda: breaker.escalate(PRIMARY_COOLDOWN[exc.code], PRIMARY), None)
             elif backup and exc.code in PRIMARY_COOLDOWN:
                 _open(PRIMARY, PRIMARY_COOLDOWN[exc.code])
+        else:
+            _guard(lambda: breaker.recovered(PRIMARY), None)
 
     if out is None and backup_ok:
         tried = 0
@@ -217,5 +261,5 @@ def admin_status():
                     "seconds": a["seconds"] if a else 0, "limit": row["limit_requests"] if row else None,
                     "remaining": row["remaining_requests"] if row else None, "used_today": usage.used_today(key),
                     "cap": breaker.daily_cap(usage.daily_limit() if key == PRIMARY else usage.backup_daily_limit(), key),
-                    "models": entries, "last_error": (last["error_code"], last["created_at"]) if last else None, "paused": paused})
+                    "fails": _guard(lambda: breaker.fails(key), 0), "models": entries, "last_error": (last["error_code"], last["created_at"]) if last else None, "paused": paused})
     return out
