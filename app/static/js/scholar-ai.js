@@ -115,11 +115,11 @@
     var c = active(), msgs = clear($("[data-msgs]"));
     $("[data-welcome]").hidden = !!(c && c.messages.length); $("[data-title]").textContent = c ? c.title : "New chat";
     if (c) c.messages.forEach(function (m, i) { msgs.appendChild(bubble(m, i === c.messages.length - 1)); });
-    scrollDown();
+    if (c && c.messages.length) scrollDown(); else $("[data-scroll]").scrollTop = 0;
   }
   function scrollDown() { var s = $("[data-scroll]"); s.scrollTop = s.scrollHeight; }
   function bubble(m, isLast) {
-    var li = h("li", { "class": "ai-msg " + (m.error ? "error " : "") + m.role });
+    var li = h("li", { "class": "ai-msg " + (m.error ? "error " : "") + m.role, dir: "auto" });
     if (m.role === "assistant" && !m.error) li.appendChild(render(m.content)); else li.appendChild(h("p", { text: m.content }));
     var acts = h("div", { "class": "ai-actions" });
     if (m.role === "assistant" && !m.error) {
@@ -196,4 +196,18 @@
   }
   if (!active() || sid) { if (!sid) { activeId = null; } }
   showChat(); renderList(); start(); autosize();
+})();
+
+(function () {
+  /* On phones the on-screen keyboard shrinks the visible area: size the chat to what is really visible, so the composer
+     stays above the keyboard, and keep the newest message in view. */
+  var app = document.querySelector("[data-ai]"), vv = window.visualViewport;
+  if (!app || !vv) return;
+  function fit() {
+    var small = window.matchMedia("(max-width: 767px), (max-height: 520px) and (max-width: 1023px)").matches;
+    if (small) app.style.setProperty("--ai-vh", Math.round(vv.height) + "px"); else app.style.removeProperty("--ai-vh");
+  }
+  vv.addEventListener("resize", function () { fit(); var s = document.querySelector("[data-scroll]"); if (s && document.activeElement && document.activeElement.matches("[data-input]")) s.scrollTop = s.scrollHeight; window.scrollTo(0, 0); });
+  window.addEventListener("orientationchange", function () { setTimeout(fit, 200); });
+  fit();
 })();

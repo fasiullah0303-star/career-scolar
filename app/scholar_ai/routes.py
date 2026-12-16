@@ -1,5 +1,6 @@
 """POST /scholarship-matcher/api/ai/chat: validates, limits, calls the provider, logs size only."""
 import os
+import re
 import threading
 import time
 
@@ -9,14 +10,14 @@ from .. import opportunities as O
 from ..db import query
 from ..matcher.validators import validate_profile
 from ..security import rate_limited
-from . import prompts, usage
+from . import language, prompts, usage
 from .provider import AIError
 
 bp = Blueprint("scholar_ai", __name__, url_prefix="/scholarship-matcher/api/ai")
 
 MAX_MESSAGE = 2000     # characters in one message
 MAX_TURNS = 12         # messages of the active conversation sent with a request
-MAX_TOTAL = 8000       # characters across the request
+MAX_TOTAL = 12000      # characters of conversation sent with a request; the oldest messages are dropped first, the chat never ends
 
 # At most this many AI calls run at the same time in one server process. Gunicorn runs a few worker threads per process
 # (see the Procfile); AI calls are slow, so without a cap a burst of chats could use every thread and stall the whole site.
@@ -26,7 +27,6 @@ MAX_CONCURRENT = int(_cap) if _cap.isdigit() and int(_cap) >= 1 else 2
 SLOT_WAIT = 3
 _slots = threading.BoundedSemaphore(MAX_CONCURRENT)
 
-FOOTER = "Please confirm all requirements on the official scholarship website."
 
 
 def parse_messages(raw):
@@ -43,9 +43,12 @@ def parse_messages(raw):
         msgs.append({"role": m["role"], "content": text})
     if msgs[-1]["role"] != "user" or not msgs[-1]["content"]:
         return None, "Write a message first."
-    if sum(len(m["content"]) for m in msgs) > MAX_TOTAL:
-        return None, "This conversation is too long. Start a new chat."
-    return [m for m in msgs if m["content"]], None
+    msgs = [m for m in msgs if m["content"]]
+    while len(msgs) > 1 and sum(len(m["content"]) for m in msgs) > MAX_TOTAL:
+        msgs.pop(0)   # a long chat loses its oldest messages instead of being refused
+    while len(msgs) > 1 and msgs[0]["role"] != "user":
+        msgs.pop(0)   # the history sent must start with a student message
+    return msgs, None
 
 
 @bp.get("/status")
@@ -88,7 +91,7 @@ def chat():
         rate_limited("ai_chat", usage.hourly_ip_limit(), 60)   # counts against this visitor only once a slot was really used
         started = time.monotonic()
         model = usage.model()
-        out = usage.provider().complete([{"role": "system", "content": prompts.build(scholarship, profile)}] + messages, model)
+        out = usage.provider().complete([{"role": "system", "content": prompts.build(scholarship, profile, len(messages) - 1)}] + messages, model)
     except AIError as exc:
         usage.record("error", exc.code, model, latency_ms=int((time.monotonic() - started) * 1000), has_scholarship=bool(scholarship))
         return jsonify(error=exc.message, code=exc.code), (503 if exc.code in ("invalid_key", "not_configured", "model_unavailable") else 502)
@@ -99,14 +102,38 @@ def chat():
     finally:
         _slots.release()
     usage.record("ok", "", out["model"], out["prompt_tokens"], out["completion_tokens"], int((time.monotonic() - started) * 1000), bool(scholarship))
-    return jsonify(reply=_with_source(out["text"], scholarship))
+    text = _drop_repeated_intro(out["text"], len(messages) > 1)
+    if out.get("truncated"):
+        text = text.rstrip() + "\n\n(This answer was cut short. Send \"continue\" and I will carry on.)"
+    return jsonify(reply=_with_source(text, scholarship, messages[-1]["content"]))
 
 
-def _with_source(text, scholarship):
-    """When the question is about one scholarship, every reply ends with its official link and the confirm-on-the-official-site
-    reminder, added here by the server so it never depends on what the model chose to write."""
+_INTRO = re.compile(r"^\s*(?:hello|hi|hey|dear|welcome)[^.!?\n]*[.!?]\s*(?:(?:i am|i'm|this is|my name is)[^.!?\n]*scholar ai[^.!?\n]*[.!?]\s*)?", re.I)
+
+
+def _drop_repeated_intro(text, has_history):
+    """The model is told not to greet after the first reply; if it still opens with a greeting and a self-introduction,
+    remove that opening so a follow-up starts with the actual answer (only when something real follows it)."""
+    if not has_history:
+        return text
+    m = _INTRO.match(text)
+    if not m or not re.search(r"scholar ai|welcome", m.group(0), re.I):
+        return text
+    rest = text[m.end():].lstrip()
+    return rest if len(rest) >= 20 else text
+
+
+def _with_source(text, scholarship, user_text=""):
+    """When the question is about one scholarship, every reply carries its official link and the confirm-on-the-official-site
+    reminder, added here by the server so it never depends on what the model chose to write. Both lines are fixed texts in the
+    language of the reply (see language.py); neither is added twice."""
     if not scholarship:
         return text
     url = scholarship["application_url"] or scholarship["official_source_url"] or ""
-    tail = ("\n\nOfficial source: " + url + "\n" if url else "\n\n") + FOOTER
-    return text if FOOTER in text and (not url or url in text) else text.rstrip() + tail
+    label, note = language.footer_parts(language.footer_language(user_text, text))
+    add = []
+    if url and url not in text:
+        add.append(f"{label}: {url}")
+    if not language.has_reminder(text):
+        add.append(note)
+    return text.rstrip() + "\n\n" + "\n".join(add) if add else text

@@ -3,6 +3,8 @@
 {% block content %}
 <div class="admin-top"><h1>Matcher and Scholar AI</h1></div>
 <div class="panel"><h2>Scholar AI settings</h2>
+  {% if blockers %}<div class="flash flash-error" role="status"><strong>Scholar AI is currently off for students.</strong><ul>{% for b in blockers %}<li>{{ b }}</li>{% endfor %}</ul></div>
+  {% else %}<p class="muted"><strong>Scholar AI is on:</strong> key, model and the enabled setting are all in place.</p>{% endif %}
   <p class="muted">GROQ_API_KEY: <strong>{{ 'set on the server' if key_set else 'not set' }}</strong> (the key is only ever read from the server environment).
     Model in use: {% if model %}<code>{{ model }}</code>{% else %}<strong>none chosen</strong>. Scholar AI stays switched off until you choose one{% endif %}.
     Groq retires models from time to time, so there is no built-in default: choose a model from the live list (use "Check available models").</p>

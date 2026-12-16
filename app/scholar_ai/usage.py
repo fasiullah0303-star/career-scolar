@@ -23,6 +23,18 @@ def configured():
     return provider().configured() and bool(model()) and setting("ai_enabled") == "yes"
 
 
+def blockers():
+    """Why Scholar AI is off, one entry per missing requirement ([] when it is on). Names only, never a secret value."""
+    out = []
+    if not provider().configured():
+        out.append("GROQ_API_KEY is not set in the server environment (set it in the hosting service's variables, then restart).")
+    if not model():
+        out.append("No model is chosen: pick one in Admin > Matcher (\"Check available models\") or set GROQ_MODEL.")
+    if setting("ai_enabled") != "yes":
+        out.append("The \"Scholar AI enabled\" setting in Admin > Matcher is switched off.")
+    return out
+
+
 def setting(key):
     row = query("SELECT value FROM settings WHERE key = ?", (key,), one=True)
     return (row["value"] if row and row["value"] != "" else DEFAULTS.get(key, ""))

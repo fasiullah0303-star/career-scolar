@@ -156,6 +156,11 @@ const hrefs = (pg) => pg.$$eval('.mx-result h3 a', (a) => a.map((x) => x.getAttr
     check('welcome state', await pg.isVisible('[data-welcome]'));
     await pg.fill('[data-input]', 'What is IELTS?'); await pg.keyboard.press('Enter'); await pg.waitForSelector('.ai-msg.assistant h4', { timeout: 15000 });
     check('markdown renders and HTML is inert', (await pg.locator('.ai-msg strong').count()) > 0 && (await pg.locator('.ai-msg li').count()) >= 2 && (await pg.locator('.ai-msg img').count()) === 0 && !(await pg.evaluate(() => window.__xss)));
+    const nAssist = await pg.locator('.ai-msg.assistant').count();
+    await pg.fill('[data-input]', 'أريد منحة دراسية في ألمانيا'); await pg.keyboard.press('Enter');
+    await pg.waitForFunction((n) => document.querySelectorAll('.ai-msg.assistant').length > n && !document.querySelector('.ai-typing'), nAssist, { timeout: 15000 });
+    check('Arabic message is kept intact and the bubbles pick their own direction', (await pg.locator('.ai-msg.user').last().innerText()).includes('منحة') && (await pg.locator('.ai-msg.assistant').last().innerText()).includes('منحة') && (await pg.locator('.ai-msg').last().getAttribute('dir')) === 'auto');
+    check('welcome stays hidden after follow-ups', !(await pg.isVisible('[data-welcome]')));
     await pg.locator('[data-new]:visible').first().click();
     check('New Chat starts a fresh conversation', (await pg.isVisible('[data-welcome]')) && (await pg.locator('.ai-msg').count()) === 0);
     await pg.fill('[data-input]', 'Second chat question'); await pg.keyboard.press('Enter'); await pg.waitForSelector('.ai-msg.assistant', { timeout: 15000 });
@@ -215,6 +220,60 @@ const hrefs = (pg) => pg.$$eval('.mx-result h3 a', (a) => a.map((x) => x.getAttr
       }
     }
     check('no horizontal overflow at 360-1440px on any matcher page', Object.keys(over).length === 0, over);
+    await ctx.close();
+  });
+
+  /* ---- Scholar AI responsive layout at the seven requested viewports, a landscape phone and a keyboard-sized screen */
+  await T('ai layout', async () => {
+    const SIZES = [[360, 800], [390, 844], [430, 932], [768, 1024], [1024, 768], [1366, 768], [1920, 1080], [844, 390], [932, 430]];
+    for (const [w, h] of SIZES) {
+      const { ctx, pg } = await newPage(br, PROFILES.pk, { width: w, height: h });
+      await pg.goto(B + '/scholarship-matcher/assistant'); await pg.waitForTimeout(300);
+      const tag = w + 'x' + h; const mobile = w < 768;
+      // a message long enough to wrap, a long unbroken word, and Arabic text: nothing may clip or overflow
+      await pg.fill('[data-input]', 'What is IELTS? ' + 'averyveryverylongunbrokenwordthatmustwrapinsidethebubble'.repeat(2) + ' أريد منحة دراسية في ألمانيا');
+      await pg.keyboard.press('Enter');
+      await pg.waitForFunction(() => document.querySelectorAll('.ai-msg.assistant').length > 0 && !document.querySelector('.ai-typing'), null, { timeout: 15000 });
+      await pg.waitForTimeout(300);
+      const m = await pg.evaluate(() => {
+        const r = (sel) => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
+        const msgs = [...document.querySelectorAll('.ai-msg')].map((e) => { const b = e.getBoundingClientRect(); return { r: b.right, l: b.left, sw: e.scrollWidth, cw: e.clientWidth }; });
+        const side = document.querySelector('.ai-side'), sb = side.getBoundingClientRect();
+        const btn = (sel) => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return { w: b.width, h: b.height }; };
+        return { docW: document.documentElement.scrollWidth, vw: innerWidth, vh: innerHeight, input: r('[data-input]'), send: r('[data-send]'), app: r('.ai-app'), form: r('.ai-form'), msgs,
+          sideVisible: getComputedStyle(side).visibility !== 'hidden' && sb.right > 0 && sb.left < innerWidth, sideW: sb.width, title: getComputedStyle(document.querySelector('.ai-title')).fontSize,
+          font: getComputedStyle(document.querySelector('.ai-msg.assistant')).fontSize, send_: btn('[data-send]'), copy: btn('.ai-actions button') };
+      });
+      check(tag + ': no horizontal scrolling', m.docW <= m.vw + 1, m.docW);
+      if (mobile || h <= 520) check(tag + ': the chat uses the full screen width', await pg.evaluate(() => document.querySelector('.ai-main').getBoundingClientRect().width >= innerWidth - 2));
+      check(tag + ': messages are not clipped', m.msgs.every((x) => x.l >= -1 && x.r <= m.vw + 1 && x.sw <= x.cw + 2), JSON.stringify(m.msgs.slice(0, 2)));
+      check(tag + ': input box and Send are fully on screen', m.input && m.input.x >= 0 && m.input.r <= m.vw + 1 && m.input.b <= m.vh + 1 && m.send.r <= m.vw + 1 && m.send.b <= m.vh + 1, JSON.stringify([m.input, m.send]));
+      check(tag + ': input and Send do not overlap', m.input.r <= m.send.x + 1);
+      check(tag + ': readable text and tap targets', parseFloat(m.font) >= 15.5 && m.send_.h >= 44 && m.send_.w >= 44 && m.copy.h >= 36, JSON.stringify([m.font, m.send_, m.copy]));
+      check(tag + ': title is a normal size, not a page heading', parseFloat(m.title) <= 20, m.title);
+      if (mobile || h <= 520) {
+        check(tag + ': sidebar hidden by default', !m.sideVisible);
+        await pg.click('[data-open-side]'); await pg.waitForTimeout(450);
+        const open = await pg.evaluate(() => { const b = document.querySelector('.ai-side').getBoundingClientRect(); return { l: b.left, r: b.right, vw: innerWidth, nb: document.querySelector('#ai-side [data-new]').getBoundingClientRect().bottom, vh: innerHeight }; });
+        check(tag + ': drawer opens inside the screen and leaves room for the chat', open.l >= -1 && open.r <= open.vw * 0.92 && open.nb <= open.vh, JSON.stringify(open));
+        await pg.keyboard.press('Escape'); await pg.waitForTimeout(450);
+        check(tag + ': drawer closes with Escape', !(await pg.evaluate(() => document.querySelector('.ai-app').classList.contains('side-open'))));
+      } else {
+        check(tag + ': sidebar visible and the chat keeps most of the width', m.sideVisible && m.app.w - m.sideW >= (w >= 1366 ? 780 : w >= 1024 ? 480 : 440), JSON.stringify([m.app.w, m.sideW]));
+        if (w >= 1366) check(tag + ': desktop uses the width (messages wider than 700px)', (await pg.evaluate(() => document.querySelector('.ai-msgs').getBoundingClientRect().width)) >= (w >= 1920 ? 900 : 660));
+      }
+      await ctx.close();
+    }
+    // keyboard: a phone whose visible height shrinks to ~45% must still show the composer and the newest message
+    const { ctx, pg } = await newPage(br, PROFILES.pk, { width: 390, height: 844 });
+    await pg.goto(B + '/scholarship-matcher/assistant'); await pg.fill('[data-input]', 'hello'); await pg.keyboard.press('Enter');
+    await pg.waitForFunction(() => document.querySelectorAll('.ai-msg.assistant').length > 0 && !document.querySelector('.ai-typing'), null, { timeout: 15000 });
+    await pg.setViewportSize({ width: 390, height: 380 }); await pg.waitForTimeout(400);
+    const k = await pg.evaluate(() => { const i = document.querySelector('[data-input]').getBoundingClientRect(), f = document.querySelector('.ai-form').getBoundingClientRect(); return { ib: i.bottom, it: i.top, vh: innerHeight, fb: f.bottom, dw: document.documentElement.scrollWidth }; });
+    check('keyboard-sized screen: composer stays visible', k.ib <= k.vh + 1 && k.it >= 0 && k.dw <= 391, JSON.stringify(k));
+    await pg.fill('[data-input]', 'line one\nline two\nline three\nline four\nline five\nline six\nline seven\nline eight');
+    const grown = await pg.evaluate(() => { const i = document.querySelector('[data-input]').getBoundingClientRect(); return { h: i.height, b: i.bottom, vh: innerHeight }; });
+    check('a long draft grows but never fills the screen or leaves it', grown.h <= grown.vh * 0.5 && grown.b <= grown.vh + 1, JSON.stringify(grown));
     await ctx.close();
   });
 

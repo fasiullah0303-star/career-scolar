@@ -765,7 +765,7 @@ def matcher_admin():
     return render_template("admin/matcher.html", ai=ai, errors=errors, runs=runs, open_n=open_n, expired=expired, expired_n=expired_n, gaps=gaps,
                            used_today=usage.used_today(), daily=usage.daily_limit(), hourly=usage.hourly_ip_limit(), model=usage.model(),
                            model_setting=usage.setting("ai_model"), enabled=usage.setting("ai_enabled"), key_set=usage.provider().configured(), models=models,
-                           retention=usage.retention_days(), chat_retention=usage.chat_retention_days())
+                           retention=usage.retention_days(), chat_retention=usage.chat_retention_days(), blockers=usage.blockers())
 
 
 # ---------------------------------------------------------------- eligibility data completion (Matcher)

@@ -91,9 +91,11 @@ def test_long_message_rejected(client, fake):
     assert chat(client, user("x" * 2000)).status_code == 200
 
 
-def test_whole_conversation_too_long_is_rejected(client, fake):
+def test_whole_conversation_too_long_is_trimmed_not_rejected(client, fake):
     msgs = [{"role": "user" if i % 2 == 0 else "assistant", "content": "y" * 1900} for i in range(11)] + [{"role": "user", "content": "q"}]
-    assert chat(client, {"messages": msgs}).status_code == 400
+    assert chat(client, {"messages": msgs}).status_code == 200
+    sent = fake.calls[-1][0][1:]
+    assert sent[-1]["content"] == "q" and sum(len(m["content"]) for m in sent) <= 12000
 
 
 def test_only_recent_turns_and_only_what_the_client_sent_reach_the_ai(client, fake):
@@ -405,8 +407,8 @@ def test_prompt_size_is_bounded(client, fake):
     big = "x" * 2001
     assert chat(client, user(big)).status_code == 400
     many = {"messages": [{"role": "user" if i % 2 == 0 else "assistant", "content": "y" * 1500} for i in range(13)]}
-    assert chat(client, many).status_code == 400
-    assert fake.calls == []
+    assert chat(client, many).status_code == 200      # a long chat is trimmed to the limit, not refused
+    assert sum(len(m["content"]) for m in fake.calls[-1][0][1:]) <= 12000
     ok = {"messages": [{"role": "user" if i % 2 == 0 else "assistant", "content": "z" * 100} for i in range(41)]}
     assert chat(client, ok).status_code == 200 and len(fake.calls[-1][0]) <= 1 + 12
 
@@ -445,3 +447,345 @@ def test_the_concurrency_cap_can_be_set_from_the_environment_and_bad_values_fall
     finally:
         monkeypatch.delenv("AI_MAX_CONCURRENT", raising=False)
         importlib.reload(AR)
+
+
+def test_blockers_name_each_missing_requirement(app, monkeypatch):
+    with app.app_context():
+        monkeypatch.delenv("GROQ_API_KEY", raising=False); monkeypatch.delenv("GROQ_MODEL", raising=False)
+        msgs = " ".join(usage.blockers())
+        assert "GROQ_API_KEY" in msgs and "No model" in msgs and "enabled" not in msgs
+        monkeypatch.setenv("GROQ_API_KEY", "gsk_unit_test"); monkeypatch.setenv("GROQ_MODEL", "m")
+        assert usage.blockers() == [] and usage.configured()
+
+
+def test_admin_page_explains_why_ai_is_off_without_showing_secrets(admin, monkeypatch):
+    monkeypatch.delenv("GROQ_API_KEY", raising=False); monkeypatch.delenv("GROQ_MODEL", raising=False)
+    page = admin.get("/admin/matcher").get_data(as_text=True)
+    assert "currently off" in page and "GROQ_API_KEY is not set" in page and "gsk_" not in page
+
+
+# ---- conversation behaviour: greeting only once, history kept, answers complete
+
+class Chatty(Fake):
+    """Behaves like a model that always greets, and answers each question differently."""
+
+    def complete(self, messages, model, max_tokens=1400, timeout=12, budget=20):
+        self.calls.append((messages, model))
+        q = messages[-1]["content"]
+        return {"text": "Hello, Fasi Ullah. I am Scholar AI, here to help you. " + f"Answer about: {q}", "model": model, "prompt_tokens": 1, "completion_tokens": 1}
+
+
+def history(*pairs):
+    out = []
+    for role, text in pairs:
+        out.append({"role": role, "content": text})
+    return {"messages": out}
+
+
+def test_the_first_message_is_told_it_starts_a_chat_and_later_ones_are_told_not_to_greet(client, fake):
+    chat(client, user("What is IELTS?"))
+    assert "first message of the chat" in fake.calls[-1][0][0]["content"]
+    chat(client, history(("user", "What is IELTS?"), ("assistant", "A test."), ("user", "And the score needed?")))
+    system = fake.calls[-1][0][0]["content"]
+    assert "2 earlier messages" in system and "Do not greet or introduce yourself again" in system
+
+
+def test_system_prompt_forbids_repeating_the_welcome_and_ending_the_chat_and_sets_the_scope():
+    from app.scholar_ai import prompts
+    s = prompts.SYSTEM
+    assert "Never repeat a welcome or introduce yourself after the first reply" in s and "never say goodbye or end the chat yourself" in s
+    assert "one short sentence" in s and "finish every sentence" in s
+
+
+def test_follow_up_gets_a_real_answer_not_the_welcome(client, monkeypatch):
+    monkeypatch.setattr(usage, "provider", lambda: Chatty())
+    r = chat(client, history(("user", "Tell me about DAAD"), ("assistant", "DAAD is a German funder."), ("user", "What documents do I need?"))).get_json()
+    assert r["reply"].startswith("Answer about: What documents do I need?")
+    assert "I am Scholar AI" not in r["reply"] and "Hello, Fasi Ullah" not in r["reply"]
+
+
+def test_the_first_reply_is_left_alone(client, monkeypatch):
+    monkeypatch.setattr(usage, "provider", lambda: Chatty())
+    assert chat(client, user("Hi")).get_json()["reply"].startswith("Hello, Fasi Ullah. I am Scholar AI")
+
+
+def test_a_greeting_that_is_the_whole_reply_is_not_removed():
+    from app.scholar_ai.routes import _drop_repeated_intro
+    assert _drop_repeated_intro("Hello. I am Scholar AI.", True) == "Hello. I am Scholar AI."
+    assert _drop_repeated_intro("Hi there! Yes, IELTS 6.5 is common for master's programmes.", True).startswith("Hi there!")
+
+
+def test_the_whole_conversation_reaches_the_model_in_order(client, fake):
+    chat(client, history(("user", "one"), ("assistant", "two"), ("user", "three"), ("assistant", "four"), ("user", "five")))
+    sent = fake.calls[-1][0]
+    assert [m["role"] for m in sent] == ["system", "user", "assistant", "user", "assistant", "user"]
+    assert [m["content"] for m in sent[1:]] == ["one", "two", "three", "four", "five"]
+
+
+def test_a_long_chat_drops_the_oldest_messages_instead_of_ending(client, fake):
+    big = "x" * 1900
+    msgs = []
+    for i in range(6):
+        msgs += [("user", f"q{i} " + big), ("assistant", f"a{i} " + big)]
+    msgs.append(("user", "the newest question"))
+    r = chat(client, history(*msgs))
+    assert r.status_code == 200 and "too long" not in r.get_data(as_text=True)
+    sent = fake.calls[-1][0][1:]
+    assert sent[-1]["content"] == "the newest question" and sent[0]["role"] == "user"
+    assert sum(len(m["content"]) for m in sent) <= 12000 + 1900
+
+
+def test_a_truncated_reply_says_so_instead_of_stopping_silently(client, monkeypatch):
+    class Cut(Fake):
+        def complete(self, messages, model, max_tokens=1400, timeout=12, budget=20):
+            return {"text": "The documents you usually need are a transcript, a", "truncated": True, "model": model, "prompt_tokens": 1, "completion_tokens": 1}
+    monkeypatch.setattr(usage, "provider", lambda: Cut())
+    reply = chat(client, user("documents?")).get_json()["reply"]
+    assert "cut short" in reply and "continue" in reply
+
+
+def test_a_complete_reply_is_returned_unchanged(client, fake):
+    fake.reply = "A complete answer."
+    assert chat(client, user("q")).get_json()["reply"] == "A complete answer."
+
+
+# ---- friendly multilingual mentor. The model's own language skill cannot be tested offline; these tests prove everything
+# ---- we control: the instructions it gets, that every script survives the round trip intact, and that history is kept.
+
+LANGS = {
+    "english": ("I want a fully funded scholarship in Germany.", "That's a great goal! What level are you applying for?"),
+    "urdu": ("میں جرمنی میں مکمل فنڈڈ اسکالرشپ چاہتا ہوں۔", "یہ ایک شاندار مقصد ہے! آپ کس سطح کے لیے درخواست دے رہے ہیں؟"),
+    "roman_urdu": ("Mujhe Germany mein fully funded scholarship chahiye.", "Yeh bohat acha goal hai! Aap kis level ke liye apply kar rahe hain?"),
+    "arabic": ("أريد منحة دراسية ممولة بالكامل في ألمانيا.", "هذا هدف رائع! ما هو المستوى الذي تتقدم إليه؟"),
+    "hindi": ("मुझे जर्मनी में पूरी तरह फंडेड स्कॉलरशिप चाहिए।", "यह बहुत अच्छा लक्ष्य है! आप किस स्तर के लिए आवेदन कर रहे हैं?"),
+    "chinese": ("我想在德国申请全额奖学金。", "这是个很棒的目标！你申请哪个学历层次？"),
+    "mixed": ("Mujhe Germany mein scholarship chahiye, but what is the deadline? میں ماسٹرز کرنا چاہتا ہوں", "Deadline official website par dekhein 🙂"),
+}
+
+
+class Echo(Fake):
+    """Records what it was sent and replies with a canned line in the language of the last message."""
+
+    def __init__(self):
+        super().__init__()
+        self.sent = []
+
+    def complete(self, messages, model, max_tokens=1400, timeout=12, budget=20):
+        self.calls.append((messages, model))
+        last = messages[-1]["content"]
+        reply = next(r for q, r in LANGS.values() if q == last) if any(q == last for q, _ in LANGS.values()) else "Of course! 😊"
+        return {"text": reply, "model": model, "prompt_tokens": 1, "completion_tokens": 1}
+
+
+@pytest.mark.parametrize("lang", sorted(LANGS))
+def test_each_language_reaches_the_model_and_the_reply_comes_back_intact(client, monkeypatch, lang):
+    echo = Echo()
+    monkeypatch.setattr(usage, "provider", lambda: echo)
+    question, answer = LANGS[lang]
+    r = chat(client, user(question))
+    assert r.status_code == 200 and r.get_json()["reply"] == answer     # the real model reply, not a fallback or welcome
+    assert echo.calls[-1][0][-1]["content"] == question                  # unchanged, script preserved
+
+
+def test_the_prompt_asks_for_the_students_language_without_a_language_whitelist():
+    from app.scholar_ai import prompts
+    s = prompts.SYSTEM
+    for needle in ("language and script", "Roman Urdu gets Roman Urdu", "Urdu script", "switch with them", "ask for a particular language", "Never ask them to use English", "any other language"):
+        assert needle in s
+    assert "only English" not in s and "supported languages are" not in s.lower()
+
+
+def test_the_prompt_sets_a_friendly_mentor_personality():
+    from app.scholar_ai import prompts
+    s = prompts.SYSTEM
+    assert "friendly, encouraging study-abroad mentor" in s and "fake praise" in s and "emoji only now and then" in s
+    assert "Keep simple answers short" in s and "single useful question" in s
+
+
+def test_the_scope_covers_the_study_abroad_topics_and_refuses_the_rest_in_one_sentence():
+    from app.scholar_ai import prompts
+    s = prompts.SYSTEM
+    for topic in ("fully funded", "admissions", "recommendation letters", "SOP", "IELTS", "study visas", "research opportunities", "deadlines"):
+        assert topic in s
+    assert "one short sentence, in the student's language" in s and "including follow-ups" in s
+
+
+def test_one_word_answers_are_understood_through_the_history(client, fake):
+    chat(client, history(("user", LANGS["english"][0]), ("assistant", LANGS["english"][1]), ("user", "Master's.")))
+    sent = fake.calls[-1][0]
+    assert sent[-1]["content"] == "Master's." and sent[-2]["content"] == LANGS["english"][1] and sent[1]["content"] == LANGS["english"][0]
+    assert "one-word answers" in sent[0]["content"] and "do not ask for it again" in sent[0]["content"]
+
+
+def test_start_in_english_continue_in_roman_urdu_then_arabic_keeps_every_turn(client, monkeypatch):
+    echo = Echo()
+    monkeypatch.setattr(usage, "provider", lambda: echo)
+    turns = [("user", LANGS["english"][0]), ("assistant", LANGS["english"][1]), ("user", LANGS["roman_urdu"][0]),
+             ("assistant", LANGS["roman_urdu"][1]), ("user", LANGS["arabic"][0])]
+    r = chat(client, history(*turns))
+    assert r.get_json()["reply"] == LANGS["arabic"][1]
+    assert [m["content"] for m in echo.calls[-1][0][1:]] == [t for _, t in turns]
+
+
+def test_the_system_prompt_never_carries_a_student_name_or_a_welcome_text(client, fake):
+    chat(client, user("Hi"))
+    system = fake.calls[-1][0][0]["content"]
+    assert "Fasi" not in system and "Hello," not in system and "I am Scholar AI, an assistant" not in system
+
+
+def test_a_new_chat_is_a_fresh_request_with_no_earlier_messages(client, fake):
+    chat(client, history(("user", "SECRET-OLD"), ("assistant", "old reply"), ("user", "old follow-up")))
+    chat(client, user("A brand new question"))
+    sent = fake.calls[-1][0]
+    assert [m["content"] for m in sent[1:]] == ["A brand new question"] and "first message of the chat" in sent[0]["content"]
+    assert "SECRET-OLD" not in str(sent)
+
+
+def test_a_non_latin_request_is_sent_to_groq_as_valid_json(monkeypatch):
+    import io, json
+    from app.scholar_ai import groq_client as G
+    seen = {}
+
+    class R(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def fake_open(req, timeout=None):
+        seen["body"] = json.loads(req.data.decode("utf-8"))
+        return R(json.dumps({"model": "m", "choices": [{"message": {"content": "جی ہاں"}, "finish_reason": "stop"}], "usage": {}}, ensure_ascii=False).encode("utf-8"))
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_unit_test")
+    monkeypatch.setattr(G.urllib.request, "urlopen", fake_open)
+    out = G.GroqProvider().complete([{"role": "user", "content": "اسکالرشپ کی آخری تاریخ؟"}], "m")
+    assert seen["body"]["messages"][0]["content"] == "اسکالرشپ کی آخری تاریخ؟" and out["text"] == "جی ہاں" and out["truncated"] is False
+
+
+def test_an_urdu_or_arabic_reply_is_never_altered_by_the_intro_remover(client, monkeypatch):
+    class P(Fake):
+        def complete(self, messages, model, max_tokens=1400, timeout=12, budget=20):
+            return {"text": "مرحبا! أنا Scholar AI. الموعد النهائي في مارس، تأكد من الموقع الرسمي.", "model": model, "prompt_tokens": 1, "completion_tokens": 1}
+    monkeypatch.setattr(usage, "provider", lambda: P())
+    r = chat(client, history(("user", "a"), ("assistant", "b"), ("user", "ما هو الموعد؟"))).get_json()["reply"]
+    assert r.startswith("مرحبا") and "الموعد النهائي" in r
+
+
+def test_the_chat_page_lets_the_browser_pick_text_direction_for_rtl_languages(client):
+    page = client.get("/scholarship-matcher/assistant").get_data(as_text=True)
+    assert 'id="ai-input" dir="auto"' in page
+    assert 'dir: "auto"' in client.get("/static/js/scholar-ai.js").get_data(as_text=True)
+
+
+# ---- the safety footer follows the language of the conversation
+
+from app.scholar_ai import language as L
+
+QUESTIONS = {   # what the student wrote  ->  the (fake) model's reply in that language, with no footer of its own
+    "en": ("When is the deadline for this scholarship?", "The deadline is listed on the official page."),
+    "ur": ("اس اسکالرشپ کی آخری تاریخ کیا ہے؟", "آخری تاریخ سرکاری صفحے پر درج ہے۔"),
+    "roman_ur": ("Mujhe batao is scholarship ki last date kya hai aur kaise apply karein?", "Last date official page par likhi hai aur aap wahan se apply kar sakte hain."),
+    "ar": ("ما هو الموعد النهائي لهذه المنحة؟", "الموعد النهائي مذكور في الصفحة الرسمية."),
+    "hi": ("इस स्कॉलरशिप की आखिरी तारीख क्या है?", "आखिरी तारीख आधिकारिक पेज पर दी गई है।"),
+    "zh": ("这个奖学金的截止日期是什么时候？", "截止日期列在官方页面上。"),
+    "fr": ("Quelle est la date limite pour cette bourse et comment je peux postuler ?", "La date limite est indiquée sur la page officielle."),
+}
+
+
+def ask_about_scholarship(client, monkeypatch, question, reply, earlier=()):
+    monkeypatch.setattr(usage, "provider", lambda: Fake(reply=reply))
+    msgs = [{"role": r, "content": t} for r, t in earlier] + [{"role": "user", "content": question}]
+    return chat(client, {"messages": msgs, "scholarship_id": 1}).get_json()["reply"]
+
+
+@pytest.mark.parametrize("code", sorted(QUESTIONS))
+def test_the_footer_is_in_the_language_and_script_of_the_conversation(client, monkeypatch, code):
+    q, a = QUESTIONS[code]
+    label, note = L.FOOTERS[code]
+    reply = ask_about_scholarship(client, monkeypatch, q, a)
+    assert reply.startswith(a) and note in reply and f"{label}: https://" in reply
+    if code != "en":
+        assert L.FOOTERS["en"][1] not in reply          # not the English reminder
+
+
+def test_roman_urdu_gets_roman_urdu_never_urdu_script(client, monkeypatch):
+    q, a = QUESTIONS["roman_ur"]
+    reply = ask_about_scholarship(client, monkeypatch, q, a)
+    assert L.FOOTERS["roman_ur"][1] in reply and not re.search(r"[؀-ۿ]", reply)
+
+
+def test_urdu_script_gets_urdu_and_arabic_gets_arabic_not_each_other(client, monkeypatch):
+    ur = ask_about_scholarship(client, monkeypatch, *QUESTIONS["ur"])
+    ar = ask_about_scholarship(client, monkeypatch, *QUESTIONS["ar"])
+    assert L.FOOTERS["ur"][1] in ur and L.FOOTERS["ar"][1] not in ur
+    assert L.FOOTERS["ar"][1] in ar and L.FOOTERS["ur"][1] not in ar
+
+
+def test_switching_language_mid_conversation_switches_the_footer(client, monkeypatch):
+    en_q, en_a = QUESTIONS["en"]
+    first = ask_about_scholarship(client, monkeypatch, en_q, en_a)
+    ru_q, ru_a = QUESTIONS["roman_ur"]
+    second = ask_about_scholarship(client, monkeypatch, ru_q, ru_a, earlier=[("user", en_q), ("assistant", first)])
+    ar_q, ar_a = QUESTIONS["ar"]
+    third = ask_about_scholarship(client, monkeypatch, ar_q, ar_a, earlier=[("user", en_q), ("assistant", first), ("user", ru_q), ("assistant", second)])
+    assert L.FOOTERS["en"][1] in first and L.FOOTERS["roman_ur"][1] in second and L.FOOTERS["ar"][1] in third
+    assert L.FOOTERS["en"][1] not in second and L.FOOTERS["roman_ur"][1] not in third
+
+
+def test_a_requested_language_switch_follows_the_reply_the_student_reads(client, monkeypatch):
+    # asked in English "answer in Urdu": the reply is Urdu script, so the footer is Urdu too
+    reply = ask_about_scholarship(client, monkeypatch, "Please answer in Urdu: what is the deadline?", QUESTIONS["ur"][1])
+    assert L.FOOTERS["ur"][1] in reply and L.FOOTERS["en"][1] not in reply
+
+
+def test_an_english_reply_to_an_urdu_question_gets_the_english_footer(client, monkeypatch):
+    reply = ask_about_scholarship(client, monkeypatch, QUESTIONS["ur"][0] + " Please reply in English.", "The deadline is on the official page.")
+    assert L.FOOTERS["en"][1] in reply and not re.search(r"[؀-ۿ]", reply)
+
+
+@pytest.mark.parametrize("code", ["en", "ur", "roman_ur", "ar", "hi"])
+def test_no_second_footer_when_the_reply_already_has_the_reminder_in_that_language(client, monkeypatch, code, app):
+    q, a = QUESTIONS[code]
+    with app.app_context():
+        from app.db import query
+        row = query("SELECT application_url, official_source_url FROM opportunities WHERE id = 1", one=True)
+        link = row["application_url"] or row["official_source_url"]
+    own = f"{a}\n{L.FOOTERS[code][0]}: {link}\n{L.FOOTERS[code][1]}"
+    reply = ask_about_scholarship(client, monkeypatch, q, own)
+    assert reply == own and reply.count(L.FOOTERS[code][1]) == 1 and reply.count(link) == 1
+
+
+def test_only_the_missing_part_is_added(client, monkeypatch, app):
+    q, a = QUESTIONS["roman_ur"]
+    with app.app_context():
+        from app.db import query
+        row = query("SELECT application_url, official_source_url FROM opportunities WHERE id = 1", one=True)
+        link = row["application_url"] or row["official_source_url"]
+    reply = ask_about_scholarship(client, monkeypatch, q, f"{a} Link: {link}")
+    assert reply.count(link) == 1 and L.FOOTERS["roman_ur"][1] in reply
+
+
+def test_questions_without_a_scholarship_get_no_footer_in_any_language(client, monkeypatch):
+    for code, (q, a) in QUESTIONS.items():
+        monkeypatch.setattr(usage, "provider", lambda a=a: Fake(reply=a))
+        assert chat(client, user(q)).get_json()["reply"] == a
+
+
+def test_every_footer_keeps_both_safety_parts_and_the_english_wording_is_unchanged():
+    assert L.FOOTERS["en"] == ("Official source", "Please confirm all requirements on the official scholarship website.")
+    notes = [n for _l, n in L.FOOTERS.values()]
+    assert len(set(notes)) == len(notes) and all(len(n) >= 15 and len(l) >= 4 for l, n in L.FOOTERS.values())
+    assert all(l.strip() and n.strip() for l, n in L.FOOTERS.values())
+
+
+@pytest.mark.parametrize("text,code", [
+    ("What documents do I need?", "en"), ("اس اسکالرشپ کی آخری تاریخ کیا ہے؟", "ur"), ("ما هي المستندات المطلوبة؟", "ar"),
+    ("میں پاکستان میں اسکالرشپ چاہتا ہوں", "ur"), ("बीए के बाद कौन सी स्कॉलरशिप मिलेगी?", "hi"), ("我想申请德国的奖学金", "zh"),
+    ("Mujhe Germany mein scholarship chahiye, kaise apply karun?", "roman_ur"), ("Je veux une bourse pour la France, comment faire ?", "fr"),
+    ("Quiero una beca para estudiar en España, cómo puedo aplicar?", "es"), ("Ich möchte ein Stipendium, wie kann ich mich bewerben?", "de"),
+    ("", "en"), ("ok", "en"), ("IELTS 6.5", "en"), ("12345", "en"),
+])
+def test_language_detection(text, code):
+    assert L.detect(text) == code
+
+
+def test_mixed_text_goes_to_the_dominant_script():
+    assert L.detect("Mujhe scholarship chahiye. مجھے جرمنی میں ماسٹرز کی اسکالرشپ چاہیے اور ویزا کی معلومات بھی") == "ur"
+    assert L.detect("I need a scholarship for Masters. میں") == "en"

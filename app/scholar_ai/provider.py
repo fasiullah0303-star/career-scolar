@@ -15,6 +15,6 @@ class Provider:
     def configured(self):
         raise NotImplementedError
 
-    def complete(self, messages, model, max_tokens=700, timeout=12, budget=20):
+    def complete(self, messages, model, max_tokens=1400, timeout=12, budget=20):
         """Return {"text": str, "prompt_tokens": int, "completion_tokens": int, "model": str} or raise AIError."""
         raise NotImplementedError
