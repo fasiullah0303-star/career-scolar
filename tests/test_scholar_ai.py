@@ -445,3 +445,18 @@ def test_the_concurrency_cap_can_be_set_from_the_environment_and_bad_values_fall
     finally:
         monkeypatch.delenv("AI_MAX_CONCURRENT", raising=False)
         importlib.reload(AR)
+
+
+def test_blockers_name_each_missing_requirement(app, monkeypatch):
+    with app.app_context():
+        monkeypatch.delenv("GROQ_API_KEY", raising=False); monkeypatch.delenv("GROQ_MODEL", raising=False)
+        msgs = " ".join(usage.blockers())
+        assert "GROQ_API_KEY" in msgs and "No model" in msgs and "enabled" not in msgs
+        monkeypatch.setenv("GROQ_API_KEY", "gsk_unit_test"); monkeypatch.setenv("GROQ_MODEL", "m")
+        assert usage.blockers() == [] and usage.configured()
+
+
+def test_admin_page_explains_why_ai_is_off_without_showing_secrets(admin, monkeypatch):
+    monkeypatch.delenv("GROQ_API_KEY", raising=False); monkeypatch.delenv("GROQ_MODEL", raising=False)
+    page = admin.get("/admin/matcher").get_data(as_text=True)
+    assert "currently off" in page and "GROQ_API_KEY is not set" in page and "gsk_" not in page
