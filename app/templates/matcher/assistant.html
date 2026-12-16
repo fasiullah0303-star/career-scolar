@@ -12,7 +12,7 @@
     <div class="ai-side-foot"><a href="{{ url_for('public.guide', slug='scholarship-document-checklist') }}">Help</a> <a href="/privacy">Privacy</a> <button class="ai-link" type="button" data-clear-all>Clear all chats</button></div>
   </aside>
   <section class="ai-main" aria-label="Chat">
-    <header class="ai-top"><button class="icon-btn ai-open" type="button" data-open-side aria-label="Open conversations" aria-controls="ai-side">{{ icon('menu') }}</button><h1 class="ai-title" data-title>New chat</h1><button class="btn btn-ghost btn-sm" type="button" data-new>{{ icon('plus', 'icon-sm') }}New</button></header>
+    <header class="ai-top"><button class="icon-btn ai-open" type="button" data-open-side aria-label="Open conversations" aria-controls="ai-side">{{ icon('menu') }}</button><h1 class="ai-title" data-title>New chat</h1><button class="btn btn-ghost btn-sm ai-expand" type="button" data-expand aria-pressed="false" aria-label="Open full screen"><span aria-hidden="true">⤢</span><span data-expand-label>Full screen</span></button><button class="btn btn-ghost btn-sm" type="button" data-new>{{ icon('plus', 'icon-sm') }}New</button></header>
     <p class="mx-disclaimer ai-notice" role="status" data-notice hidden></p>
     <div class="ai-context" data-context hidden></div>
     <div class="ai-scroll" data-scroll tabindex="-1"><div class="ai-welcome" data-welcome>
@@ -21,9 +21,10 @@
       {% if not ai_ready %}<p class="mx-disclaimer" role="status">Scholar AI is not switched on yet, so messages cannot be answered right now.</p>{% endif %}
       <div class="ai-prompts">{% for p in ['Find scholarships for my profile','Explain my eligibility','Help me prepare an SOP','What documents do I need?','Explain IELTS requirements','Find fully funded opportunities'] %}<button type="button" class="ai-prompt" data-prompt="{{ p }}">{{ p }}</button>{% endfor %}</div></div>
       <ol class="ai-msgs" data-msgs aria-live="polite"></ol></div>
+    <p class="ai-error" role="alert" data-error hidden></p>
     <form class="ai-form" data-form><label class="sr-only" for="ai-input">Message Scholar AI</label>
-      <textarea class="input" id="ai-input" dir="auto" rows="1" maxlength="2000" placeholder="Ask about scholarships, eligibility or applications" data-input></textarea>
-      <button class="btn btn-primary" type="submit" data-send>Send</button><button class="btn btn-ghost" type="button" data-stop hidden>Stop</button></form>
+      <textarea class="input" id="ai-input" dir="auto" rows="1" placeholder="Ask about scholarships, eligibility or applications" data-input></textarea>
+      <span class="ai-count" data-count hidden></span><button class="btn btn-primary" type="submit" data-send>Send</button><button class="btn btn-ghost" type="button" data-stop hidden>Stop</button></form>
     <p class="ai-foot">Scholar AI can make mistakes. Verify important information with official sources. <label class="mx-check-inline"><input type="checkbox" data-use-profile> Use my profile in this chat</label></p>
   </section>
   <div class="ai-scrim" data-scrim hidden></div>
