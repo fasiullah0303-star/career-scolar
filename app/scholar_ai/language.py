@@ -87,6 +87,19 @@ def detect(text):
     return best if hits >= 3 or (hits >= 2 and len(words) <= 6) else "en"
 
 
+_ENGLISH = set("the and for with that this you your are is of to in on or if can will not have has be by from as at it an which please also may should what when how about more any all their they there these those our we".split())
+
+
+def _clearly_english(text):
+    """True for a Latin-script text that is plainly English (many common English words, few Roman-Urdu markers)."""
+    words = re.findall(r"[a-z']+", (text or "").lower())
+    if len(words) < 8:
+        return False
+    eng = sum(1 for w in words if w in _ENGLISH)
+    ur = sum(1 for w in words if w in _WORDSETS["roman_ur"])
+    return eng >= 5 and eng > ur * 2
+
+
 def footer_language(user_text, reply_text):
     """The language of the footer: that of the reply the student reads. A non-Latin reply decides by itself (the student may have
     asked for a language switch); a Latin-script reply that shows no clear language follows the student's latest message when
@@ -94,6 +107,8 @@ def footer_language(user_text, reply_text):
     r = detect(reply_text)
     if r != "en":
         return r
+    if _clearly_english(reply_text):
+        return "en"      # the student asked in another language but the reply they read is English
     u = detect(user_text)
     if u == "en" or _script_counts(reply_text)["latin"] == 0:
         return "en" if u == "en" else u

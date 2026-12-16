@@ -789,3 +789,21 @@ def test_language_detection(text, code):
 def test_mixed_text_goes_to_the_dominant_script():
     assert L.detect("Mujhe scholarship chahiye. مجھے جرمنی میں ماسٹرز کی اسکالرشپ چاہیے اور ویزا کی معلومات بھی") == "ur"
     assert L.detect("I need a scholarship for Masters. میں") == "en"
+
+
+def test_an_english_reply_to_a_roman_urdu_question_gets_the_english_footer(client, monkeypatch):
+    english = ("Our record says the deadline is not published yet, so please check the official page. You only need the documents "
+               "that are required for your graduate application, such as transcripts and references, and there are no extra documents.")
+    reply = ask_about_scholarship(client, monkeypatch, "Is scholarship ki last date aur documents kya hain?", english)
+    assert L.FOOTERS["en"][1] in reply and L.FOOTERS["roman_ur"][1] not in reply
+
+
+def test_a_roman_urdu_reply_still_gets_the_roman_urdu_footer(client, monkeypatch):
+    ru = "Is scholarship ki last date abhi official page par nahi hai, aur aapko apne documents jaise transcript aur references tayyar rakhne chahiye."
+    reply = ask_about_scholarship(client, monkeypatch, "Is scholarship ki last date aur documents kya hain?", ru)
+    assert L.FOOTERS["roman_ur"][1] in reply and L.FOOTERS["en"][1] not in reply
+
+
+def test_the_prompt_says_the_english_record_does_not_change_the_answer_language():
+    from app.scholar_ai import prompts
+    assert "never changes the language of your answer" in prompts.SYSTEM
