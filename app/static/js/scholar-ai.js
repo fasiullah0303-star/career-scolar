@@ -159,14 +159,43 @@
     if (prev) { body.shown = prev.shown || []; body.focus = prev.focus || null; }
     if (c.scholarshipId) body.scholarship_id = c.scholarshipId;
     if ($("[data-use-profile]").checked) { var p = get("cs_profile", null); if (p) body.profile = p; }
-    fetch("/scholarship-matcher/api/ai/chat", { method: "POST", signal: ctl.signal, credentials: "same-origin", headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.reply) throw new Error(j.error || "Something went wrong. Please try again."); return j; }); })
+    post(body, ctl, 0, wait)
       .then(function (j) { c.messages.push({ role: "assistant", content: j.reply, ts: Date.now(), state: j.state || null }); })
       .catch(function (e) {
         if (e.name === "AbortError") c.messages.push({ role: "assistant", content: "Stopped. You can send your message again or regenerate.", ts: Date.now(), error: true });
+        else if (e.fallback) c.messages.push({ role: "assistant", content: e.fallback, ts: Date.now(), state: e.state || null });   /* busy: the matching listings from our own database, no AI needed */
         else c.messages.push({ role: "assistant", content: navigator.onLine === false ? "You appear to be offline. Check your connection and retry." : e.message, ts: Date.now(), error: true });
       })
       .then(function () { busy = null; setBusy(false); c.updatedAt = Date.now(); save(); if (c.id === activeId) showChat(); renderList(); $("[data-input]").focus(); });
+  }
+  /* One request. If the provider is only busy for a few seconds, show a countdown and try ONCE more by itself; otherwise fail
+     with the server's message (Retry stays available). Never more than two requests per Send, and Stop cancels the countdown. */
+  var AUTO_RETRY_MAX_WAIT = 20;
+  function post(body, ctl, attempt, wait, quick) {
+    quick = quick || 0;   /* the 1.5-second pause between sends is separate from the provider-busy retry: it never uses up that one retry */
+    return fetch("/scholarship-matcher/api/ai/chat", { method: "POST", signal: ctl.signal, credentials: "same-origin", headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok || !j.reply) { var err = new Error(j.error || "Something went wrong. Please try again."); err.code = j.code; err.retryAfter = j.retry_after; err.fallback = j.fallback; err.state = j.state; throw err; }
+        return j; }); })
+      .catch(function (e) {
+        var wait_s = e.retryAfter;
+        if (e.name !== "AbortError" && wait_s && wait_s <= AUTO_RETRY_MAX_WAIT) {
+          if (e.code === "too_fast" && quick < 2) return pause(wait_s, ctl, wait).then(function () { return post(body, ctl, attempt, wait, quick + 1); });
+          if (attempt < 1 && (e.code === "provider_rate_limit" || e.code === "busy")) return pause(wait_s, ctl, wait).then(function () { return post(body, ctl, attempt + 1, wait, quick); });
+        }
+        throw e;
+      });
+  }
+  function pause(sec, ctl, wait) {
+    return new Promise(function (resolve, reject) {
+      var left = Math.ceil(sec), note = $(".ai-wait-note", wait);
+      if (!note) { note = h("span", { "class": "ai-wait-note" }); wait.appendChild(note); }
+      function aborted() { var a = new Error("aborted"); a.name = "AbortError"; return a; }
+      function tick() { note.textContent = "Busy right now. Trying again in " + left + " second" + (left === 1 ? "" : "s") + "…"; }
+      tick();
+      var iv = setInterval(function () { left -= 1; if (left <= 0) { clearInterval(iv); note.textContent = ""; resolve(); } else tick(); }, 1000);
+      ctl.signal.addEventListener("abort", function () { clearInterval(iv); reject(aborted()); });
+    });
   }
   function dropTrailing() { var c = active(); while (c && c.messages.length && c.messages[c.messages.length - 1].role === "assistant") c.messages.pop(); return c; }
   function retry() { var c = dropTrailing(); if (c && c.messages.length) { save(); showChat(); ask(c); } }

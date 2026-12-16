@@ -32,7 +32,8 @@ def test_provider_errors_are_logged_without_prompt_message_or_key(client, monkey
 def test_every_provider_failure_is_a_json_error_the_page_can_show(client, monkeypatch, code, status):
     monkeypatch.setattr(usage, "provider", lambda: Fake(error=AIError(code, "Friendly.")))
     r = chat(client, user("hi"))
-    assert r.status_code == status and r.get_json() == {"error": "Friendly.", "code": code}
+    j = r.get_json()
+    assert r.status_code == status and j["error"] == "Friendly." and j["code"] == code
 
 
 def test_a_failed_request_can_be_repeated_and_then_succeeds(client, monkeypatch):
@@ -107,3 +108,101 @@ def test_server_busy_is_reported_not_queued_forever(client, monkeypatch):
     finally:
         for _ in held:
             routes._slots.release()
+
+
+# ---- permanent fix: wait hint, fallback listings, per-visitor pause, smaller answers for short questions
+from tests.test_scholar_ai_retrieval import listings  # noqa: E402,F401
+
+
+def test_rate_limit_response_carries_a_wait_time_for_the_countdown(client, monkeypatch):
+    monkeypatch.setattr(usage, "provider", lambda: Fake(error=AIError("provider_rate_limit", "busy", retryable=True, retry_after=30)))
+    assert chat(client, user("hello there")).get_json()["retry_after"] == 30
+    monkeypatch.setattr(usage, "provider", lambda: Fake(error=AIError("provider_rate_limit", "busy", retryable=True)))
+    assert 2 <= chat(client, user("hello again")).get_json()["retry_after"] <= 60
+    monkeypatch.setattr(usage, "provider", lambda: Fake(error=AIError("provider_rate_limit", "busy", retryable=True, retry_after=9999)))
+    assert chat(client, user("hello third")).get_json()["retry_after"] == 60
+
+
+def test_when_the_ai_is_busy_a_listing_search_still_shows_the_matching_listings(client, monkeypatch, listings):
+    monkeypatch.setattr(usage, "provider", lambda: Fake(error=AIError("provider_rate_limit", "busy", retryable=True)))
+    j = chat(client, user("Fully funded masters scholarships in Germany")).get_json()
+    assert j["code"] == "provider_rate_limit" and "Alpha German Masters Scholarship" in j["fallback"] and "https://apply.example/de-one" in j["fallback"]
+    assert "Echo UK" not in j["fallback"] and j["state"]["shown"] and "confirm all requirements" in j["fallback"]
+
+
+def test_no_fallback_for_a_plain_question_or_a_configuration_error(client, monkeypatch, listings):
+    monkeypatch.setattr(usage, "provider", lambda: Fake(error=AIError("provider_rate_limit", "busy", retryable=True)))
+    assert chat(client, user("What is IELTS?")).get_json().get("fallback") is None
+    monkeypatch.setattr(usage, "provider", lambda: Fake(error=AIError("invalid_key", "off")))
+    assert "fallback" not in chat(client, user("Fully funded masters scholarships in Germany")).get_json()
+
+
+def test_busy_server_also_returns_fallback_and_wait_time(client, monkeypatch, listings):
+    monkeypatch.setattr(routes, "SLOT_WAIT", 0.05)
+    held = [routes._slots.acquire(timeout=0.1) for _ in range(routes.MAX_CONCURRENT)]
+    try:
+        monkeypatch.setattr(usage, "provider", lambda: Fake())
+        j = chat(client, user("Fully funded masters scholarships in Germany")).get_json()
+        assert j["code"] == "busy" and j["retry_after"] == 3 and "Alpha German" in j["fallback"]
+    finally:
+        for _ in held:
+            routes._slots.release()
+
+
+def test_a_visitor_cannot_start_answers_faster_than_the_minimum_pause(client, monkeypatch):
+    monkeypatch.setattr(routes, "MIN_INTERVAL", 30)
+    routes._last_start.clear()
+    monkeypatch.setattr(usage, "provider", lambda: Fake())
+    assert chat(client, user("first question")).status_code == 200
+    r = chat(client, user("second question"))
+    assert r.status_code == 429 and r.get_json()["code"] == "too_fast" and r.get_json()["retry_after"] == 2
+    routes._last_start.clear()
+    assert chat(client, user("third question")).status_code == 200
+
+
+def test_short_plain_questions_ask_for_fewer_tokens_listings_keep_the_full_budget(client, monkeypatch, listings):
+    seen = []
+
+    class Cap(Fake):
+        def complete(self, messages, model, max_tokens=0, **kw):
+            seen.append(max_tokens)
+            return {"text": "ok", "model": model, "prompt_tokens": 1, "completion_tokens": 1}
+
+    monkeypatch.setattr(usage, "provider", lambda: Cap())
+    chat(client, user("Hello"))
+    chat(client, user("Fully funded masters scholarships in Germany"))
+    chat(client, user("x " * 100))
+    assert seen == [800, 1400, 1400]
+
+
+def test_many_students_at_once_all_recover_after_a_temporary_limit(client, monkeypatch):
+    """A burst where the provider limits the first call of each student: nobody is stuck, each finishes after the retry."""
+    state = {"n": 0}
+    lock = threading.Lock()
+
+    class Burst(Fake):
+        def complete(self, messages, model, **kw):
+            with lock:
+                state["n"] += 1
+                n = state["n"]
+            time.sleep(0.05)
+            if n <= 3:
+                raise AIError("provider_rate_limit", "busy", retryable=True, retry_after=2)
+            return {"text": "fine", "model": model, "prompt_tokens": 1, "completion_tokens": 1}
+
+    monkeypatch.setattr(usage, "provider", lambda: Burst())
+    app = client.application
+    out = {}
+
+    def student(i):
+        c = app.test_client()
+        t = tok(c)
+        r = c.post("/scholarship-matcher/api/ai/chat", json=user("question number %d" % i), headers={"X-CSRF-Token": t})
+        if r.status_code != 200:                      # the page retries once after the countdown
+            r = c.post("/scholarship-matcher/api/ai/chat", json=user("question number %d" % i), headers={"X-CSRF-Token": t})
+        out[i] = r.status_code
+
+    th = [threading.Thread(target=student, args=(i,)) for i in range(6)]
+    [t.start() for t in th]
+    [t.join(20) for t in th]
+    assert sorted(out.values()) == [200] * 6 and state["n"] <= 6 + 3 + 3   # no storm of repeated provider calls

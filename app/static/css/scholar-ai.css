@@ -107,3 +107,4 @@ html.ai-fs, html.ai-fs body { overflow: hidden; }
 .ai-app.expanded .ai-scroll { padding-top: 16px; }
 @media (max-width: 767px) { .ai-msg.user { max-width: 88%; } .ai-msg { max-width: 100%; } .ai-top .ai-expand span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .ai-top .ai-expand { min-width: 44px; justify-content: center; font-size: 1.125rem; } }
+.ai-wait-note { margin-inline-start: 10px; font-size: .875rem; color: var(--muted); }

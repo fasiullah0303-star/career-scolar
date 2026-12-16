@@ -37,6 +37,8 @@ def app(tmp_path, monkeypatch):
     monkeypatch.setenv("SITE_URL", "https://example.org")
     monkeypatch.setenv("GROQ_API_KEY", "gsk_secret_for_tests")
     monkeypatch.setenv("GROQ_MODEL", "env-model")
+    from app.scholar_ai import routes as _routes
+    monkeypatch.setattr(_routes, "MIN_INTERVAL", 0)   # the per-visitor pause is tested on its own
     app = create_app({"TESTING": True})
     app.test_cli_runner().invoke(args=["seed"])
     return app

@@ -257,3 +257,53 @@ def test_a_reply_cut_off_by_the_token_limit_is_flagged_and_the_limit_is_generous
     out = G.GroqProvider().complete(MSGS, "m1")
     assert out["truncated"] is True
     assert json.loads(calls[0].data)["max_tokens"] >= 1200
+
+
+# ---- rate-limit handling v2: jittered backoff, longer waits, limit numbers for the log
+def test_a_ten_second_retry_after_is_now_waited_for_once_then_recovers(monkeypatch):
+    clock = Clock()
+    seen = slow_script(monkeypatch, clock, [rate_limited_with(10), ok()], cost=0.1)
+    start = clock.now
+    assert G.GroqProvider().complete(MSGS, "m")["text"] == "Hello"
+    assert len(seen) == 2 and 10 <= clock.now - start <= G.MAX_RETRY_AFTER + 1
+
+
+def test_a_wait_longer_than_the_cap_is_reported_not_slept(monkeypatch):
+    clock = Clock()
+    slow_script(monkeypatch, clock, [rate_limited_with(G.MAX_RETRY_AFTER + 5), ok()], cost=0.1)
+    start = clock.now
+    with pytest.raises(AIError) as e:
+        G.GroqProvider().complete(MSGS, "m")
+    assert e.value.code == "provider_rate_limit" and e.value.retry_after == G.MAX_RETRY_AFTER + 5 and clock.now - start < 1
+
+
+def test_backoff_grows_and_has_jitter(monkeypatch):
+    pauses = []
+    clock = Clock()
+    seen = slow_script(monkeypatch, clock, [http_error(503), http_error(503), ok()], cost=0.1)
+    monkeypatch.setattr(G.time, "sleep", lambda s: pauses.append(s) or clock.sleep(s))
+    G.GroqProvider().complete(MSGS, "m")
+    assert len(seen) == 3 and len(pauses) == 2 and pauses[0] >= G.BACKOFF[0] and pauses[1] >= G.BACKOFF[1] and pauses[1] > pauses[0]
+    assert pauses[0] <= G.BACKOFF[0] * 1.4 + 0.01 and pauses[1] <= G.BACKOFF[1] * 1.4 + 0.01
+    monkeypatch.setattr(G.random, "uniform", lambda a, b: b)
+    pauses.clear(); clock2 = Clock()
+    slow_script(monkeypatch, clock2, [http_error(503), http_error(503), ok()], cost=0.1)
+    monkeypatch.setattr(G.time, "sleep", lambda s: pauses.append(s) or clock2.sleep(s))
+    G.GroqProvider().complete(MSGS, "m")
+    assert pauses[0] > G.BACKOFF[0]           # the jitter really is added
+
+
+def test_only_temporary_errors_are_retried(monkeypatch):
+    for status in (400, 401, 403, 404):
+        calls = script(monkeypatch, http_error(status), ok())
+        with pytest.raises(AIError):
+            G.GroqProvider().complete(MSGS, "m")
+        assert len(calls) == 1
+
+
+def test_limit_numbers_are_kept_for_the_log_without_any_secret(monkeypatch):
+    hdr = {"retry-after": "30", "x-ratelimit-remaining-tokens": "120", "x-ratelimit-reset-tokens": "9s", "authorization": "Bearer gsk_unit_test"}
+    script(monkeypatch, urllib.error.HTTPError(G.URL, 429, "x", hdr, io.BytesIO(b"{}")))
+    with pytest.raises(AIError) as e:
+        G.GroqProvider().complete(MSGS, "m")
+    assert "remaining-tokens=120" in e.value.limits and "retry-after=30" in e.value.limits and "gsk_" not in e.value.limits and "Bearer" not in e.value.limits

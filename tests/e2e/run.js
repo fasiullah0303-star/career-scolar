@@ -315,6 +315,26 @@ const hrefs = (pg) => pg.$$eval('.mx-result h3 a', (a) => a.map((x) => x.getAttr
     await pg.click('.ai-msg.error button:has-text("Retry")'); await pg.waitForSelector('.ai-msg.error', { timeout: 10000 }); await pg.waitForTimeout(300);
     check('Retry does not duplicate the question', (await pg.locator('.ai-msg.user').count()) === users0 + 1 && (await pg.locator('.ai-msg.error').count()) === 1);
 
+
+    // busy provider: countdown, one automatic retry, then the answer; and the listings fallback
+    {
+      const { ctx: c2, pg: p2 } = await newPage(br, PROFILES.pk, { width: 1280, height: 800 });
+      let posts = 0; p2.on('request', (r) => { if (r.url().endsWith('/api/ai/chat') && r.method() === 'POST') posts++; });
+      await p2.goto(B + '/scholarship-matcher/assistant'); await p2.fill('[data-input]', 'FLAKY question'); await p2.keyboard.press('Enter');
+      await p2.waitForSelector('.ai-wait-note:not(:empty)', { timeout: 8000 });
+      check('busy provider: the page shows a countdown', /Trying again in \d+ second/.test(await p2.innerText('.ai-wait-note')));
+      await p2.waitForFunction(() => [...document.querySelectorAll('.ai-msg.assistant')].some((e) => /Recovered after the wait/.test(e.textContent)), null, { timeout: 15000 });
+      check('after the wait it recovers by itself (one automatic provider retry; a 1.5 s send-pause bounce may add one more request) with no error bubble', posts >= 2 && posts <= 3 && (await p2.locator('.ai-msg.error').count()) === 0, posts);
+      await p2.fill('[data-input]', 'BUSY fully funded masters scholarships in Germany'); await p2.keyboard.press('Enter');
+      await p2.waitForFunction(() => [...document.querySelectorAll('.ai-msg.assistant')].some((e) => /too busy to write an explanation/.test(e.textContent)), null, { timeout: 10000 });
+      const fb = await p2.evaluate(() => { const e = [...document.querySelectorAll('.ai-msg.assistant')].pop(); return { links: e.querySelectorAll('a').length, err: e.classList.contains('error'), text: e.textContent.slice(0, 160) }; });
+      check('busy provider on a listing search: matching listings with links are shown instead of an error', fb.links >= 2 && !fb.err, JSON.stringify(fb));
+      // Stop cancels the countdown
+      await p2.fill('[data-input]', 'FLAKY second'); await p2.keyboard.press('Enter'); await p2.waitForSelector('.ai-wait-note:not(:empty)', { timeout: 8000 });
+      const before = posts; await p2.click('[data-stop]'); await p2.waitForTimeout(3000);
+      check('Stop cancels the automatic retry', posts === before && (await p2.locator('[data-stop]').isHidden()), [posts, before]);
+      await c2.close();
+    }
     // full screen
     await pg.goto(B + '/scholarship-matcher/assistant'); await pg.waitForSelector('.ai-msg.assistant');
     const msgsBefore = await pg.locator('.ai-msg').count();
@@ -344,7 +364,7 @@ const hrefs = (pg) => pg.$$eval('.mx-result h3 a', (a) => a.map((x) => x.getAttr
 
     for (const [w, h] of [[320, 568], [360, 740], [390, 844], [430, 932]]) {
       const c = await newPage(br, PROFILES.pk, { width: w, height: h });
-      await c.pg.goto(B + '/scholarship-matcher/assistant'); await c.pg.fill('[data-input]', 'ITALIC small screen'); await c.pg.keyboard.press('Enter'); await c.pg.waitForSelector('.ai-msg.assistant');
+      await c.pg.goto(B + '/scholarship-matcher/assistant'); await c.pg.fill('[data-input]', 'ITALIC small screen'); await c.pg.keyboard.press('Enter'); await c.pg.waitForFunction(() => document.querySelectorAll('.ai-msg.assistant').length > 0 && !document.querySelector('.ai-typing'), null, { timeout: 15000 });
       await c.pg.click('[data-expand]'); await c.pg.waitForTimeout(300);
       const m = await c.pg.evaluate(() => { const r = document.querySelector('.ai-app').getBoundingClientRect(), i = document.querySelector('[data-input]').getBoundingClientRect(), s = document.querySelector('[data-send]').getBoundingClientRect(), x = document.querySelector('[data-expand]').getBoundingClientRect();
         return { w: r.width, h: r.height, vw: innerWidth, vh: innerHeight, ib: i.bottom, sr: s.right, sb: s.bottom, sh: s.height, xh: x.height, xw: x.width, dw: document.documentElement.scrollWidth }; });
