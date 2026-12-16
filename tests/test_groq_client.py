@@ -307,3 +307,49 @@ def test_limit_numbers_are_kept_for_the_log_without_any_secret(monkeypatch):
     with pytest.raises(AIError) as e:
         G.GroqProvider().complete(MSGS, "m")
     assert "remaining-tokens=120" in e.value.limits and "retry-after=30" in e.value.limits and "gsk_" not in e.value.limits and "Bearer" not in e.value.limits
+
+
+# ---- diagnostic log of a rejected request: what Groq said, never what we sent ----
+RAW429 = (b'{"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01abcdefg` service tier `on_demand` '
+          b'on tokens per minute (TPM): Limit 6000, Used 5800, Requested 2700. Please try again in 4.5s. Visit https://console.groq.com/docs/rate-limits for more. '
+          b'Contact jane@example.com. Key gsk_ABCDEF123456.", "type":"tokens", "code":"rate_limit_exceeded"}}')
+
+
+def test_a_rejection_log_has_status_type_code_message_and_all_limit_headers():
+    hdr = {"Retry-After": "5", "x-ratelimit-limit-requests": "1000", "x-ratelimit-remaining-requests": "999", "x-ratelimit-limit-tokens": "6000",
+           "x-ratelimit-remaining-tokens": "200", "x-ratelimit-reset-tokens": "4.5s", "x-request-id": "req_abc", "Authorization": "Bearer gsk_secret123", "Set-Cookie": "a=b"}
+    info = G._limit_info(urllib.error.HTTPError(G.URL, 429, "x", hdr, io.BytesIO(RAW429)))
+    for want in ("http=429", "type=tokens", "code=rate_limit_exceeded", "tokens per minute (TPM)", "Limit 6000, Used 5800", "retry-after=5",
+                 "limit-requests=1000", "remaining-tokens=200", "reset-tokens=4.5s", "x-request-id=req_abc"):
+        assert want in info, (want, info)
+    for never in ("gsk_", "Bearer", "org_01", "jane@example.com", "https://", "Set-Cookie", "a=b", "Authorization"):
+        assert never not in info, never
+
+
+def test_the_message_is_cut_short_and_a_non_json_body_does_not_break_it():
+    long_body = b'{"error":{"message":"' + b"x" * 5000 + b'","type":"t","code":"c"}}'
+    assert len(G._limit_info(urllib.error.HTTPError(G.URL, 429, "x", {}, io.BytesIO(long_body)))) < 400
+    assert G._limit_info(urllib.error.HTTPError(G.URL, 429, "x", {}, io.BytesIO(b"<html>oops</html>"))) == "http=429"
+
+
+def test_the_body_is_still_readable_for_the_model_gone_check_after_logging():
+    body = b'{"error":{"message":"gone","type":"invalid_request_error","code":"model_decommissioned"}}'
+    G._limit_info(err := urllib.error.HTTPError(G.URL, 400, "x", {}, io.BytesIO(body)))
+    assert G._error_code(err) == "model_decommissioned"
+
+
+def test_the_prompt_and_key_never_reach_the_log_when_the_provider_rejects(monkeypatch, caplog):
+    import logging
+    secret_prompt = [{"role": "user", "content": "MY-PRIVATE-PASSPORT-A1234567 and my history"}]
+    script(monkeypatch, *[urllib.error.HTTPError(G.URL, 429, "x", {"Retry-After": "1"}, io.BytesIO(RAW429)) for _ in range(3)])
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_live_key_value_9999")
+    with pytest.raises(AIError) as e:
+        G.GroqProvider().complete(secret_prompt, "m")
+    for status in (401, 500, 400):
+        script(monkeypatch, urllib.error.HTTPError(G.URL, status, "x", {}, io.BytesIO(RAW429)))
+        with pytest.raises(AIError) as e2:
+            G.GroqProvider().complete(secret_prompt, "m")
+        assert e2.value.limits.startswith(f"http={status}")
+    text = e.value.limits
+    for never in ("MY-PRIVATE", "gsk_", "history", "Bearer"):
+        assert never not in text
