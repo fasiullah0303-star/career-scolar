@@ -1,4 +1,4 @@
-"""Migrations 014 to 016 only add tables; a database made by the previous release upgrades without touching a single existing row."""
+"""Migrations 014 to 017 only add tables; a database made by the previous release upgrades without touching a single existing row."""
 import hashlib
 import re
 import shutil
@@ -10,7 +10,7 @@ import pytest
 from app import db as appdb
 
 MIG = Path("app/migrations")
-NEW = {"014_matcher": ("ai_usage_log", "matcher_events"), "015_eligibility_review": ("eligibility_review",), "016_ai_provider_state": ("ai_provider_state",)}
+NEW = {"014_matcher": ("ai_usage_log", "matcher_events"), "015_eligibility_review": ("eligibility_review",), "016_ai_provider_state": ("ai_provider_state",), "017_ai_provider_health": ("ai_provider_health",)}
 
 
 def test_migration_numbers_are_consecutive_and_unique():
