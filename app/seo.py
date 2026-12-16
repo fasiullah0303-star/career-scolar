@@ -225,6 +225,7 @@ PRIVATE_PATHS = (
     ("/scholarship-matcher/dashboard", "a student's own dashboard"),
     ("/scholarship-matcher/compare", "a student's own comparison"),
     ("/scholarship-matcher/assistant", "Scholar AI chat"),
+    ("/scholarship-matcher/discover", "the student's own scholarship search and its detail pages"),
     ("/scholarship-matcher/scholarship/", "per-student eligibility pages"),
     ("/scholarship-matcher/api/", "JSON endpoints used by the matcher and Scholar AI"),
     ("/unsubscribe/", "personal links from alert emails"),
