@@ -25,18 +25,23 @@ DEFAULT_WAIT = 10          # when a 429 carries no Retry-After
 now = time.time
 
 
-def _row():
-    return query("SELECT * FROM ai_provider_state WHERE provider = ?", (PROVIDER,), one=True)
+def _row(provider=PROVIDER):
+    return query("SELECT * FROM ai_provider_state WHERE provider = ?", (provider,), one=True)
 
 
-def _upsert(**cols):
+def rows():
+    """Every stored state row (the primary provider, the backup provider and each backup model), for the admin page."""
+    return query("SELECT * FROM ai_provider_state ORDER BY provider")
+
+
+def _upsert(provider=PROVIDER, **cols):
     names = ["provider", "updated_at"] + list(cols)
-    vals = [PROVIDER, iso_utc()] + list(cols.values())
+    vals = [provider, iso_utc()] + list(cols.values())
     sets = ", ".join(f"{c} = excluded.{c}" for c in names[1:])
     execute(f"INSERT INTO ai_provider_state ({', '.join(names)}) VALUES ({', '.join('?' * len(names))}) ON CONFLICT(provider) DO UPDATE SET {sets}", vals)
 
 
-def open_for(retry_after, limit=None, remaining=None):
+def open_for(retry_after, limit=None, remaining=None, provider=PROVIDER):
     """A request was rejected with a rate limit: stop sending requests for the time the provider asked (never shorter than the
     wait already running, never longer than a day). Returns the seconds the block lasts."""
     wait = float(retry_after) if retry_after is not None and retry_after >= 0 else DEFAULT_WAIT
@@ -44,18 +49,18 @@ def open_for(retry_after, limit=None, remaining=None):
     until = now() + wait
     execute("INSERT INTO ai_provider_state (provider, blocked_until, retry_after, updated_at) VALUES (?, ?, ?, ?) "
             "ON CONFLICT(provider) DO UPDATE SET blocked_until = MAX(blocked_until, excluded.blocked_until), retry_after = excluded.retry_after, updated_at = excluded.updated_at",
-            (PROVIDER, until, wait, iso_utc()))
+            (provider, until, wait, iso_utc()))
     if limit is not None:
-        observe(limit, None)   # the allowance itself; the "remaining 0" of a rejection is deliberately not kept: the wait above covers it
+        observe(limit, None, provider)   # the allowance itself; the "remaining 0" of a rejection is deliberately not kept: the wait above covers it
     return wait
 
 
-def observe(limit, remaining):
+def observe(limit, remaining, provider=PROVIDER):
     """The provider's own request allowance, read from a response header. Whole numbers only."""
     if limit is None and remaining is None:
         return
-    row = _row()
-    _upsert(limit_requests=limit if limit is not None else (row["limit_requests"] if row else None),
+    row = _row(provider)
+    _upsert(provider, limit_requests=limit if limit is not None else (row["limit_requests"] if row else None),
             remaining_requests=remaining if remaining is not None else (row["remaining_requests"] if row else None), seen_at=now())
 
 
@@ -63,10 +68,10 @@ def reserve(limit):
     return max(RESERVE_MIN, math.ceil(limit * RESERVE_SHARE)) if limit else 0
 
 
-def blocked():
+def blocked(provider=PROVIDER):
     """None when requests may go to the provider, else (seconds_left, why) with why 'cooldown' (a 429 wait is running) or
     'reserve' (the provider's allowance is almost used up, so the last few requests are kept back)."""
-    row = _row()
+    row = _row(provider)
     if not row:
         return None
     t = now()
@@ -78,9 +83,9 @@ def blocked():
     return None
 
 
-def daily_cap(admin_limit):
+def daily_cap(admin_limit, provider=PROVIDER):
     """The admin's daily limit, lowered to a safe share of the provider's own daily allowance once the provider has reported it."""
-    row = _row()
+    row = _row(provider)
     lim = row["limit_requests"] if row else None
     return min(admin_limit, max(1, int(lim * APP_SHARE))) if lim else admin_limit
 

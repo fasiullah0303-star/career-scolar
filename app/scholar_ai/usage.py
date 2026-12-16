@@ -4,12 +4,14 @@ from datetime import timedelta
 
 from ..db import execute, get_db, query
 from ..utils import iso_utc, utcnow
+from . import openrouter_client
 from .groq_client import GroqProvider
 
 # There is deliberately no default model: Groq retires models regularly, so a name baked into the code can silently break
 # every chat. Scholar AI stays switched off until a model is chosen in Admin > Matcher (checked against Groq's live
 # model list) or set in the GROQ_MODEL environment variable.
 DEFAULTS = {"ai_model": "", "ai_daily_limit": "300", "ai_hourly_ip_limit": "20", "ai_enabled": "yes",
+            "ai_backup_models": "", "ai_backup_daily_limit": "40", "ai_backup_enabled": "yes",
             "data_retention_days": "90", "chat_retention_days": "180"}
 RETENTION_RANGE = (30, 730)   # server-side usage counts: never kept for less than a month, never longer than two years
 PRUNE_BATCH = 2000            # rows deleted per statement, so a cleanup never holds the database for long
@@ -17,6 +19,21 @@ PRUNE_BATCH = 2000            # rows deleted per statement, so a cleanup never h
 
 def provider():
     return GroqProvider()
+
+
+def backup_models():
+    """The ordered FREE backup models: the admin setting, else the OPENROUTER_MODELS variable. Anything that is not free is dropped."""
+    return openrouter_client.parse_models(setting("ai_backup_models") or os.environ.get("OPENROUTER_MODELS", ""))
+
+
+def backup():
+    """The free backup provider, or None when it is off, has no key or has no free model configured."""
+    p = openrouter_client.OpenRouterProvider()
+    return p if (p.configured() and setting("ai_backup_enabled") != "no" and backup_models()) else None
+
+
+def backup_daily_limit():
+    return _int("ai_backup_daily_limit", 40)
 
 
 def configured():
@@ -59,14 +76,17 @@ def hourly_ip_limit():
     return _int("ai_hourly_ip_limit", 20)
 
 
-def used_today():
+def used_today(provider=None):
+    """Answers given today (UTC day), all providers or one."""
+    if provider:
+        return query("SELECT COUNT(*) AS n FROM ai_usage_log WHERE status = 'ok' AND provider = ? AND created_at >= ?", (provider, iso_utc(utcnow())[:10]), one=True)["n"]
     return query("SELECT COUNT(*) AS n FROM ai_usage_log WHERE status = 'ok' AND created_at >= ?", (iso_utc(utcnow())[:10],), one=True)["n"]
 
 
-def record(status, error_code="", model_name="", prompt=0, completion=0, latency_ms=0, has_scholarship=False):
+def record(status, error_code="", model_name="", prompt=0, completion=0, latency_ms=0, has_scholarship=False, provider="groq"):
     execute("INSERT INTO ai_usage_log (created_at, provider, model, prompt_tokens, completion_tokens, latency_ms, status, error_code, has_scholarship) "
-            "VALUES (?, 'groq', ?, ?, ?, ?, ?, ?, ?)",
-            (iso_utc(), model_name, prompt, completion, latency_ms, status, error_code, int(bool(has_scholarship))))
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (iso_utc(), provider, model_name, prompt, completion, latency_ms, status, error_code, int(bool(has_scholarship))))
 
 
 def retention_days():

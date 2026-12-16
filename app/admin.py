@@ -713,12 +713,25 @@ def matcher_admin():
     """Matcher and Scholar AI: real counts from our own tables, and the AI settings. No student data is stored, so none is shown."""
     from .scholar_ai import usage
     from .scholar_ai.provider import AIError
+    from .scholar_ai import openrouter_client, orchestrator
     models = None
+    backup_check = None
     if request.method == "POST" and request.form.get("action") == "models":
         try:
             models = usage.provider().list_models()
         except AIError as exc:
             flash(exc.message, "error")
+    elif request.method == "POST" and request.form.get("action") == "backup_models":   # public list, no key, no cost
+        backup_check = openrouter_client.model_report(usage.backup_models() or openrouter_client.parse_models(request.form.get("ai_backup_models", "")))
+        if not backup_check:
+            flash("No free backup model is configured yet.", "error")
+    elif request.method == "POST" and request.form.get("action") == "backup_quota":   # a read-only call that costs nothing
+        try:
+            status = orchestrator.refresh_backup_quota()
+            flash("Backup allowance read: %s of %s free requests used today." % (status["used"], status["limit"]) if status and status["limit"] is not None else "The backup did not report an allowance.", "success")
+        except AIError as exc:
+            flash(exc.message, "error")
+        return redirect(url_for("admin.matcher_admin"))
     elif request.method == "POST":
         model = clean(request.form.get("ai_model"), 80)
         daily, hourly = request.form.get("ai_daily_limit", ""), request.form.get("ai_hourly_ip_limit", "")
@@ -733,6 +746,13 @@ def matcher_admin():
         if not (keep.isdigit() and lo <= int(keep) <= hi) or not (chat_keep.isdigit() and (int(chat_keep) == 0 or lo <= int(chat_keep) <= hi)):
             flash(f"Retention must be between {lo} and {hi} days (browser conversations may also be 0 for 'never remove').", "error")
             return redirect(url_for("admin.matcher_admin"))
+        backup_text = request.form.get("ai_backup_models")
+        backup_limit = request.form.get("ai_backup_daily_limit", "").strip() or usage.setting("ai_backup_daily_limit")
+        backup_on = "yes" if request.form.get("ai_backup_enabled") == "yes" else "no"
+        typed = [p for p in re.split(r"[,\s]+", backup_text or "") if p]
+        if backup_text is not None and (len(typed) != len(openrouter_client.parse_models(backup_text)) or not str(backup_limit).isdigit()):
+            flash("Backup models must be free models (ids ending in :free, or openrouter/free), at most 4, and the backup limit a whole number. Paid models are never accepted.", "error")
+            return redirect(url_for("admin.matcher_admin"))
         verified = None   # True: found in Groq's live list. False: not found. None: could not be checked.
         if model and usage.provider().configured():
             try:
@@ -742,7 +762,9 @@ def matcher_admin():
         if verified is False:
             flash(f"Groq does not list the model \"{model}\" for your key, so it was not saved. Use 'Check available models' to see the current list.", "error")
             return redirect(url_for("admin.matcher_admin"))
-        for key, value in (("ai_model", model), ("ai_daily_limit", daily), ("ai_hourly_ip_limit", hourly), ("ai_enabled", enabled), ("data_retention_days", keep), ("chat_retention_days", chat_keep)):
+        for key, value in (("ai_model", model), ("ai_daily_limit", daily), ("ai_hourly_ip_limit", hourly), ("ai_enabled", enabled), ("data_retention_days", keep), ("chat_retention_days", chat_keep),
+                           *((("ai_backup_models", ", ".join(openrouter_client.parse_models(backup_text))),) if backup_text is not None else ()),
+                           ("ai_backup_daily_limit", str(backup_limit)), *((("ai_backup_enabled", backup_on),) if backup_text is not None else ())):
             execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", (key, value))
         audit("update", "matcher_settings", detail=f"model={model or 'none'} verified={verified} daily={daily} hourly={hourly} enabled={enabled} keep={keep} chat_keep={chat_keep}")
         if model and verified is None:
@@ -765,7 +787,9 @@ def matcher_admin():
     return render_template("admin/matcher.html", ai=ai, errors=errors, runs=runs, open_n=open_n, expired=expired, expired_n=expired_n, gaps=gaps,
                            used_today=usage.used_today(), daily=usage.daily_limit(), hourly=usage.hourly_ip_limit(), model=usage.model(),
                            model_setting=usage.setting("ai_model"), enabled=usage.setting("ai_enabled"), key_set=usage.provider().configured(), models=models,
-                           retention=usage.retention_days(), chat_retention=usage.chat_retention_days(), blockers=usage.blockers())
+                           retention=usage.retention_days(), chat_retention=usage.chat_retention_days(), blockers=usage.blockers(),
+                           providers=orchestrator.admin_status(), backup_models=", ".join(usage.backup_models()), backup_limit=usage.backup_daily_limit(),
+                           backup_enabled=usage.setting("ai_backup_enabled"), backup_key_set=openrouter_client.OpenRouterProvider().configured(), backup_check=backup_check)
 
 
 # ---------------------------------------------------------------- eligibility data completion (Matcher)

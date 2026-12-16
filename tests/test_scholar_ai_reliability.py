@@ -215,13 +215,15 @@ def test_many_students_at_once_all_recover_after_a_temporary_limit(client, monke
     th = [threading.Thread(target=student, args=(i,)) for i in range(6)]
     [t.start() for t in th]
     [t.join(20) for t in th]
-    assert set(first.values()) <= {200, 502, 503} and 200 in first.values()
+    assert set(first.values()) <= {200, 502, 503}   # those that queued behind the limited calls find the provider resting and are not sent on
     calls_in_first_round = state["n"]
     assert calls_in_first_round <= 6                    # the breaker stopped the rest from reaching the provider
-    clock["t"] += 3                                    # the provider's 2 second wait is over: the page retries
-    for i, code in first.items():
-        out[i] = code if code == 200 else ask(i).status_code
-    assert sorted(out.values()) == [200] * 6 and state["n"] <= calls_in_first_round + 6   # no storm of repeated provider calls
+    out.update(first)
+    for _round in range(3):                            # the provider's 2 second wait is over: the page retries (a limited call may need one more round)
+        clock["t"] += 3
+        for i in [i for i, code in out.items() if code != 200]:
+            out[i] = ask(i).status_code
+    assert sorted(out.values()) == [200] * 6 and state["n"] <= 6 + 3   # 3 limited calls plus one answer each: no storm of repeated provider calls
 
 
 def test_the_server_log_shows_groqs_reason_but_no_prompt_history_or_key(client, monkeypatch, caplog):

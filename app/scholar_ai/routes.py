@@ -10,7 +10,7 @@ from .. import opportunities as O
 from ..db import query
 from ..matcher.validators import validate_profile
 from ..security import client_ip, rate_limited
-from . import breaker, language, prompts, retrieval, usage
+from . import breaker, language, orchestrator, prompts, retrieval, usage
 from .provider import AIError
 
 bp = Blueprint("scholar_ai", __name__, url_prefix="/scholarship-matcher/api/ai")
@@ -200,12 +200,12 @@ def chat():
 
     site_url = current_app.config.get("SITE_URL", "")
     state = {"shown": new_shown, "focus": new_focus}
-    if usage.used_today() >= breaker.daily_cap(usage.daily_limit()):   # our own cap: never above a safe share of the provider's allowance
-        usage.record("limited", "daily_limit")
-        return jsonify(error="Scholar AI has reached its daily limit. Please try again tomorrow.", code="daily_limit",
-                       fallback=_fallback(records, latest, site_url, 3600), state=state), 429
-    gate = breaker.blocked()   # shared by every worker: while the provider is cooling down no request is sent to it
+    gate = orchestrator.gate() if usage.used_today() < usage.daily_limit() else ("daily_limit", 0)   # shared by every worker: a resting provider is not called
     if gate:
+        if gate[0] == "daily_limit":   # the admin's limit, or the safe cap of every provider (a share of what each reports) is used up
+            usage.record("limited", "daily_limit")
+            return jsonify(error="Scholar AI has reached its daily limit. Please try again tomorrow.", code="daily_limit",
+                           fallback=_fallback(records, latest, site_url, 3600), state=state), 429
         return _paused(gate[0], gate[1], records, latest, state)
     if _too_fast(client_ip()):
         return jsonify(error="You are sending messages very quickly. Please wait a second and try again.", code="too_fast", retry_after=2), 429
@@ -222,17 +222,17 @@ def chat():
         started = time.monotonic()
         model = usage.model()
         prompt = prompts.build(scholarship, profile, len(messages) - 1, search_text, focus_text, hint, clarify)
-        out = usage.provider().complete([{"role": "system", "content": prompt}] + messages, model, max_tokens=_max_tokens(latest, search_text, focus_text, scholarship))
+        # The backup (free models run by other companies) never receives the optional student profile: same instructions, same history, no profile.
+        backup_prompt = prompts.build(scholarship, None, len(messages) - 1, search_text, focus_text, hint, clarify) if profile else prompt
+        out = orchestrator.generate([{"role": "system", "content": prompt}] + messages, [{"role": "system", "content": backup_prompt}] + messages,
+                                    _max_tokens(latest, search_text, focus_text, scholarship), bool(scholarship))
     except AIError as exc:
-        current_app.logger.warning("Scholar AI provider error code=%s model=%s ms=%s limits=[%s]", exc.code, model, int((time.monotonic() - started) * 1000), exc.limits)   # no prompt, no message, no key
-        usage.record("error", exc.code, model, latency_ms=int((time.monotonic() - started) * 1000), has_scholarship=bool(scholarship))
+        if not getattr(exc, "recorded", False):   # the orchestrator already logged and recorded every provider attempt
+            current_app.logger.warning("Scholar AI provider error code=%s model=%s ms=%s limits=[%s]", exc.code, model, int((time.monotonic() - started) * 1000), exc.limits)   # no prompt, no message, no key
+            usage.record("error", exc.code, model, latency_ms=int((time.monotonic() - started) * 1000), has_scholarship=bool(scholarship))
         extra, message = {}, exc.message
         if exc.code == "provider_rate_limit":
-            try:   # one 429 is enough for every worker to stop sending requests for as long as the provider asked
-                wait = breaker.open_for(exc.retry_after, exc.limit_requests, exc.remaining_requests)
-            except Exception as bad:   # the breaker is a safeguard: it must never turn a rate limit into a crash
-                current_app.logger.error("Scholar AI breaker could not be updated: %s", type(bad).__name__)
-                wait = min(max(exc.retry_after or 8, 2), 60)
+            wait = min(max(exc.retry_after if exc.retry_after is not None else 8, 2), breaker.MAX_BLOCK)
             extra["retry_after"] = int(wait)   # the provider's own wait; the page counts down and retries once only when it is short
             message = breaker.message(wait)
         if exc.code in RETRYABLE_FALLBACK:
@@ -247,11 +247,12 @@ def chat():
         _slots.release()
         _release(claim)
     usage.prune_if_due()
+    served_by = out.get("provider", "groq")
     try:
-        breaker.observe(out.get("limit_requests"), out.get("remaining_requests"))   # the provider's own allowance, whole numbers
+        breaker.observe(out.get("limit_requests"), out.get("remaining_requests"), served_by)   # the provider's own allowance, whole numbers
     except Exception as bad:
         current_app.logger.error("Scholar AI breaker could not be updated: %s", type(bad).__name__)
-    usage.record("ok", "", out["model"], out["prompt_tokens"], out["completion_tokens"], int((time.monotonic() - started) * 1000), bool(scholarship))
+    usage.record("ok", "", out["model"], out["prompt_tokens"], out["completion_tokens"], int((time.monotonic() - started) * 1000), bool(scholarship), served_by)
     text = _drop_repeated_intro(out["text"], len(messages) > 1)
     if out.get("truncated"):
         text = text.rstrip() + "\n\n(This answer was cut short. Send \"continue\" and I will carry on.)"
