@@ -50,7 +50,7 @@ def script(monkeypatch, *outcomes):
 def test_success_returns_text_and_token_usage(monkeypatch):
     calls = script(monkeypatch, ok("Answer", (12, 5)))
     out = G.GroqProvider().complete(MSGS, "m1")
-    assert out == {"text": "Answer", "model": "m1", "prompt_tokens": 12, "completion_tokens": 5}
+    assert out == {"text": "Answer", "truncated": False, "model": "m1", "prompt_tokens": 12, "completion_tokens": 5}
     req = calls[0]
     assert req.get_header("Authorization") == "Bearer gsk_unit_test" and json.loads(req.data)["model"] == "m1"
 
@@ -249,3 +249,11 @@ def test_error_messages_never_contain_the_key_the_model_or_provider_text(monkeyp
         with pytest.raises(AIError) as e:
             G.GroqProvider().complete(MSGS, "secret-model-name")
         assert "gsk_unit_test" not in e.value.message and "secret-model-name" not in e.value.message and "boom" not in e.value.message
+
+
+def test_a_reply_cut_off_by_the_token_limit_is_flagged_and_the_limit_is_generous(monkeypatch):
+    body = json.dumps({"model": "m1", "choices": [{"message": {"content": "Half an ans"}, "finish_reason": "length"}], "usage": {}}).encode()
+    calls = script(monkeypatch, Resp(body))
+    out = G.GroqProvider().complete(MSGS, "m1")
+    assert out["truncated"] is True
+    assert json.loads(calls[0].data)["max_tokens"] >= 1200

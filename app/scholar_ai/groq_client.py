@@ -44,7 +44,7 @@ class GroqProvider(Provider):
     def configured(self):
         return bool(os.environ.get("GROQ_API_KEY", "").strip())
 
-    def complete(self, messages, model, max_tokens=700, timeout=ATTEMPT_TIMEOUT, budget=TOTAL_BUDGET):
+    def complete(self, messages, model, max_tokens=1400, timeout=ATTEMPT_TIMEOUT, budget=TOTAL_BUDGET):
         """One chat completion. Retries only temporary failures (429, 5xx, timeouts, network), at most RETRIES times, and
         never past `budget` seconds in total. Authentication errors, retired models and bad requests are not retried."""
         key = os.environ.get("GROQ_API_KEY", "").strip()
@@ -119,7 +119,8 @@ class GroqProvider(Provider):
             if not isinstance(text, str) or not text.strip():
                 raise ValueError
             usage = data.get("usage") or {}
-            return {"text": text.strip(), "model": str(data.get("model") or model),
+            cut = data["choices"][0].get("finish_reason") == "length"
+            return {"text": text.strip(), "truncated": cut, "model": str(data.get("model") or model),
                     "prompt_tokens": int(usage.get("prompt_tokens") or 0), "completion_tokens": int(usage.get("completion_tokens") or 0)}
         except (KeyError, IndexError, TypeError, ValueError):
             raise AIError("invalid_response", "Scholar AI sent an answer we could not read.") from None

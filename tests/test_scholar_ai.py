@@ -91,9 +91,11 @@ def test_long_message_rejected(client, fake):
     assert chat(client, user("x" * 2000)).status_code == 200
 
 
-def test_whole_conversation_too_long_is_rejected(client, fake):
+def test_whole_conversation_too_long_is_trimmed_not_rejected(client, fake):
     msgs = [{"role": "user" if i % 2 == 0 else "assistant", "content": "y" * 1900} for i in range(11)] + [{"role": "user", "content": "q"}]
-    assert chat(client, {"messages": msgs}).status_code == 400
+    assert chat(client, {"messages": msgs}).status_code == 200
+    sent = fake.calls[-1][0][1:]
+    assert sent[-1]["content"] == "q" and sum(len(m["content"]) for m in sent) <= 12000
 
 
 def test_only_recent_turns_and_only_what_the_client_sent_reach_the_ai(client, fake):
@@ -405,8 +407,8 @@ def test_prompt_size_is_bounded(client, fake):
     big = "x" * 2001
     assert chat(client, user(big)).status_code == 400
     many = {"messages": [{"role": "user" if i % 2 == 0 else "assistant", "content": "y" * 1500} for i in range(13)]}
-    assert chat(client, many).status_code == 400
-    assert fake.calls == []
+    assert chat(client, many).status_code == 200      # a long chat is trimmed to the limit, not refused
+    assert sum(len(m["content"]) for m in fake.calls[-1][0][1:]) <= 12000
     ok = {"messages": [{"role": "user" if i % 2 == 0 else "assistant", "content": "z" * 100} for i in range(41)]}
     assert chat(client, ok).status_code == 200 and len(fake.calls[-1][0]) <= 1 + 12
 
@@ -460,3 +462,88 @@ def test_admin_page_explains_why_ai_is_off_without_showing_secrets(admin, monkey
     monkeypatch.delenv("GROQ_API_KEY", raising=False); monkeypatch.delenv("GROQ_MODEL", raising=False)
     page = admin.get("/admin/matcher").get_data(as_text=True)
     assert "currently off" in page and "GROQ_API_KEY is not set" in page and "gsk_" not in page
+
+
+# ---- conversation behaviour: greeting only once, history kept, answers complete
+
+class Chatty(Fake):
+    """Behaves like a model that always greets, and answers each question differently."""
+
+    def complete(self, messages, model, max_tokens=1400, timeout=12, budget=20):
+        self.calls.append((messages, model))
+        q = messages[-1]["content"]
+        return {"text": "Hello, Fasi Ullah. I am Scholar AI, here to help you. " + f"Answer about: {q}", "model": model, "prompt_tokens": 1, "completion_tokens": 1}
+
+
+def history(*pairs):
+    out = []
+    for role, text in pairs:
+        out.append({"role": role, "content": text})
+    return {"messages": out}
+
+
+def test_the_first_message_is_told_it_starts_a_chat_and_later_ones_are_told_not_to_greet(client, fake):
+    chat(client, user("What is IELTS?"))
+    assert "first message of the chat" in fake.calls[-1][0][0]["content"]
+    chat(client, history(("user", "What is IELTS?"), ("assistant", "A test."), ("user", "And the score needed?")))
+    system = fake.calls[-1][0][0]["content"]
+    assert "2 earlier messages" in system and "Do not greet or introduce yourself again" in system
+
+
+def test_system_prompt_forbids_repeating_the_welcome_and_ending_the_chat_and_sets_the_scope():
+    from app.scholar_ai import prompts
+    s = prompts.SYSTEM
+    assert "Never greet, introduce yourself or repeat a welcome after the first reply" in s and "never say goodbye" in s
+    assert "one short sentence" in s and "finish every sentence" in s
+
+
+def test_follow_up_gets_a_real_answer_not_the_welcome(client, monkeypatch):
+    monkeypatch.setattr(usage, "provider", lambda: Chatty())
+    r = chat(client, history(("user", "Tell me about DAAD"), ("assistant", "DAAD is a German funder."), ("user", "What documents do I need?"))).get_json()
+    assert r["reply"].startswith("Answer about: What documents do I need?")
+    assert "I am Scholar AI" not in r["reply"] and "Hello, Fasi Ullah" not in r["reply"]
+
+
+def test_the_first_reply_is_left_alone(client, monkeypatch):
+    monkeypatch.setattr(usage, "provider", lambda: Chatty())
+    assert chat(client, user("Hi")).get_json()["reply"].startswith("Hello, Fasi Ullah. I am Scholar AI")
+
+
+def test_a_greeting_that_is_the_whole_reply_is_not_removed():
+    from app.scholar_ai.routes import _drop_repeated_intro
+    assert _drop_repeated_intro("Hello. I am Scholar AI.", True) == "Hello. I am Scholar AI."
+    assert _drop_repeated_intro("Hi there! Yes, IELTS 6.5 is common for master's programmes.", True).startswith("Hi there!")
+
+
+def test_the_whole_conversation_reaches_the_model_in_order(client, fake):
+    chat(client, history(("user", "one"), ("assistant", "two"), ("user", "three"), ("assistant", "four"), ("user", "five")))
+    sent = fake.calls[-1][0]
+    assert [m["role"] for m in sent] == ["system", "user", "assistant", "user", "assistant", "user"]
+    assert [m["content"] for m in sent[1:]] == ["one", "two", "three", "four", "five"]
+
+
+def test_a_long_chat_drops_the_oldest_messages_instead_of_ending(client, fake):
+    big = "x" * 1900
+    msgs = []
+    for i in range(6):
+        msgs += [("user", f"q{i} " + big), ("assistant", f"a{i} " + big)]
+    msgs.append(("user", "the newest question"))
+    r = chat(client, history(*msgs))
+    assert r.status_code == 200 and "too long" not in r.get_data(as_text=True)
+    sent = fake.calls[-1][0][1:]
+    assert sent[-1]["content"] == "the newest question" and sent[0]["role"] == "user"
+    assert sum(len(m["content"]) for m in sent) <= 12000 + 1900
+
+
+def test_a_truncated_reply_says_so_instead_of_stopping_silently(client, monkeypatch):
+    class Cut(Fake):
+        def complete(self, messages, model, max_tokens=1400, timeout=12, budget=20):
+            return {"text": "The documents you usually need are a transcript, a", "truncated": True, "model": model, "prompt_tokens": 1, "completion_tokens": 1}
+    monkeypatch.setattr(usage, "provider", lambda: Cut())
+    reply = chat(client, user("documents?")).get_json()["reply"]
+    assert "cut short" in reply and "continue" in reply
+
+
+def test_a_complete_reply_is_returned_unchanged(client, fake):
+    fake.reply = "A complete answer."
+    assert chat(client, user("q")).get_json()["reply"] == "A complete answer."
