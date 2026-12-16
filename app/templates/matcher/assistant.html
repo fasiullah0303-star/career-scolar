@@ -22,7 +22,7 @@
       <div class="ai-prompts">{% for p in ['Find scholarships for my profile','Explain my eligibility','Help me prepare an SOP','What documents do I need?','Explain IELTS requirements','Find fully funded opportunities'] %}<button type="button" class="ai-prompt" data-prompt="{{ p }}">{{ p }}</button>{% endfor %}</div></div>
       <ol class="ai-msgs" data-msgs aria-live="polite"></ol></div>
     <form class="ai-form" data-form><label class="sr-only" for="ai-input">Message Scholar AI</label>
-      <textarea class="input" id="ai-input" rows="1" maxlength="2000" placeholder="Ask about scholarships, eligibility or applications" data-input></textarea>
+      <textarea class="input" id="ai-input" dir="auto" rows="1" maxlength="2000" placeholder="Ask about scholarships, eligibility or applications" data-input></textarea>
       <button class="btn btn-primary" type="submit" data-send>Send</button><button class="btn btn-ghost" type="button" data-stop hidden>Stop</button></form>
     <p class="ai-foot">Scholar AI can make mistakes. Verify important information with official sources. <label class="mx-check-inline"><input type="checkbox" data-use-profile> Use my profile in this chat</label></p>
   </section>

@@ -119,7 +119,7 @@
   }
   function scrollDown() { var s = $("[data-scroll]"); s.scrollTop = s.scrollHeight; }
   function bubble(m, isLast) {
-    var li = h("li", { "class": "ai-msg " + (m.error ? "error " : "") + m.role });
+    var li = h("li", { "class": "ai-msg " + (m.error ? "error " : "") + m.role, dir: "auto" });
     if (m.role === "assistant" && !m.error) li.appendChild(render(m.content)); else li.appendChild(h("p", { text: m.content }));
     var acts = h("div", { "class": "ai-actions" });
     if (m.role === "assistant" && !m.error) {

@@ -156,6 +156,11 @@ const hrefs = (pg) => pg.$$eval('.mx-result h3 a', (a) => a.map((x) => x.getAttr
     check('welcome state', await pg.isVisible('[data-welcome]'));
     await pg.fill('[data-input]', 'What is IELTS?'); await pg.keyboard.press('Enter'); await pg.waitForSelector('.ai-msg.assistant h4', { timeout: 15000 });
     check('markdown renders and HTML is inert', (await pg.locator('.ai-msg strong').count()) > 0 && (await pg.locator('.ai-msg li').count()) >= 2 && (await pg.locator('.ai-msg img').count()) === 0 && !(await pg.evaluate(() => window.__xss)));
+    const nAssist = await pg.locator('.ai-msg.assistant').count();
+    await pg.fill('[data-input]', 'أريد منحة دراسية في ألمانيا'); await pg.keyboard.press('Enter');
+    await pg.waitForFunction((n) => document.querySelectorAll('.ai-msg.assistant').length > n && !document.querySelector('.ai-typing'), nAssist, { timeout: 15000 });
+    check('Arabic message is kept intact and the bubbles pick their own direction', (await pg.locator('.ai-msg.user').last().innerText()).includes('منحة') && (await pg.locator('.ai-msg.assistant').last().innerText()).includes('منحة') && (await pg.locator('.ai-msg').last().getAttribute('dir')) === 'auto');
+    check('welcome stays hidden after follow-ups', !(await pg.isVisible('[data-welcome]')));
     await pg.locator('[data-new]:visible').first().click();
     check('New Chat starts a fresh conversation', (await pg.isVisible('[data-welcome]')) && (await pg.locator('.ai-msg').count()) === 0);
     await pg.fill('[data-input]', 'Second chat question'); await pg.keyboard.press('Enter'); await pg.waitForSelector('.ai-msg.assistant', { timeout: 15000 });
