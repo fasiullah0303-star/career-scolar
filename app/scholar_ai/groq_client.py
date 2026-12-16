@@ -40,7 +40,7 @@ def _clean(value, n):
     return text[:n]
 
 
-def _limit_info(exc):
+def _limit_info(exc, with_message=True):
     """What Groq said about a rejected request, as one short string for the log: HTTP status, error type and code, a cleaned and
     shortened message, Retry-After, every x-ratelimit-* header and the request id. Never the request, the prompt, the history or the key."""
     parts = [f"http={getattr(exc, 'code', '')}"]
@@ -49,6 +49,8 @@ def _limit_info(exc):
         err = json.loads(exc._raw.decode("utf-8", "replace")).get("error")
         if isinstance(err, dict):
             for k, n in (("type", 40), ("code", 40), ("message", 200)):
+                if k == "message" and not with_message:   # a provider's free text is not kept when it could echo what was sent
+                    continue
                 if err.get(k):
                     parts.append(f"{k}={_clean(err.get(k), n)!r}" if k == "message" else f"{k}={_clean(err.get(k), n)}")
     except Exception:
@@ -88,7 +90,7 @@ class GroqProvider(Provider):
     def configured(self):
         return bool(os.environ.get("GROQ_API_KEY", "").strip())
 
-    def complete(self, messages, model, max_tokens=1400, timeout=ATTEMPT_TIMEOUT, budget=TOTAL_BUDGET):
+    def complete(self, messages, model, max_tokens=1400, timeout=ATTEMPT_TIMEOUT, budget=TOTAL_BUDGET, retries=None):
         """One chat completion. Retries only temporary failures (429, 5xx, timeouts, network), at most RETRIES times, and
         never past `budget` seconds in total. Authentication errors, retired models and bad requests are not retried."""
         key = os.environ.get("GROQ_API_KEY", "").strip()
@@ -97,7 +99,8 @@ class GroqProvider(Provider):
         body = json.dumps({"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": 0.3}).encode()
         end = time.monotonic() + budget
         last = None
-        for attempt in range(RETRIES + 1):
+        tries = RETRIES if retries is None else retries   # the orchestrator passes 0 when a backup provider can answer instead
+        for attempt in range(tries + 1):
             left = end - time.monotonic()
             if left < 1:
                 break
@@ -105,7 +108,7 @@ class GroqProvider(Provider):
                 return self._once(body, key, min(timeout, left), model)
             except AIError as exc:
                 last = exc
-                if not exc.retryable or attempt == RETRIES:
+                if not exc.retryable or attempt == tries:
                     raise
                 base = BACKOFF[min(attempt, len(BACKOFF) - 1)] if exc.retry_after is None else exc.retry_after
                 pause = min(base + random.uniform(0, 0.4 * max(base, 0.5)), MAX_RETRY_AFTER)   # exponential base plus jitter

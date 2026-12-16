@@ -14,13 +14,32 @@
     <div class="field"><label for="hr">Requests per visitor per hour</label><input class="input" id="hr" name="ai_hourly_ip_limit" value="{{ hourly }}" inputmode="numeric"></div>
     <div class="field"><label for="dr">Keep usage counts on the server for (days, 30 to 730)</label><input class="input" id="dr" name="data_retention_days" value="{{ retention }}" inputmode="numeric"><p class="hint">Counts and sizes only (no chat text, no profiles, no IP addresses). Older rows are deleted automatically once a day.</p></div>
     <div class="field"><label for="cr">Remove unused conversations from the visitor's browser after (days, 0 = never)</label><input class="input" id="cr" name="chat_retention_days" value="{{ chat_retention }}" inputmode="numeric"><p class="hint">Housekeeping done by the visitor's own browser. A conversation used in the last 30 days, and the open one, is never removed.</p></div>
+    <div class="field"><label for="bm">Backup models (free models only, in order, at most 4)</label><input class="input" id="bm" name="ai_backup_models" value="{{ backup_models }}" maxlength="300" placeholder="vendor/model:free, openrouter/free"><p class="hint">Only ids ending in <code>:free</code> (or <code>openrouter/free</code>) are accepted; anything else is rejected, so a paid model can never be used. Free lists change: use "Check backup models".</p></div>
+    <div class="field"><label for="bd">Backup daily request limit</label><input class="input" id="bd" name="ai_backup_daily_limit" value="{{ backup_limit }}" inputmode="numeric"><p class="hint">Free accounts are limited by the provider (often about 50 a day). Keep this below that limit; "Check backup allowance" lowers it automatically to 80% of what the provider reports.</p></div>
+    <label><input type="checkbox" name="ai_backup_enabled" value="yes" {{ 'checked' if backup_enabled != 'no' }}> Backup provider switched on (needs OPENROUTER_API_KEY and at least one free model)</label>
     <label><input type="checkbox" name="ai_enabled" value="yes" {{ 'checked' if enabled == 'yes' }}> Scholar AI switched on</label>
     <button class="btn btn-primary" type="submit">Save settings</button></form>
   <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="models">
     <button class="btn" type="submit" {{ '' if key_set else 'disabled' }}>Check available models</button></form>
   {% if models %}<p class="muted">Models Groq lists for your key right now (some are speech or safety models, not chat):</p><ul>{% for m in models %}<li><code>{{ m }}</code></li>{% endfor %}</ul>{% endif %}
   {% if model and errors | selectattr('error_code', 'equalto', 'model_unavailable') | list %}<p class="storage-warn" role="alert"><strong>Groq reported that the chosen model is unavailable.</strong> Pick another model above.</p>{% endif %}
-  <p>Used today: <strong>{{ used_today }}</strong> of {{ daily }}.</p></div>
+  <p>Used today: <strong>{{ used_today }}</strong> of {{ daily }} (all providers together).</p></div>
+<div class="panel"><h2>AI providers</h2>
+  <p class="muted">Every question goes to the primary provider first. If it is rate-limited, out of quota or failing, the free backup answers instead. Students never see which one answered. A provider in cooldown receives no requests. OPENROUTER_API_KEY: <strong>{{ 'set on the server' if backup_key_set else 'not set' }}</strong>.</p>
+  {% for p in providers %}
+  <h3>{{ p.role }}: {{ 'Groq' if p.key == 'groq' else 'OpenRouter (free models)' }}</h3>
+  <p>Status: <strong>{% if not p.configured %}not configured{% elif p.state == 'ok' %}available{% elif p.state == 'cooldown' %}cooling down for about {{ p.seconds }} s{% elif p.state == 'reserve' %}keeping its last requests in reserve (about {{ p.seconds }} s){% elif p.state == 'cap' %}daily cap reached{% else %}{{ p.state }}{% endif %}</strong>.
+    Answers today: <strong>{{ p.used_today }}</strong> of our cap {{ p.cap }}.
+    {% if p.limit is not none %}Provider-reported daily allowance: <strong>{{ p.limit }}</strong>{% if p.remaining is not none %}, remaining at last check: <strong>{{ p.remaining }}</strong>{% endif %}.{% else %}The provider has not reported an allowance yet.{% endif %}
+    {% if p.paused %}Questions answered without calling it today (cooldown or cap): {{ p.paused }}.{% endif %}
+    {% if p.last_error %}Last error: <code>{{ p.last_error[0] }}</code> at {{ p.last_error[1] }}.{% endif %}</p>
+  <table class="data"><thead><tr><th>Model</th><th>Today ok</th><th>Today errors</th><th>Rate limits</th><th>Avg latency</th><th>30 days ok / errors / rate limits</th><th>Cooldown</th></tr></thead><tbody>
+  {% for m in p.models %}<tr><td><code>{{ m.model }}</code>{% if not m.configured %} <span class="muted">(not configured now)</span>{% endif %}</td><td>{{ m.ok }}</td><td>{{ m.err }}</td><td>{{ m.rl }}</td><td>{{ (m.ms ~ ' ms') if m.ms is not none else '-' }}</td><td>{{ m.ok30 }} / {{ m.err30 }} / {{ m.rl30 }}</td><td>{{ (m.cooldown ~ ' s') if m.cooldown else '-' }}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted">No model configured.</td></tr>{% endfor %}</tbody></table>
+  {% endfor %}
+  <form method="post" style="display:inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="backup_models"><button class="btn" type="submit">Check backup models</button></form>
+  <form method="post" style="display:inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="backup_quota"><button class="btn" type="submit" {{ '' if backup_key_set else 'disabled' }}>Check backup allowance</button></form>
+  {% if backup_check %}<p class="muted">Result from OpenRouter's public model list (no key used):</p><ul>{% for m, r in backup_check.items() %}<li><code>{{ m }}</code>: {{ r }}</li>{% endfor %}</ul>{% endif %}</div>
 <div class="panel"><h2>Last 30 days</h2>
   <p>Matches run: <strong>{{ runs }}</strong> (a count only; no profile is stored).</p>
   <table class="data"><thead><tr><th>AI status</th><th>Requests</th><th>Prompt tokens</th><th>Completion tokens</th></tr></thead><tbody>
