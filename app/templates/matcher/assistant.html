@@ -2,7 +2,7 @@
 {% from "_macros.html" import icon with context %}
 {% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/matcher.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/scholar-ai.css') }}"><script src="{{ url_for('static', filename='js/scholar-ai.js') }}" defer></script>{% endblock %}
 {% block content %}
-<div class="wrap page-body mx">
+<div class="wrap page-body mx ai-page">
 <div class="ai-app" data-ai data-csrf="{{ csrf_token() }}" data-ready="{{ 'yes' if ai_ready else 'no' }}" data-scholarship="{{ request.args.get('s', '')|int or '' }}" data-retention-days="{{ chat_retention_days }}">
   <aside class="ai-side" id="ai-side" aria-label="Conversations">
     <div class="ai-brand"><span class="ai-logo" aria-hidden="true">{{ icon('cap') }}</span><strong>Scholar AI</strong><button class="icon-btn ai-collapse" type="button" data-collapse aria-label="Collapse conversation list" aria-expanded="true">{{ icon('chevron') }}</button></div>
