@@ -46,6 +46,7 @@
           <dd>{% if opp.deadline_date %}<b>{{ opp.deadline_human }}{% if opp.deadline_time %}, {{ opp.deadline_time }}{% endif %}</b>
             {% if opp.deadline_time or (opp.days_left is not none and opp.state != 'closed') %}<span>{% if opp.deadline_time %}{{ opp.tz_label }}{% endif %}{% if opp.deadline_time and opp.days_left is not none and opp.state != 'closed' %} · {% endif %}{% if opp.days_left is not none and opp.state != 'closed' %}{{ days_text(opp) }}{% endif %}</span>{% endif %}
             {% if opp.state == 'closed' %}<span>Closed</span>{% endif %}
+            {% if opp.cutoff_human and opp.state != 'closed' and not opp.deadline_time %}<span class="ap-cutoff">Closes {{ opp.cutoff_human }} ({{ opp.cutoff_note }})</span>{% endif %}
           {% elif opp.opens_date %}<b>Opens {{ opp.opens_human }}</b><span>Deadline to be announced</span>
           {% elif opp.rolling %}<b>Rolling applications</b>
           {% else %}<b>Not announced yet</b><span>Check the official page</span>{% endif %}</dd></div>

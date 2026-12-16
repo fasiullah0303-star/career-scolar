@@ -8,7 +8,7 @@ from . import sources as SRC
 from . import taxonomy as T
 from . import verification as V
 from .db import execute, query
-from .utils import (dedupe_key, deadline_to_utc, days_until, human_date, iso_utc, parse_date,
+from .utils import (parse_iso, dedupe_key, deadline_to_utc, days_until, human_date, iso_utc, parse_date,
                     plain_text, slugify, utcnow)
 
 PAGE_SIZE = 12
@@ -310,6 +310,11 @@ def enrich(row, light=False):
     d["tz_label"] = T.tz_display(d["deadline_tz"])
     left = days_until(d["deadline_utc"])
     d["days_left"] = int(left) if left is not None and left >= 0 else None
+    # When the deadline really ends. A date-only deadline runs to the end of that day anywhere on Earth (UTC-12), so a listing
+    # can still be open on the morning after the printed date; say so instead of leaving a visitor to guess.
+    end = parse_iso(d["deadline_utc"]) if d.get("deadline_utc") else None
+    d["cutoff_human"] = f"{end.day} {end.strftime('%b %Y, %H:%M')} UTC" if end else ""
+    d["cutoff_note"] = ("" if not end or d.get("deadline_time") else "Date-only deadline: it ends at the close of that day anywhere on Earth")
     d["path"] = f"/{'scholarships' if d['kind'] == 'scholarship' else 'jobs'}/{d['slug']}"
     d["excerpt"] = d["summary"] or plain_text(d["overview"], 180)
     d["faqs"] = parse_faq(d.get("faq"))
