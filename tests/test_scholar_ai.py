@@ -672,3 +672,120 @@ def test_the_chat_page_lets_the_browser_pick_text_direction_for_rtl_languages(cl
     page = client.get("/scholarship-matcher/assistant").get_data(as_text=True)
     assert 'id="ai-input" dir="auto"' in page
     assert 'dir: "auto"' in client.get("/static/js/scholar-ai.js").get_data(as_text=True)
+
+
+# ---- the safety footer follows the language of the conversation
+
+from app.scholar_ai import language as L
+
+QUESTIONS = {   # what the student wrote  ->  the (fake) model's reply in that language, with no footer of its own
+    "en": ("When is the deadline for this scholarship?", "The deadline is listed on the official page."),
+    "ur": ("اس اسکالرشپ کی آخری تاریخ کیا ہے؟", "آخری تاریخ سرکاری صفحے پر درج ہے۔"),
+    "roman_ur": ("Mujhe batao is scholarship ki last date kya hai aur kaise apply karein?", "Last date official page par likhi hai aur aap wahan se apply kar sakte hain."),
+    "ar": ("ما هو الموعد النهائي لهذه المنحة؟", "الموعد النهائي مذكور في الصفحة الرسمية."),
+    "hi": ("इस स्कॉलरशिप की आखिरी तारीख क्या है?", "आखिरी तारीख आधिकारिक पेज पर दी गई है।"),
+    "zh": ("这个奖学金的截止日期是什么时候？", "截止日期列在官方页面上。"),
+    "fr": ("Quelle est la date limite pour cette bourse et comment je peux postuler ?", "La date limite est indiquée sur la page officielle."),
+}
+
+
+def ask_about_scholarship(client, monkeypatch, question, reply, earlier=()):
+    monkeypatch.setattr(usage, "provider", lambda: Fake(reply=reply))
+    msgs = [{"role": r, "content": t} for r, t in earlier] + [{"role": "user", "content": question}]
+    return chat(client, {"messages": msgs, "scholarship_id": 1}).get_json()["reply"]
+
+
+@pytest.mark.parametrize("code", sorted(QUESTIONS))
+def test_the_footer_is_in_the_language_and_script_of_the_conversation(client, monkeypatch, code):
+    q, a = QUESTIONS[code]
+    label, note = L.FOOTERS[code]
+    reply = ask_about_scholarship(client, monkeypatch, q, a)
+    assert reply.startswith(a) and note in reply and f"{label}: https://" in reply
+    if code != "en":
+        assert L.FOOTERS["en"][1] not in reply          # not the English reminder
+
+
+def test_roman_urdu_gets_roman_urdu_never_urdu_script(client, monkeypatch):
+    q, a = QUESTIONS["roman_ur"]
+    reply = ask_about_scholarship(client, monkeypatch, q, a)
+    assert L.FOOTERS["roman_ur"][1] in reply and not re.search(r"[؀-ۿ]", reply)
+
+
+def test_urdu_script_gets_urdu_and_arabic_gets_arabic_not_each_other(client, monkeypatch):
+    ur = ask_about_scholarship(client, monkeypatch, *QUESTIONS["ur"])
+    ar = ask_about_scholarship(client, monkeypatch, *QUESTIONS["ar"])
+    assert L.FOOTERS["ur"][1] in ur and L.FOOTERS["ar"][1] not in ur
+    assert L.FOOTERS["ar"][1] in ar and L.FOOTERS["ur"][1] not in ar
+
+
+def test_switching_language_mid_conversation_switches_the_footer(client, monkeypatch):
+    en_q, en_a = QUESTIONS["en"]
+    first = ask_about_scholarship(client, monkeypatch, en_q, en_a)
+    ru_q, ru_a = QUESTIONS["roman_ur"]
+    second = ask_about_scholarship(client, monkeypatch, ru_q, ru_a, earlier=[("user", en_q), ("assistant", first)])
+    ar_q, ar_a = QUESTIONS["ar"]
+    third = ask_about_scholarship(client, monkeypatch, ar_q, ar_a, earlier=[("user", en_q), ("assistant", first), ("user", ru_q), ("assistant", second)])
+    assert L.FOOTERS["en"][1] in first and L.FOOTERS["roman_ur"][1] in second and L.FOOTERS["ar"][1] in third
+    assert L.FOOTERS["en"][1] not in second and L.FOOTERS["roman_ur"][1] not in third
+
+
+def test_a_requested_language_switch_follows_the_reply_the_student_reads(client, monkeypatch):
+    # asked in English "answer in Urdu": the reply is Urdu script, so the footer is Urdu too
+    reply = ask_about_scholarship(client, monkeypatch, "Please answer in Urdu: what is the deadline?", QUESTIONS["ur"][1])
+    assert L.FOOTERS["ur"][1] in reply and L.FOOTERS["en"][1] not in reply
+
+
+def test_an_english_reply_to_an_urdu_question_gets_the_english_footer(client, monkeypatch):
+    reply = ask_about_scholarship(client, monkeypatch, QUESTIONS["ur"][0] + " Please reply in English.", "The deadline is on the official page.")
+    assert L.FOOTERS["en"][1] in reply and not re.search(r"[؀-ۿ]", reply)
+
+
+@pytest.mark.parametrize("code", ["en", "ur", "roman_ur", "ar", "hi"])
+def test_no_second_footer_when_the_reply_already_has_the_reminder_in_that_language(client, monkeypatch, code, app):
+    q, a = QUESTIONS[code]
+    with app.app_context():
+        from app.db import query
+        row = query("SELECT application_url, official_source_url FROM opportunities WHERE id = 1", one=True)
+        link = row["application_url"] or row["official_source_url"]
+    own = f"{a}\n{L.FOOTERS[code][0]}: {link}\n{L.FOOTERS[code][1]}"
+    reply = ask_about_scholarship(client, monkeypatch, q, own)
+    assert reply == own and reply.count(L.FOOTERS[code][1]) == 1 and reply.count(link) == 1
+
+
+def test_only_the_missing_part_is_added(client, monkeypatch, app):
+    q, a = QUESTIONS["roman_ur"]
+    with app.app_context():
+        from app.db import query
+        row = query("SELECT application_url, official_source_url FROM opportunities WHERE id = 1", one=True)
+        link = row["application_url"] or row["official_source_url"]
+    reply = ask_about_scholarship(client, monkeypatch, q, f"{a} Link: {link}")
+    assert reply.count(link) == 1 and L.FOOTERS["roman_ur"][1] in reply
+
+
+def test_questions_without_a_scholarship_get_no_footer_in_any_language(client, monkeypatch):
+    for code, (q, a) in QUESTIONS.items():
+        monkeypatch.setattr(usage, "provider", lambda a=a: Fake(reply=a))
+        assert chat(client, user(q)).get_json()["reply"] == a
+
+
+def test_every_footer_keeps_both_safety_parts_and_the_english_wording_is_unchanged():
+    assert L.FOOTERS["en"] == ("Official source", "Please confirm all requirements on the official scholarship website.")
+    notes = [n for _l, n in L.FOOTERS.values()]
+    assert len(set(notes)) == len(notes) and all(len(n) >= 15 and len(l) >= 4 for l, n in L.FOOTERS.values())
+    assert all(l.strip() and n.strip() for l, n in L.FOOTERS.values())
+
+
+@pytest.mark.parametrize("text,code", [
+    ("What documents do I need?", "en"), ("اس اسکالرشپ کی آخری تاریخ کیا ہے؟", "ur"), ("ما هي المستندات المطلوبة؟", "ar"),
+    ("میں پاکستان میں اسکالرشپ چاہتا ہوں", "ur"), ("बीए के बाद कौन सी स्कॉलरशिप मिलेगी?", "hi"), ("我想申请德国的奖学金", "zh"),
+    ("Mujhe Germany mein scholarship chahiye, kaise apply karun?", "roman_ur"), ("Je veux une bourse pour la France, comment faire ?", "fr"),
+    ("Quiero una beca para estudiar en España, cómo puedo aplicar?", "es"), ("Ich möchte ein Stipendium, wie kann ich mich bewerben?", "de"),
+    ("", "en"), ("ok", "en"), ("IELTS 6.5", "en"), ("12345", "en"),
+])
+def test_language_detection(text, code):
+    assert L.detect(text) == code
+
+
+def test_mixed_text_goes_to_the_dominant_script():
+    assert L.detect("Mujhe scholarship chahiye. مجھے جرمنی میں ماسٹرز کی اسکالرشپ چاہیے اور ویزا کی معلومات بھی") == "ur"
+    assert L.detect("I need a scholarship for Masters. میں") == "en"

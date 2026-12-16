@@ -10,7 +10,7 @@ from .. import opportunities as O
 from ..db import query
 from ..matcher.validators import validate_profile
 from ..security import rate_limited
-from . import prompts, usage
+from . import language, prompts, usage
 from .provider import AIError
 
 bp = Blueprint("scholar_ai", __name__, url_prefix="/scholarship-matcher/api/ai")
@@ -27,7 +27,6 @@ MAX_CONCURRENT = int(_cap) if _cap.isdigit() and int(_cap) >= 1 else 2
 SLOT_WAIT = 3
 _slots = threading.BoundedSemaphore(MAX_CONCURRENT)
 
-FOOTER = "Please confirm all requirements on the official scholarship website."
 
 
 def parse_messages(raw):
@@ -106,7 +105,7 @@ def chat():
     text = _drop_repeated_intro(out["text"], len(messages) > 1)
     if out.get("truncated"):
         text = text.rstrip() + "\n\n(This answer was cut short. Send \"continue\" and I will carry on.)"
-    return jsonify(reply=_with_source(text, scholarship))
+    return jsonify(reply=_with_source(text, scholarship, messages[-1]["content"]))
 
 
 _INTRO = re.compile(r"^\s*(?:hello|hi|hey|dear|welcome)[^.!?\n]*[.!?]\s*(?:(?:i am|i'm|this is|my name is)[^.!?\n]*scholar ai[^.!?\n]*[.!?]\s*)?", re.I)
@@ -124,11 +123,17 @@ def _drop_repeated_intro(text, has_history):
     return rest if len(rest) >= 20 else text
 
 
-def _with_source(text, scholarship):
-    """When the question is about one scholarship, every reply ends with its official link and the confirm-on-the-official-site
-    reminder, added here by the server so it never depends on what the model chose to write."""
+def _with_source(text, scholarship, user_text=""):
+    """When the question is about one scholarship, every reply carries its official link and the confirm-on-the-official-site
+    reminder, added here by the server so it never depends on what the model chose to write. Both lines are fixed texts in the
+    language of the reply (see language.py); neither is added twice."""
     if not scholarship:
         return text
     url = scholarship["application_url"] or scholarship["official_source_url"] or ""
-    tail = ("\n\nOfficial source: " + url + "\n" if url else "\n\n") + FOOTER
-    return text if FOOTER in text and (not url or url in text) else text.rstrip() + tail
+    label, note = language.footer_parts(language.footer_language(user_text, text))
+    add = []
+    if url and url not in text:
+        add.append(f"{label}: {url}")
+    if not language.has_reminder(text):
+        add.append(note)
+    return text.rstrip() + "\n\n" + "\n".join(add) if add else text
