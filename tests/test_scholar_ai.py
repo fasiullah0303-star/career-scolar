@@ -155,7 +155,7 @@ def test_system_prompt_has_the_safety_rules(client, fake):
 def test_provider_errors_become_friendly_errors_and_are_logged(client, app, monkeypatch, code, status):
     monkeypatch.setattr(usage, "provider", lambda: Fake(error=AIError(code, "Friendly message.")))
     r = chat(client, user("hi"))
-    assert r.status_code == status and r.get_json()["error"] == "Friendly message." and "gsk_" not in r.get_data(as_text=True)
+    assert r.status_code == status and r.get_json()["error"] == ("Scholar AI is busy right now. Please try again in a minute." if code == "provider_rate_limit" else "Friendly message.") and "gsk_" not in r.get_data(as_text=True)
     assert connect(app.config["DATABASE"]).execute("SELECT error_code FROM ai_usage_log").fetchone()[0] == code
 
 
@@ -423,7 +423,7 @@ def test_roles_cannot_be_forged_to_inject_a_system_message(client, fake):
 
 
 def test_unavailable_provider_states_have_safe_codes_and_statuses(client, monkeypatch):
-    for code, status in (("invalid_key", 503), ("model_unavailable", 503), ("provider_rate_limit", 502), ("timeout", 502), ("network", 502), ("provider_error", 502), ("invalid_response", 502)):
+    for code, status in (("invalid_key", 503), ("model_unavailable", 503), ("timeout", 502), ("network", 502), ("provider_error", 502), ("invalid_response", 502), ("provider_rate_limit", 502)):   # last: it opens the shared cooldown
         monkeypatch.setattr(usage, "provider", lambda c=code: Fake(error=AIError(c, "Scholar AI is temporarily unavailable.")))
         r = chat(client, user("hi"))
         assert r.status_code == status and r.get_json()["code"] == code and "gsk_" not in r.get_data(as_text=True)
