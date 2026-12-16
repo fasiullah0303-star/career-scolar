@@ -159,7 +159,7 @@ def apply_seo_wording():
 # A field is changed only while it still holds the exact old value, so anything edited in the admin panel is kept.
 # 15 Jan 2027 (RELIC) and 15 Dec 2026 (TIGP) are the dates the official pages say applications OPEN; they had been
 # stored as publication dates, which put a "Published" date in the future, after the "last checked" date.
-DATA_FIX_PACK = "5"   # 5: FAQ answers and opportunity-specific questions (seed/listing_corrections_p2.json)
+DATA_FIX_PACK = "6"   # 6: EPFL fellowship dates and amount rechecked (seed/listing_corrections_r5.json); 5: FAQ answers and opportunity-specific questions (seed/listing_corrections_p2.json)
 DATA_FIXES = [
     ("relic-erasmus-mundus-joint-master-in-responsible-leadership-in-cultura", {
         "published_date": ("2027-01-15", None), "opens_date": (None, "2027-01-15")}),
@@ -204,7 +204,7 @@ def apply_data_fixes():
 CORRECTABLE = {"summary", "overview", "eligibility", "required_documents", "application_procedure", "organization_info",
                "important_dates", "funding_coverage", "funding_types", "language_req", "language_details", "min_qualification",
                "field_of_study", "salary_text", "salary_verified", "official_source_url", "verification_notes", "last_verified_at",
-               "application_url", "job_category", "faq"}
+               "application_url", "job_category", "faq", "deadline_note"}
 
 
 def apply_listing_corrections():
