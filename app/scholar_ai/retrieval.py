@@ -308,10 +308,10 @@ def listing_block(o, n=None):
     nat = "any nationality (stated by the source)" if o["eligible_all"] else ", ".join(o["eligible_names"])
     where = o["country_name"] + (" (also: " + ", ".join(o["other_country_names"]) + ")" if o["other_country_names"] else "")
     rows = [("Title", o["title"]), ("Organization", o["organization"]), ("Destination country", where),
-            ("Degree levels", ", ".join(o["levels"])), ("Funding", ", ".join(o["funding"])), ("What is covered", _clip(o["funding_coverage"], 260)),
-            ("Field", o["field_of_study"]), ("Language requirement", o["language_label"] + (": " + _clip(o["language_details"], 220) if o["language_details"] else "")),
+            ("Degree levels", ", ".join(o["levels"])), ("Funding", ", ".join(o["funding"])), ("What is covered", _clip(o["funding_coverage"], 200)),
+            ("Field", o["field_of_study"]), ("Language requirement", o["language_label"] + (": " + _clip(o["language_details"], 160) if o["language_details"] else "")),
             ("Minimum marks stated", o["min_marks"]), ("Eligible nationalities stated", nat), ("International applicants", T.label(T.INTL_ELIGIBLE, o["international_eligible"])),
-            ("Eligibility as listed", _clip(o["eligibility"], 360)), ("Deadline", deadline_line(o)), ("Our record", status),
+            ("Eligibility as listed", _clip(o["eligibility"], 300)), ("Deadline", deadline_line(o)), ("Our record", status),
             ("Official link", "(the system adds it under your answer)")]
     e = o.get("rule_check")
     if e:

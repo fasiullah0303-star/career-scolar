@@ -352,10 +352,11 @@ def test_real_threads_never_exceed_the_cap(client, app, monkeypatch):
     t = tok(client)
     codes = []
 
-    def one():
+    def one(i=[0]):   # different texts: the same text at once from one address is refused as a duplicate
+        i[0] += 1
         c = app.test_client()
         c.get("/scholarship-matcher/assistant")
-        codes.append(c.post(URL, json=user("hi"), headers={"X-CSRF-Token": re.search(r'data-csrf="([^"]+)"', c.get("/scholarship-matcher/assistant").get_data(as_text=True)).group(1)}).status_code)
+        codes.append(c.post(URL, json=user("hi %d" % threading.get_ident()), headers={"X-CSRF-Token": re.search(r'data-csrf="([^"]+)"', c.get("/scholarship-matcher/assistant").get_data(as_text=True)).group(1)}).status_code)
     threads = [threading.Thread(target=one) for _ in range(8)]
     [x.start() for x in threads]
     [x.join(30) for x in threads]

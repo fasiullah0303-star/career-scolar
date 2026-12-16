@@ -9,7 +9,7 @@ from flask import Blueprint, current_app, jsonify, request
 from .. import opportunities as O
 from ..db import query
 from ..matcher.validators import validate_profile
-from ..security import rate_limited
+from ..security import client_ip, rate_limited
 from . import language, prompts, retrieval, usage
 from .provider import AIError
 
@@ -17,7 +17,7 @@ bp = Blueprint("scholar_ai", __name__, url_prefix="/scholarship-matcher/api/ai")
 
 MAX_MESSAGE = 2000     # characters in one message
 MAX_TURNS = 12         # messages of the active conversation sent with a request
-MAX_TOTAL = 12000      # characters of conversation sent with a request; the oldest messages are dropped first, the chat never ends
+MAX_TOTAL = 8000       # characters of conversation sent with a request (about 2,000 tokens: provider limits count tokens per minute); the oldest messages are dropped first, the chat never ends
 
 # At most this many AI calls run at the same time in one server process. Gunicorn runs a few worker threads per process
 # (see the Procfile); AI calls are slow, so without a cap a burst of chats could use every thread and stall the whole site.
@@ -26,6 +26,28 @@ _cap = os.environ.get("AI_MAX_CONCURRENT", "2").strip()
 MAX_CONCURRENT = int(_cap) if _cap.isdigit() and int(_cap) >= 1 else 2
 SLOT_WAIT = 3
 _slots = threading.BoundedSemaphore(MAX_CONCURRENT)
+
+# The same visitor sending the same message while its answer is still being written (a double click, a second tab) must not
+# become a second provider request: it would use the free quota twice and trigger the provider's rate limit.
+_inflight = {}
+_inflight_lock = threading.Lock()
+INFLIGHT_TTL = 45
+
+
+def _claim(key):
+    now = time.monotonic()
+    with _inflight_lock:
+        for k in [k for k, t in _inflight.items() if now - t > INFLIGHT_TTL]:
+            del _inflight[k]
+        if key in _inflight:
+            return False
+        _inflight[key] = now
+        return True
+
+
+def _release(key):
+    with _inflight_lock:
+        _inflight.pop(key, None)
 
 
 
@@ -135,7 +157,11 @@ def chat():
         else:
             hint = _hint(latest, len(messages))
 
+    claim = (client_ip(), hash(latest))
+    if not _claim(claim):
+        return jsonify(error="Scholar AI is already answering that message. Please wait a moment.", code="duplicate"), 409
     if not _slots.acquire(timeout=SLOT_WAIT):
+        _release(claim)
         usage.record("limited", "busy")
         return jsonify(error="Scholar AI is busy answering other students. Please try again in a moment.", code="busy"), 503
     try:
@@ -145,6 +171,7 @@ def chat():
         prompt = prompts.build(scholarship, profile, len(messages) - 1, search_text, focus_text, hint, clarify)
         out = usage.provider().complete([{"role": "system", "content": prompt}] + messages, model)
     except AIError as exc:
+        current_app.logger.warning("Scholar AI provider error code=%s model=%s ms=%s", exc.code, model, int((time.monotonic() - started) * 1000))   # no prompt, no message, no key
         usage.record("error", exc.code, model, latency_ms=int((time.monotonic() - started) * 1000), has_scholarship=bool(scholarship))
         return jsonify(error=exc.message, code=exc.code), (503 if exc.code in ("invalid_key", "not_configured", "model_unavailable") else 502)
     except Exception as exc:   # a bug or an unexpected provider failure: a safe message, the class name only (never the content) in the log
@@ -153,6 +180,7 @@ def chat():
         return jsonify(error="Scholar AI had a problem. Please try again.", code="unexpected"), 502
     finally:
         _slots.release()
+        _release(claim)
     usage.prune_if_due()
     usage.record("ok", "", out["model"], out["prompt_tokens"], out["completion_tokens"], int((time.monotonic() - started) * 1000), bool(scholarship))
     text = _drop_repeated_intro(out["text"], len(messages) > 1)
