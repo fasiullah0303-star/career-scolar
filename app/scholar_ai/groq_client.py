@@ -3,6 +3,7 @@
 GROQ_API_KEY is read from the environment on every call and is never logged or returned."""
 import json
 import os
+import random
 import socket
 import time
 import urllib.error
@@ -14,10 +15,10 @@ URL = "https://api.groq.com/openai/v1/chat/completions"
 MODELS_URL = "https://api.groq.com/openai/v1/models"
 MODEL_GONE = ("model_not_found", "model_decommissioned", "model_terms_required")
 RETRIES = 2          # extra attempts for temporary failures (429, 5xx, timeouts)
-BACKOFF = (0.5, 1.5)
+BACKOFF = (0.8, 2.0)   # base pauses; each gets random jitter so simultaneous retries do not collide again
 ATTEMPT_TIMEOUT = 12  # seconds for one request to Groq
 TOTAL_BUDGET = 20     # seconds for the whole call including retries and waits: a web worker thread is never held longer
-MAX_RETRY_AFTER = 5   # a provider asking us to wait longer than this is treated as "busy", not waited for
+MAX_RETRY_AFTER = 12  # a provider asking us to wait longer than this is treated as "busy" and reported with the wait time, not waited for here
 
 
 def _retry_after(exc):
@@ -27,6 +28,15 @@ def _retry_after(exc):
         return v if v is not None and v >= 0 else None
     except (TypeError, ValueError, AttributeError):
         return None
+
+
+def _limit_info(exc):
+    """The numbers Groq sends about the limit (remaining and reset), as one short string for the log. Headers only: no key, no prompt."""
+    try:
+        keep = ("x-ratelimit-remaining-requests", "x-ratelimit-remaining-tokens", "x-ratelimit-reset-requests", "x-ratelimit-reset-tokens", "retry-after")
+        return " ".join(f"{k.replace('x-ratelimit-', '')}={str(exc.headers.get(k))[:12]}" for k in keep if exc.headers and exc.headers.get(k))
+    except Exception:
+        return ""
 
 
 def _error_code(exc):
@@ -63,7 +73,8 @@ class GroqProvider(Provider):
                 last = exc
                 if not exc.retryable or attempt == RETRIES:
                     raise
-                pause = min(BACKOFF[min(attempt, len(BACKOFF) - 1)] if exc.retry_after is None else exc.retry_after, MAX_RETRY_AFTER)
+                base = BACKOFF[min(attempt, len(BACKOFF) - 1)] if exc.retry_after is None else exc.retry_after
+                pause = min(base + random.uniform(0, 0.4 * max(base, 0.5)), MAX_RETRY_AFTER)   # exponential base plus jitter
                 if exc.retry_after is not None and exc.retry_after > MAX_RETRY_AFTER or end - time.monotonic() <= pause + 1:
                     raise
                 time.sleep(pause)
@@ -102,7 +113,9 @@ class GroqProvider(Provider):
             if exc.code == 404 or (exc.code == 400 and _error_code(exc) in MODEL_GONE):
                 raise AIError("model_unavailable", "Scholar AI is temporarily unavailable.") from None
             if exc.code == 429:
-                raise AIError("provider_rate_limit", "Scholar AI is busy right now. Please try again in a minute.", retryable=True, retry_after=_retry_after(exc)) from None
+                err = AIError("provider_rate_limit", "Scholar AI is busy right now. Please try again in a minute.", retryable=True, retry_after=_retry_after(exc))
+                err.limits = _limit_info(exc)
+                raise err from None
             if exc.code >= 500:
                 raise AIError("provider_error", "Scholar AI had a temporary problem. Please try again.", retryable=True) from None
             raise AIError("provider_rejected", "Scholar AI could not answer that request.") from None

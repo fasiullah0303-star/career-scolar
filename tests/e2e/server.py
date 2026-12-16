@@ -27,8 +27,11 @@ with app.app_context():
 
 FAILURES = {"model": AIError("model_unavailable", "Scholar AI is temporarily unavailable."),
             "timeout": AIError("timeout", "Scholar AI took too long to answer. Please try again.", retryable=True),
-            "ratelimit": AIError("provider_rate_limit", "Scholar AI is busy right now. Please try again in a minute.", retryable=True),
+            "ratelimit": AIError("provider_rate_limit", "Scholar AI is busy right now. Please try again in a minute.", retryable=True, retry_after=40),
             "key": AIError("invalid_key", "Scholar AI is temporarily unavailable.")}
+
+
+FLAKY = {}
 
 
 class Fake(Provider):
@@ -41,6 +44,13 @@ class Fake(Provider):
         last = messages[-1]["content"]
         if last.startswith("MODE:"):
             raise FAILURES[last[5:].split()[0]]
+        if last.startswith("BUSY"):          # always limited: used to show the listings fallback
+            raise AIError("provider_rate_limit", "Scholar AI is busy right now. Please try again in a minute.", retryable=True, retry_after=40)
+        if last.startswith("FLAKY"):         # limited for 2 seconds on the first call of each message, then fine: the page's one automatic retry
+            n = FLAKY.get(last, 0); FLAKY[last] = n + 1
+            if n == 0:
+                raise AIError("provider_rate_limit", "Scholar AI is busy right now. Please try again in a minute.", retryable=True, retry_after=2)
+            return {"text": "Recovered after the wait.", "model": model, "prompt_tokens": 1, "completion_tokens": 1}
         if last.startswith("LONGREPLY"):    # a reply well over 2000 characters, as the real model can produce
             return {"text": "Long answer. " + ("This sentence makes the answer long enough to pass two thousand characters. " * 40), "model": model, "prompt_tokens": 1, "completion_tokens": 1}
         if last.startswith("ITALIC"):

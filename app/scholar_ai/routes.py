@@ -29,6 +29,10 @@ _slots = threading.BoundedSemaphore(MAX_CONCURRENT)
 
 # The same visitor sending the same message while its answer is still being written (a double click, a second tab) must not
 # become a second provider request: it would use the free quota twice and trigger the provider's rate limit.
+# One visitor cannot start a new answer more often than this (seconds): a held-down Enter key or a script would otherwise use the
+# shared provider quota for everyone. The page never sends faster than this, so students do not notice it.
+MIN_INTERVAL = 1.5
+_last_start = {}
 _inflight = {}
 _inflight_lock = threading.Lock()
 INFLIGHT_TTL = 45
@@ -43,6 +47,31 @@ def _claim(key):
             return False
         _inflight[key] = now
         return True
+
+
+def _too_fast(ip):
+    now = time.monotonic()
+    with _inflight_lock:
+        for k in [k for k, t in _last_start.items() if now - t > 60]:
+            del _last_start[k]
+        if MIN_INTERVAL and now - _last_start.get(ip, -999) < MIN_INTERVAL:
+            return True
+        _last_start[ip] = now
+        return False
+
+
+RETRYABLE_FALLBACK = ("provider_rate_limit", "timeout", "provider_error", "network", "busy")
+
+
+def _fallback(records, latest, site):
+    """When the AI cannot answer right now but the listings for this question are already known, show them (names, our page, the
+    official link, all from the database) instead of nothing. Fixed English wording; no model is involved."""
+    if not records:
+        return None
+    label, note = language.footer_parts("en")
+    lines = ["Scholar AI is too busy to write an explanation right now, but these are the matching listings from Scholar Career:"]
+    lines += [""] + retrieval.links_footer(records, site, label) + ["", note + " You can send your question again in a minute."]
+    return "\n".join(lines)
 
 
 def _release(key):
@@ -157,23 +186,32 @@ def chat():
         else:
             hint = _hint(latest, len(messages))
 
+    if _too_fast(client_ip()):
+        return jsonify(error="You are sending messages very quickly. Please wait a second and try again.", code="too_fast", retry_after=2), 429
     claim = (client_ip(), hash(latest))
     if not _claim(claim):
         return jsonify(error="Scholar AI is already answering that message. Please wait a moment.", code="duplicate"), 409
     if not _slots.acquire(timeout=SLOT_WAIT):
         _release(claim)
         usage.record("limited", "busy")
-        return jsonify(error="Scholar AI is busy answering other students. Please try again in a moment.", code="busy"), 503
+        return jsonify(error="Scholar AI is busy answering other students. Please try again in a moment.", code="busy", retry_after=3,
+                       fallback=_fallback(records, latest, current_app.config.get("SITE_URL", "")), state={"shown": new_shown, "focus": new_focus}), 503
     try:
         rate_limited("ai_chat", usage.hourly_ip_limit(), 60)   # counts against this visitor only once a slot was really used
         started = time.monotonic()
         model = usage.model()
         prompt = prompts.build(scholarship, profile, len(messages) - 1, search_text, focus_text, hint, clarify)
-        out = usage.provider().complete([{"role": "system", "content": prompt}] + messages, model)
+        out = usage.provider().complete([{"role": "system", "content": prompt}] + messages, model, max_tokens=_max_tokens(latest, search_text, focus_text, scholarship))
     except AIError as exc:
-        current_app.logger.warning("Scholar AI provider error code=%s model=%s ms=%s", exc.code, model, int((time.monotonic() - started) * 1000))   # no prompt, no message, no key
+        current_app.logger.warning("Scholar AI provider error code=%s model=%s ms=%s limits=[%s]", exc.code, model, int((time.monotonic() - started) * 1000), exc.limits)   # no prompt, no message, no key
         usage.record("error", exc.code, model, latency_ms=int((time.monotonic() - started) * 1000), has_scholarship=bool(scholarship))
-        return jsonify(error=exc.message, code=exc.code), (503 if exc.code in ("invalid_key", "not_configured", "model_unavailable") else 502)
+        extra = {}
+        if exc.code == "provider_rate_limit":
+            extra["retry_after"] = int(min(max(exc.retry_after or 8, 2), 60))   # seconds; the page shows a countdown and tries once more
+        if exc.code in RETRYABLE_FALLBACK:
+            extra["fallback"] = _fallback(records, latest, current_app.config.get("SITE_URL", ""))
+            extra["state"] = {"shown": new_shown, "focus": new_focus}
+        return jsonify(error=exc.message, code=exc.code, **extra), (503 if exc.code in ("invalid_key", "not_configured", "model_unavailable") else 502)
     except Exception as exc:   # a bug or an unexpected provider failure: a safe message, the class name only (never the content) in the log
         current_app.logger.error("Scholar AI unexpected error: %s", type(exc).__name__)
         usage.record("error", "unexpected", model, latency_ms=int((time.monotonic() - started) * 1000), has_scholarship=bool(scholarship))
@@ -196,6 +234,14 @@ def chat():
             lines.append(note)
         reply = reply.rstrip() + "\n\n" + "\n".join(lines)
     return jsonify(reply=reply, state={"shown": new_shown, "focus": new_focus})
+
+
+def _max_tokens(latest, search_text, focus_text, scholarship):
+    """Short, plain questions need short answers: asking the provider for fewer tokens leaves more of the per-minute quota for others.
+    Listings and scholarship questions keep the full 1,400 (a cut answer can be continued with "continue")."""
+    if search_text or focus_text or scholarship or len(latest) > 160:
+        return 1400
+    return 800
 
 
 def _state(body):
