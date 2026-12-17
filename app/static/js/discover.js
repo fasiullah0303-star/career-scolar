@@ -203,6 +203,7 @@
         $("[data-dc-sum-total]").textContent = j.summary.visible; $("[data-dc-sum-funded]").textContent = j.summary.fully_funded; $("[data-dc-sum-soon]").textContent = j.summary.closing_soon;
         empty.hidden = j.total !== 0; more.hidden = !j.has_more; more.disabled = false;
         if (!append) count.focus({ preventScroll: true });
+        if (!append && j.total > 0) document.dispatchEvent(new CustomEvent("cs-buddy", { detail: "celebrate" }));
       }).catch(function (e) { showError(e.message); more.disabled = false; });
     }
     form.addEventListener("submit", function (ev) {
@@ -302,7 +303,7 @@
     });
     $("[data-dc-delete-all]").addEventListener("click", function () {
       if (!window.confirm("Delete your profile, saved scholarships, compare choices, reminders, application tracker and Scholar AI chats from this device?")) return;
-      ["cs_profile", "cs_saved", "cs_recent", "cs_compare", "cs_reminders", "cs_apps", "cs_ai_chats", "cs_ai_active"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      ["cs_profile", "cs_saved", "cs_recent", "cs_compare", "cs_reminders", "cs_apps", "cs_ai_chats", "cs_ai_active", "cs_buddy"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
       try { sessionStorage.removeItem("cs_compare"); sessionStorage.removeItem("cs_island"); } catch (e) {}
       window.location.reload();
     });

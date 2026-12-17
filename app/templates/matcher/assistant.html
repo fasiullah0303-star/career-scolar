@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_macros.html" import icon with context %}
 {% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/scholar-ai.css') }}"><script src="{{ url_for('static', filename='js/scholar-ai.js') }}" defer></script>{% endblock %}
+{% block buddy_css %}{% endblock %}{% block buddy_js %}{% endblock %}{% block buddy %}{% endblock %}
 {% block content %}
 <div class="wrap page-body mx ai-page">
 <div class="ai-app" data-ai data-csrf="{{ csrf_token() }}" data-ready="{{ 'yes' if ai_ready else 'no' }}" data-scholarship="{{ request.args.get('s', '')|int or '' }}" data-retention-days="{{ chat_retention_days }}">

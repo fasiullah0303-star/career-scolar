@@ -31,10 +31,12 @@
 <link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin-var.woff2', v=None) }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/futuristic.css') }}">
+{% block buddy_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/scholar-buddy.css') }}">{% endblock %}
 {% if theme_js %}<script>{{ theme_js|safe }}</script>{% else %}<script src="{{ url_for('static', filename='js/theme.js') }}"></script>{% endif %}
 {% if ld %}<script type="application/ld+json">{{ ld }}</script>{% endif %}
 <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/palette.js') }}" defer></script>
+{% block buddy_js %}<script src="{{ url_for('static', filename='js/scholar-buddy.js') }}" defer></script>{% endblock %}
 {% block head_scripts %}{% endblock %}
 </head>
 {#- Google Tag Manager, Google Analytics and AdSense are NOT in this page. /static/js/site.js loads them only after the visitor allows them in the cookie banner (see consent()); the IDs below are only the switches it reads. -#}
@@ -183,6 +185,7 @@
 </div>
 
 {% include "_palette.html" %}
+{% block buddy %}{% include "_buddy.html" %}{% endblock %}
 {% if consent_analytics or consent_ads %}
 <div class="cookie-bar" data-cookie-bar hidden role="dialog" aria-modal="false" aria-labelledby="cb-title" aria-describedby="cb-text">
   <h2 class="cb-title" id="cb-title" tabindex="-1">Cookies and your privacy</h2>
