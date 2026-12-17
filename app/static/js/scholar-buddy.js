@@ -1,8 +1,8 @@
 /* Scholar Buddy 3.0: an event-based companion. A small Director watches meaningful moments (a visit, matches found, a save, a tracker change, a quiet pause)
-   and picks a fitting animation by itself; scrolling, mouse moves and ordinary clicks never trigger anything. Also: dragging, speech bubble and the optional Buddy Playground. Plain JavaScript, no dependencies.
+   and picks a fitting animation by itself; scrolling, mouse moves and ordinary clicks never trigger anything. Also: dragging and the speech bubble. There are no menus, moods or random tricks. Plain JavaScript, no dependencies.
    Entertainment only: clicking the Buddy follows the link to the existing Scholar AI page; nothing here talks to any AI service or reads any student data.
    The animations themselves live in scholar-buddy-fx.js, which is loaded on demand.
-   Reads/writes only: localStorage "cs_buddy" (position, hidden flag, Quiet Mode, time of the last visit) and sessionStorage "cs_buddy_seen" (welcome shown this visit) and
+   Reads/writes only: localStorage "cs_buddy" (position, hidden flag, time of the last visit) and sessionStorage "cs_buddy_seen" (welcome shown this visit) and
    "cs_buddy_s" (this tab's small reaction counters and cooldowns).
    Engine parts: Situation Detector (the event listeners), Decision Engine (request: priority, cooldowns, no repeats), Mood Controller + Animation Controller (the fx file). */
 (function () {
@@ -10,15 +10,14 @@
   var root = document.querySelector("[data-sb]");
   if (!root) return;
   var link = root.querySelector("[data-sb-open]"), bubble = root.querySelector("[data-sb-bubble]"), minBtn = root.querySelector("[data-sb-min]");
-  var funBtn = root.querySelector("[data-sb-fun]"), menu = root.querySelector("[data-sb-menu]"), quietBtn = root.querySelector("[data-sb-quiet]"), sleepT = root.querySelector("[data-sb-sleep-t]");
   var restore = document.querySelector("[data-sb-restore]");
   var KEY = "cs_buddy", SEEN = "cs_buddy_seen", SES = "cs_buddy_s";
   var mqReduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   var reduce = !!(mqReduce && mqReduce.matches);
   var small = window.matchMedia ? window.matchMedia("(max-width: 720px), (pointer: coarse)") : { matches: false };
-  var T = { bubble: 0, auto: 0, idle: 0, rest: 0, sleep: 0, think: 0, pend: 0 };
+  var T = { bubble: 0, sleep: 0, think: 0, pend: 0 };
   var saved = load(), hiddenAt = 0, lastAct = Date.now();
-  var idleDone = false, restDone = false, pending = null, lastScroll = 0, lastType = 0, lastSel = 0, ambAt = 0, showAt = 0, idleFrom = 0, dragging = false, moved = false, playing = false, asleep = false, curPri = 0, token = 0, menuOpen = false;
+  var pending = null, lastScroll = 0, lastType = 0, lastSel = 0, dragging = false, moved = false, playing = false, asleep = false, curPri = 0, token = 0;
 
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
   function store() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* storage unavailable */ } }
@@ -49,14 +48,6 @@
   /* how visible each animation is: 1 micro-gesture, 2 small, 3 big, 4 showpiece. On reading pages only tier 1 happens on its own. */
   var TIER = { look: 1, nod: 1, ponder: 1, wave: 2, thumbs: 2, cheer: 2, shrug: 2, alert: 2, hum: 2, happy: 2, curious: 2, hands: 2, adjust: 2, stretch: 2, settle: 2, surprised: 2, sleepy: 2, shy: 2, bored: 2,
     sit: 3, excited: 3, peekaboo: 3, magic: 3, spin: 3, poses: 3, dancing: 3, crazy: 3, angry: 3, clap: 4, glass: 4, edgewalk: 4, fall: 4 };
-  /* what it does by itself while idle, per section (weights); sections never mix pools */
-  var AMB = { home: { look: 3, hum: 2, happy: 1, stretch: 1, hands: 1 }, scholarships: { look: 3, hands: 2, curious: 2, adjust: 1, hum: 1 }, detail: { look: 4, ponder: 1, adjust: 1 },
-    discover: { curious: 3, look: 2, hands: 1, hum: 1 }, saved: { happy: 2, look: 2, hum: 1 }, compare: { ponder: 2, look: 2, hands: 1 }, alerts: { look: 2, hum: 1, nod: 1 },
-    guides: { look: 3, stretch: 1 }, notfound: { look: 2, shrug: 1 } };
-  var READ = { detail: 1, guides: 1 };
-  var SHOW = ["glass", "peekaboo", "magic", "edgewalk"];
-  var HEAVY = { glass: 1, edgewalk: 1, peekaboo: 1 };
-  var EDGE = { glass: 0, peekaboo: 1, edgewalk: 1 };
   var last = {}, recent = [];
 
   /* ask for an animation; returns true if it will play. pri: user > context > reactive > auto */
@@ -68,7 +59,7 @@
     if (playing && curPri >= p && !o.force) return false;
     if (asleep && p < 3 && !o.force) return false;
     last[id] = now; recent.push(id); if (recent.length > 4) recent.shift();
-    var my = ++token; playing = true; curPri = p; asleep = false; syncSleep();
+    var my = ++token; playing = true; curPri = p; asleep = false;
     clearLook(); if (!o.keepBubble) hideBubble();
     root.setAttribute("data-state", id);                                    // visible at once, even while the animation file is still loading
     withFx(function (f) {
@@ -85,8 +76,8 @@
   function stopAll() { token++; playing = false; curPri = 0; if (window.CSBuddyFX) window.CSBuddyFX.stop(); else root.setAttribute("data-state", "idle"); }
 
   /* ---------- the reaction table: every automatic reaction is one row ----------
-     ev: the event  a: animations to choose from  p: 4 major, 3 direct feedback, 2 section, 1 ambient  cd: cooldown in seconds (-1 = once per tab session)  max: per tab session
-     g: shared cooldown group  say: speech bubble (only for major moments; everything else is a face or a gesture)  dir: feedback to the visitor's own action (exempt from the attention budget)  amb: autonomous  ok: extra condition */
+     ev: the event  a: animations to choose from  p: 4 major, 3 direct feedback, 2 section  cd: cooldown in seconds (-1 = once per tab session)  max: per tab session
+     g: shared cooldown group  say: speech bubble (only for major moments; everything else is a face or a gesture)  dir: feedback to the visitor's own action (exempt from the attention budget)  ok: extra condition */
   var R = [
     { k: "welcome", ev: "visit", a: ["wave"], p: 4, cd: -1, say: "Welcome to Scholar Career!", dir: 1, ok: function (d) { return !d.back; } },
     { k: "welcomeBack", ev: "visit", a: ["wave", "happy"], p: 4, cd: -1, say: "Welcome back!", dir: 1, ok: function (d) { return !!d.back; } },
@@ -98,7 +89,7 @@
     { k: "pgSavedEmpty", ev: "page", a: ["look"], p: 2, cd: -1, ok: function (d) { return d.page === "saved" && !d.full; } },
     { k: "pgAlerts", ev: "page", a: ["nod"], p: 2, cd: -1, ok: function (d) { return d.page === "alerts"; } },
     { k: "pg404", ev: "page", a: ["shrug"], p: 2, cd: 30, max: 2, say: "This page wandered off.", ok: function (d) { return d.page === "notfound"; } },
-    { k: "article", ev: "article50", a: ["settle"], p: 1, cd: 0 },
+    { k: "article", ev: "article50", a: ["settle"], p: 2, cd: 0, dir: 1 },
     { k: "matchesFirst", ev: "matches", a: ["excited"], p: 4, cd: 90, say: "Great news \u2014 I found matches for you!", dir: 1, ok: function (d) { return d.n > 0 && ses.runs === 1; } },
     { k: "matchesMore", ev: "matches", a: ["cheer"], p: 3, cd: 60, say: "New opportunities for you!", dir: 1, ok: function (d) { return d.n > d.prev && ses.runs > 1; } },
     { k: "zero", ev: "search", a: ["shrug"], p: 2, cd: 120, max: 2, dir: 1, ok: function (d) { return d.count === 0; } },
@@ -128,10 +119,6 @@
     { k: "tabLong", ev: "tabReturn", a: ["surprised"], p: 3, cd: 120, say: "Welcome back!", ok: function (d) { return d.away >= 300; } },
     { k: "wake", ev: "wake", a: ["stretch"], p: 3, cd: 30, dir: 1, ok: function (d) { return d.idle < 300; } },
     { k: "wakeLong", ev: "wake", a: ["surprised"], p: 3, cd: 30, dir: 1, ok: function (d) { return d.idle >= 300; } },
-    { k: "idleRest", ev: "idleRest", a: ["stretch", "sit"], p: 1, cd: 600, amb: 1 },
-    { k: "idle30", ev: "idle30", a: "AMB", p: 1, cd: 0, amb: 1 },
-    { k: "ambient", ev: "ambient", a: "AMB", p: 1, cd: 0, amb: 1 },
-    { k: "show", ev: "showpiece", a: SHOW, p: 1, cd: 0, amb: 1 }
   ];
 
   /* ---------- Situation Detector: where we are, and whether this is a calm moment ---------- */
@@ -152,60 +139,37 @@
   function typingNow() { var a = document.activeElement; return !!a && (a.tagName === "TEXTAREA" || a.isContentEditable || (a.tagName === "INPUT" && !/^(checkbox|radio|button|submit|range)$/.test(a.type))) && Date.now() - lastType < 4000; }
   function calm() {
     var n = Date.now(), sel = window.getSelection ? String(window.getSelection()) : "";
-    return n - lastScroll > 2500 && !typingNow() && !(sel && n - lastSel < 6000) && !menuOpen && !dragging && !document.querySelector("dialog[open]");
+    return n - lastScroll > 2500 && !typingNow() && !(sel && n - lastSel < 6000) && !dragging && !document.querySelector("dialog[open]");
   }
   function tierOf(id) { return TIER[id] || 2; }
-  function chooseAmb(maxTier) {
-    var w = AMB[page] || AMB.home, now = Date.now();
-    var pool = Object.keys(w).filter(function (id) {
-      return recent.slice(-3).indexOf(id) < 0 && tierOf(id) <= maxTier && now - (last[id] || 0) > 60000 && (!window.CSBuddyFX || window.CSBuddyFX.has(id));
-    });
-    var tot = pool.reduce(function (s, a) { return s + w[a]; }, 0), x = Math.random() * tot;
-    for (var i = 0; i < pool.length; i++) { x -= w[pool[i]]; if (x <= 0) return pool[i]; }
-    return pool[0] || null;
-  }
-  function chooseShow() {
-    var g = root.getBoundingClientRect(), nearEdge = window.innerHeight - g.bottom < 320, now = Date.now();
-    var pool = SHOW.filter(function (id) { return recent.slice(-3).indexOf(id) < 0 && now - (last[id] || 0) > (CD[id] || 30) * 1000 && !(small.matches && HEAVY[id]) && (!EDGE[id] || nearEdge); });
-    return pool.length ? pick(pool) : null;
-  }
-
   /* ---------- Director: event -> gates -> animation ----------
-     gates, in order: tab hidden, asleep, Quiet Mode, cooldown, session cap, ambient spacing, attention budget (3 unprompted reactions per 5 minutes), busy, reading guard */
+     gates, in order: tab hidden, asleep, cooldown, session cap, attention budget (3 unprompted reactions per 5 minutes), busy, reading guard */
   var BUDGET = 3, WINDOW = 300000;
   function direct(ev, d, o) {
     o = o || {}; d = d || {};
-    if (root.hidden || dragging || menuOpen) return false;
+    if (root.hidden || dragging) return false;
     var rs = R.filter(function (r) { return r.ev === ev && (!r.ok || r.ok(d)); });
     if (!rs.length) return false;
     var r = rs[0], now = Date.now();
     if (document.hidden && ev !== "tabReturn") return false;
     if (asleep && r.p < 3 && ev !== "wake") return false;
-    if (saved.quiet && (r.amb || (!r.dir && r.p < 3))) return false;
-    if (r.amb && reduce) return false;
     var ck = r.g || r.k, n = ses.n[r.k] || 0, since = now - (ses.l[ck] || 0);
     if (!o.force && (r.cd < 0 ? n > 0 : since < r.cd * 1000)) return false;
     if (!o.force && n >= (r.max || 99)) return false;
-    if (!o.force && r.k === "ambient" && now - (ses.la || 0) < 180000) return false;
-    if (!o.force && r.k === "show" && (now - (ses.ls || 0) < 900000 || READ[page] || small.matches)) return false;
     var anim;
-    if (r.a === "AMB") anim = chooseAmb(READ[page] ? 1 : 2);
-    else if (r.k === "show") anim = chooseShow();
-    else { var c = r.a.filter(function (a) { return a !== recent[recent.length - 1] && (!window.CSBuddyFX || window.CSBuddyFX.has(a)); }); anim = pick(c.length ? c : r.a); }
+    { var c = r.a.filter(function (a) { return a !== recent[recent.length - 1] && (!window.CSBuddyFX || window.CSBuddyFX.has(a)); }); anim = pick(c.length ? c : r.a); }
     if (!anim) return false;
     ses.b = ses.b.filter(function (t) { return now - t < WINDOW; });
     if (!o.force && !r.dir && r.p >= 2 && ses.b.length >= BUDGET) return false;
-    if (!o.force && r.amb && ses.b.length >= 2) return false;
     if (!o.force && playing && curPri >= r.p) return false;
     if (tierOf(anim) >= 2 && !calm() && !o.force) {                         // never act over someone who is reading or typing; important moments wait a few seconds
       if (r.p >= 3 && !o.retry) { pending = { ev: ev, d: d, at: Date.now(), o: { retry: 1 } }; pollPending(); }
       return false;
     }
     ses.l[ck] = now; ses.l[r.k] = now; ses.n[r.k] = n + 1;
-    if (r.amb) { if (r.k === "ambient") ses.la = now; if (r.k === "show") ses.ls = now; }
     if (!r.dir && r.p >= 2) ses.b.push(now);
     pending = null; keep();
-    if (asleep) { asleep = false; syncSleep(); }
+    if (asleep) { asleep = false; }
     var speak = !!r.say && !typingNow() && !document.hidden;
     request(anim, PN[r.p], { force: true, keepBubble: speak });
     if (speak) say(r.say, ev === "matches" ? 4200 : 3600);
@@ -225,42 +189,26 @@
     if (ev === "search" && d.count !== 0) return;
     direct(ev, d);
   }
-  function idleFor() { return Date.now() - lastAct; }
-  function autoTick() {
-    T.auto = 0;
-    if (!asleep && !playing && !saved.quiet && !reduce && !document.hidden) {
-      if (Math.random() > .5) {                                             // half of the checks simply do nothing: stillness is the default
-        if (idleFor() >= 90000 && Math.random() < .35 && direct("showpiece")) { /* a rare showpiece */ } else direct("ambient");
-      }
-    }
-    armTimers();
-  }
   function armTimers() {
-    window.clearTimeout(T.auto); window.clearTimeout(T.idle); window.clearTimeout(T.rest); window.clearTimeout(T.sleep);
+    window.clearTimeout(T.sleep);
     if (document.hidden || root.hidden) return;
-    var since = Date.now() - lastAct;                                       // idle and sleep are counted from the user's last activity, not from the last animation
-    T.auto = window.setTimeout(autoTick, (small.matches ? 60000 : 40000) + Math.random() * 40000);        // a check every 40 to 80 s (60 to 100 s on a phone)
-    if (!idleDone) T.idle = window.setTimeout(function () { idleDone = true; if (!playing && !asleep) direct("idle30"); }, Math.max(200, 30000 - since));
-    if (!restDone) T.rest = window.setTimeout(function () {                // a stretch or a sit now and then, only when nobody is reading
-      restDone = true; if (!playing && !asleep && !READ[page] && Math.random() > .5) direct("idleRest");
-    }, Math.max(200, 45000 - since));
-    T.sleep = window.setTimeout(function () { if (!playing && !asleep && !dragging && !menuOpen) goSleep(); }, Math.max(200, 60000 - since));
+    var since = Date.now() - lastAct;                                       // it falls asleep after 60 s without any activity from the visitor (counted from their last action, not from the last animation)
+    T.sleep = window.setTimeout(function () { if (!playing && !asleep && !dragging) goSleep(); }, Math.max(200, 60000 - since));
   }
-  function clearTimers() { window.clearTimeout(T.auto); window.clearTimeout(T.idle); window.clearTimeout(T.rest); window.clearTimeout(T.sleep); window.clearTimeout(T.think); window.clearTimeout(T.pend); }
+  function clearTimers() { window.clearTimeout(T.sleep); window.clearTimeout(T.think); window.clearTimeout(T.pend); }
 
   /* ---------- sleeping ---------- */
-  function syncSleep() { if (sleepT) sleepT.textContent = asleep ? "Wake Up" : "Sleep"; }
   function goSleep() {
-    if (root.hidden) return; stopAll(); asleep = true; syncSleep(); hideBubble();
+    if (root.hidden) return; stopAll(); asleep = true; hideBubble();
     withFx(function (f) { if (asleep) f.hold("sleeping"); });
   }
-  function wakeUp(quiet, idle) {
-    if (!asleep) return; asleep = false; syncSleep(); stopAll();
-    if (!quiet) direct("wake", { idle: (idle || 0) / 1000 }, { force: true });
+  function wakeUp(idle) {
+    if (!asleep) return; asleep = false; stopAll();
+    direct("wake", { idle: (idle || 0) / 1000 }, { force: true });
   }
   function activity() {
     var n = Date.now(); if (n - lastAct < 800 && !asleep) return;
-    var gap = n - lastAct; lastAct = n; idleDone = false; restDone = false; if (asleep) wakeUp(false, gap); else if (!playing) armTimers();
+    var gap = n - lastAct; lastAct = n; if (asleep) wakeUp(gap); else if (!playing) armTimers();
   }
 
   /* ---------- speech bubble ---------- */
@@ -327,7 +275,7 @@
     var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
     if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return;
     if (!moved) {
-      moved = true; dragging = true; root.classList.add("sb-drag"); hideBubble(); setMenu(false); stopAll(); asleep = false; syncSleep();
+      moved = true; dragging = true; root.classList.add("sb-drag"); hideBubble(); stopAll(); asleep = false;
       var n = Date.now(); drags = drags.filter(function (t) { return n - t < 10000; }); drags.push(n);
       request("surprised", "user", { drag: true });
     }
@@ -363,42 +311,10 @@
   /* ---------- hide / restore ---------- */
   function setHidden(h) {
     saved.hidden = !!h; store(); root.hidden = !!h; restore.hidden = !h;
-    if (h) { hideBubble(); setMenu(false); stopAll(); asleep = false; clearTimers(); restore.focus(); } else { applySaved(); activity(); armTimers(); link.focus(); }
+    if (h) { hideBubble(); stopAll(); asleep = false; clearTimers(); restore.focus(); } else { applySaved(); activity(); armTimers(); link.focus(); }
   }
   minBtn.addEventListener("click", function () { setHidden(true); });
   restore.addEventListener("click", function () { setHidden(false); });
-
-  /* ---------- Buddy Playground (opened by the sparkle button; tapping the Buddy itself always opens Scholar AI) ---------- */
-  var OBJECTS = ["ball", "examine", "throw", "floatobj"], MOODS = ["happy", "sleepy", "dancing", "crazy", "shy", "angry", "surprised", "curious", "excited", "bored"];
-  var SURPRISE = ["glass", "peekaboo", "edgewalk", "fall", "magic", "spin", "poses", "sit", "explorer", "dancing", "ball", "examine", "throw", "floatobj", "hands"];
-  function go(id) { if (asleep) { asleep = false; syncSleep(); stopAll(); } request(id, "user", { force: true, explain: true }); }
-  var ACT = {
-    surprise: function () { go(pick(SURPRISE.filter(function (i) { return i !== recent.slice(-1)[0]; }))); },
-    peekaboo: function () { go("peekaboo"); }, magic: function () { go("magic"); }, dance: function () { go("dancing"); }, pose: function () { go("poses"); },
-    object: function () { go(pick(OBJECTS)); }, sit: function () { go("sit"); }, explorer: function () { go("explorer"); },
-    roulette: function () { go(pick(MOODS.filter(function (m) { return recent.slice(-1)[0] !== m; }))); },
-    sleep: function () { if (asleep) wakeUp(); else goSleep(); }
-  };
-  function setMenu(open) {
-    if (open === menuOpen) return;
-    menuOpen = open; menu.hidden = !open; funBtn.setAttribute("aria-expanded", open ? "true" : "false"); root.classList.toggle("sb-menu-open", open);
-    if (open) { hideBubble(); window.clearTimeout(T.auto); var first = menu.querySelector("button"); if (first) first.focus({ preventScroll: true }); } else armTimers();
-  }
-  funBtn.addEventListener("click", function () { setMenu(!menuOpen); if (menuOpen) activity(); });
-  menu.addEventListener("click", function (e) {
-    var b = e.target.closest ? e.target.closest("[data-sb-act]") : null;
-    if (!b) return;
-    var a = ACT[b.getAttribute("data-sb-act")]; setMenu(false); funBtn.focus({ preventScroll: true }); if (a) a();
-  });
-  function setQuiet(on) {
-    saved.quiet = !!on; store(); quietBtn.setAttribute("aria-checked", on ? "true" : "false");
-  }
-  quietBtn.addEventListener("click", function () {
-    setQuiet(!saved.quiet);
-    if (saved.quiet) { if (playing && curPri === PRI.auto) stopAll(); say("Quiet Mode is on. I'll stay calm.", 2600); } else say("Quiet Mode is off.", 2000);
-  });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && menuOpen) { setMenu(false); funBtn.focus({ preventScroll: true }); } });
-  document.addEventListener("pointerdown", function (e) { if (menuOpen && !root.contains(e.target)) setMenu(false); });
 
   /* ---------- eyes follow the pointer, and a fast approach makes it duck ---------- */
   function clearLook() { root.style.setProperty("--sb-lx", "0px"); root.style.setProperty("--sb-ly", "0px"); }
@@ -409,7 +325,7 @@
       var r = root.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, dx = e.clientX - cx, dy = e.clientY - cy, m = Math.max(1, Math.hypot(dx, dy));
       root.style.setProperty("--sb-lx", (dx / m * 5).toFixed(1) + "px"); root.style.setProperty("--sb-ly", (dy / m * 4).toFixed(1) + "px");
       var n = performance.now();
-      if (lp && !saved.quiet && n - lp.t > 16) {                           // fast pointer heading straight for the Buddy
+      if (lp && n - lp.t > 16) {                           // fast pointer heading straight for the Buddy
         var v = Math.hypot(e.clientX - lp.x, e.clientY - lp.y) / (n - lp.t) * 1000, closing = Math.hypot(lp.x - cx, lp.y - cy) - m > 20;
         if (v > 2400 && m < 240 && closing && Math.random() < .5) request("peekaboo", "reactive");
       }
@@ -449,8 +365,8 @@
   /* ---------- situation detector: activity, tab visibility, size changes ---------- */
   ["pointerdown", "pointermove", "keydown", "scroll", "touchstart", "wheel"].forEach(function (n) { window.addEventListener(n, activity, { passive: true }); });
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) { hiddenAt = Date.now(); clearTimers(); hideBubble(); setMenu(false); stopAll(); asleep = false; syncSleep(); return; }
-    var away = Date.now() - hiddenAt; lastAct = Date.now(); idleDone = false; armTimers();
+    if (document.hidden) { hiddenAt = Date.now(); clearTimers(); hideBubble(); stopAll(); asleep = false; return; }
+    var away = Date.now() - hiddenAt; lastAct = Date.now(); armTimers();
     if (!root.hidden) direct("tabReturn", { away: away / 1000 });
   });
   window.addEventListener("resize", function () { if (!root.hidden) { applySaved(); lift(); } });
@@ -477,7 +393,7 @@
       }, 3000);
     }, { passive: true });
   }
-  setQuiet(!!saved.quiet);
+  if (saved.quiet) { delete saved.quiet; store(); }                         // the old Quiet Mode switch is gone: it only behaves on real events now
   if (saved.hidden) { root.hidden = true; restore.hidden = false; }
   else {
     applySaved(); armTimers();

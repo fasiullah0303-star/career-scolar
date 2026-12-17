@@ -84,17 +84,9 @@ def test_all_ten_moods_and_the_requested_interactions_exist():
 
 
 def test_behaviour_engine_rules():
-    for needle in ('"visibilitychange"', "saved.quiet", "reduce", "CD = {", "PRI = {", "recent.slice(-3)", "Math.random() > .5", "armTimers", "clearTimers"):
+    for needle in ('"visibilitychange"', "reduce", "CD = {", "PRI = {", "armTimers", "clearTimers", "goSleep"):
         assert needle in JS, needle
     assert re.search(r"\.sb \{[^}]*left: 18px; bottom: 18px", CSS) and not re.search(r"\.sb \{[^}]*right: 18px", CSS), "default position is the bottom-left"
-
-
-def test_playground_is_separate_from_the_scholar_ai_link():
-    link = re.search(r'<a class="sb-char".*?</a>', TPL, re.S).group(0)
-    assert "data-sb-fun" not in link and "data-sb-menu" not in link
-    assert TPL.count("data-sb-act=") == 10 and 'role="switch"' in TPL and 'aria-checked="false"' in TPL, "ten actions and a Quiet Mode switch that starts OFF"
-    for act in ("surprise", "peekaboo", "magic", "dance", "pose", "object", "sit", "explorer", "roulette", "sleep"):
-        assert f'data-sb-act="{act}"' in TPL, act
 
 
 # ---------- event-based behaviour (Director) ----------
@@ -105,7 +97,7 @@ def _rows():
 def test_reaction_table_covers_the_approved_events():
     keys = {k for k, *_ in _rows()}
     for k in ("welcome", "welcomeBack", "pgDiscover", "pg404", "matchesFirst", "matchesMore", "eligYes", "eligNo", "profileFull", "deadline", "save", "save5",
-              "compare", "remind", "calendar", "apply", "appYes", "appNo", "copy", "palette", "error", "tabShort", "tabLong", "wake", "idleRest", "idle30", "ambient", "show", "article"):
+              "compare", "remind", "calendar", "apply", "appYes", "appNo", "copy", "palette", "error", "tabShort", "tabLong", "wake", "article"):
         assert k in keys, k
 
 
@@ -128,7 +120,7 @@ def test_speech_bubbles_only_for_major_moments():
 def test_attention_budget_and_calm_rules_exist():
     assert "BUDGET = 3" in JS and "WINDOW = 300000" in JS
     assert "n - lastScroll > 2500" in JS and "typingNow()" in JS and 'document.querySelector("dialog[open]")' in JS
-    assert "visibilitychange" in JS and "saved.quiet" in JS
+    assert "visibilitychange" in JS
 
 
 def test_no_clock_based_nudges():
@@ -144,6 +136,16 @@ def test_discover_reports_events_without_touching_the_buddy():
     assert "scholar-buddy" not in d and "CSBuddyFX" not in d
 
 
-def test_playground_opens_only_from_the_sparkle_button():
-    assert "longTimer" not in JS and "longHit" not in JS, "the long-press shortcut was removed"
-    assert 'funBtn.addEventListener("click"' in JS
+def test_no_manual_menu_and_no_random_tricks():
+    for gone in ("data-sb-fun", "data-sb-menu", "data-sb-act", "data-sb-quiet", 'role="switch"'):
+        assert gone not in TPL and gone not in JS, gone
+    for gone in (".sb-menu", ".sb-fun", ".sb-quiet"):
+        assert gone not in CSS, gone
+    assert "longTimer" not in JS and "autoTick" not in JS and "AMB" not in JS and "SHOW" not in JS, "nothing happens without a real event"
+    assert not re.search(r'k: "(ambient|idle30|idleRest|show)"', JS)
+    link = re.search(r'<a class="sb-char".*?</a>', TPL, re.S).group(0)
+    assert "matcher.assistant" in link
+
+
+def test_it_only_falls_asleep_when_the_visitor_is_inactive():
+    assert "60000 - since" in JS and "goSleep" in JS

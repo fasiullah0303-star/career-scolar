@@ -29,3 +29,8 @@ The Buddy reacts by itself to meaningful moments. `scholar-buddy.js` holds one r
 - **Idle**: 30 s one subtle section-specific gesture; 45 s a stretch or sit about half of the time (at most every 10 min, never on reading pages); 60 s it falls asleep. No clock-based or fixed-interval reminders, no late-night greeting.
 - **Never reacts to**: scrolling, mouse movement, ordinary clicks, typing, filters, pagination, cookie/theme controls, un-saving, an unchanged match count, Scholar AI or admin pages.
 - Session counters and cooldowns live in `sessionStorage.cs_buddy_s`; the last visit time (for "welcome back" after 12 h) in `localStorage.cs_buddy.lv`. The Playground remains an optional extra.
+
+## Update: real events only, no menu
+- The Playground (sparkle button, menu, Quiet Mode switch) and the long-press shortcut were removed. There is nothing to click to make the Buddy animate.
+- The random idle gestures, showpieces and ambient timers were removed too. The Buddy only reacts to real activity: the events above, dragging it, and fast pointer approach. After 60 s without any activity it falls asleep and stretches when the visitor returns.
+- Tapping the Buddy still opens Scholar AI; the hide button and Shift+Arrow movement remain. An old stored `quiet` flag is cleared automatically.
