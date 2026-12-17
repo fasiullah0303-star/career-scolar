@@ -142,3 +142,8 @@ def test_discover_reports_events_without_touching_the_buddy():
     for ev in ("save", "compare", "appstatus", "elig", "matches", "search", "profile", "remind", "error"):
         assert f'ev: "{ev}"' in d, ev
     assert "scholar-buddy" not in d and "CSBuddyFX" not in d
+
+
+def test_playground_opens_only_from_the_sparkle_button():
+    assert "longTimer" not in JS and "longHit" not in JS, "the long-press shortcut was removed"
+    assert 'funBtn.addEventListener("click"' in JS
