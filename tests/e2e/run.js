@@ -67,20 +67,35 @@ const T = async (name, fn) => { try { await fn(); } catch (e) { check(name + ' (
     await pg.goto(B + '/');
     await pg.waitForSelector('[data-sb]');
     const box = await pg.locator('.sb').boundingBox();
-    check('buddy shows bottom-right on the homepage', box && box.x > 1280 - 160 && box.y > 900 - 180 && await pg.locator('.sb-char').isVisible());
+    check('buddy starts at the bottom-left on the homepage', box && box.x < 40 && box.y > 900 - 200 && await pg.locator('.sb-char').isVisible(), JSON.stringify(box));
     check('buddy link points at the existing Scholar AI page', (await pg.getAttribute('[data-sb-open]', 'href')) === '/scholarship-matcher/assistant');
     await pg.waitForSelector('[data-sb-bubble]:not([hidden])', { timeout: 5000 });
     const msg = await pg.innerText('[data-sb-bubble]');
     check('welcome message appears and is one of the set', msg.length > 8, msg);
-    check('welcome state is playing', (await pg.getAttribute('[data-sb]', 'data-state')) === 'welcome');
+    check('welcome wave is playing', (await pg.getAttribute('[data-sb]', 'data-state')) === 'happy');
     await pg.waitForSelector('[data-sb-bubble][hidden]', { state: 'attached', timeout: 9000 });
     check('welcome bubble hides by itself', true);
     await pg.reload(); await pg.waitForTimeout(2600);
     check('welcome is not repeated in the same visit', await pg.locator('[data-sb-bubble][hidden]').count() === 1);
+    /* the Playground opens from the sparkle button only; Quiet Mode lives inside it */
+    await pg.hover('.sb-char');
+    check('the sparkle button opens the Playground menu', await pg.locator('[data-sb-menu]').isHidden() && (await pg.click('[data-sb-fun]'), await pg.locator('[data-sb-menu]').isVisible()) && (await pg.getAttribute('[data-sb-fun]', 'aria-expanded')) === 'true');
+    check('the menu offers the ten Playground actions', await pg.locator('[data-sb-act]').count() === 10);
+    await pg.keyboard.press('Escape');
+    check('Escape closes the menu', await pg.locator('[data-sb-menu]').isHidden());
+    await pg.click('[data-sb-fun]'); await pg.click('[data-sb-quiet]');
+    check('Quiet Mode switch works and is remembered', (await pg.getAttribute('[data-sb-quiet]', 'aria-checked')) === 'true' && (await pg.evaluate(() => JSON.parse(localStorage.getItem('cs_buddy')).quiet)) === true);
+    await pg.click('[data-sb-quiet]');
+    check('Quiet Mode can be switched off again', (await pg.getAttribute('[data-sb-quiet]', 'aria-checked')) === 'false');
+    await pg.click('[data-sb-act="peekaboo"]');
+    await pg.waitForFunction(() => document.querySelector('[data-sb]').getAttribute('data-state') === 'peekaboo', null, { timeout: 8000 });
+    check('a Playground action plays and the menu closes', await pg.locator('[data-sb-menu]').isHidden() && !/assistant/.test(pg.url()));
+    await pg.waitForFunction(() => document.querySelector('[data-sb]').getAttribute('data-state') === 'idle', null, { timeout: 15000 });
+    check('the Buddy returns to rest afterwards', true);
     /* a drag moves it and does not open Scholar AI */
     const b = await pg.locator('.sb-char').boundingBox();
     await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await pg.mouse.down();
-    await pg.mouse.move(b.x - 300, b.y - 250, { steps: 12 }); await pg.mouse.up();
+    await pg.mouse.move(b.x + 300, b.y - 250, { steps: 12 }); await pg.mouse.up();
     await pg.waitForTimeout(150);
     const moved = await pg.locator('.sb').boundingBox();
     check('dragging moves the buddy', Math.abs(moved.x - box.x) > 200 && Math.abs(moved.y - box.y) > 150, JSON.stringify(moved));
@@ -115,7 +130,7 @@ const T = async (name, fn) => { try { await fn(); } catch (e) { check(name + ' (
     /* a mood request from another script */
     await pg.goto(B + '/'); await pg.waitForSelector('.sb-char');
     await pg.evaluate(() => document.dispatchEvent(new CustomEvent('cs-buddy', { detail: 'celebrate' })));
-    check('celebration state can be requested', (await pg.getAttribute('[data-sb]', 'data-state')) === 'celebration');
+    check('celebration can be requested', (await pg.getAttribute('[data-sb]', 'data-state')) === 'excited');
     check('no policy violations or console errors from the buddy', (await pg.evaluate(() => window.__csp)).length === 0);
     await ctx.close();
     /* touch: a drag moves it, a tap opens Scholar AI */
@@ -127,13 +142,14 @@ const T = async (name, fn) => { try { await fn(); } catch (e) { check(name + ' (
     await mp.evaluate(() => { localStorage.setItem('cs_consent_v2', JSON.stringify({ v: 2, t: Date.now(), analytics: false, ads: false })); }); await mp.reload(); await mp.waitForSelector('.sb-char');
     const mb = await mp.locator('.sb').boundingBox(), bar = await mp.locator('.dc-bottom').boundingBox();
     check('on a phone the buddy sits above the bottom bar', !bar || mb.y + mb.height <= bar.y + 1, JSON.stringify([mb, bar]));
+    check('on a phone the buddy starts at the left', mb.x < 30, JSON.stringify(mb));
     const cdp = await m.newCDPSession(mp), cx = mb.x + mb.width / 2, cy = mb.y + mb.height / 2;
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy }] });
-    for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx - i * 25, y: cy - i * 30 }] });
+    for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx + i * 25, y: cy - i * 30 }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await mp.waitForTimeout(200);
     const mm = await mp.locator('.sb').boundingBox();
-    check('touch drag moves the buddy and stays on screen', mm.x < mb.x - 100 && mm.x >= 0 && mm.y >= 0 && !/assistant/.test(mp.url()), JSON.stringify([mb, mm]));
+    check('touch drag moves the buddy and stays on screen', mm.x > mb.x + 100 && mm.x >= 0 && mm.y >= 0 && !/assistant/.test(mp.url()), JSON.stringify([mb, mm]));
     check('page did not scroll while dragging', (await mp.evaluate(() => window.scrollY)) === 0);
     await m.close();
     const t = await br.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
@@ -145,7 +161,7 @@ const T = async (name, fn) => { try { await fn(); } catch (e) { check(name + ' (
     /* reduced motion: still visible, nothing keeps animating */
     const r = await br.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
     const rp = await r.newPage(); await rp.goto(B + '/'); await rp.waitForSelector('.sb-char');
-    check('reduced motion: no float animation', (await rp.evaluate(() => getComputedStyle(document.querySelector('.sb-bodyg')).animationName)) === 'none');
+    check('reduced motion: no float animation', (await rp.evaluate(() => getComputedStyle(document.querySelector('#sb-float')).animationName)) === 'none');
     check('reduced motion: buddy still usable', await rp.locator('.sb-char').isVisible());
     await r.close();
   });

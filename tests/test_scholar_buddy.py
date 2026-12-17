@@ -8,6 +8,7 @@ from app import create_app
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / "app/static/js/scholar-buddy.js").read_text(encoding="utf-8")
+FX = (ROOT / "app/static/js/scholar-buddy-fx.js").read_text(encoding="utf-8")
 CSS = (ROOT / "app/static/css/scholar-buddy.css").read_text(encoding="utf-8")
 TPL = (ROOT / "app/templates/_buddy.html").read_text(encoding="utf-8")
 
@@ -60,3 +61,37 @@ def test_cookie_banner_stays_above_the_buddy():
 
 def test_buddy_is_removed_by_delete_my_data():
     assert '"cs_buddy"' in (ROOT / "app/static/js/discover.js").read_text(encoding="utf-8")
+
+
+def test_animations_are_pure_presentation():
+    """Scholar Buddy 2.0 is entertainment only: both scripts are free of network calls, AI wording and student data."""
+    for name, src in (("scholar-buddy.js", JS), ("scholar-buddy-fx.js", FX)):
+        assert not re.search(r"fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource", src), name
+        assert not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function", src), name
+        assert not re.search(r"groq|openrouter|gemini|/api/|scholar_ai|cs_profile|cs_saved|apikey", src, re.I), name
+        assert not re.search(r"location\.(assign|href)|history\.(push|replace)State", src), name
+    assert not re.search(r"localStorage|sessionStorage|document\.cookie", FX), "the animation file stores nothing"
+    assert 'data-fx="' in TPL and "scholar-buddy-fx.js" in TPL and "scholar-buddy-fx" not in (ROOT / "app/templates/base.html").read_text(encoding="utf-8")
+
+
+def test_all_ten_moods_and_the_requested_interactions_exist():
+    for mood in ("happy", "sleepy", "dancing", "crazy", "shy", "angry", "surprised", "curious", "excited", "bored"):
+        assert f"def('{mood}','mood'" in FX, mood
+    for anim in ("glass", "peekaboo", "edgewalk", "fall", "ball", "examine", "throw", "floatobj", "stretch", "hands", "adjust", "poses", "spin", "magic", "sit", "explorer"):
+        assert f"def('{anim}'," in FX, anim
+    # the palette stays blue / cyan / violet / white
+    assert not re.search(r"#(?:ff|f[0-9a-f]|e[0-9a-f])[0-9a-f]{4}\b", FX.lower().replace("#f8fafc", ""))
+
+
+def test_behaviour_engine_rules():
+    for needle in ('"visibilitychange"', "saved.quiet", "reduce", "CD = {", "PRI = {", "recent.slice(-3)", "Math.random() > .5", "armTimers", "clearTimers"):
+        assert needle in JS, needle
+    assert re.search(r"\.sb \{[^}]*left: 18px; bottom: 18px", CSS) and not re.search(r"\.sb \{[^}]*right: 18px", CSS), "default position is the bottom-left"
+
+
+def test_playground_is_separate_from_the_scholar_ai_link():
+    link = re.search(r'<a class="sb-char".*?</a>', TPL, re.S).group(0)
+    assert "data-sb-fun" not in link and "data-sb-menu" not in link
+    assert TPL.count("data-sb-act=") == 10 and 'role="switch"' in TPL and 'aria-checked="false"' in TPL, "ten actions and a Quiet Mode switch that starts OFF"
+    for act in ("surprise", "peekaboo", "magic", "dance", "pose", "object", "sit", "explorer", "roulette", "sleep"):
+        assert f'data-sb-act="{act}"' in TPL, act
