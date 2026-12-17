@@ -2,6 +2,7 @@
 {% block dc_body %}
 <section class="dc-banner" aria-labelledby="dc-h1">
   <div class="dc-banner-copy">
+    <p class="dc-welcome" data-dc-welcome>Welcome to Scholar Career Discover</p>
     <h1 id="dc-h1">Discover your perfect <span>scholarship match</span></h1>
     <p>Personalised scholarships based on your profile and preferences, each with its official link.</p>
     <a class="btn btn-primary btn-lg" href="{{ url_for('matcher.discover_profile') }}">Update profile{{ icon('arrow', 'icon-sm') }}</a>
@@ -17,6 +18,10 @@
 </section>
 
 <div class="dc-strip" data-dc-due hidden role="status"></div>
+
+<section class="dc-next" data-dc-next aria-labelledby="dc-nx"><span class="dc-next-ico" aria-hidden="true">{{ icon('rocket') }}</span>
+  <div class="dc-next-body"><h2 id="dc-nx">Your next step</h2><p data-dc-next-text></p></div>
+  <a class="btn btn-primary" data-dc-next-link href="{{ url_for('matcher.discover_profile') }}">Continue{{ icon('arrow', 'icon-sm') }}</a></section>
 
 <section class="dc-countries" aria-labelledby="dc-ch"><h2 id="dc-ch">{{ icon('globe', 'icon-sm') }}Study country</h2>
   <div class="dc-countrylist" data-dc-countrylist>

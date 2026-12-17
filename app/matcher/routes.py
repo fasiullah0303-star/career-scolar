@@ -10,6 +10,7 @@ from ..utils import iso_utc
 from . import config as K
 from . import discover as D
 from . import engine
+from . import palette as PL
 from . import reminders as RM
 from .validators import DEGREE_OPTIONS, validate_profile
 
@@ -120,8 +121,16 @@ _NAV = (("discover", "discover_page", "Discover", "grid"), ("profile", "discover
         ("compare", "discover_compare", "Compare", "layers"), ("alerts", "discover_alerts", "Alerts", "bell"))
 
 
+_PALETTE_PAGES = (("discover", "matcher.discover_page", "Discover Scholarships", "grid", "discover home find search matches recommended"),
+                  ("profile", "matcher.discover_profile", "My Profile", "users", "profile account me about cgpa education"),
+                  ("saved", "matcher.discover_saved", "Saved Scholarships", "bookmark", "saved bookmarks favourites favorites shortlist"),
+                  ("compare", "matcher.discover_compare", "Compare Scholarships", "layers", "compare comparison side by side"),
+                  ("alerts", "matcher.discover_alerts", "Deadline Alerts", "bell", "alerts deadlines reminders notifications"),
+                  ("guides", "public.guides", "Scholarship Guides", "book", "guides articles how to apply tips"))
+
+
 def _dc_page(template, title, description, path, page="discover", **ctx):
-    return _app_page(template, title + " | Scholar Career", description, path, nav=_NAV, page=page, countries=C.ordered(), degrees=DEGREE_OPTIONS,
+    return _app_page(template, title + " | Scholar Career", description, path, nav=_NAV, palette_pages=_PALETTE_PAGES, page=page, countries=C.ordered(), degrees=DEGREE_OPTIONS,
                      destinations=_destinations(), ai_ready=_ai_ready(), smtp_ready=_smtp_ready(), **ctx)
 
 
@@ -274,6 +283,31 @@ def api_discover():
     if out["page"] == 1 and not body.get("filters") and sort == "best":
         execute("INSERT INTO matcher_events (created_at, event, results) VALUES (?, 'match_run', ?)", (iso_utc(), out["total"]))
     return jsonify(out)
+
+
+@bp.post("/api/discover/search")
+def api_discover_search():
+    """Command palette: real scholarship search plus country / funding shortcuts. Body: {"q": "..."}"""
+    if rate_limited("matcher", 120, 10):
+        return jsonify(error="Too many requests. Please wait a few minutes and try again."), 429
+    q = _json_body().get("q")
+    if not isinstance(q, str):
+        return jsonify(error="Type something to search."), 400
+    return jsonify(PL.search(q))
+
+
+@bp.post("/api/discover/status")
+def api_discover_status():
+    """Dynamic Island: live counts from the stored data. Body: {"profile": {...}, "saved": [ids]}"""
+    if rate_limited("matcher", 120, 10):
+        return jsonify(error="Too many requests. Please wait a few minutes and try again."), 429
+    body = _json_body()
+    ids = _id_list(body.get("saved") if body.get("saved") is not None else [])
+    if ids is None:
+        return jsonify(error="Invalid scholarship list."), 400
+    raw = body.get("profile") if isinstance(body.get("profile"), dict) else {}
+    profile, errors = validate_profile(D.quick_profile(raw, {}))
+    return jsonify(D.status({} if errors else profile, ids))
 
 
 @bp.post("/api/discover/profile")

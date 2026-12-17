@@ -145,7 +145,10 @@ def test_feature_flag_controls_entry_point_only(client, app):
 def test_frontend_rules():
     from pathlib import Path
     js = Path("app/static/js/discover.js").read_text()
-    assert "innerHTML" not in js and "eval(" not in js and "location.search" not in js
+    assert "innerHTML" not in js and "eval(" not in js and "document.write" not in js
+    # the address bar is only ever READ, and only for the two palette shortcuts; the profile is never written into a URL
+    assert js.count("location.search") == 1 and 'qs.get("country")' in js and 'qs.get("funding")' in js
+    assert "history.pushState" not in js and "history.replaceState" not in js and "location.href =" not in js and "location.assign(" not in js
     for tpl in ("discover.html", "discover_detail.html"):
         html = Path("app/templates/matcher") .joinpath(tpl).read_text()
         assert " style=" not in html and "<script>" not in html and "onclick" not in html
@@ -334,3 +337,104 @@ def test_reminder_endpoint_is_rate_limited(client, app):
     oid = _future_opp_id(app)
     codes = [remind(client, id=oid, email=f"u{i}@example.com", days_before=7, consent=True).status_code for i in range(12)]
     assert 429 in codes
+
+
+# ---------------------------------------------------------------- command palette and Dynamic Island
+
+def test_extra_left_panel_is_gone_but_main_sidebar_and_mobile_nav_stay(client):
+    for path in ("", "/profile", "/saved", "/compare", "/alerts"):
+        html = client.get("/scholarship-matcher/discover" + path).get_data(as_text=True)
+        assert 'class="dc-rail' not in html and "dc-rail-title" not in html and "dc-shell" not in html, path
+        assert 'aria-label="Discover navigation (mobile)"' in html                       # bottom navigation kept
+        assert "data-dc-open-palette" in html and "data-dc-island" in html and "data-dc-palette" in html
+        assert 'role="combobox"' in html and 'role="listbox"' in html
+        assert 'class="side' in html or "sidebar" in html.lower() or "Free CV Builder" in html   # the site's own sidebar is untouched
+        for label in ("Discover Scholarships", "My Profile", "Saved Scholarships", "Compare Scholarships", "Deadline Alerts", "Scholarship Guides"):
+            assert label in html, (path, label)
+    css = open("app/static/css/discover.css").read()
+    assert ".dc-rail" not in css
+
+
+def search(client, q):
+    return client.post("/scholarship-matcher/api/discover/search", json={"q": q}, headers={"X-CSRF-Token": token(client)})
+
+
+def test_palette_search_returns_only_real_published_scholarships(client, app):
+    from app.db import query
+    j = search(client, "erasmus").get_json()
+    assert j["scholarships"]
+    with app.test_request_context("/"):
+        for r in j["scholarships"]:
+            row = query("SELECT title, status, kind FROM opportunities WHERE id = ?", (r["id"],), one=True)
+            assert row and row["status"] == "published" and row["kind"] == "scholarship" and row["title"] == r["title"]
+            assert r["url"] == "/scholarship-matcher/discover/%d" % r["id"]
+    assert search(client, "zzqxjv").get_json() == {"scholarships": [], "filters": []}     # nothing invented for a nonsense query
+    assert search(client, "e").get_json() == {"scholarships": [], "filters": []}
+
+
+def test_palette_country_and_funding_shortcuts_are_real(client):
+    j = search(client, "UK scholarships").get_json()
+    assert j["filters"] == [{"label": "Show scholarships: United Kingdom", "url": "/scholarship-matcher/discover?country=GB"}]
+    assert all(r["country"] == "United Kingdom" for r in j["scholarships"])
+    k = search(client, "germany fully funded").get_json()
+    assert k["filters"][0]["url"] == "/scholarship-matcher/discover?country=DE&funding=fully_funded"
+    # a country with no listing gets no shortcut (never promise what is not there)
+    assert search(client, "antarctica").get_json()["filters"] == []
+    assert search(client, "us").get_json()["filters"][0]["url"].endswith("country=US")
+    assert search(client, "bonus").get_json()["filters"] == []                              # whole words only: 'us' inside a word does not count
+
+
+def test_palette_search_validation_and_rate_limit(client):
+    bad = client.post("/scholarship-matcher/api/discover/search", json={"q": 5}, headers={"X-CSRF-Token": token(client)})
+    assert bad.status_code == 400
+    assert client.post("/scholarship-matcher/api/discover/search", json={"q": "uk"}).status_code in (400, 403)   # CSRF
+
+
+def status(client, profile, saved):
+    return client.post("/scholarship-matcher/api/discover/status", json={"profile": profile, "saved": saved}, headers={"X-CSRF-Token": token(client)})
+
+
+def test_island_numbers_match_the_stored_data(app, client):
+    from datetime import timedelta
+    from app.db import execute
+    from app.matcher.validators import validate_profile
+    from app.utils import iso_utc, utcnow
+    with app.test_request_context("/"):
+        profile, _ = validate_profile(D.quick_profile(PROFILE, {}))
+        items = [(o, engine.evaluate(o, profile)) for o in engine.load_scholarships()]
+        since = (utcnow() - timedelta(days=D.NEW_DAYS)).strftime("%Y-%m-%d")
+        expect_new = sum(1 for o, r in items if D.visible(o, r) and r["state"] != "closed" and D._added(o) >= since)
+        saved = [o["id"] for o, r in items if r["days_left"] is not None and 0 <= r["days_left"] <= D.DEADLINE_DAYS][:2]
+        expect_dead = len(saved)
+    j = status(client, PROFILE, saved).get_json()
+    assert j["new_matches"]["count"] == expect_new and j["has_profile"] is True
+    assert j["deadlines"]["count"] == expect_dead == len(j["deadlines"]["items"]) and j["saved"]["total"] == len(saved)
+    assert all(0 <= d["days_left"] <= 30 for d in j["deadlines"]["items"])
+    assert len(j["new_matches"]["items"]) <= 3
+
+
+def test_island_empty_states_never_invent_numbers(client):
+    j = status(client, {}, []).get_json()
+    assert j["has_profile"] is False and j["new_matches"] is None                    # no profile: an invitation, not a number
+    assert j["deadlines"] == {"count": 0, "items": [], "window": 30} and j["saved"] == {"total": 0, "closed": [], "closed_count": 0}
+    assert status(client, PROFILE, ["x"]).status_code == 400
+    assert status(client, PROFILE, list(range(60))).status_code == 400
+
+
+def test_island_reports_a_closed_saved_scholarship(app, client):
+    from app.db import execute
+    from app.utils import iso_utc
+    from datetime import timedelta
+    from app.utils import utcnow
+    oid = _future_opp_id(app)
+    with app.test_request_context("/"):
+        execute("UPDATE opportunities SET deadline_utc = ? WHERE id = ?", (iso_utc(utcnow() - timedelta(days=2)), oid))
+    j = status(client, PROFILE, [oid]).get_json()
+    assert j["saved"]["closed_count"] == 1 and j["saved"]["closed"][0]["id"] == oid and j["deadlines"]["count"] == 0
+
+
+def test_palette_js_has_the_keyboard_contract():
+    from pathlib import Path
+    js = Path("app/static/js/discover.js").read_text()
+    for needle in ['"ArrowDown"', '"ArrowUp"', '"Enter"', "showModal", "aria-activedescendant", "e.metaKey", "e.ctrlKey", '"k"']:
+        assert needle in js, needle

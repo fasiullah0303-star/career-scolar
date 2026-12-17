@@ -251,6 +251,49 @@ def about(opp_id, profile):
     return None
 
 
+NEW_DAYS = 14
+DEADLINE_DAYS = 30
+
+
+def _added(opp):
+    """The day a scholarship was listed: its published date, else the day it was added to the site."""
+    return (opp.get("published_date") or (opp.get("created_at") or "")[:10] or "")
+
+
+def status(profile, saved_ids, today=None):
+    """The live numbers behind the Dynamic Island, all computed from stored data:
+      new_matches  visible matches for this profile that were listed in the last NEW_DAYS days (None without a profile)
+      deadlines    the student's SAVED scholarships whose deadline is within DEADLINE_DAYS days
+      saved        how many saved scholarships still exist, and which of them have closed
+    Nothing is estimated, and a missing profile gives None (the page shows an invitation, not a number)."""
+    from datetime import timedelta
+    from ..utils import utcnow
+    today = today or utcnow().strftime("%Y-%m-%d")
+    since = (utcnow() - timedelta(days=NEW_DAYS)).strftime("%Y-%m-%d") if today == utcnow().strftime("%Y-%m-%d") else today
+    saved_ids = list(dict.fromkeys(saved_ids))[:50]
+    has = bool(profile)
+    new, deadlines, closed, found = [], [], [], 0
+    wanted = set(saved_ids)
+    for opp in engine.load_scholarships():
+        result = engine.evaluate(opp, profile)
+        if opp["id"] in wanted:
+            found += 1
+            if result["state"] == "closed":
+                closed.append({"id": opp["id"], "title": result["title"], "url": "/scholarship-matcher/discover/%d" % opp["id"]})
+            elif result["days_left"] is not None and 0 <= result["days_left"] <= DEADLINE_DAYS:
+                deadlines.append({"id": opp["id"], "title": result["title"], "days_left": result["days_left"], "deadline": result["deadline_human"],
+                                  "url": "/scholarship-matcher/discover/%d" % opp["id"]})
+        if has and visible(opp, result) and result["state"] != "closed" and _added(opp) >= since:
+            new.append((_rank(opp, result), {"id": opp["id"], "title": result["title"], "country": result["country"],
+                                              "percent": result["score"], "url": "/scholarship-matcher/discover/%d" % opp["id"]}))
+    new.sort(key=lambda x: x[0])
+    deadlines.sort(key=lambda d: (d["days_left"], d["id"]))
+    return {"has_profile": has, "days": NEW_DAYS,
+            "new_matches": {"count": len(new), "items": [x[1] for x in new[:3]]} if has else None,
+            "deadlines": {"count": len(deadlines), "items": deadlines[:5], "window": DEADLINE_DAYS},
+            "saved": {"total": found, "closed": closed[:5], "closed_count": len(closed)}}
+
+
 def quick_profile(stored, quick):
     """Profile for the quick search bar. The student's saved profile (if any) is kept; the bar's answers are laid over it. When the
     highest qualification is not known it is set to the usual prerequisite of the wanted degree (rules.PREREQ). That assumption is

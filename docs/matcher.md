@@ -91,3 +91,18 @@ Each has `id INTEGER PRIMARY KEY`, `created_at`, `updated_at` (UTC ISO text, lik
 | `payments`, `invoices`, `coupons`, `licenses` | Billing | payment unique on the provider's transaction id; no card data ever stored | as required by tax law |
 
 Access only after verified confirmation from a payment provider (none is chosen). `ai_usage_log` can gain a nullable `user_id` for per-plan limits.
+
+## Command palette and status island (Discover)
+
+The separate Discover left rail is gone; navigation is a command palette
+(`Ctrl/Cmd+K`, or the search pill) plus the existing mobile bottom bar.
+
+- `POST /scholarship-matcher/api/discover/search` `{q}` → real published
+  scholarships (max 6) and country/funding shortcuts that only appear when
+  matching open scholarships exist (`app/matcher/palette.py`).
+- `POST /scholarship-matcher/api/discover/status` `{profile, saved}` → counts for
+  the status island: new matches (listed in last 14 days, real match only),
+  saved scholarships with deadlines in 30 days, saved scholarships now closed.
+  No profile → no match numbers; nothing is invented.
+- The Discover page reads only `?country=XX&funding=…` from the address bar
+  (palette shortcuts); the profile never goes into a URL.

@@ -182,7 +182,7 @@
     function showError(m) { err.textContent = m || ""; err.hidden = !m; }
     function filters() {
       var f = {}; if (form.elements.funding.value) f.funding = form.elements.funding.value;
-      var c = (profile().countries || [])[0]; if (c) f.country = c; return f;
+      if (form.elements.country.value) f.country = form.elements.country.value; return f;
     }
     function run(append) {
       more.disabled = true;
@@ -219,7 +219,14 @@
         if (q.desired_degree && q.nationality) { state.page = 1; run(false); } else showError("Choose the degree you want and your nationality, then press Find matches.");
       });
     });
+    // a link from the command palette: ?country=GB&funding=fully_funded (never the profile)
+    var qs = new URLSearchParams(window.location.search), uc = qs.get("country"), uf = qs.get("funding");
+    if (uc && form.elements.country.querySelector('option[value="' + uc.replace(/[^A-Za-z]/g, "") + '"]')) form.elements.country.value = uc.replace(/[^A-Za-z]/g, "").toUpperCase();
+    if (uf && form.elements.funding.querySelector('option[value="' + uf.replace(/[^a-z_]/g, "") + '"]')) form.elements.funding.value = uf.replace(/[^a-z_]/g, "");
+    paintTiles(form.elements.country.value || "");
     if (p.desired_degree && p.nationality) run(false);
+    else if (uc || uf) showError("Choose the degree you want and your nationality, then press Find matches to see these scholarships.");
+    welcome(p); nextStep(p, null);
 
     // saved: upcoming deadlines and the notice for on-device reminders
     savedCards().then(function (cards) {
@@ -229,6 +236,7 @@
         dated.slice(0, 5).forEach(function (c) { ul.appendChild(h("li", {}, h("a", { href: c.url, text: c.title }), h("span", { class: c.soon ? "dc-soon" : "", text: c.deadline + " \u00b7 " + countdown(c) }))); });
         $("[data-dc-deadlines]").hidden = false;
       }
+      nextStep(profile(), dated);
       var rem = localReminders(), due = dated.filter(function (c) { return rem[c.id] && c.days_left <= rem[c.id]; });
       if (due.length) {
         var strip = $("[data-dc-due]"); strip.hidden = false;
@@ -404,6 +412,143 @@
     }
   };
 
+  /* ================= welcome and "your next step" (only real, existing actions) ================= */
+  var DEG = { school: "School level", intermediate: "Intermediate", undergrad: "Bachelor's", masters: "Master's", phd: "PhD", postdoc: "Postdoctoral" };
+  function welcome(p) {
+    var el = $("[data-dc-welcome]"); if (!el) return;
+    var bits = [DEG[p.desired_degree], p.subjects && p.subjects[0]].filter(Boolean);
+    el.textContent = p.nationality || bits.length ? "Welcome back" + (bits.length ? " \u00b7 " + bits.join(" \u00b7 ") : "") : "Welcome to Scholar Career Discover";
+  }
+  function nextStep(p, dated) {
+    var card = $("[data-dc-next]"); if (!card) return;
+    var t = $("[data-dc-next-text]"), a = $("[data-dc-next-link]"), c = completion(p), saved = list(K.saved), rem = localReminders();
+    function set(text, label, href) { t.textContent = text; a.firstChild.nodeValue = label; a.setAttribute("href", href); }
+    var P = "/scholarship-matcher/discover/profile", AL = "/scholarship-matcher/discover/alerts";
+    if (!p.nationality || !p.desired_degree) return set("Tell us the degree you want and your nationality so we can match scholarships to you.", "Build your profile", P);
+    var missing = c.items.filter(function (i) { return !i[1]; })[0];
+    if (c.pct < 100 && missing && c.pct < 80) return set("Your profile is " + c.pct + "% complete. Adding \u201c" + missing[0] + "\u201d makes your matches more precise.", "Complete profile", P);
+    if (dated) {
+      var soon = dated.filter(function (x) { return x.days_left <= 14 && !rem[x.id]; })[0];
+      if (soon) return set(soon.title + " closes in " + soon.days_left + " day" + (soon.days_left === 1 ? "" : "s") + ". Set a reminder so you do not miss it.", "Set a reminder", AL);
+    }
+    if (!saved.length) return set("Save a scholarship you like. Saved scholarships get deadline tracking and can be compared.", "See matches", "#dc-rh");
+    if (saved.length >= 2) return set("You saved " + saved.length + " scholarships. Compare them side by side.", "Compare", "/scholarship-matcher/discover/compare");
+    if (c.pct < 100 && missing) return set("Your profile is " + c.pct + "% complete. Adding \u201c" + missing[0] + "\u201d improves your matches.", "Complete profile", P);
+    set("Ask Scholar AI about documents, deadlines or how to apply.", "Ask Scholar AI", "/scholarship-matcher/assistant");
+  }
+
+  /* ================= command palette and live status (every Discover page) ================= */
+  function initPalette() {
+    var dlg = $("[data-dc-palette]"), input = $("[data-dc-pal-input]"), listEl = $("[data-dc-pal-list]"), emptyEl = $("[data-dc-pal-empty]");
+    var openers = $$("[data-dc-open-palette]"), kbd = $("[data-dc-kbd]");
+    if (!dlg || typeof dlg.showModal !== "function") { openers.forEach(function (b) { b.hidden = true; }); return; }
+    var mac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || "");
+    if (kbd) kbd.textContent = mac ? "\u2318 K" : "Ctrl K";
+    var active = -1, opener = null, timer = 0, seq = 0;
+    function options() { return $$("[role=option]", listEl).filter(function (o) { return !o.hidden; }); }
+    function setActive(i) {
+      var opts = options(); opts.forEach(function (o) { o.setAttribute("aria-selected", "false"); o.classList.remove("is-active"); });
+      active = opts.length ? (i + opts.length) % opts.length : -1;
+      if (active >= 0) { var o = opts[active]; o.setAttribute("aria-selected", "true"); o.classList.add("is-active"); input.setAttribute("aria-activedescendant", o.id); o.scrollIntoView({ block: "nearest" }); }
+      else input.removeAttribute("aria-activedescendant");
+    }
+    function clearDynamic() { $$("[data-dc-dyn]", listEl).forEach(function (n) { n.parentNode.removeChild(n); }); $("[data-dc-dyn-head]").hidden = true; $("[data-dc-dyn-head2]").hidden = true; }
+    function filterStatic(q) {
+      var tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+      $$("[data-dc-static]", listEl).forEach(function (li) {
+        var hay = (li.textContent + " " + (li.getAttribute("data-words") || "")).toLowerCase();
+        li.hidden = !tokens.every(function (t) { return hay.indexOf(t) >= 0; });
+      });
+      var heads = $$("[data-dc-head]", listEl);
+      heads.forEach(function (hd) { var n = hd.nextElementSibling, any = false; while (n && !n.hasAttribute("data-dc-head") && !n.hasAttribute("data-dc-dyn-head")) { if (n.hasAttribute("data-dc-static") && !n.hidden) any = true; n = n.nextElementSibling; } hd.hidden = !any; });
+    }
+    function addDyn(head, items, build) {
+      if (!items.length) return; head.hidden = false;
+      var ref = head.nextElementSibling;
+      items.forEach(function (it, i) { var li = build(it, i); li.setAttribute("data-dc-dyn", "1"); listEl.insertBefore(li, ref); });
+    }
+    function option(id, href, icon, label, sub) {
+      var li = h("li", { role: "option", id: id }, h("a", { tabindex: "-1", href: href }, h("span", { class: "dc-pal-ico", text: icon }), h("span", { class: "dc-pal-txt" }, h("span", { text: label }), sub ? h("small", { text: sub }) : null)));
+      return li;
+    }
+    function refresh() { var o = options(); emptyEl.hidden = o.length > 0; setActive(o.length ? 0 : -1); }
+    function query(q) {
+      clearDynamic(); filterStatic(q); refresh();
+      window.clearTimeout(timer);
+      if (q.trim().length < 2) return;
+      var mine = ++seq;
+      timer = window.setTimeout(function () {
+        api("discover/search", { q: q.trim() }).then(function (j) {
+          if (mine !== seq || input.value.trim() !== q.trim()) return;       // a newer search replaced this one
+          clearDynamic();
+          addDyn($("[data-dc-dyn-head]"), j.filters, function (f, i) { return option("pal-f" + i, f.url, "\u2192", f.label); });
+          addDyn($("[data-dc-dyn-head2]"), j.scholarships, function (x, i) { return option("pal-s" + i, x.url, "\u2605", x.title, [x.organization, x.country].filter(Boolean).join(" \u00b7 ")); });
+          refresh();
+        }).catch(function () {});
+      }, 180);
+    }
+    function open(from) {
+      opener = from || document.activeElement; input.value = ""; clearDynamic(); filterStatic(""); refresh();
+      if (!dlg.open) dlg.showModal(); input.focus();
+    }
+    openers.forEach(function (b) { b.addEventListener("click", function () { open(b); }); });
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) { e.preventDefault(); if (dlg.open) dlg.close(); else open(); }
+    });
+    dlg.addEventListener("close", function () { seq++; window.clearTimeout(timer); if (opener && opener.focus) opener.focus(); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    input.addEventListener("input", function () { query(input.value); });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === "Home") { e.preventDefault(); setActive(0); }
+      else if (e.key === "End") { e.preventDefault(); setActive(-1 + options().length); }
+      else if (e.key === "Enter") { var o = options()[active]; if (o) { e.preventDefault(); o.querySelector("a").click(); } }
+    });
+    listEl.addEventListener("mousemove", function (e) { var o = e.target.closest && e.target.closest("[role=option]"); if (o) { var i = options().indexOf(o); if (i >= 0 && i !== active) setActive(i); } });
+  }
+
+  function initIsland() {
+    var btn = $("[data-dc-island]"), panel = $("[data-dc-island-panel]"), text = $("[data-dc-island-text]");
+    if (!btn) return;
+    function n(c, one, many) { return c + " " + (c === 1 ? one : many); }
+    function link(it, extra) { return h("li", {}, h("a", { href: it.url, text: it.title }), extra ? h("span", { text: extra }) : null); }
+    function section(title) { var s = h("section", { class: "dc-isl-sec" }, h("h3", { text: title })); panel.appendChild(s); return s; }
+    function render(d) {
+      var parts = [];
+      if (d.new_matches && d.new_matches.count) parts.push(n(d.new_matches.count, "new match", "new matches"));
+      if (d.deadlines.count) parts.push(n(d.deadlines.count, "upcoming deadline", "upcoming deadlines"));
+      if (d.saved.closed_count) parts.push(n(d.saved.closed_count, "saved closed", "saved closed"));
+      text.textContent = parts.length ? parts.join(" \u00b7 ") : (d.has_profile ? "All caught up" : "Add your profile for live matches");
+      clear(panel);
+      var s1 = section("New matches");
+      if (!d.has_profile) { s1.appendChild(h("p", { class: "dc-muted", text: "Add your profile to see scholarships listed in the last " + d.days + " days that fit you." })); s1.appendChild(h("a", { class: "dc-link", href: "/scholarship-matcher/discover/profile", text: "Build my profile" })); }
+      else if (!d.new_matches.count) s1.appendChild(h("p", { class: "dc-muted", text: "No new scholarships that fit you were listed in the last " + d.days + " days." }));
+      else {
+        s1.appendChild(h("p", { class: "dc-muted", text: n(d.new_matches.count, "scholarship", "scholarships") + " listed in the last " + d.days + " days fit your answers. Top matches:" }));
+        var u1 = h("ul", {}); d.new_matches.items.forEach(function (it) { u1.appendChild(link(it, it.percent === null ? "" : it.percent + "%")); }); s1.appendChild(u1);
+      }
+      var s2 = section("Upcoming deadlines"), rem = localReminders();
+      if (!d.saved.total) s2.appendChild(h("p", { class: "dc-muted", text: "Save a scholarship to track its deadline here." }));
+      else if (!d.deadlines.count) s2.appendChild(h("p", { class: "dc-muted", text: "None of your saved scholarships closes in the next " + d.deadlines.window + " days." }));
+      else { var u2 = h("ul", {}); d.deadlines.items.forEach(function (it) { u2.appendChild(link(it, n(it.days_left, "day", "days") + (rem[it.id] ? " \u00b7 reminder on" : ""))); }); s2.appendChild(u2); }
+      var s3 = section("Saved scholarships");
+      if (!d.saved.total) s3.appendChild(h("p", { class: "dc-muted", text: "Nothing saved yet." }));
+      else if (!d.saved.closed_count) s3.appendChild(h("p", { class: "dc-muted", text: n(d.saved.total, "saved scholarship", "saved scholarships") + ", none closed." }));
+      else { s3.appendChild(h("p", { class: "dc-muted", text: n(d.saved.closed_count, "saved scholarship has", "saved scholarships have") + " closed:" })); var u3 = h("ul", {}); d.saved.closed.forEach(function (it) { u3.appendChild(link(it, "closed")); }); s3.appendChild(u3); }
+    }
+    var loaded = false;
+    function load() {
+      return api("discover/status", { profile: profile(), saved: list(K.saved) }).then(function (d) { loaded = true; render(d); }).catch(function () { text.textContent = "Status unavailable"; });
+    }
+    function setOpen(on) { btn.setAttribute("aria-expanded", on ? "true" : "false"); panel.hidden = !on; if (on) load(); }
+    btn.addEventListener("click", function () { setOpen(panel.hidden); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden && !($("[data-dc-palette]") || {}).open) { setOpen(false); btn.focus(); } });
+    document.addEventListener("click", function (e) { if (!panel.hidden && !e.target.closest(".dc-island-wrap")) setOpen(false); });
+    load();
+  }
+
   paintSavedCount();
+  initPalette(); initIsland();
   if (PAGES[PAGE]) PAGES[PAGE]();
 })();
