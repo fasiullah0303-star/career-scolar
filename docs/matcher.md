@@ -106,3 +106,8 @@ The separate Discover left rail is gone; navigation is a command palette
   No profile → no match numbers; nothing is invented.
 - The Discover page reads only `?country=XX&funding=…` from the address bar
   (palette shortcuts); the profile never goes into a URL.
+
+### Palette and island are site-wide
+
+From this version the palette pill and status island are in the main top bar of every page (not only Discover). The markup is
+`templates/_palette.html`, the behaviour `static/js/palette.js`, the styles `static/css/futuristic.css`. See `docs/design-system.md`.
