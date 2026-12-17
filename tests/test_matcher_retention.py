@@ -114,21 +114,21 @@ def test_cli_prune_matcher_dry_run_and_refuses_too_short_a_period(app):
 def test_cleanup_runs_at_most_once_a_day_from_a_normal_request(app):
     add_rows(app, 300)
     c = app.test_client()
-    t = re.search(r'data-csrf="([^"]+)"', c.get("/scholarship-matcher/results").get_data(as_text=True)).group(1)
+    t = re.search(r'data-csrf="([^"]+)"', c.get("/scholarship-matcher/discover").get_data(as_text=True)).group(1)
     body = {"profile": {"nationality": "PK", "completed": "bachelors", "desired_degree": "masters"}}
-    assert c.post("/scholarship-matcher/api/match", json=body, headers={"X-CSRF-Token": t}).status_code == 200
+    assert c.post("/scholarship-matcher/api/discover", json=body, headers={"X-CSRF-Token": t}).status_code == 200
     first = counts(app)
     assert first == {"ai_usage_log": 0, "matcher_events": 1}           # old rows gone; the new run is the only one left
     add_rows(app, 300)
-    assert c.post("/scholarship-matcher/api/match", json=body, headers={"X-CSRF-Token": t}).status_code == 200
+    assert c.post("/scholarship-matcher/api/discover", json=body, headers={"X-CSRF-Token": t}).status_code == 200
     assert counts(app)["ai_usage_log"] == 3                              # same day: no second cleanup
 
 
 def test_a_cleanup_failure_never_breaks_the_request(app, monkeypatch):
     monkeypatch.setattr(usage, "prune", lambda *a, **k: 1 / 0)
     c = app.test_client()
-    t = re.search(r'data-csrf="([^"]+)"', c.get("/scholarship-matcher/results").get_data(as_text=True)).group(1)
-    r = c.post("/scholarship-matcher/api/match", json={"profile": {"nationality": "PK", "completed": "bachelors", "desired_degree": "masters"}}, headers={"X-CSRF-Token": t})
+    t = re.search(r'data-csrf="([^"]+)"', c.get("/scholarship-matcher/discover").get_data(as_text=True)).group(1)
+    r = c.post("/scholarship-matcher/api/discover", json={"profile": {"nationality": "PK", "completed": "bachelors", "desired_degree": "masters"}}, headers={"X-CSRF-Token": t})
     assert r.status_code == 200
 
 

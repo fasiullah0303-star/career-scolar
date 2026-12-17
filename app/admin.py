@@ -749,7 +749,6 @@ def matcher_admin():
         backup_text = request.form.get("ai_backup_models")
         backup_limit = request.form.get("ai_backup_daily_limit", "").strip() or usage.setting("ai_backup_daily_limit")
         backup_on = "yes" if request.form.get("ai_backup_enabled") == "yes" else "no"
-        discover_on = "yes" if request.form.get("matcher_discover") == "yes" else "no"
         typed = [p for p in re.split(r"[,\s]+", backup_text or "") if p]
         if backup_text is not None and (len(typed) != len(openrouter_client.parse_models(backup_text)) or not str(backup_limit).isdigit()):
             flash("Backup models must be free models (ids ending in :free, or openrouter/free), at most 4, and the backup limit a whole number. Paid models are never accepted.", "error")
@@ -765,7 +764,7 @@ def matcher_admin():
             return redirect(url_for("admin.matcher_admin"))
         for key, value in (("ai_model", model), ("ai_daily_limit", daily), ("ai_hourly_ip_limit", hourly), ("ai_enabled", enabled), ("data_retention_days", keep), ("chat_retention_days", chat_keep),
                            *((("ai_backup_models", ", ".join(openrouter_client.parse_models(backup_text))),) if backup_text is not None else ()),
-                           ("ai_backup_daily_limit", str(backup_limit)), ("matcher_discover", discover_on), *((("ai_backup_enabled", backup_on),) if backup_text is not None else ())):
+                           ("ai_backup_daily_limit", str(backup_limit)), *((("ai_backup_enabled", backup_on),) if backup_text is not None else ())):
             execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", (key, value))
         audit("update", "matcher_settings", detail=f"model={model or 'none'} verified={verified} daily={daily} hourly={hourly} enabled={enabled} keep={keep} chat_keep={chat_keep}")
         if model and verified is None:
@@ -790,7 +789,7 @@ def matcher_admin():
                            model_setting=usage.setting("ai_model"), enabled=usage.setting("ai_enabled"), key_set=usage.provider().configured(), models=models,
                            retention=usage.retention_days(), chat_retention=usage.chat_retention_days(), blockers=usage.blockers(),
                            providers=orchestrator.admin_status(), backup_models=", ".join(usage.backup_models()), backup_limit=usage.backup_daily_limit(),
-                           backup_enabled=usage.setting("ai_backup_enabled"), discover_enabled=usage.setting("matcher_discover"), backup_key_set=openrouter_client.OpenRouterProvider().configured(), backup_check=backup_check)
+                           backup_enabled=usage.setting("ai_backup_enabled"), backup_key_set=openrouter_client.OpenRouterProvider().configured(), backup_check=backup_check)
 
 
 # ---------------------------------------------------------------- eligibility data completion (Matcher)

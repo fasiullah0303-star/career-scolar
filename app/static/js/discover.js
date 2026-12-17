@@ -297,7 +297,7 @@
       ev.preventDefault(); err.hidden = true; ok.hidden = true;
       var want = gather();
       if (want.current_status === "studying" && !want.current_level) { err.textContent = "Choose what you are studying now."; err.hidden = false; f.current_level.focus(); return; }
-      api("discover/profile", { profile: want }).then(function (j) { put(K.profile, j.profile); load(); paintCompletion(); ok.hidden = false; })
+      api("discover/profile", { profile: want }).then(function (j) { put(K.profile, j.profile); load(); paintCompletion(); ok.hidden = false; window.setTimeout(function () { var a = document.createElement("a"); a.href = "/scholarship-matcher/discover"; document.body.appendChild(a); a.click(); }, 600); })
         .catch(function (e) { err.textContent = e.message + (e.fields ? " " + Object.keys(e.fields).map(function (k) { return e.fields[k]; }).join(" ") : ""); err.hidden = false; });
     });
     $("[data-dc-delete-all]").addEventListener("click", function () {

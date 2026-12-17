@@ -94,15 +94,6 @@ def _best_key(r):
     return (_TIER[r["category"]], -(r["score"] if r["score"] is not None else -1), r["deadline"] or "9999-12-31", r["id"])
 
 
-SORTS = {
-    "best": _best_key,
-    "score": lambda r: (-(r["score"] if r["score"] is not None else -1), r["id"]),
-    "deadline": lambda r: (r["deadline"] or "9999-12-31", r["id"]),
-    "verified": lambda r: (tuple(-ord(c) for c in (r["verified"] or "")), r["id"]),
-    "funded": lambda r: (0 if "fully_funded" in r["funding_codes"] else 1, -(r["score"] if r["score"] is not None else -1), r["id"]),
-}
-
-
 def match(profile, ids=None, with_facts=False):
     """All scholarships evaluated and ranked (the default order)."""
     results = []
@@ -163,22 +154,3 @@ def clean_filters(raw):
     except (TypeError, ValueError):
         f["min_score"] = 0
     return f
-
-
-MAX_PER_PAGE = 50
-
-
-def page_of(profile, filters=None, sort="best", page=1, per_page=20):
-    """One page of ranked results plus counts for the whole (unfiltered) set. Sorting is total (ends in the id), so a
-    result never appears on two pages and never goes missing between pages while the data is unchanged."""
-    allr = match(profile)
-    f = clean_filters(filters)
-    rows = [r for r in allr if _passes(r, f)]
-    rows.sort(key=SORTS.get(sort, _best_key))
-    per_page = max(1, min(MAX_PER_PAGE, per_page))
-    pages = max(1, -(-len(rows) // per_page))
-    page = max(1, min(page, pages))
-    chunk = rows[(page - 1) * per_page: page * per_page]
-    countries = sorted({(r["country_code"], r["country"]) for r in allr if r["country_code"] and r["country"]}, key=lambda x: x[1])
-    return {"results": chunk, "total": len(rows), "page": page, "per_page": per_page, "pages": pages, "has_more": page < pages,
-            "summary": summary(allr), "countries": [{"code": c, "name": n} for c, n in countries]}

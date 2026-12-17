@@ -236,8 +236,7 @@ def test_all_discover_pages_render(client):
 
 
 def test_existing_matcher_pages_still_work(client):
-    for p in ("/scholarship-matcher", "/scholarship-matcher/profile", "/scholarship-matcher/results", "/scholarship-matcher/dashboard",
-              "/scholarship-matcher/compare", "/scholarship-matcher/assistant"):
+    for p in ("/scholarship-matcher", "/scholarship-matcher/assistant", "/scholarship-matcher/discover"):
         assert client.get(p).status_code == 200, p
 
 
@@ -543,3 +542,59 @@ def test_old_session_compare_choice_is_carried_over():
     from pathlib import Path
     js = Path("app/static/js/discover.js").read_text()
     assert 'sessionStorage.getItem("cs_compare")' in js
+
+
+# ---------------------------------------------------------------- the old matcher is gone; its URLs only redirect
+
+MOVED = {"/scholarship-matcher/profile": "/scholarship-matcher/discover/profile", "/scholarship-matcher/results": "/scholarship-matcher/discover",
+         "/scholarship-matcher/dashboard": "/scholarship-matcher/discover", "/scholarship-matcher/compare": "/scholarship-matcher/discover/compare"}
+
+
+def test_old_matcher_urls_redirect_permanently(client):
+    for old, new in MOVED.items():
+        r = client.get(old)
+        assert r.status_code == 301 and r.headers["Location"].endswith(new), old
+    oid = api(client, {"profile": PROFILE}).get_json()["results"][0]["id"]
+    r = client.get(f"/scholarship-matcher/scholarship/{oid}")
+    assert r.status_code == 301 and r.headers["Location"].endswith(f"/scholarship-matcher/discover/{oid}")
+
+
+def test_no_redirect_loops_and_exactly_one_hop(client):
+    oid = api(client, {"profile": PROFILE}).get_json()["results"][0]["id"]
+    targets = dict(MOVED, **{f"/scholarship-matcher/scholarship/{oid}": f"/scholarship-matcher/discover/{oid}"})
+    for old, new in targets.items():
+        r = client.get(old, follow_redirects=True)
+        assert r.status_code == 200 and len(r.history) == 1 and r.request.path == new, old
+    for target in set(targets.values()) | {"/scholarship-matcher", "/scholarship-matcher/discover/saved", "/scholarship-matcher/discover/alerts", "/scholarship-matcher/assistant"}:
+        r = client.get(target)
+        assert r.status_code == 200, target                                       # the targets themselves never redirect
+
+
+def test_guest_and_returning_visitors_get_the_same_answer(client, app):
+    other = app.test_client()
+    other.set_cookie("cs_returning", "1")
+    for old in MOVED:
+        a, b = client.get(old), other.get(old)
+        assert (a.status_code, a.headers["Location"]) == (b.status_code, b.headers["Location"])
+
+
+def test_old_matcher_files_and_endpoints_are_gone(client):
+    from pathlib import Path
+    for gone in ("app/static/js/matcher.js", "app/static/css/matcher.css", "app/templates/matcher/profile.html", "app/templates/matcher/results.html",
+                 "app/templates/matcher/dashboard.html", "app/templates/matcher/compare.html", "app/templates/matcher/detail.html"):
+        assert not Path(gone).exists(), gone
+    rules = {r.rule for r in client.application.url_map.iter_rules()}
+    assert "/scholarship-matcher/api/match" not in rules and "/scholarship-matcher/api/stats" not in rules
+
+
+def test_scholar_ai_still_works_after_the_replacement(client):
+    assert client.get("/scholarship-matcher/assistant").status_code == 200
+    assert client.get("/scholarship-matcher/api/scholarship/1").status_code in (200, 404)
+    assert client.get("/scholarship-matcher/api/ai/status").status_code == 200
+
+
+def test_robots_still_close_the_old_urls_and_sitemap_keeps_the_landing_page(client):
+    robots = client.get("/robots.txt").get_data(as_text=True)
+    for old in MOVED:
+        assert f"Disallow: {old}" in robots
+    assert "/scholarship-matcher</loc>" in client.get("/sitemap.xml").get_data(as_text=True)

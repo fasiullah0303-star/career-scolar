@@ -358,9 +358,9 @@ def test_profiles_saved_before_current_level_existed_still_validate():
     assert not errors and p["current_level"] == ""
 
 
-def test_the_wizard_asks_for_current_level_when_studying(client_app):
-    html = client_app.test_client().get("/scholarship-matcher/profile").get_data(as_text=True)
-    js = open("app/static/js/matcher.js").read()
+def test_the_profile_form_asks_for_current_level_when_studying(client_app):
+    html = client_app.test_client().get("/scholarship-matcher/discover/profile").get_data(as_text=True)
+    js = open("app/static/js/discover.js").read()
     assert 'name="current_level"' in html and 'name="results_awaited"' in html and "Matric" in html and "Choose what you are studying now." in js
 
 
