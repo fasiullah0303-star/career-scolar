@@ -1,0 +1,39 @@
+{% from "_macros.html" import icon with context %}
+{#- The command palette (Ctrl/Cmd+K). The same on every page for every visitor, signed in or not: it only links to public pages and searches published scholarships. -#}
+<dialog class="gx-palette" data-gx-palette data-csrf="{{ csrf_token() }}" aria-label="Command palette">
+  <div class="gx-pal-box">
+    <div class="gx-pal-input">{{ icon('search', 'icon-sm') }}
+      <input type="text" role="combobox" aria-expanded="true" aria-controls="gx-pal-list" aria-autocomplete="list" aria-label="Search scholarships, pages or actions" placeholder="Search scholarships, pages or actions..." autocomplete="off" spellcheck="false" maxlength="100" data-gx-pal-input>
+      <kbd class="gx-kbd">Esc</kbd></div>
+    <ul class="gx-pal-list" id="gx-pal-list" role="listbox" aria-label="Results" data-gx-pal-list>
+      <li class="gx-pal-head" role="presentation" data-gx-head>Scholarship Matcher</li>
+      <li role="option" id="pal-discover" data-gx-static data-words="discover home find search matches recommended matcher"><a tabindex="-1" href="{{ url_for('matcher.discover_page') }}">{{ icon('grid', 'icon-sm') }}<span>Discover Scholarships</span></a></li>
+      <li role="option" id="pal-profile" data-gx-static data-words="profile account me cgpa education"><a tabindex="-1" href="{{ url_for('matcher.discover_profile') }}">{{ icon('users', 'icon-sm') }}<span>My Profile</span></a></li>
+      <li role="option" id="pal-saved" data-gx-static data-words="saved bookmarks favourites favorites shortlist"><a tabindex="-1" href="{{ url_for('matcher.discover_saved') }}">{{ icon('bookmark', 'icon-sm') }}<span>Saved Scholarships</span></a></li>
+      <li role="option" id="pal-compare" data-gx-static data-words="compare comparison side by side"><a tabindex="-1" href="{{ url_for('matcher.discover_compare') }}">{{ icon('layers', 'icon-sm') }}<span>Compare Scholarships</span></a></li>
+      <li role="option" id="pal-alerts" data-gx-static data-words="alerts deadlines reminders notifications"><a tabindex="-1" href="{{ url_for('matcher.discover_alerts') }}">{{ icon('bell', 'icon-sm') }}<span>Deadline Alerts</span></a></li>
+      <li role="option" id="pal-guides" data-gx-static data-words="guides articles how to apply tips resources"><a tabindex="-1" href="{{ url_for('public.guides') }}">{{ icon('book', 'icon-sm') }}<span>Scholarship Guides</span></a></li>
+      <li class="gx-pal-head" role="presentation" data-gx-head>Pages</li>
+      <li role="option" id="pal-home" data-gx-static data-words="home start"><a tabindex="-1" href="{{ url_for('public.home') }}">{{ icon('home', 'icon-sm') }}<span>Home</span></a></li>
+      <li role="option" id="pal-schol" data-gx-static data-words="scholarships fully funded browse all list"><a tabindex="-1" href="{{ url_for('public.scholarships') }}">{{ icon('trophy', 'icon-sm') }}<span>All Scholarships</span></a></li>
+      <li role="option" id="pal-jobs" data-gx-static data-words="jobs university jobs lecturer faculty vacancies"><a tabindex="-1" href="{{ url_for('public.jobs') }}">{{ icon('briefcase', 'icon-sm') }}<span>University Jobs</span></a></li>
+      <li role="option" id="pal-intern" data-gx-static data-words="internships research internships placement"><a tabindex="-1" href="{{ url_for('public.research_internships') }}">{{ icon('laptop', 'icon-sm') }}<span>Research Internships</span></a></li>
+      <li role="option" id="pal-deadlines" data-gx-static data-words="deadlines calendar closing month"><a tabindex="-1" href="{{ url_for('public.deadlines') }}">{{ icon('calendar', 'icon-sm') }}<span>Deadlines by Month</span></a></li>
+      <li role="option" id="pal-countries" data-gx-static data-words="countries country destinations study abroad"><a tabindex="-1" href="{{ url_for('public.countries') }}">{{ icon('globe', 'icon-sm') }}<span>Countries</span></a></li>
+      <li role="option" id="pal-cv" data-gx-static data-words="cv builder resume"><a tabindex="-1" href="{{ url_for('public.cv_builder') }}">{{ icon('cv', 'icon-sm') }}<span>CV Builder</span></a></li>
+      <li role="option" id="pal-tables" data-gx-static data-words="comparison tables compare countries"><a tabindex="-1" href="{{ url_for('public.compare_index') }}">{{ icon('layers', 'icon-sm') }}<span>Comparison Tables</span></a></li>
+      <li role="option" id="pal-mysaved" data-gx-static data-words="saved opportunities bookmarks device"><a tabindex="-1" href="{{ url_for('public.saved') }}">{{ icon('bookmark', 'icon-sm') }}<span>Saved Opportunities</span></a></li>
+      <li role="option" id="pal-about" data-gx-static data-words="about us who"><a tabindex="-1" href="{{ url_for('public.about') }}">{{ icon('info', 'icon-sm') }}<span>About</span></a></li>
+      <li role="option" id="pal-faq" data-gx-static data-words="faq questions help"><a tabindex="-1" href="{{ url_for('public.faq') }}">{{ icon('info', 'icon-sm') }}<span>FAQ</span></a></li>
+      <li role="option" id="pal-contact" data-gx-static data-words="contact email message"><a tabindex="-1" href="{{ url_for('public.contact') }}">{{ icon('mail', 'icon-sm') }}<span>Contact</span></a></li>
+      <li class="gx-pal-head" role="presentation" data-gx-head>Actions</li>
+      <li role="option" id="pal-act-ai" data-gx-static data-words="ask scholar ai assistant chat help question"><a tabindex="-1" href="{{ url_for('matcher.assistant') }}">{{ icon('bulb', 'icon-sm') }}<span>Ask Scholar AI</span></a></li>
+      <li role="option" id="pal-act-theme" data-gx-static data-words="dark light mode theme appearance night"><a tabindex="-1" href="#" data-gx-theme>{{ icon('moon', 'icon-sm') }}<span>Switch dark / light mode</span></a></li>
+      <li class="gx-pal-head" role="presentation" data-gx-dyn-head hidden>Shortcuts</li>
+      <li class="gx-pal-head" role="presentation" data-gx-dyn-head2 hidden>Scholarships</li>
+      <li class="gx-pal-head" role="presentation" data-gx-dyn-head3 hidden>Search everything</li>
+    </ul>
+    <p class="gx-pal-empty" data-gx-pal-empty role="status" hidden>No page, action or scholarship matches that.</p>
+    <p class="gx-pal-foot"><span><kbd class="gx-kbd">&uarr;</kbd><kbd class="gx-kbd">&darr;</kbd> move</span><span><kbd class="gx-kbd">Enter</kbd> open</span><span><kbd class="gx-kbd">Esc</kbd> close</span></p>
+  </div>
+</dialog>

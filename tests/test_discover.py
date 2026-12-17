@@ -346,7 +346,7 @@ def test_extra_left_panel_is_gone_but_main_sidebar_and_mobile_nav_stay(client):
         html = client.get("/scholarship-matcher/discover" + path).get_data(as_text=True)
         assert 'class="dc-rail' not in html and "dc-rail-title" not in html and "dc-shell" not in html, path
         assert 'aria-label="Discover navigation (mobile)"' in html                       # bottom navigation kept
-        assert "data-dc-open-palette" in html and "data-dc-island" in html and "data-dc-palette" in html
+        assert "data-gx-open" in html and "data-gx-island" in html and "data-gx-palette" in html
         assert 'role="combobox"' in html and 'role="listbox"' in html
         assert 'class="side' in html or "sidebar" in html.lower() or "Free CV Builder" in html   # the site's own sidebar is untouched
         for label in ("Discover Scholarships", "My Profile", "Saved Scholarships", "Compare Scholarships", "Deadline Alerts", "Scholarship Guides"):
@@ -435,6 +435,37 @@ def test_island_reports_a_closed_saved_scholarship(app, client):
 
 def test_palette_js_has_the_keyboard_contract():
     from pathlib import Path
-    js = Path("app/static/js/discover.js").read_text()
+    js = Path("app/static/js/palette.js").read_text()
+    assert "innerHTML" not in js and "eval(" not in js and "document.write" not in js and "location.search" not in js
     for needle in ['"ArrowDown"', '"ArrowUp"', '"Enter"', "showModal", "aria-activedescendant", "e.metaKey", "e.ctrlKey", '"k"']:
         assert needle in js, needle
+
+
+# ---------------------------------------------------------------- site-wide palette and island (every visitor, every page)
+
+SITE_PAGES = ("/", "/scholarships", "/jobs", "/research-internships", "/guides", "/deadlines", "/countries", "/cv-builder", "/about", "/faq", "/contact", "/saved",
+              "/compare", "/scholarship-matcher", "/scholarship-matcher/discover")
+
+
+def test_palette_and_island_are_on_every_page_for_a_guest(client):
+    for path in SITE_PAGES:
+        r = client.get(path)
+        assert r.status_code == 200, path
+        html = r.get_data(as_text=True)
+        assert "data-gx-open" in html and "data-gx-palette" in html and "data-gx-island" in html, path
+        assert "css/futuristic.css" in html and "js/palette.js" in html, path
+        assert 'id="main"' in html and 'id="sidebar"' in html, path               # the main site sidebar is untouched
+        assert "dc-rail" not in html, path
+
+
+def test_palette_lists_the_six_destinations_and_site_pages(client):
+    html = client.get("/").get_data(as_text=True)
+    for label in ("Discover Scholarships", "My Profile", "Saved Scholarships", "Compare Scholarships", "Deadline Alerts", "Scholarship Guides",
+                  "University Jobs", "Research Internships", "Deadlines by Month", "Countries", "CV Builder", "FAQ", "Ask Scholar AI"):
+        assert label in html, label
+
+
+def test_palette_api_works_without_an_account(client):
+    token = client.get("/").get_data(as_text=True).split('data-csrf="')[1].split('"')[0]
+    r = client.post("/scholarship-matcher/api/discover/search", json={"q": "scholarship"}, headers={"X-CSRF-Token": token})
+    assert r.status_code == 200 and "scholarships" in r.get_json()

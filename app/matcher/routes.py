@@ -299,7 +299,7 @@ def api_discover_search():
 @bp.post("/api/discover/status")
 def api_discover_status():
     """Dynamic Island: live counts from the stored data. Body: {"profile": {...}, "saved": [ids]}"""
-    if rate_limited("matcher", 120, 10):
+    if rate_limited("island", 240, 10):
         return jsonify(error="Too many requests. Please wait a few minutes and try again."), 429
     body = _json_body()
     ids = _id_list(body.get("saved") if body.get("saved") is not None else [])
