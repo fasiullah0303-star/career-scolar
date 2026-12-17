@@ -1,51 +1,99 @@
-{#- Scholar Buddy: the floating companion. Without JavaScript it is a plain link to the existing Scholar AI page; static/js/scholar-buddy.js adds the animation, dragging and speech bubble. -#}
+{#- Scholar Buddy 2.0: the floating companion. Without JavaScript it is a plain link to the existing Scholar AI page.
+    static/js/scholar-buddy.js adds dragging, the speech bubble and the Buddy Playground; scholar-buddy-fx.js (the animations) is loaded
+    on demand. Entertainment only: nothing here talks to any AI service or reads any student data. -#}
 <aside class="sb-root" aria-label="Scholar Buddy">
-<div class="sb" data-sb data-state="idle">
-  <div class="sb-bubble" data-sb-bubble hidden></div>
-  <div class="sb-wrap">
-    <a class="sb-char" href="{{ url_for('matcher.assistant') }}" data-sb-open draggable="false" aria-label="Open Scholar AI. Scholar Buddy, your study companion. You can drag it anywhere.">
-      <svg viewBox="0 0 170 230" width="100%" height="100%" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="sb-head" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563EB"/><stop offset=".55" stop-color="#22D3EE"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
-          <linearGradient id="sb-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset=".5" stop-color="#2563EB"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
-          <linearGradient id="sb-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8FAFC" stop-opacity=".75"/><stop offset="1" stop-color="#F8FAFC" stop-opacity="0"/></linearGradient>
-          <linearGradient id="sb-screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a44"/><stop offset="1" stop-color="#080F24"/></linearGradient>
-          <radialGradient id="sb-orbg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#F8FAFC"/><stop offset=".35" stop-color="#22D3EE"/><stop offset="1" stop-color="#8B5CF6"/></radialGradient>
-          <radialGradient id="sb-eyeg" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#F8FAFC"/><stop offset=".45" stop-color="#22D3EE"/><stop offset="1" stop-color="#2563EB"/></radialGradient>
-          <filter id="sb-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        </defs>
-        <ellipse class="sb-shadow" cx="85" cy="222" rx="38" ry="5" fill="#22D3EE" opacity=".3"/>
-        <g class="sb-parts" fill="#22D3EE"><circle class="sb-part" cx="18" cy="120" r="2"/><circle class="sb-part" cx="150" cy="100" r="2.4" fill="#8B5CF6"/><circle class="sb-part" cx="30" cy="170" r="1.8" fill="#8B5CF6"/><circle class="sb-part" cx="146" cy="168" r="2"/><circle class="sb-part" cx="60" cy="40" r="1.6" fill="#F8FAFC"/></g>
-        <g class="sb-bodyg">
-          <g class="sb-orb" filter="url(#sb-glow)"><circle cx="85" cy="22" r="9" fill="url(#sb-orbg)"/><circle cx="82" cy="19" r="2.6" fill="#F8FAFC" opacity=".9"/></g>
-          <path d="M85 31 v9" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" opacity=".7"/>
-          <ellipse class="sb-ring sb-r1" cx="85" cy="140" rx="70" ry="15" fill="none" stroke="#22D3EE" stroke-width="2" stroke-dasharray="46 14" opacity=".9" filter="url(#sb-glow)"/>
-          <ellipse class="sb-ring sb-r2" cx="85" cy="150" rx="58" ry="11" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-dasharray="26 12" opacity=".9" filter="url(#sb-glow)"/>
-          <path class="sb-arm-l" d="M52 142 q-16 6 -14 22" fill="none" stroke="url(#sb-body)" stroke-width="10" stroke-linecap="round"/>
-          <path class="sb-arm-r" d="M118 142 q16 6 14 22" fill="none" stroke="url(#sb-body)" stroke-width="10" stroke-linecap="round"/>
-          <path d="M55 134 h60 q6 0 6 8 v10 q0 22 -36 22 q-36 0 -36 -22 v-10 q0 -8 6 -8z" fill="url(#sb-body)" stroke="#8fefff" stroke-opacity=".6"/>
-          <path d="M62 138 h46 q4 0 4 5 q-26 9 -54 0 q0 -5 4 -5z" fill="url(#sb-gloss)" opacity=".7"/>
-          <circle cx="85" cy="156" r="7" fill="#080F24" stroke="#22D3EE"/><circle cx="85" cy="156" r="3" fill="#22D3EE" filter="url(#sb-glow)"/>
-          <g class="sb-head">
-            <ellipse class="sb-ear" cx="22" cy="92" rx="6" ry="14" fill="#22D3EE" filter="url(#sb-glow)"/><ellipse class="sb-ear" cx="148" cy="92" rx="6" ry="14" fill="#22D3EE" filter="url(#sb-glow)"/>
-            <rect x="16" y="76" width="12" height="32" rx="6" fill="url(#sb-body)"/><rect x="142" y="76" width="12" height="32" rx="6" fill="url(#sb-body)"/>
-            <rect x="24" y="44" width="122" height="94" rx="47" fill="url(#sb-head)" stroke="#8fefff" stroke-opacity=".7" stroke-width="1.5"/>
-            <rect class="sb-edge" x="24" y="44" width="122" height="94" rx="47" fill="none" stroke="#22D3EE" stroke-width="3" filter="url(#sb-glow)"/>
-            <rect x="35" y="55" width="100" height="72" rx="36" fill="url(#sb-screen)" stroke="#22D3EE" stroke-opacity=".5"/>
-            <path d="M46 62 q39 -14 78 0" fill="none" stroke="#F8FAFC" stroke-opacity=".22" stroke-width="4" stroke-linecap="round"/>
-            <path d="M38 62 q10 -14 40 -16" fill="none" stroke="url(#sb-gloss)" stroke-width="5" stroke-linecap="round" opacity=".9"/>
-            <g class="sb-eyes"><g filter="url(#sb-glow)"><ellipse class="sb-eye" cx="64" cy="88" rx="10.5" ry="13" fill="url(#sb-eyeg)"/><ellipse class="sb-eye" cx="106" cy="88" rx="10.5" ry="13" fill="url(#sb-eyeg)"/></g>
-              <circle class="sb-shine" cx="68" cy="83" r="3.4" fill="#F8FAFC"/><circle class="sb-shine" cx="110" cy="83" r="3.4" fill="#F8FAFC"/></g>
-            <path class="sb-smile" d="M73 108 q12 10 24 0" fill="none" stroke="#22D3EE" stroke-width="3.4" stroke-linecap="round" filter="url(#sb-glow)"/>
-            <ellipse class="sb-mouth" cx="85" cy="110" rx="7" ry="5" fill="#22D3EE" filter="url(#sb-glow)"/>
-            <text class="sb-q" x="132" y="52" font-size="26" font-weight="700" fill="#F8FAFC">?</text>
-          </g>
-        </g>
-        <g class="sb-zz" fill="#22D3EE" font-weight="700"><text x="128" y="40" font-size="18">z</text><text x="144" y="22" font-size="13">z</text></g>
-      </svg>
-    </a>
-    <button class="sb-min" type="button" data-sb-min aria-label="Hide Scholar Buddy" title="Hide"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+<div class="sb" data-sb data-state="idle" data-fx="{{ url_for('static', filename='js/scholar-buddy-fx.js') }}">
+  <div class="sb-move" data-sb-move>
+    <div class="sb-bubble" data-sb-bubble hidden></div>
+    <div class="sb-wrap">
+      <a class="sb-char" href="{{ url_for('matcher.assistant') }}" data-sb-open draggable="false" aria-label="Open Scholar AI. Scholar Buddy, your study companion. You can drag it anywhere.">
+   <svg id="sb-svg" viewBox="0 0 170 230" width="100%" height="100%" aria-hidden="true" focusable="false">
+     <defs>
+      <linearGradient id="sb-gHead" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563EB"/><stop offset=".55" stop-color="#22D3EE"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+      <linearGradient id="sb-gBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset=".5" stop-color="#2563EB"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+      <linearGradient id="sb-gGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8FAFC" stop-opacity=".75"/><stop offset="1" stop-color="#F8FAFC" stop-opacity="0"/></linearGradient>
+      <linearGradient id="sb-gScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a44"/><stop offset="1" stop-color="#080F24"/></linearGradient>
+      <radialGradient id="sb-gOrb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#F8FAFC"/><stop offset=".35" stop-color="#22D3EE"/><stop offset="1" stop-color="#8B5CF6"/></radialGradient>
+      <radialGradient id="sb-eyeC" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#F8FAFC"/><stop offset=".45" stop-color="#22D3EE"/><stop offset="1" stop-color="#2563EB"/></radialGradient>
+      <radialGradient id="sb-eyeV" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#F8FAFC"/><stop offset=".4" stop-color="#8B5CF6"/><stop offset="1" stop-color="#2563EB"/></radialGradient>
+      <filter id="sb-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <symbol id="sb-spk" overflow="visible"><path d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2Z"/></symbol>
+     </defs>
+     <ellipse id="sb-shadow" cx="85" cy="222" rx="38" ry="5" fill="#22D3EE" opacity=".3"/>
+     <g id="sb-float"><g id="sb-body">
+      <g id="sb-orbG"><g filter="url(#sb-glow)"><circle cx="85" cy="22" r="9" fill="url(#sb-gOrb)"/><circle cx="82" cy="19" r="2.6" fill="#F8FAFC" opacity=".9"/></g><path d="M85 31 v9" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>
+      <g id="sb-rings"><ellipse id="sb-ringA" cx="85" cy="140" rx="70" ry="15" fill="none" stroke="#22D3EE" stroke-width="2" stroke-dasharray="46 14" opacity=".9" filter="url(#sb-glow)"/><ellipse id="sb-ringB" cx="85" cy="150" rx="58" ry="11" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-dasharray="26 12" opacity=".9" filter="url(#sb-glow)"/></g>
+      <g id="sb-feet"><g id="sb-legL"><rect x="66" y="168" width="13" height="26" rx="6.5" fill="url(#sb-gBody)"/><ellipse cx="71" cy="196" rx="11" ry="6" fill="#F8FAFC" stroke="#22D3EE"/></g><g id="sb-legR"><rect x="92" y="168" width="13" height="26" rx="6.5" fill="url(#sb-gBody)"/><ellipse cx="99" cy="196" rx="11" ry="6" fill="#F8FAFC" stroke="#22D3EE"/></g></g>
+      <g id="sb-torso"><path d="M55 134 h60 q6 0 6 8 v10 q0 22 -36 22 q-36 0 -36 -22 v-10 q0 -8 6 -8z" fill="url(#sb-gBody)" stroke="#8fefff" stroke-opacity=".6"/><path d="M62 138 h46 q4 0 4 5 q-26 9 -54 0 q0 -5 4 -5z" fill="url(#sb-gGloss)" opacity=".7"/><circle id="sb-core" cx="85" cy="156" r="7" fill="#080F24" stroke="#22D3EE"/><circle cx="85" cy="156" r="3" fill="#22D3EE" filter="url(#sb-glow)"/></g>
+      <g id="sb-head">
+       <rect x="16" y="76" width="12" height="32" rx="6" fill="url(#sb-gBody)"/><rect x="142" y="76" width="12" height="32" rx="6" fill="url(#sb-gBody)"/>
+       <rect x="24" y="44" width="122" height="94" rx="47" fill="url(#sb-gHead)" stroke="#8fefff" stroke-opacity=".7" stroke-width="1.5"/>
+       <rect id="sb-edge" x="24" y="44" width="122" height="94" rx="47" fill="none" stroke="#8B5CF6" stroke-width="3.5" filter="url(#sb-glow)"/>
+       <rect x="35" y="55" width="100" height="72" rx="36" fill="url(#sb-gScreen)" stroke="#22D3EE" stroke-opacity=".5"/>
+       <path d="M46 62 q39 -14 78 0" fill="none" stroke="#F8FAFC" stroke-opacity=".22" stroke-width="4" stroke-linecap="round"/>
+       <path d="M38 62 q10 -14 40 -16" fill="none" stroke="url(#sb-gGloss)" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+       <ellipse id="sb-cheekL" cx="48" cy="106" rx="9" ry="5" fill="#8B5CF6" filter="url(#sb-glow)"/><ellipse id="sb-cheekR" cx="122" cy="106" rx="9" ry="5" fill="#8B5CF6" filter="url(#sb-glow)"/>
+       <g id="sb-eyes"><g id="sb-eyeLg"><g filter="url(#sb-glow)"><ellipse id="sb-eyeL" cx="64" cy="88" rx="10.5" ry="13" fill="url(#sb-eyeC)"/></g><circle cx="68" cy="83" r="3.4" fill="#F8FAFC"/></g>
+        <g id="sb-eyeRg"><g filter="url(#sb-glow)"><ellipse id="sb-eyeR" cx="106" cy="88" rx="10.5" ry="13" fill="url(#sb-eyeC)"/></g><circle cx="110" cy="83" r="3.4" fill="#F8FAFC"/></g></g>
+       <rect id="sb-lidL" x="49" y="73" width="30" height="31" rx="9" fill="#0a1640"/><rect id="sb-lidR" x="91" y="73" width="30" height="31" rx="9" fill="#0a1640"/>
+       <path id="sb-browL" d="M53 71 q11 -5 22 0" fill="none" stroke="#22D3EE" stroke-width="3.6" stroke-linecap="round"/><path id="sb-browR" d="M95 71 q11 -5 22 0" fill="none" stroke="#22D3EE" stroke-width="3.6" stroke-linecap="round"/>
+       <g id="sb-mouths" fill="none" stroke="#22D3EE" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+        <path class="sb-m on" data-m="smile" d="M73 108 q12 10 24 0" filter="url(#sb-glow)"/>
+        <path class="sb-m" data-m="grin" d="M67 103 q18 20 36 0 z" fill="#22D3EE" fill-opacity=".85" filter="url(#sb-glow)"/>
+        <ellipse class="sb-m" data-m="o" cx="85" cy="112" rx="7" ry="7" fill="#22D3EE" fill-opacity=".9" filter="url(#sb-glow)"/>
+        <ellipse class="sb-m" data-m="small" cx="85" cy="111" rx="3.6" ry="4.2" fill="#22D3EE" fill-opacity=".9" filter="url(#sb-glow)"/>
+        <path class="sb-m" data-m="flat" d="M75 111 h20" filter="url(#sb-glow)"/>
+        <path class="sb-m" data-m="wavy" d="M70 111 q3.5 -5 7 0 t7 0 t7 0 t7 0" filter="url(#sb-glow)"/>
+        <path class="sb-m" data-m="frown" d="M74 116 q11 -9 22 0" filter="url(#sb-glow)"/>
+        <g class="sb-m" data-m="tongue" filter="url(#sb-glow)"><path d="M70 106 q15 14 30 0"/><ellipse cx="92" cy="116" rx="4.6" ry="6" fill="#8B5CF6" stroke="none"/></g>
+        <ellipse id="sb-yawnM" class="sb-m" data-m="yawn" cx="85" cy="114" rx="8" ry="9" fill="#22D3EE" fill-opacity=".9" filter="url(#sb-glow)"/>
+       </g>
+      </g>
+      <g id="sb-armL"><path d="M0 0 q-16 6 -14 22" fill="none" stroke="url(#sb-gBody)" stroke-width="10" stroke-linecap="round"/><circle cx="-14" cy="22" r="6.5" fill="#F8FAFC" stroke="#22D3EE"/></g>
+      <g id="sb-armR"><path d="M0 0 q16 6 14 22" fill="none" stroke="url(#sb-gBody)" stroke-width="10" stroke-linecap="round"/><circle cx="14" cy="22" r="6.5" fill="#F8FAFC" stroke="#22D3EE"/>
+        <g transform="translate(14 22)"><g id="sb-hammer" class="sb-obj"><rect x="-1.6" y="-30" width="3.2" height="32" rx="1.6" fill="#8B5CF6"/><rect x="-10" y="-40" width="20" height="11" rx="2.5" fill="#F8FAFC" stroke="#22D3EE"/></g><g id="sb-wand" class="sb-obj"><rect x="-1.4" y="-34" width="2.8" height="36" rx="1.4" fill="#0b1740" stroke="#22D3EE" stroke-width=".8"/><rect x="-1.6" y="-34" width="3.2" height="6" fill="#F8FAFC"/><use href="#sb-spk" fill="#22D3EE" transform="translate(0 -38) scale(1.1)"/></g></g></g>
+     </g></g>
+     <g id="sb-objs">
+ <g id="sb-ball" class="sb-obj"><circle r="7" fill="url(#sb-gHead)" stroke="#F8FAFC" stroke-width="1"/><path d="M-5 -2 q5 -6 10 0" stroke="#F8FAFC" stroke-opacity=".7" fill="none" stroke-width="1.5"/></g>
+ <g id="sb-crystal" class="sb-obj"><polygon points="0,-11 7,-3 0,11 -7,-3" fill="url(#sb-eyeC)" stroke="#F8FAFC" stroke-width="1" filter="url(#sb-glow)"/><path d="M-7 -3 H7 M0 -11 V11" stroke="#F8FAFC" stroke-opacity=".5" stroke-width=".8"/></g>
+ <g id="sb-star" class="sb-obj"><use href="#sb-spk" fill="#F8FAFC" stroke="#22D3EE" stroke-width=".5" transform="scale(1.7)"/></g>
+ <g id="sb-scroll" class="sb-obj"><rect x="-16" y="-11" width="32" height="22" rx="3" fill="#F8FAFC" stroke="#22D3EE"/><rect x="-19" y="-13" width="6" height="26" rx="3" fill="#dbe8ff" stroke="#22D3EE"/><rect x="13" y="-13" width="6" height="26" rx="3" fill="#dbe8ff" stroke="#22D3EE"/><path d="M-8 -4 h16 M-8 1 h16 M-8 6 h10" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"/><path d="M-2 11 l-3 9 l5 -3 l5 3 l-3 -9" fill="#8B5CF6"/></g>
+ <g id="sb-gem" class="sb-obj"><polygon points="0,-8 8,0 0,8 -8,0" fill="url(#sb-eyeV)" stroke="#F8FAFC" stroke-width="1" filter="url(#sb-glow)"/></g>
+ <g id="sb-pebble" class="sb-obj"><circle r="3.4" fill="#9fb0d6" stroke="#F8FAFC" stroke-width=".8"/></g>
+ <g id="sb-lens" class="sb-obj"><circle r="9" fill="#22D3EE" fill-opacity=".18" stroke="#F8FAFC" stroke-width="2"/><path d="M6.5 6.5 L16 16" stroke="#8B5CF6" stroke-width="3.5" stroke-linecap="round"/><path d="M-4 -3 q2 -3 5 -3" fill="none" stroke="#F8FAFC" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"/></g>
+</g>
+     <g id="sb-fxTmp"></g>
+   </svg>
+      </a>
+      <button class="sb-min" type="button" data-sb-min aria-label="Hide Scholar Buddy" title="Hide"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+  <button class="sb-fun" type="button" data-sb-fun aria-label="Open Buddy Playground" aria-haspopup="true" aria-expanded="false" title="Playground"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="currentColor"/></svg></button>
+  <div class="sb-menu" data-sb-menu role="group" aria-label="Buddy Playground" hidden>
+    <p class="sb-menu-t">Buddy Playground <span>just for fun</span></p>
+    <div class="sb-menu-g">
+      <button type="button" data-sb-act="surprise"><i aria-hidden="true">&#10022;</i>Surprise Me</button>
+      <button type="button" data-sb-act="peekaboo"><i aria-hidden="true">&#10022;</i>Peekaboo</button>
+      <button type="button" data-sb-act="magic"><i aria-hidden="true">&#10022;</i>Magic Trick</button>
+      <button type="button" data-sb-act="dance"><i aria-hidden="true">&#10022;</i>Dance Party</button>
+      <button type="button" data-sb-act="pose"><i aria-hidden="true">&#10022;</i>Funny Pose</button>
+      <button type="button" data-sb-act="object"><i aria-hidden="true">&#10022;</i>Play With Object</button>
+      <button type="button" data-sb-act="sit"><i aria-hidden="true">&#10022;</i>Screen Sitting</button>
+      <button type="button" data-sb-act="explorer"><i aria-hidden="true">&#10022;</i>Little Explorer</button>
+      <button type="button" data-sb-act="roulette"><i aria-hidden="true">&#10022;</i>Mood Roulette</button>
+      <button type="button" data-sb-act="sleep"><i aria-hidden="true">&#10022;</i><span data-sb-sleep-t>Sleep</span></button>
+    </div>
+    <button class="sb-quiet" type="button" data-sb-quiet role="switch" aria-checked="false"><span><b>Quiet Mode</b><small>No surprise animations on their own</small></span><em aria-hidden="true"></em></button>
   </div>
 </div>
+<div class="sb-rail" data-sb-rail aria-hidden="true"></div>
+<svg class="sb-glass" data-sb-glass aria-hidden="true" focusable="false"><defs><linearGradient id="sb-sheenG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8FAFC" stop-opacity="0"/><stop offset=".5" stop-color="#F8FAFC" stop-opacity=".11"/><stop offset="1" stop-color="#22D3EE" stop-opacity=".05"/></linearGradient><radialGradient id="sb-holeG"><stop offset="0" stop-color="#02050f"/><stop offset=".7" stop-color="#050b22"/><stop offset="1" stop-color="#0a1a52"/></radialGradient></defs>
+  <rect id="sb-glSheen" fill="url(#sb-sheenG)"/><rect id="sb-glRim" rx="18" fill="none" stroke="#22D3EE" stroke-opacity=".55" stroke-width="2"/>
+  <g id="sb-glStreaks"><polygon id="sb-st1" fill="#F8FAFC" fill-opacity=".07"/><polygon id="sb-st2" fill="#F8FAFC" fill-opacity=".06"/></g>
+  <g id="sb-glHole"><polygon id="sb-holePoly" fill="url(#sb-holeG)" stroke="#22D3EE" stroke-width="2"/></g>
+  <g id="sb-glCracks" fill="none" stroke="#F8FAFC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></g>
+  <g id="sb-glShards"></g><g id="sb-glRipples"></g>
+  <g id="sb-glEyes"><ellipse id="sb-geL" rx="8" ry="10" fill="url(#sb-eyeC)"/><ellipse id="sb-geR" rx="8" ry="10" fill="url(#sb-eyeC)"/><circle id="sb-gsL" r="2.4" fill="#F8FAFC"/><circle id="sb-gsR" r="2.4" fill="#F8FAFC"/></g>
+</svg>
 <button class="sb-restore" type="button" data-sb-restore hidden aria-label="Show Scholar Buddy" title="Show Scholar Buddy"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4 2 9l10 5 8-4v6h2V9z" fill="currentColor"/><path d="M6 13v3.5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V13l-6 3z" fill="currentColor"/></svg></button>
 </aside>
