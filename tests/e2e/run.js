@@ -132,6 +132,10 @@ const T = async (name, fn) => { if (process.env.ONLY && !name.includes(process.e
     await pg.reload(); await pg.waitForTimeout(2600);
     check('welcome is not repeated in the same visit', await pg.locator('[data-sb-bubble][hidden]').count() === 1);
     /* the Playground opens from the sparkle button only; Quiet Mode lives inside it */
+    await pg.evaluate(() => { const l = document.querySelector('[data-sb-open]'); l.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7, pointerType: 'touch', button: 0 })); });
+    await pg.waitForTimeout(1100);
+    check('holding the Buddy no longer opens the Playground', await pg.locator('[data-sb-menu]').isHidden());
+    await pg.evaluate(() => document.querySelector('[data-sb-open]').dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 7 })));
     await pg.hover('.sb-char');
     check('the sparkle button opens the Playground menu', await pg.locator('[data-sb-menu]').isHidden() && (await pg.click('[data-sb-fun]'), await pg.locator('[data-sb-menu]').isVisible()) && (await pg.getAttribute('[data-sb-fun]', 'aria-expanded')) === 'true');
     check('the menu offers the ten Playground actions', await pg.locator('[data-sb-act]').count() === 10);

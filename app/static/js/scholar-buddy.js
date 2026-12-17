@@ -18,7 +18,7 @@
   var small = window.matchMedia ? window.matchMedia("(max-width: 720px), (pointer: coarse)") : { matches: false };
   var T = { bubble: 0, auto: 0, idle: 0, rest: 0, sleep: 0, think: 0, pend: 0 };
   var saved = load(), hiddenAt = 0, lastAct = Date.now();
-  var idleDone = false, restDone = false, pending = null, lastScroll = 0, lastType = 0, lastSel = 0, ambAt = 0, showAt = 0, idleFrom = 0, dragging = false, moved = false, playing = false, asleep = false, curPri = 0, token = 0, longHit = false, longTimer = 0, menuOpen = false;
+  var idleDone = false, restDone = false, pending = null, lastScroll = 0, lastType = 0, lastSel = 0, ambAt = 0, showAt = 0, idleFrom = 0, dragging = false, moved = false, playing = false, asleep = false, curPri = 0, token = 0, menuOpen = false;
 
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
   function store() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* storage unavailable */ } }
@@ -317,11 +317,9 @@
   link.addEventListener("pointerdown", function (e) {
     if (e.button && e.button !== 0) return;
     var r = root.getBoundingClientRect();
-    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top }; moved = false; longHit = false; rev = { sx: 0, n: 0, t: 0, lx: e.clientX };
+    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top }; moved = false; rev = { sx: 0, n: 0, t: 0, lx: e.clientX };
     if (e.pointerType === "touch") root.classList.add("sb-touch");
     try { link.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
-    window.clearTimeout(longTimer);                                         // optional shortcut: press and hold opens the Playground; the sparkle button is the main way
-    longTimer = window.setTimeout(function () { if (drag && !moved) { longHit = true; setMenu(true); } }, 750);
     activity();
   });
   link.addEventListener("pointermove", function (e) {
@@ -329,7 +327,7 @@
     var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
     if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return;
     if (!moved) {
-      moved = true; dragging = true; window.clearTimeout(longTimer); root.classList.add("sb-drag"); hideBubble(); setMenu(false); stopAll(); asleep = false; syncSleep();
+      moved = true; dragging = true; root.classList.add("sb-drag"); hideBubble(); setMenu(false); stopAll(); asleep = false; syncSleep();
       var n = Date.now(); drags = drags.filter(function (t) { return n - t < 10000; }); drags.push(n);
       request("surprised", "user", { drag: true });
     }
@@ -339,7 +337,6 @@
   });
   function endDrag(e) {
     if (!drag || (e && e.pointerId !== drag.id)) return;
-    window.clearTimeout(longTimer);
     try { link.releasePointerCapture(drag.id); } catch (err) { /* already released */ }
     drag = null;
     if (moved) {
@@ -353,7 +350,7 @@
   }
   link.addEventListener("pointerup", endDrag); link.addEventListener("pointercancel", endDrag);
   link.addEventListener("click", function (e) {
-    if (moved || dragging || longHit) { e.preventDefault(); longHit = false; return; }
+    if (moved || dragging) { e.preventDefault(); return; }
     request("happy", "user", { force: true });                              // a real click follows the link to Scholar AI
   });
   link.addEventListener("dragstart", function (e) { e.preventDefault(); });
@@ -385,7 +382,7 @@
   function setMenu(open) {
     if (open === menuOpen) return;
     menuOpen = open; menu.hidden = !open; funBtn.setAttribute("aria-expanded", open ? "true" : "false"); root.classList.toggle("sb-menu-open", open);
-    if (open) { hideBubble(); window.clearTimeout(T.auto); var first = menu.querySelector("button"); if (first && !longHit) first.focus({ preventScroll: true }); } else armTimers();
+    if (open) { hideBubble(); window.clearTimeout(T.auto); var first = menu.querySelector("button"); if (first) first.focus({ preventScroll: true }); } else armTimers();
   }
   funBtn.addEventListener("click", function () { setMenu(!menuOpen); if (menuOpen) activity(); });
   menu.addEventListener("click", function (e) {

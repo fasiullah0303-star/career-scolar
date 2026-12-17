@@ -10,7 +10,7 @@ Entertainment and personality only. The Buddy never calls Scholar AI, any provid
 
 ## Interactions
 - **Tap / click** the Buddy: opens Scholar AI. **Drag**: moves it (position saved in `localStorage.cs_buddy`). **Shift+Arrows**: keyboard move.
-- **Sparkle button** (top-left of the Buddy; long-press is an optional shortcut): opens the Buddy Playground. It is a separate control from the Scholar AI link.
+- **Sparkle button** (top-left of the Buddy; the only way to open it, there is no long-press shortcut): opens the Buddy Playground. It is a separate control from the Scholar AI link.
 - **Quiet Mode** (switch inside the Playground, default OFF, saved in `cs_buddy.quiet`): stops animations the Buddy starts on its own. Taps, drag, Playground, welcome and real reactions still work.
 
 ## Behaviour engine
