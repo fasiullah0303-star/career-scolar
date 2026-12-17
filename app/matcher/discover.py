@@ -120,14 +120,36 @@ def _short(text, n=140):
     return text[:n].rsplit(" ", 1)[0].rstrip(",;:\u00b7 ") + "\u2026"
 
 
-def card(opp, result, profile):
+def match_block(result, has_profile):
+    """The real preference match for one card, straight from scoring.py: the percentage, the factors behind it, and what could not be
+    compared. `percent` is None when no factor applies (nothing is invented) or when the student has no profile yet. It is a preference
+    fit, never eligibility, and the note says so."""
+    if not has_profile or result["score"] is None:
+        return {"percent": None, "label": "", "factors": 0, "breakdown": [], "not_counted": [], "note": K.SCORE_NOTE}
+    counted = {b["factor"] for b in result["breakdown"]}
+    return {"percent": result["score"], "label": result["score_label"], "factors": result["score_basis"],
+            "breakdown": [{"factor": b["factor"], "label": b["label"], "fit": b["fit"], "text": b["text"]} for b in result["breakdown"]],
+            "not_counted": [lab for key, lab in K.FACTOR_LABELS.items() if key not in counted], "note": K.SCORE_NOTE}
+
+
+def requirements(result):
+    """Eligibility, kept apart from the preference match: what the listing and the student's answers CONFIRM, and what is still unknown.
+    A requirement that is not met never reaches a card (the scholarship is hidden), so there is no 'failed' list here."""
+    confirmed = [{"label": c["label"], "text": c["detail"]} for c in result["checks"] if c["result"] == K.PASS]
+    missing = [{"label": c["label"], "text": c["detail"]} for c in result["checks"] if c["result"] == K.UNKNOWN]
+    return confirmed, missing
+
+
+def card(opp, result, profile, has_profile=True):
+    confirmed, missing = requirements(result)
     return {"id": result["id"], "title": result["title"], "organization": result["organization"], "country": result["country"],
             "country_code": result["country_code"], "flag": _flag(result["country_code"]),
-            "funding": funding_label(result), "levels": result["levels"][:3],
+            "funding": funding_label(result), "funding_codes": result["funding_codes"], "levels": result["levels"][:3],
             "coverage": _short(opp.get("funding_coverage")),
-            "deadline": deadline_text(opp, result), "days_left": result["days_left"],
-            "soon": result["days_left"] is not None and 0 <= result["days_left"] <= SOON_DAYS,
+            "deadline": deadline_text(opp, result), "deadline_date": result["deadline"], "days_left": result["days_left"],
+            "soon": result["days_left"] is not None and 0 <= result["days_left"] <= SOON_DAYS, "closed": result["state"] == "closed",
             "note": note_for(opp, result, profile), "why": why_line(result, profile),
+            "match": match_block(result, has_profile), "confirmed": confirmed, "missing": missing,
             "url": "/scholarship-matcher/discover/%d" % result["id"], "official_url": result["official_url"]}
 
 
@@ -137,7 +159,19 @@ def _rank(opp, result):
             result["deadline"] or "9999-12-31", result["id"])
 
 
-def discover(profile, filters=None, page=1, per_page=PAGE_SIZE):
+def _score(result):
+    return -(result["score"] if result["score"] is not None else -1)
+
+
+SORTS = {
+    "best": _rank,
+    "match": lambda o, r: (_score(r), r["deadline"] or "9999-12-31", r["id"]),
+    "deadline": lambda o, r: (r["deadline"] or "9999-12-31", _score(r), r["id"]),
+    "funded": lambda o, r: (0 if "fully_funded" in r["funding_codes"] else 1, _score(r), r["id"]),
+}
+
+
+def discover(profile, filters=None, page=1, per_page=PAGE_SIZE, sort="best"):
     """{"results": [card...], "total", "page", "has_more", "countries"}: only scholarships the student should see, best first.
     `total` counts what is visible, never what was hidden."""
     f = engine.clean_filters(filters)
@@ -150,22 +184,70 @@ def discover(profile, filters=None, page=1, per_page=PAGE_SIZE):
             shown.append((opp, result))
     countries = sorted({(r["country_code"], r["country"]) for _o, r in shown if r["country_code"] and r["country"]}, key=lambda x: x[1])
     rows = [(o, r) for o, r in shown if engine._passes(r, f)]
-    rows.sort(key=lambda x: _rank(*x))
+    rows.sort(key=lambda x: SORTS.get(sort, _rank)(*x))
     per_page = max(1, min(MAX_PAGE_SIZE, per_page))
     pages = max(1, -(-len(rows) // per_page))
     page = max(1, min(page, pages))
     chunk = rows[(page - 1) * per_page: page * per_page]
+    soon = sum(1 for _o, r in shown if r["days_left"] is not None and 0 <= r["days_left"] <= 30)
+    full = sum(1 for _o, r in shown if "fully_funded" in r["funding_codes"])
     return {"results": [card(o, r, profile) for o, r in chunk], "total": len(rows), "page": page, "has_more": page < pages,
-            "countries": [{"code": c, "name": n} for c, n in countries]}
+            "countries": [{"code": c, "name": n} for c, n in countries],
+            "summary": {"visible": len(shown), "closing_soon": soon, "fully_funded": full}}
+
+
+def cards_for(ids, profile):
+    """Cards for specific scholarships (saved, recently viewed, compare), in the order asked. Unlike discover() this does not hide
+    anything: a saved scholarship the student can no longer match is still shown, with `closed` set when its deadline has passed.
+    Without a profile there is no match percentage."""
+    has = bool(profile)
+    by_id = {}
+    for opp in engine.load_scholarships(list(ids)):
+        by_id[opp["id"]] = (opp, engine.evaluate(opp, profile))
+    return [dict(card(o, r, profile, has), blocker=blocker(r) if has else "") for i in ids if i in by_id for o, r in [by_id[i]]]
+
+
+def similar(opp_id, profile, limit=4):
+    """Scholarships like this one, from stored record facts only: same country, shared degree level, shared funding type, overlapping
+    subject words. No AI, no guessing. Open and visible to this student only."""
+    base = next(iter(engine.load_scholarships([opp_id])), None)
+    if base is None:
+        return []
+    b_levels, b_fund = set(T.split_multi(base["education_levels"])), set(T.split_multi(base["funding_types"]))
+    b_words = {w for w in (base["field_of_study"] or "").lower().replace(",", " ").split() if len(w) > 3}
+    scored = []
+    for opp in engine.load_scholarships():
+        if opp["id"] == opp_id:
+            continue
+        result = engine.evaluate(opp, profile)
+        if not visible(opp, result) or result["state"] == "closed":
+            continue
+        pts = (2 if base["country_code"] and opp["country_code"] == base["country_code"] else 0) \
+            + len(b_levels & set(T.split_multi(opp["education_levels"]))) + len(b_fund & set(T.split_multi(opp["funding_types"]))) \
+            + (1 if b_words & {w for w in (opp["field_of_study"] or "").lower().replace(",", " ").split() if len(w) > 3} else 0)
+        if pts >= 3:
+            scored.append((-pts, _rank(opp, result), opp, result))
+    scored.sort(key=lambda x: (x[0], x[1]))
+    return [card(o, r, profile, bool(profile)) for _p, _k, o, r in scored[:limit]]
+
+
+def compare(ids, profile):
+    """Side-by-side facts for 2 to 3 scholarships. Empty values stay empty: the page prints 'Not published'."""
+    out = []
+    for c in cards_for(ids[:3], profile):
+        opp = next(iter(engine.load_scholarships([c["id"]])))
+        out.append(dict(c, facts=engine.facts(opp)))
+    return out
 
 
 def about(opp_id, profile):
-    """What the detail page needs for one scholarship and this student: the note, the why-line and, when a stated requirement is
-    not met, the plain reason. Works even for a scholarship Discover would not list (a saved or shared link)."""
+    """What the detail page needs for one scholarship and this student: the note, the why-line, the real match and, when a stated
+    requirement is not met, the plain reason. Works even for a scholarship Discover would not list (a saved or shared link)."""
     for opp in engine.load_scholarships([opp_id]):
         result = engine.evaluate(opp, profile)
+        confirmed, missing = requirements(result)
         return {"note": note_for(opp, result, profile), "why": why_line(result, profile), "blocker": blocker(result),
-                "listed": visible(opp, result)}
+                "listed": visible(opp, result), "match": match_block(result, bool(profile)), "confirmed": confirmed, "missing": missing}
     return None
 
 

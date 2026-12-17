@@ -1,0 +1,10 @@
+{% extends "matcher/_dc_shell.html" %}
+{% block dc_body %}
+<header class="dc-pagehead"><h1>Deadline alerts</h1><p>Countdowns for your saved scholarships, and reminders you choose one by one.</p></header>
+<p class="dc-empty" data-dc-empty hidden>Save a scholarship to see its deadline here. <a href="{{ url_for('matcher.discover_page') }}">Discover scholarships</a></p>
+<ul class="dc-alertlist" data-dc-alerts></ul>
+<section class="dc-block"><h2>How reminders work</h2>
+  <ul class="dc-plain"><li><strong>On this device:</strong> choose "Remind me on this device" and the Discover page shows a notice when the deadline is close. Nothing is sent anywhere.</li>
+  <li><strong>By email:</strong> enter your address for one scholarship and we send one email on the day you choose. {% if not smtp_ready %}Email sending is not switched on yet, so email reminders are saved and sent as soon as it is.{% endif %}</li>
+  <li><strong>In your calendar:</strong> add the deadline with a one-week reminder to Google, Apple or Outlook calendar.</li></ul></section>
+{% endblock %}

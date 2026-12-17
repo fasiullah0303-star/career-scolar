@@ -1,42 +1,58 @@
-{% extends "base.html" %}
-{% from "_macros.html" import icon with context %}
-{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/discover.css') }}"><script src="{{ url_for('static', filename='js/discover.js') }}" defer></script>{% endblock %}
-{% macro opts(items, blank='Choose...') %}<option value="">{{ blank }}</option>{% for v, l in items %}<option value="{{ v }}">{{ l }}</option>{% endfor %}{% endmacro %}
-{% block content %}
-<div class="wrap page-body dc" data-dc-page="discover" data-csrf="{{ csrf_token() }}">
-  <section class="dc-hero" aria-labelledby="dc-h1">
-    <h1 id="dc-h1">Find scholarships that fit you</h1>
-    <p class="dc-lead">Tell us what you want to study and where you are from. We show the scholarships that fit, with the official link to apply.</p>
-    <form class="dc-bar" data-dc-form novalidate>
-      <div class="dc-field"><label for="dc-degree">Degree you want</label><select class="input" id="dc-degree" name="desired_degree" required>{{ opts(degrees) }}</select></div>
-      <div class="dc-field"><label for="dc-subject">Subject <span class="dc-opt">(optional)</span></label><input class="input" id="dc-subject" name="subject" maxlength="60" placeholder="e.g. Computer Science" autocomplete="off"></div>
-      <div class="dc-field"><label for="dc-country">Study in <span class="dc-opt">(optional)</span></label><select class="input" id="dc-country" name="country">{{ opts(destinations, 'Anywhere') }}</select></div>
-      <div class="dc-field"><label for="dc-nat">Your nationality</label><select class="input" id="dc-nat" name="nationality" required>{{ opts(countries) }}</select></div>
-      <button class="btn btn-primary btn-lg dc-go" type="submit">{{ icon('search', 'icon-sm') }}Find scholarships</button>
-    </form>
-    <p class="dc-error" data-dc-error role="alert" hidden></p>
-    <p class="dc-hint">Free. No account. Your answers stay in this browser.</p>
-  </section>
-
-  <div class="dc-layout">
-    <section class="dc-main" aria-labelledby="dc-rh" data-dc-results hidden>
-      <div class="dc-rhead"><h2 id="dc-rh" data-dc-count tabindex="-1"></h2>
-        <label class="dc-sort"><span class="sr-only">Filter by funding</span><select class="input" data-dc-funding aria-label="Funding"><option value="">Any funding</option><option value="fully_funded">Fully funded</option><option value="partially_funded">Partial funding</option><option value="tuition_waiver">Tuition waiver</option></select></label></div>
-      <div class="dc-grid" data-dc-grid></div>
-      <p class="dc-empty" data-dc-empty hidden>We could not find a match yet. Try another subject or study country, or choose Anywhere.</p>
-      <div class="dc-more"><button type="button" class="btn btn-ghost" data-dc-more hidden>Show more</button></div>
-    </section>
-    <aside class="dc-ai" aria-labelledby="dc-ai-h">
-      <h2 id="dc-ai-h">{{ icon('bulb', 'icon-sm') }}Scholar AI</h2>
-      <p>Not sure where to start? Ask about scholarships, documents or deadlines.</p>
-      <ul class="dc-chips">
-        <li><a href="{{ url_for('matcher.assistant') }}">Which scholarships suit my profile?</a></li>
-        <li><a href="{{ url_for('matcher.assistant') }}">How do I write a motivation letter?</a></li>
-        <li><a href="{{ url_for('matcher.assistant') }}">What documents will I need?</a></li>
-      </ul>
-      <a class="btn btn-ghost btn-block" href="{{ url_for('matcher.assistant') }}">Open Scholar AI</a>
-      <a class="dc-link" href="{{ url_for('matcher.profile') }}">Build a full profile for more precise results</a>
-    </aside>
+{% extends "matcher/_dc_shell.html" %}
+{% block dc_body %}
+<section class="dc-banner" aria-labelledby="dc-h1">
+  <div class="dc-banner-copy">
+    <h1 id="dc-h1">Discover your perfect <span>scholarship match</span></h1>
+    <p>Personalised scholarships based on your profile and preferences, each with its official link.</p>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('matcher.discover_profile') }}">Update profile{{ icon('arrow', 'icon-sm') }}</a>
   </div>
+  <div class="dc-globe" aria-hidden="true"></div>
+  <div class="dc-floatflags" aria-hidden="true">{% for code, name in destinations[:8] %}<span class="dc-fl-{{ loop.index }}">{{ flag3d(code, 'dc-flag-sm') }}</span>{% endfor %}</div>
+  <aside class="dc-profile-card" aria-label="Profile completion">
+    <div class="dc-ring-wrap">{{ ring() }}<b data-dc-pct>0%</b></div>
+    <div class="dc-pc-body"><strong>Profile complete</strong>
+      <ul class="dc-pc-list" data-dc-pc-list></ul>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('matcher.discover_profile') }}" data-dc-pc-link>Complete profile</a></div>
+  </aside>
+</section>
+
+<div class="dc-strip" data-dc-due hidden role="status"></div>
+
+<section class="dc-countries" aria-labelledby="dc-ch"><h2 id="dc-ch">{{ icon('globe', 'icon-sm') }}Study country</h2>
+  <div class="dc-countrylist" data-dc-countrylist>
+    <button type="button" class="dc-country dc-country-all" data-dc-country-tile="" aria-pressed="true">{{ icon('globe') }}<span>Anywhere</span></button>
+    {% for code, name in destinations %}<button type="button" class="dc-country" data-dc-country-tile="{{ code }}" aria-pressed="false">{{ flag3d(code, 'dc-flag-sm') }}<span>{{ name }}</span></button>{% endfor %}
+  </div></section>
+
+<section class="dc-filters" aria-labelledby="dc-fh">
+  <h2 id="dc-fh">Find scholarships</h2>
+  <form class="dc-bar" data-dc-form novalidate>
+    <div class="dc-field"><label for="dc-degree">Degree level</label><select class="input" id="dc-degree" name="desired_degree" required>{{ opts(degrees) }}</select></div>
+    <div class="dc-field"><label for="dc-subject">Subject <span class="dc-opt">(optional)</span></label><input class="input" id="dc-subject" name="subject" maxlength="60" placeholder="e.g. Computer Science" autocomplete="off"></div>
+    <div class="dc-field"><label for="dc-country">Study country</label><select class="input" id="dc-country" name="country">{{ opts(destinations, 'Anywhere') }}</select></div>
+    <div class="dc-field"><label for="dc-funding">Funding type</label><select class="input" id="dc-funding" name="funding"><option value="">Any funding</option><option value="fully_funded">Fully funded</option><option value="partially_funded">Partial funding</option><option value="tuition_waiver">Tuition waiver</option></select></div>
+    <div class="dc-field"><label for="dc-nat">Your nationality</label><select class="input" id="dc-nat" name="nationality" required>{{ opts(countries) }}</select></div>
+    <button class="btn btn-primary btn-lg dc-go" type="submit">{{ icon('search', 'icon-sm') }}Find matches</button>
+  </form>
+  <p class="dc-error" data-dc-error role="alert" hidden></p>
+</section>
+
+<div class="dc-cols">
+  <aside class="dc-summary" data-dc-summary hidden aria-labelledby="dc-sh">
+    <h2 id="dc-sh">Your matching summary</h2>
+    <ul class="dc-sum-list"><li><b data-dc-sum-total>0</b><span>scholarships fit your answers</span></li><li><b data-dc-sum-funded>0</b><span>are fully funded</span></li><li><b data-dc-sum-soon>0</b><span>close within 30 days</span></li></ul>
+    <p class="dc-muted">Counts come from the scholarship records. Each card's percentage uses only what you answered and what the listing states.</p>
+  </aside>
+  <section class="dc-main" aria-labelledby="dc-rh" data-dc-results hidden>
+    <div class="dc-rhead"><h2 id="dc-rh" data-dc-count tabindex="-1">Top matches for you</h2>
+      <label class="dc-sort"><span class="sr-only">Sort by</span><select class="input" data-dc-sort aria-label="Sort by"><option value="best">Best match first</option><option value="match">Highest match %</option><option value="deadline">Nearest deadline</option><option value="funded">Fully funded first</option></select></label></div>
+    <div class="dc-grid" data-dc-grid></div>
+    <p class="dc-empty" data-dc-empty hidden>No match yet. Try another subject or study country, or choose Anywhere.</p>
+    <div class="dc-more"><button type="button" class="btn btn-ghost" data-dc-more hidden>Show more</button></div>
+  </section>
 </div>
+
+<section class="dc-block" data-dc-deadlines hidden aria-labelledby="dc-dl"><h2 id="dc-dl">{{ icon('calendar', 'icon-sm') }}Upcoming deadlines (your saved scholarships)</h2><ul class="dc-deadlist" data-dc-deadlist></ul></section>
+<section class="dc-block" data-dc-recent hidden aria-labelledby="dc-rv"><h2 id="dc-rv">{{ icon('clock', 'icon-sm') }}Recently viewed</h2><div class="dc-grid dc-grid-3" data-dc-recent-grid></div></section>
+<section class="dc-block" data-dc-similar hidden aria-labelledby="dc-sm"><h2 id="dc-sm">{{ icon('layers', 'icon-sm') }}<span data-dc-similar-title>Similar scholarships</span></h2><div class="dc-grid dc-grid-3" data-dc-similar-grid></div></section>
 {% endblock %}

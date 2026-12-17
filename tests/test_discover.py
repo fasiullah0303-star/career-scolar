@@ -58,8 +58,9 @@ def test_cards_never_leak_internal_fields(client):
     assert j["results"] and j["total"] >= len(j["results"])
     text = json.dumps(j).lower()
     for card in j["results"]:
-        assert set(card) == {"id", "title", "organization", "country", "country_code", "flag", "funding", "levels", "coverage", "deadline",
-                             "days_left", "soon", "note", "why", "url", "official_url"}
+        assert set(card) == {"id", "title", "organization", "country", "country_code", "flag", "funding", "funding_codes", "levels", "coverage",
+                             "deadline", "deadline_date", "days_left", "soon", "closed", "note", "why", "match", "confirmed", "missing", "url", "official_url"}
+        assert set(card["match"]) == {"percent", "label", "factors", "breakdown", "not_counted", "note"}
     for word in ("needs_verification", "likely_match", "insufficient", "partially_verified", "not_eligible", "\"score\"", "\"status\""):
         assert word not in text
     assert "you qualify" not in text and "you are eligible" not in text
@@ -148,3 +149,188 @@ def test_frontend_rules():
     for tpl in ("discover.html", "discover_detail.html"):
         html = Path("app/templates/matcher") .joinpath(tpl).read_text()
         assert " style=" not in html and "<script>" not in html and "onclick" not in html
+
+
+# ---------------------------------------------------------------- Discover 2.0: real match, dashboard data, reminders
+
+FULL = {"nationality": "PK", "completed": "bachelors", "desired_degree": "masters", "grading_scale": "cgpa4", "grade": 3.4,
+        "countries": ["DE", "GB", "NL"], "subjects": ["computer science"], "funding": ["fully_funded"]}
+
+
+def test_match_percent_is_exactly_the_scoring_engine_score(app):
+    from app.matcher.validators import validate_profile
+    with app.test_request_context("/"):
+        profile, errors = validate_profile(FULL)
+        assert not errors
+        by_id = {o["id"]: o for o in engine.load_scholarships()}
+        out = D.discover(profile, per_page=500)["results"]
+        assert out
+        for c in out:
+            real = engine.evaluate(by_id[c["id"]], profile)
+            assert c["match"]["percent"] == real["score"]
+            assert c["match"]["factors"] == real["score_basis"]
+            assert [b["factor"] for b in c["match"]["breakdown"]] == [b["factor"] for b in real["breakdown"]]
+            if c["match"]["percent"] is None:
+                assert c["match"]["breakdown"] == []
+            # preference match and eligibility stay separate: 'confirmed' and 'missing' come from the rule checks only
+            assert {x["label"] for x in c["confirmed"]} <= {chk["label"] for chk in real["checks"] if chk["result"] == K.PASS}
+            assert {x["label"] for x in c["missing"]} <= {chk["label"] for chk in real["checks"] if chk["result"] == K.UNKNOWN}
+
+
+def test_no_profile_means_no_percentage_not_an_invented_one(client):
+    j = api(client, {"profile": {}, "ids": [1, 2]}).get_json()
+    assert j["results"] and all(c["match"]["percent"] is None and c["match"]["breakdown"] == [] for c in j["results"])
+
+
+def test_sorting_options(client):
+    for sort in ("best", "match", "deadline", "funded"):
+        j = api(client, {"profile": FULL, "sort": sort, "page": 1}).get_json()
+        assert j["results"], sort
+    m = api(client, {"profile": FULL, "sort": "match"}).get_json()["results"]
+    scores = [c["match"]["percent"] if c["match"]["percent"] is not None else -1 for c in m]
+    assert scores == sorted(scores, reverse=True)
+    d = api(client, {"profile": FULL, "sort": "deadline"}).get_json()["results"]
+    dates = [c["deadline_date"] or "9999" for c in d]
+    assert dates == sorted(dates)
+
+
+def test_ids_similar_and_compare_modes(client):
+    first = api(client, {"profile": FULL}).get_json()["results"]
+    ids = [c["id"] for c in first[:3]]
+    got = api(client, {"profile": FULL, "ids": ids}).get_json()["results"]
+    assert [c["id"] for c in got] == ids
+    sim = api(client, {"profile": FULL, "similar_to": ids[0]}).get_json()["results"]
+    assert len(sim) <= 4 and all(c["id"] != ids[0] and not c["closed"] for c in sim)
+    cmp_ = api(client, {"profile": FULL, "compare": ids}).get_json()["items"]
+    assert [c["id"] for c in cmp_] == ids and all("facts" in c for c in cmp_)
+    assert api(client, {"profile": FULL, "compare": ids[:1]}).status_code == 400
+    assert api(client, {"profile": FULL, "ids": ["x"]}).status_code == 400
+    assert api(client, {"profile": FULL, "ids": list(range(51))}).status_code == 400
+
+
+def test_profile_endpoint_validates_and_cleans(client):
+    tok = token(client)
+    ok = client.post("/scholarship-matcher/api/discover/profile", json={"profile": dict(FULL, evil="<script>")}, headers={"X-CSRF-Token": tok})
+    assert ok.status_code == 200 and "evil" not in ok.get_json()["profile"]
+    bad = client.post("/scholarship-matcher/api/discover/profile", json={"profile": {"nationality": "PK"}}, headers={"X-CSRF-Token": tok})
+    assert bad.status_code == 400 and bad.get_json()["fields"]
+
+
+def test_all_discover_pages_render(client):
+    for path in ("", "/profile", "/saved", "/compare", "/alerts"):
+        r = client.get("/scholarship-matcher/discover" + path)
+        html = r.get_data(as_text=True)
+        assert r.status_code == 200 and "noindex" in r.headers["X-Robots-Tag"], path
+        for label in ("Discover", "My Profile", "Saved", "Compare", "Alerts", "Guides"):
+            assert label in html, (path, label)
+        assert " style=" not in html
+
+
+def test_existing_matcher_pages_still_work(client):
+    for p in ("/scholarship-matcher", "/scholarship-matcher/profile", "/scholarship-matcher/results", "/scholarship-matcher/dashboard",
+              "/scholarship-matcher/compare", "/scholarship-matcher/assistant"):
+        assert client.get(p).status_code == 200, p
+
+
+# ---- reminders
+
+def _future_opp_id(app):
+    from app.db import query
+    from app.utils import iso_utc
+    with app.test_request_context("/"):
+        row = query("SELECT id FROM opportunities WHERE kind='scholarship' AND status='published' AND deadline_utc > ? ORDER BY deadline_utc LIMIT 1", (iso_utc(),), one=True)
+        return row["id"]
+
+
+def remind(client, **body):
+    return client.post("/scholarship-matcher/api/discover/reminder", json=body, headers={"X-CSRF-Token": token(client)})
+
+
+def test_reminder_validation_and_consent(client, app):
+    oid = _future_opp_id(app)
+    good = {"id": oid, "email": "a@example.com", "days_before": 7, "consent": True}
+    assert remind(client, **dict(good, consent=False)).status_code == 400
+    assert remind(client, **dict(good, email="nope")).status_code == 400
+    assert remind(client, **dict(good, days_before=5)).status_code == 400
+    assert remind(client, **dict(good, id=999999)).status_code == 400
+    assert remind(client, **dict(good, id="1")).status_code == 400
+    assert remind(client, **good).status_code == 200
+
+
+def test_reminder_is_sent_once_and_never_duplicated(app, client, monkeypatch):
+    from datetime import timedelta
+    from app.db import execute, query
+    from app.matcher import reminders as RM
+    from app.utils import iso_utc, utcnow
+    oid = _future_opp_id(app)
+    assert remind(client, id=oid, email="a@example.com", days_before=7, consent=True).status_code == 200
+    assert remind(client, id=oid, email="A@Example.com", days_before=7, consent=True).status_code == 200      # same reminder again: no second row
+    sent = []
+
+    class FakeSMTP:
+        def __init__(self, *a, **k): pass
+        def starttls(self): pass
+        def login(self, *a): pass
+        def send_message(self, msg): sent.append(msg)
+        def quit(self): pass
+    for k, v in (("SMTP_HOST", "h"), ("SMTP_USER", "u"), ("SMTP_PASSWORD", "p"), ("ALERTS_FROM", "Scholar Career <a@b.co>")):
+        monkeypatch.setenv(k, v)
+    monkeypatch.setattr(RM.smtplib, "SMTP", FakeSMTP)
+    with app.test_request_context("/"):
+        assert query("SELECT COUNT(*) n FROM deadline_reminders", one=True)["n"] == 1
+        execute("UPDATE opportunities SET deadline_utc = ? WHERE id = ?", (iso_utc(utcnow() + timedelta(days=3)), oid))   # inside the 7-day window
+        assert RM.send_due(echo=lambda *_: None) == 1
+        assert RM.send_due(echo=lambda *_: None) == 0                        # already sent: never again
+    assert len(sent) == 1 and sent[0]["To"] == "a@example.com" and "Unsubscribe" in sent[0].get_body(("plain",)).get_content()
+    assert "List-Unsubscribe" in sent[0]
+
+
+def test_reminder_not_due_yet_and_missing_smtp_is_graceful(app, client, monkeypatch):
+    from app.matcher import reminders as RM
+    for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "ALERTS_FROM"):
+        monkeypatch.delenv(k, raising=False)
+    oid = _future_opp_id(app)
+    assert remind(client, id=oid, email="b@example.com", days_before=1, consent=True).status_code == 200
+    with app.test_request_context("/"):
+        assert RM.send_due(echo=lambda *_: None) == 0                        # a deadline further away than 1 day is not due
+    result = app.test_cli_runner().invoke(args=["send-reminders"])
+    assert result.exit_code == 0                                             # never a crash
+
+
+def test_missing_smtp_keeps_due_reminders_queued(app, client, monkeypatch):
+    from datetime import timedelta
+    from app.db import execute, query
+    from app.matcher import reminders as RM
+    from app.utils import iso_utc, utcnow
+    for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "ALERTS_FROM"):
+        monkeypatch.delenv(k, raising=False)
+    oid = _future_opp_id(app)
+    assert remind(client, id=oid, email="c@example.com", days_before=7, consent=True).status_code == 200
+    with app.test_request_context("/"):
+        execute("UPDATE opportunities SET deadline_utc = ? WHERE id = ?", (iso_utc(utcnow() + timedelta(days=2)), oid))
+        with pytest.raises(RuntimeError):
+            RM.send_due(echo=lambda *_: None)
+        assert query("SELECT sent_at FROM deadline_reminders", one=True)["sent_at"] is None
+
+
+def test_unsubscribe_link_removes_the_address(app, client):
+    from app.db import query
+    from app.matcher import reminders as RM
+    oid = _future_opp_id(app)
+    assert remind(client, id=oid, email="d@example.com", days_before=3, consent=True).status_code == 200
+    with app.test_request_context("/"):
+        row = query("SELECT * FROM deadline_reminders", one=True)
+        tok = RM.token(row["id"], row["email"])
+    assert client.get(f"/scholarship-matcher/reminders/{tok}").status_code == 200
+    assert client.get("/scholarship-matcher/reminders/1-bad").status_code == 200       # invalid link: page says so, nothing is deleted
+    page = client.get(f"/scholarship-matcher/reminders/{tok}").get_data(as_text=True)
+    t = re.search(r'name="_csrf" value="([^"]+)"', page).group(1)
+    assert "removed" in client.post(f"/scholarship-matcher/reminders/{tok}", data={"_csrf": t}).get_data(as_text=True)
+    with app.test_request_context("/"):
+        assert query("SELECT COUNT(*) n FROM deadline_reminders", one=True)["n"] == 0
+
+
+def test_reminder_endpoint_is_rate_limited(client, app):
+    oid = _future_opp_id(app)
+    codes = [remind(client, id=oid, email=f"u{i}@example.com", days_before=7, consent=True).status_code for i in range(12)]
+    assert 429 in codes

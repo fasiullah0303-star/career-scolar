@@ -10,7 +10,7 @@ import pytest
 from app import db as appdb
 
 MIG = Path("app/migrations")
-NEW = {"014_matcher": ("ai_usage_log", "matcher_events"), "015_eligibility_review": ("eligibility_review",), "016_ai_provider_state": ("ai_provider_state",), "017_ai_provider_health": ("ai_provider_health",)}
+NEW = {"014_matcher": ("ai_usage_log", "matcher_events"), "015_eligibility_review": ("eligibility_review",), "016_ai_provider_state": ("ai_provider_state",), "017_ai_provider_health": ("ai_provider_health",), "018_deadline_reminders": ("deadline_reminders",)}
 
 
 def test_migration_numbers_are_consecutive_and_unique():
