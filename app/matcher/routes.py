@@ -8,6 +8,7 @@ from ..db import execute, query
 from ..security import rate_limited
 from ..utils import iso_utc
 from . import config as K
+from . import discover as D
 from . import engine
 from .validators import DEGREE_OPTIONS, validate_profile
 
@@ -38,11 +39,16 @@ def index():
     ld = json_ld({"@context": "https://schema.org", "@graph": [
         SC.webpage(site, "/scholarship-matcher", title, desc, load_settings()),
         SC.breadcrumb(site, [("Home", "/"), (title, "/scholarship-matcher")], "/scholarship-matcher")]})
-    return render_template("matcher/index.html", samples=samples, ld=ld, open_count=O.open_count("scholarship"), disclaimer=K.DISCLAIMER,
+    return render_template("matcher/index.html", samples=samples, ld=ld, open_count=O.open_count("scholarship"), disclaimer=K.DISCLAIMER, discover_on=_discover_on(),
                            meta=_meta("Smart Scholarship Matcher | Scholar Career",
                                       "Find scholarships that match your education, nationality, grades, subject and study destination. "
                                       "Free, no account needed, and every result links to the official source.",
                                       "/scholarship-matcher", noindex=False))
+
+
+def _discover_on():
+    from ..scholar_ai import usage
+    return usage.setting("matcher_discover") == "yes"
 
 
 def _app_page(template, title, description, path, **ctx):
@@ -107,6 +113,31 @@ def detail(opp_id):
     return _private(make_response(html))
 
 
+# ---------------------------------------------------------------- Discover (the student-first experience; see discover.py)
+
+@bp.route("/discover")
+def discover_page():
+    return _app_page("matcher/discover.html", "Discover scholarships | Scholar Career",
+                     "Tell us what you want to study and where. Scholar Career shows the scholarships that fit.",
+                     "/scholarship-matcher/discover", countries=C.ordered(), degrees=DEGREE_OPTIONS, destinations=_destinations(),
+                     ai_ready=_ai_ready())
+
+
+def _ai_ready():
+    from ..scholar_ai import usage
+    return usage.configured()
+
+
+@bp.route("/discover/<int:opp_id>")
+def discover_detail(opp_id):
+    opp = _scholarship_or_404(opp_id)
+    apply_url = opp["application_url"] or opp["official_source_url"] or ""
+    checked = opp["verified_human"] if opp["verification_status"] in ("verified", "partially_verified") else ""
+    return _app_page("matcher/discover_detail.html", f"{opp['title']} | Scholar Career",
+                     f"Funding, who can apply, deadline and how to apply for {opp['title']}.", f"/scholarship-matcher/discover/{opp_id}",
+                     o=opp, apply_url=apply_url, checked=checked)
+
+
 # ---------------------------------------------------------------- JSON
 
 def _json_body():
@@ -155,6 +186,31 @@ def api_match():
         from ..scholar_ai import usage
         usage.prune_if_due()
     out.update(disclaimer=K.DISCLAIMER, score_note=K.SCORE_NOTE)
+    return jsonify(out)
+
+
+@bp.post("/api/discover")
+def api_discover():
+    """Body: {"profile": {...}, "filters": {...}, "page": n} -> the scholarships this student should see, best first (a short card each),
+    or {"profile", "id": n} -> the note for one scholarship (detail page). No status, score or verification field ever leaves here."""
+    if rate_limited("matcher", 120, 10):
+        return jsonify(error="Too many requests. Please wait a few minutes and try again."), 429
+    body = _json_body()
+    raw = body.get("profile") if isinstance(body.get("profile"), dict) else {}
+    profile, errors = validate_profile(D.quick_profile(raw, {}))
+    if errors:
+        return jsonify(error="Please choose your nationality and the degree you want.", fields=errors), 400
+    if body.get("id") is not None:
+        oid = body.get("id")
+        if not isinstance(oid, int) or isinstance(oid, bool):
+            return jsonify(error="Invalid scholarship."), 400
+        info = D.about(oid, profile)
+        if info is None:
+            return jsonify(error="Scholarship not found."), 404
+        return jsonify(info)
+    out = D.discover(profile, body.get("filters"), _int(body.get("page"), 1, 1, 10000))
+    if out["page"] == 1 and not body.get("filters"):
+        execute("INSERT INTO matcher_events (created_at, event, results) VALUES (?, 'match_run', ?)", (iso_utc(), out["total"]))
     return jsonify(out)
 
 

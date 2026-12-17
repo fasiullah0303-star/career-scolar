@@ -10,6 +10,7 @@
       <p class="mx-lead">Discover opportunities that match your academic profile and study goals. We compare your profile with {{ open_count }} open scholarships, each linked to its official source.</p>
       <div class="mx-actions">
         <a class="btn btn-primary btn-lg" href="{{ url_for('matcher.profile') }}">Start Matching{{ icon('arrow', 'icon-sm') }}</a>
+        {% if discover_on %}<a class="btn btn-ghost btn-lg" href="{{ url_for('matcher.discover_page') }}">Quick search</a>{% endif %}
         <a class="btn btn-ghost btn-lg" href="{{ url_for('public.scholarships') }}">Explore Scholarships</a>
       </div>
       <p class="mx-note">Free to get started. No account required.</p>

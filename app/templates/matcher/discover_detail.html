@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, flag with context %}
+{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/discover.css') }}"><script src="{{ url_for('static', filename='js/discover.js') }}" defer></script>{% endblock %}
+{% macro section(title, body) %}{% if body %}<section class="dc-sec"><h2>{{ title }}</h2><div class="dc-text">{{ body|text }}</div></section>{% endif %}{% endmacro %}
+{% block content %}
+<div class="wrap page-body dc" data-dc-page="detail" data-id="{{ o.id }}" data-csrf="{{ csrf_token() }}">
+  <a class="dc-back" href="{{ url_for('matcher.discover_page') }}">&larr; Back to scholarships</a>
+  <header class="dc-dhead">
+    <p class="dc-org">{{ o.organization }}</p>
+    <h1>{{ o.title }}</h1>
+    <dl class="dc-facts">
+      {% if o.country_name %}<div><dt>Country</dt><dd>{{ flag(o.country_code) }} {{ o.country_name }}</dd></div>{% endif %}
+      {% if o.funding %}<div><dt>Funding</dt><dd>{{ o.funding|join(', ') }}</dd></div>{% endif %}
+      {% if o.levels %}<div><dt>Degree level</dt><dd>{{ o.levels|join(', ') }}</dd></div>{% endif %}
+      <div><dt>Deadline</dt><dd>{% if o.rolling %}Rolling applications{% elif o.deadline_human %}{{ o.deadline_human }}{% if o.days_left is not none and 0 <= o.days_left <= 60 %} ({{ o.days_left }} day{{ '' if o.days_left == 1 else 's' }} left){% endif %}{% else %}See the official site{% endif %}</dd></div>
+    </dl>
+  </header>
+
+  <div class="dc-dlayout">
+    <div class="dc-dmain">
+      <section class="dc-check" data-dc-check hidden aria-live="polite"><h2>Check before you apply</h2><p data-dc-check-text></p></section>
+      {{ section('About this scholarship', o.summary or o.excerpt) }}
+      {{ section('Funding and benefits', o.funding_coverage) }}
+      {{ section('Who can apply', o.eligibility) }}
+      {{ section('Documents you may need', None if o.docs_unconfirmed else o.required_documents) }}
+      {{ section('How to apply', o.application_procedure) }}
+      {% if o.docs_unconfirmed %}<p class="dc-muted">The official page lists the documents you need.</p>{% endif %}
+    </div>
+    <aside class="dc-dside">
+      {% if apply_url %}<a class="btn btn-primary btn-lg btn-block" href="{{ apply_url }}" target="_blank" rel="noopener">Apply on the official website{{ icon('external', 'icon-sm') }}</a>{% endif %}
+      <button type="button" class="btn btn-ghost btn-block" data-dc-save aria-pressed="false">{{ icon('bookmark', 'icon-sm') }}<span data-dc-save-text>Save for later</span></button>
+      <a class="btn btn-ghost btn-block" href="{{ url_for('matcher.assistant', s=o.id) }}">Ask Scholar AI about this</a>
+      <p class="dc-muted">Always confirm the requirements and dates on the official website before you apply.</p>
+      {% if checked %}<p class="dc-muted">Details checked against the official website on {{ checked }}.</p>{% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}
