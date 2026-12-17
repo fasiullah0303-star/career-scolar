@@ -62,6 +62,7 @@
   function clamp(x, y) { var s = size(); return { x: Math.max(4, Math.min(window.innerWidth - s.w - 4, x)), y: Math.max(4, Math.min(window.innerHeight - s.h - 4, y)) }; }
   function place(x, y) {
     var c = clamp(x, y);
+    root.style.setProperty("--sb-lift", "0px");
     root.style.left = c.x + "px"; root.style.top = c.y + "px"; root.style.right = "auto"; root.style.bottom = "auto";
     root.classList.toggle("sb-left", c.x < window.innerWidth / 2 - size().w / 2);
     root.classList.toggle("sb-top", c.y < 140);

@@ -1,12 +1,12 @@
 /* Scholar Buddy: floating companion. Inline SVG + CSS only. Palette: #080F24 #2563EB #22D3EE #8B5CF6 #F8FAFC */
-.sb { position: fixed; z-index: 90; right: 18px; bottom: calc(18px + var(--sb-lift, 0px)); width: 110px; height: 148px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sb { position: fixed; z-index: 90; right: 18px; bottom: 18px; transform: translateY(calc(-1 * var(--sb-lift, 0px)));   /* lifted with a transform so moving it above the cookie banner is not a layout shift */ width: 110px; height: 148px; touch-action: none; user-select: none; -webkit-user-select: none; }
 .sb[hidden], .sb-restore[hidden] { display: none; }
 .sb-wrap { position: relative; width: 100%; height: 100%; }
 .sb-char { display: block; width: 100%; height: 100%; cursor: grab; border-radius: 40px; outline-offset: 2px; filter: drop-shadow(0 10px 18px rgba(37, 99, 235, .45)); -webkit-tap-highlight-color: transparent; }
 .sb.sb-drag .sb-char { cursor: grabbing; }
 .sb-char:focus-visible { outline: 3px solid #22D3EE; }
 .sb-char svg { overflow: visible; display: block; }
-.sb-min { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; padding: 0; display: grid; place-items: center; border: 1px solid #22D3EE; border-radius: 50%; background: #F8FAFC; color: #080F24; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.sb-min { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border: 1px solid #22D3EE; border-radius: 50%; background: #F8FAFC; color: #080F24; cursor: pointer; opacity: 0; transition: opacity .15s; }
 .sb:hover .sb-min, .sb:focus-within .sb-min, .sb.sb-touch .sb-min { opacity: 1; }
 .sb-min:focus-visible { outline: 3px solid #22D3EE; }
 .sb-bubble { position: absolute; bottom: calc(100% + 6px); right: 0; width: max-content; max-width: min(240px, calc(100vw - 32px)); padding: 9px 12px; border-radius: 14px 14px 4px 14px; background: #F8FAFC; color: #080F24; font: 600 .82rem/1.35 Inter, system-ui, sans-serif; border: 1px solid #22D3EE; box-shadow: 0 8px 22px rgba(8, 15, 36, .25); animation: sb-pop .25s ease-out; pointer-events: none; }
@@ -15,7 +15,7 @@
 .sb-bubble[hidden] { display: none; }
 .sb-restore { position: fixed; z-index: 90; right: 18px; bottom: 18px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: linear-gradient(135deg, #22D3EE, #2563EB 55%, #8B5CF6); color: #F8FAFC; cursor: pointer; box-shadow: 0 6px 18px rgba(20, 86, 217, .45); }
 .sb-restore:focus-visible { outline: 3px solid #22D3EE; outline-offset: 2px; }
-@media (max-width: 720px) { .sb { width: 78px; height: 105px; right: 10px; bottom: calc(90px + var(--sb-lift, 0px)); } .sb-restore { right: 10px; bottom: 90px; } .sb-min { opacity: 1; } }
+@media (max-width: 720px) { .sb { width: 78px; height: 105px; right: 10px; bottom: 90px; } .sb-restore { right: 10px; bottom: 90px; } .sb-min { opacity: 1; } }
 
 /* parts */
 .sb svg * { transform-box: fill-box; }
