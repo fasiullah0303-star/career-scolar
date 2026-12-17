@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, flag with context %}
+{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/discover.css') }}"><script src="{{ url_for('static', filename='js/discover.js') }}" defer></script>{% endblock %}
+{% macro opts(items, blank='Choose...') %}<option value="">{{ blank }}</option>{% for v, l in items %}<option value="{{ v }}">{{ l }}</option>{% endfor %}{% endmacro %}
+{% macro ring(cls='') %}<svg class="dc-ring {{ cls }}" viewBox="0 0 100 100" aria-hidden="true"><circle class="dc-ring-bg" cx="50" cy="50" r="45"/><circle class="dc-ring-fg" cx="50" cy="50" r="45" stroke-dasharray="0 282.7" transform="rotate(-90 50 50)"/></svg>{% endmacro %}
+{% macro flag3d(code, size='') %}{% set f = flag_url(code) if code else '' %}{% if f %}<span class="dc-flag {{ size }}"><img src="{{ f }}" alt="" width="56" height="40" loading="lazy"></span>{% endif %}{% endmacro %}
+{% block content %}
+<div class="wrap page-body dc" data-dc-page="{% block dc_key %}{{ page }}{% endblock %}" data-csrf="{{ csrf_token() }}" {% block dc_attrs %}{% endblock %}>
+  <svg class="dc-defs" aria-hidden="true" focusable="false"><defs><linearGradient id="dc-match-grad" x1="0" y1="0" x2="1" y2="0"><stop class="dc-stop-a" offset="0"/><stop class="dc-stop-b" offset="1"/></linearGradient></defs></svg>
+  <div class="dc-shell">
+    <nav class="dc-rail" aria-label="Discover navigation">
+      <p class="dc-rail-title">{{ icon('bulb', 'icon-sm') }}Discover</p>
+      <ul>
+        {% for key, ep, label, ico in nav %}<li><a href="{{ url_for('matcher.' ~ ep) }}" {% if key == page %}aria-current="page"{% endif %}>{{ icon(ico, 'icon-sm') }}<span>{{ label }}</span>{% if key == 'saved' %}<b class="dc-count" data-dc-saved-count hidden></b>{% endif %}</a></li>{% endfor %}
+        <li><a href="{{ url_for('public.guides') }}">{{ icon('book', 'icon-sm') }}<span>Guides</span></a></li>
+      </ul>
+      <a class="dc-rail-ai" href="{{ url_for('matcher.assistant') }}">{{ icon('bulb', 'icon-sm') }}<span>Ask Scholar AI</span></a>
+    </nav>
+    <div class="dc-content">
+      {% block dc_body %}{% endblock %}
+      <p class="dc-disclaimer">Match percentages show how well a scholarship fits what you told us. They are not eligibility and not a chance of winning. Always confirm requirements on the official website.</p>
+    </div>
+  </div>
+  <nav class="dc-bottom" aria-label="Discover navigation (mobile)">
+    {% for key, ep, label, ico in nav %}<a href="{{ url_for('matcher.' ~ ep) }}" {% if key == page %}aria-current="page"{% endif %}>{{ icon(ico) }}<span>{{ label }}</span></a>{% endfor %}
+    <a href="{{ url_for('public.guides') }}">{{ icon('book') }}<span>Guides</span></a>
+  </nav>
+</div>
+{% endblock %}

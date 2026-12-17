@@ -106,6 +106,16 @@ def register(app):
         except RuntimeError as e:
             raise click.ClickException(str(e))
 
+    @app.cli.command("send-reminders")
+    @click.option("--dry-run", is_flag=True, help="Show how many reminders are due without sending anything.")
+    def send_reminders(dry_run):
+        """Email the per-scholarship deadline reminders that are due (run daily)."""
+        from .matcher.reminders import send_due
+        try:
+            send_due(dry_run=dry_run, echo=click.echo)
+        except RuntimeError as e:
+            click.echo(f"Not sent: {e}")      # missing SMTP settings is not an error: the reminders stay queued
+
     @app.cli.command("import-feeds")
     def import_feeds():
         """Fetch the feeds set in Admin > Automation and add new listings."""

@@ -10,6 +10,7 @@
   <li><strong>Rate limiting:</strong> when you send a form, we store your IP address for up to 2 days to stop abuse.</li>
   <li><strong>Contact form:</strong> your name, email, subject and message, so we can reply.</li>
   <li><strong>Listing reports:</strong> the reason and details you give, and your email only if you choose to add it.</li>
+  <li><strong>Deadline reminders:</strong> if you ask for a reminder for one scholarship, your email, that scholarship, how many days before its deadline you chose and the time you gave consent. It is deleted a week after the deadline, or when you use the unsubscribe link in the email.</li>
   <li><strong>Opportunity alerts:</strong> your email, your chosen interests and the time you gave consent.</li>
   <li><strong>Scholarship Matcher:</strong> your matching profile (nationality, education, grades, study and funding preferences, language test status), your saved scholarships and your application tracker are stored in your own browser on your device. When you ask for matches, the profile is sent to our server to compute the result and is not saved there.</li>
   <li><strong>Scholar AI, what stays in your browser:</strong> your conversations are stored in your own browser on your device until you delete them (see "How long we keep things" below). They are not stored in a Scholar Career account or database.</li>
@@ -24,6 +25,7 @@
 <ul>
   <li>Contact messages and listing reports: up to 24 months.</li>
   <li>Alert subscriptions: until you ask us to remove you.</li>
+  <li>Deadline reminders: until a week after the scholarship's deadline.</li>
   <li>Rate-limiting records: 2 days (they hold your IP address). Error logs: 90 days.</li>
   <li>Matcher and Scholar AI usage counts on our server (number of requests, sizes, error types; never the text of messages, no profile, no IP address): {{ settings.data_retention_days or 90 }} days.</li>
   <li>Your matching profile, saved scholarships, tracker and Scholar AI conversations are kept in your own browser until you delete them. As housekeeping, conversations you have not used for {{ settings.chat_retention_days or 180 }} days are removed from your browser the next time you open Scholar AI; the conversation you have open and anything used in the last 30 days is never removed.</li>

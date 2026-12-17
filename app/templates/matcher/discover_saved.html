@@ -1,0 +1,7 @@
+{% extends "matcher/_dc_shell.html" %}
+{% block dc_body %}
+<header class="dc-pagehead"><h1>Saved scholarships</h1><p>Kept on this device. Pick two or three to compare, or set a deadline reminder.</p></header>
+<p class="dc-empty" data-dc-empty hidden>You have not saved a scholarship yet. <a href="{{ url_for('matcher.discover_page') }}">Discover scholarships</a></p>
+<div class="dc-compare-bar" data-dc-cmpbar hidden><span data-dc-cmp-text></span><a class="btn btn-primary btn-sm" data-dc-cmp-go href="{{ url_for('matcher.discover_compare') }}">Compare selected</a></div>
+<div class="dc-grid" data-dc-grid></div>
+{% endblock %}

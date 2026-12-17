@@ -70,6 +70,13 @@ Rollback: redeploy the previous commit. Migrations 014/015 only add tables, so o
 ## Tests
 `pytest` runs unit, API, migration, retention and admin tests. `tests/test_e2e_browser.py` (marker `e2e`) starts a seeded server with a fake Groq provider and drives Chromium via Playwright (`node tests/e2e/run.js`); it is skipped if node or Playwright is missing.
 
+## Discover 2.0 (student experience)
+Pages under `/scholarship-matcher/discover`: Discover (home), `/profile`, `/saved`, `/compare`, `/alerts`, and `/discover/<id>` (detail). All are noindex and in robots.txt. No accounts: the profile (`cs_profile`), saved ids, recently viewed ids, compare picks and on-device reminders live in the browser's localStorage only.
+* `app/matcher/discover.py` is a presentation layer over the unchanged engine. The match percentage on a card is exactly `scoring.preference()` (None when no factor applies, or when there is no profile). Eligibility checks are shown separately as Confirmed and Not confirmed yet. Scholarships with a failed requirement, a passed deadline, no official-source check or a check older than 365 days are not listed.
+* `POST /api/discover` modes: filters + sort + page, `id`, `ids`, `similar_to`, `compare`. `POST /api/discover/profile` validates a profile (nothing stored). `POST /api/discover/reminder` stores one email reminder.
+* Email reminders: table `deadline_reminders` (migration 018). Run `flask --app wsgi send-reminders` daily (Railway cron; `--dry-run` to preview). A reminder is claimed (`sent_at`) before sending, so it is never emailed twice; without SMTP settings the command says so and the reminders stay queued. Rows are deleted a week after the deadline; every email has an unsubscribe link.
+* The new entry point on the Matcher page ("Quick search") is controlled by the Admin > Matcher checkbox (`matcher_discover`, default off); the Discover pages work by URL regardless.
+
 ## Future tables (design only, not created)
 Each has `id INTEGER PRIMARY KEY`, `created_at`, `updated_at` (UTC ISO text, like the rest of the schema).
 

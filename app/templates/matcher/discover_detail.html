@@ -1,24 +1,27 @@
-{% extends "base.html" %}
-{% from "_macros.html" import icon, flag with context %}
-{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/discover.css') }}"><script src="{{ url_for('static', filename='js/discover.js') }}" defer></script>{% endblock %}
+{% extends "matcher/_dc_shell.html" %}
 {% macro section(title, body) %}{% if body %}<section class="dc-sec"><h2>{{ title }}</h2><div class="dc-text">{{ body|text }}</div></section>{% endif %}{% endmacro %}
-{% block content %}
-<div class="wrap page-body dc" data-dc-page="detail" data-id="{{ o.id }}" data-csrf="{{ csrf_token() }}">
+{% block dc_key %}detail{% endblock %}
+{% block dc_attrs %}data-id="{{ o.id }}" data-days="{{ o.days_left if o.days_left is not none else '' }}"{% endblock %}
+{% block dc_body %}
   <a class="dc-back" href="{{ url_for('matcher.discover_page') }}">&larr; Back to scholarships</a>
   <header class="dc-dhead">
     <p class="dc-org">{{ o.organization }}</p>
     <h1>{{ o.title }}</h1>
     <dl class="dc-facts">
-      {% if o.country_name %}<div><dt>Country</dt><dd>{{ flag(o.country_code) }} {{ o.country_name }}</dd></div>{% endif %}
+      {% if o.country_name %}<div><dt>Country</dt><dd>{{ flag3d(o.country_code, 'dc-flag-xs') }} {{ o.country_name }}</dd></div>{% endif %}
       {% if o.funding %}<div><dt>Funding</dt><dd>{{ o.funding|join(', ') }}</dd></div>{% endif %}
       {% if o.levels %}<div><dt>Degree level</dt><dd>{{ o.levels|join(', ') }}</dd></div>{% endif %}
       <div><dt>Deadline</dt><dd>{% if o.rolling %}Rolling applications{% elif o.deadline_human %}{{ o.deadline_human }}{% if o.days_left is not none and 0 <= o.days_left <= 60 %} ({{ o.days_left }} day{{ '' if o.days_left == 1 else 's' }} left){% endif %}{% else %}See the official site{% endif %}</dd></div>
     </dl>
   </header>
-
   <div class="dc-dlayout">
     <div class="dc-dmain">
       <section class="dc-check" data-dc-check hidden aria-live="polite"><h2>Check before you apply</h2><p data-dc-check-text></p></section>
+      <section class="dc-sec dc-matchbox" data-dc-matchbox hidden aria-labelledby="dc-mb"><h2 id="dc-mb">How this fits you</h2>
+        <div class="dc-matchhead"><div class="dc-ring-wrap dc-ring-sm">{{ ring() }}<b data-dc-match-pct>0%</b></div><p data-dc-match-text></p></div>
+        <ul class="dc-brk" data-dc-brk></ul>
+        <div class="dc-two"><div><h3>Confirmed</h3><ul class="dc-ticklist" data-dc-confirmed></ul></div><div><h3>Not confirmed yet</h3><ul class="dc-ticklist dc-q" data-dc-missing></ul></div></div>
+        <p class="dc-muted" data-dc-match-note></p></section>
       {{ section('About this scholarship', o.summary or o.excerpt) }}
       {{ section('Funding and benefits', o.funding_coverage) }}
       {{ section('Who can apply', o.eligibility) }}
@@ -30,9 +33,21 @@
       {% if apply_url %}<a class="btn btn-primary btn-lg btn-block" href="{{ apply_url }}" target="_blank" rel="noopener">Apply on the official website{{ icon('external', 'icon-sm') }}</a>{% endif %}
       <button type="button" class="btn btn-ghost btn-block" data-dc-save aria-pressed="false">{{ icon('bookmark', 'icon-sm') }}<span data-dc-save-text>Save for later</span></button>
       <a class="btn btn-ghost btn-block" href="{{ url_for('matcher.assistant', s=o.id) }}">Ask Scholar AI about this</a>
+      {% if can_remind %}
+      <section class="dc-remind" aria-labelledby="dc-rm"><h2 id="dc-rm">{{ icon('bell', 'icon-sm') }}Deadline reminder</h2>
+        <label class="dc-field"><span>Remind me</span><select class="input" data-dc-days>{% for d in reminder_days %}<option value="{{ d }}" {{ 'selected' if d == 7 }}>{{ d }} day{{ '' if d == 1 else 's' }} before</option>{% endfor %}</select></label>
+        <button type="button" class="btn btn-ghost btn-block" data-dc-remind-local aria-pressed="false">Remind me on this device</button>
+        <form class="dc-remind-form" data-dc-remind-form novalidate>
+          <label class="dc-field"><span>Or by email (one message)</span><input class="input" type="email" name="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></label>
+          <label class="dc-check-row"><input type="checkbox" name="consent"> I agree to receive this one reminder email.</label>
+          <button class="btn btn-ghost btn-block" type="submit">Email me a reminder</button>
+        </form>
+        <p class="dc-muted" data-dc-remind-msg role="status"></p>
+        <a class="dc-link" href="{{ url_for('public.calendar_file', opp_id=o.id) }}">Add the deadline to my calendar</a>
+      </section>{% endif %}
       <p class="dc-muted">Always confirm the requirements and dates on the official website before you apply.</p>
       {% if checked %}<p class="dc-muted">Details checked against the official website on {{ checked }}.</p>{% endif %}
     </aside>
   </div>
-</div>
+  <section class="dc-block" data-dc-similar hidden aria-labelledby="dc-sm"><h2 id="dc-sm">{{ icon('layers', 'icon-sm') }}Similar scholarships</h2><div class="dc-grid dc-grid-3" data-dc-similar-grid></div></section>
 {% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/discover.css') }}">{% endblock %}
+{% block content %}
+<div class="wrap page-body"><div class="card dc-narrow">
+  <h1>Deadline reminder</h1>
+  {% if done %}<p>Done. This reminder is cancelled and your email address has been removed.</p>
+  {% elif row %}<p>Cancel this deadline reminder?</p><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn-primary" type="submit">Cancel reminder</button></form>
+  {% else %}<p>This link is no longer valid. The reminder may already be cancelled.</p>{% endif %}
+</div></div>
+{% endblock %}

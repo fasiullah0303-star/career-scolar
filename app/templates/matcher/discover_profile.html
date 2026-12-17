@@ -1,0 +1,55 @@
+{% extends "matcher/_dc_shell.html" %}
+{% block dc_body %}
+<header class="dc-pagehead dc-profilehead"><div><h1>My profile</h1><p>Used only to match scholarships. It is saved in this browser, never in the address bar, and you can change or clear it any time.</p></div>
+  <div class="dc-ring-wrap">{{ ring() }}<b data-dc-pct>0%</b></div></header>
+<form class="dc-form" data-dc-profile novalidate>
+  <fieldset class="dc-fs"><legend>Study goal</legend>
+    <div class="dc-fgrid">
+      <div class="dc-field"><label for="p-degree">Degree level you want <span class="req">required</span></label><select class="input" id="p-degree" name="desired_degree" required>{{ opts(degrees) }}</select></div>
+      <div class="dc-field"><label for="p-subjects">Subjects (comma separated)</label><input class="input" id="p-subjects" name="subjects" maxlength="160" placeholder="Computer Science, Data Science"></div>
+    </div>
+    <p class="dc-label">Preferred study countries</p>
+    <div class="dc-picks" data-dc-countries>{% for code, name in destinations %}<label class="dc-pick"><input type="checkbox" name="countries" value="{{ code }}"><span>{{ name }}</span></label>{% endfor %}</div>
+    <p class="dc-label">Funding you need</p>
+    <div class="dc-picks">{% for v, l in [('fully_funded','Fully funded'),('tuition','Tuition fee coverage'),('partial','Partial funding'),('stipend','Monthly stipend'),('accommodation','Accommodation support'),('travel','Travel support')] %}<label class="dc-pick"><input type="checkbox" name="funding" value="{{ v }}"><span>{{ l }}</span></label>{% endfor %}</div>
+  </fieldset>
+
+  <fieldset class="dc-fs"><legend>About you</legend>
+    <div class="dc-fgrid">
+      <div class="dc-field"><label for="p-nat">Nationality <span class="req">required</span></label><select class="input" id="p-nat" name="nationality" required>{{ opts(countries) }}</select></div>
+      <div class="dc-field"><label for="p-res">Country of residence</label><select class="input" id="p-res" name="residence">{{ opts(countries) }}</select></div>
+    </div>
+  </fieldset>
+
+  <fieldset class="dc-fs"><legend>Education history</legend>
+    <div class="dc-fgrid">
+      <div class="dc-field"><label for="p-completed">Highest qualification completed <span class="req">required</span></label><select class="input" id="p-completed" name="completed" required>{{ opts([('none','None yet (before Matric)'),('school','School (Matric / O-levels)'),('intermediate','Intermediate / A-levels'),('bachelors',"Bachelor's degree"),('masters',"Master's degree"),('phd','PhD')]) }}</select></div>
+      <div class="dc-field"><label for="p-status">Current situation</label><select class="input" id="p-status" name="current_status">{{ opts([('studying','Studying now'),('graduated','Finished my studies'),('working','Working')]) }}</select></div>
+      <div class="dc-field"><label for="p-inst">Institution</label><input class="input" id="p-inst" name="institution" maxlength="80"></div>
+      <div class="dc-field"><label for="p-year">Graduation year</label><input class="input" id="p-year" name="graduation_year" inputmode="numeric" maxlength="4" placeholder="2026"></div>
+      <div class="dc-field"><label for="p-scale">Grading system</label><select class="input" id="p-scale" name="grading_scale">{{ opts([('cgpa4','CGPA out of 4'),('cgpa5','CGPA out of 5'),('cgpa10','CGPA out of 10'),('percentage','Percentage')]) }}</select></div>
+      <div class="dc-field"><label for="p-grade">CGPA / marks</label><input class="input" id="p-grade" name="grade" inputmode="decimal" maxlength="6" placeholder="3.4"></div>
+    </div>
+  </fieldset>
+
+  <fieldset class="dc-fs"><legend>Language tests</legend>
+    <div class="dc-fgrid">
+      <div class="dc-field"><label for="p-ielts">IELTS</label><select class="input" id="p-ielts" name="ielts_status">{{ opts([('have','I have a score'),('planned','I plan to take it'),('none','Not taken')], 'Not set') }}</select></div>
+      <div class="dc-field"><label for="p-ielts-s">IELTS score (0 to 9)</label><input class="input" id="p-ielts-s" name="ielts_score" inputmode="decimal" maxlength="4"></div>
+      <div class="dc-field"><label for="p-toefl">TOEFL</label><select class="input" id="p-toefl" name="toefl_status">{{ opts([('have','I have a score'),('planned','I plan to take it'),('none','Not taken')], 'Not set') }}</select></div>
+      <div class="dc-field"><label for="p-toefl-s">TOEFL score (0 to 120)</label><input class="input" id="p-toefl-s" name="toefl_score" inputmode="numeric" maxlength="3"></div>
+    </div>
+    <label class="dc-check-row"><input type="checkbox" name="english_medium"> My previous studies were taught in English</label>
+  </fieldset>
+
+  <fieldset class="dc-fs"><legend>Achievements and experience</legend>
+    <div class="dc-field"><label for="p-ach">Achievements (short)</label><input class="input" id="p-ach" name="achievements" maxlength="200" placeholder="Scholarships, awards, publications"></div>
+    <label class="dc-check-row"><input type="checkbox" name="research_experience"> I have research experience</label>
+    <label class="dc-check-row"><input type="checkbox" name="work_experience"> I have work experience</label>
+  </fieldset>
+
+  <p class="dc-error" data-dc-error role="alert" hidden></p>
+  <p class="dc-ok" data-dc-ok role="status" hidden>Saved on this device.</p>
+  <div class="dc-formbtns"><button class="btn btn-primary btn-lg" type="submit">Save profile</button><button class="btn btn-ghost" type="button" data-dc-clear>Clear profile</button></div>
+</form>
+{% endblock %}
