@@ -261,29 +261,34 @@
   PAGES.profile = function () {
     var form = $("[data-dc-profile]"), err = $("[data-dc-error]"), ok = $("[data-dc-ok]"), f = form.elements;
     var TEXT = ["nationality", "residence", "completed", "current_status", "institution", "graduation_year", "grading_scale", "grade", "achievements",
-                "desired_degree", "ielts_status", "ielts_score", "toefl_status", "toefl_score"];
+                "desired_degree", "ielts_status", "ielts_score", "toefl_status", "toefl_score", "age_range", "current_level", "other_language"];
+    var LISTS = ["subjects", "research_interests", "universities"], FLAGS = ["english_medium", "research_experience", "work_experience", "results_awaited"];
+    function studying() { $$("[data-dc-when-studying]", form).forEach(function (el) { el.hidden = f.current_status.value !== "studying"; }); }
     function load() {
       var p = profile();
       TEXT.forEach(function (n) { if (f[n]) f[n].value = p[n] === null || p[n] === undefined ? "" : p[n]; });
-      f.subjects.value = (p.subjects || []).join(", ");
-      ["english_medium", "research_experience", "work_experience"].forEach(function (n) { f[n].checked = !!p[n]; });
+      LISTS.forEach(function (n) { f[n].value = (p[n] || []).join(", "); });
+      FLAGS.forEach(function (n) { f[n].checked = !!p[n]; });
+      studying();
       $$("input[name=countries]", form).forEach(function (b) { b.checked = (p.countries || []).indexOf(b.value) >= 0; });
       $$("input[name=funding]", form).forEach(function (b) { b.checked = (p.funding || []).indexOf(b.value) >= 0; });
     }
     function gather() {
-      var p = {};
+      var p = Object.assign({}, profile());           // fields stored earlier that this form does not show (such as language) are kept
       TEXT.forEach(function (n) { if (f[n]) p[n] = f[n].value.trim(); });
-      p.subjects = f.subjects.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8);
-      ["english_medium", "research_experience", "work_experience"].forEach(function (n) { p[n] = f[n].checked; });
+      LISTS.forEach(function (n) { p[n] = f[n].value.split(",").map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8); });
+      FLAGS.forEach(function (n) { p[n] = f[n].checked; });
       p.countries = $$("input[name=countries]:checked", form).map(function (b) { return b.value; });
       p.funding = $$("input[name=funding]:checked", form).map(function (b) { return b.value; });
       return p;
     }
     load(); paintCompletion();
-    form.addEventListener("input", function () { var c = completion(gather()); $$("[data-dc-pct]").forEach(function (b) { var s = b.parentNode.querySelector(".dc-ring"); if (s) setRing(s, c.pct); b.textContent = c.pct + "%"; }); ok.hidden = true; });
+    form.addEventListener("input", function () { studying(); var c = completion(gather()); $$("[data-dc-pct]").forEach(function (b) { var s = b.parentNode.querySelector(".dc-ring"); if (s) setRing(s, c.pct); b.textContent = c.pct + "%"; }); ok.hidden = true; });
     form.addEventListener("submit", function (ev) {
       ev.preventDefault(); err.hidden = true; ok.hidden = true;
-      api("discover/profile", { profile: gather() }).then(function (j) { put(K.profile, j.profile); load(); paintCompletion(); ok.hidden = false; })
+      var want = gather();
+      if (want.current_status === "studying" && !want.current_level) { err.textContent = "Choose what you are studying now."; err.hidden = false; f.current_level.focus(); return; }
+      api("discover/profile", { profile: want }).then(function (j) { put(K.profile, j.profile); load(); paintCompletion(); ok.hidden = false; })
         .catch(function (e) { err.textContent = e.message + (e.fields ? " " + Object.keys(e.fields).map(function (k) { return e.fields[k]; }).join(" ") : ""); err.hidden = false; });
     });
     $("[data-dc-clear]").addEventListener("click", function () {

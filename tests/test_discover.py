@@ -469,3 +469,21 @@ def test_palette_api_works_without_an_account(client):
     token = client.get("/").get_data(as_text=True).split('data-csrf="')[1].split('"')[0]
     r = client.post("/scholarship-matcher/api/discover/search", json={"q": "scholarship"}, headers={"X-CSRF-Token": token})
     assert r.status_code == 200 and "scholarships" in r.get_json()
+
+
+# ---------------------------------------------------------------- replacing the old matcher: step 1, every old profile field lives in Discover
+
+OLD_PROFILE_FIELDS = ("age_range", "current_level", "results_awaited", "research_interests", "universities", "other_language", "english_medium",
+                      "institution", "graduation_year", "grading_scale", "grade", "achievements", "research_experience", "work_experience", "residence")
+
+
+def test_discover_profile_has_every_old_profile_field(client):
+    html = client.get("/scholarship-matcher/discover/profile").get_data(as_text=True)
+    for name in OLD_PROFILE_FIELDS:
+        assert f'name="{name}"' in html, name
+
+
+def test_saving_in_discover_keeps_stored_fields_the_form_does_not_show():
+    from pathlib import Path
+    js = Path("app/static/js/discover.js").read_text()
+    assert "Object.assign({}, profile())" in js and '"results_awaited"' in js and '"age_range"' in js
