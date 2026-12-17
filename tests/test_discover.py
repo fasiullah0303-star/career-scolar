@@ -487,3 +487,26 @@ def test_saving_in_discover_keeps_stored_fields_the_form_does_not_show():
     from pathlib import Path
     js = Path("app/static/js/discover.js").read_text()
     assert "Object.assign({}, profile())" in js and '"results_awaited"' in js and '"age_range"' in js
+
+
+# ---------------------------------------------------------------- step 2: the eligibility check lives in the Discover detail page
+
+def test_discover_detail_returns_the_engine_eligibility_check(client):
+    from app.matcher import engine
+    oid = api(client, {"profile": PROFILE}).get_json()["results"][0]["id"]
+    j = api(client, {"profile": PROFILE, "id": oid}).get_json()
+    el = j["eligibility"]
+    assert el["status"] in ("eligible", "likely_match", "needs_verification", "insufficient_information", "not_eligible")
+    assert el["total"] == len(el["checks"]) and all({"label", "result", "detail"} <= set(c) for c in el["checks"])
+    with client.application.test_request_context("/"):
+        opp = engine.load_scholarships([oid])[0]
+        from app.matcher.validators import validate_profile
+        want = engine.evaluate(opp, validate_profile(PROFILE)[0])
+    assert el["status"] == want["status"] and el["reason"] == want["status_reason"]       # exactly the engine's answer, nothing added
+
+
+def test_discover_detail_without_a_profile_has_no_eligibility(client):
+    oid = api(client, {"profile": PROFILE}).get_json()["results"][0]["id"]
+    html = client.get(f"/scholarship-matcher/discover/{oid}").get_data(as_text=True)
+    assert "data-dc-elig" in html and 'data-dc-elig hidden' in html           # section exists but stays hidden until a profile is stored
+    assert "Requirements at a glance" in html and "Full listing page" in html

@@ -316,3 +316,14 @@ html[data-theme="light"] .dc .dc-profile-card a { color: #F4F7FF; }
   .dc .dc-bottom a[aria-current="page"] .icon { color: #fff; }
 }
 @media (max-width: 380px) { .dc .dc-bottom { gap: 4px; padding-inline: 4px; } .dc .dc-bottom a { font-size: .6rem; } }
+
+/* eligibility check on the detail page (moved from the old matcher detail page) */
+.dc-elig-head { margin: 0 0 6px; font-weight: 700; }
+.dc-elig-cat { display: inline-block; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--border-color); font-size: .85rem; background: var(--glass); }
+.dc-elig-cat.dc-st-eligible { color: var(--success-green); border-color: var(--success-green); }
+.dc-elig-cat.dc-st-likely_match { color: var(--electric-cyan); border-color: var(--electric-cyan); }
+.dc-elig-cat.dc-st-not_eligible { color: var(--accent-gold); border-color: var(--accent-gold); }
+.dc-checks .dc-ck-fail strong { color: var(--accent-gold); }
+.dc-facts-wide { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; margin: 8px 0 0; }
+.dc-facts-wide dt { font-size: .78rem; color: var(--text-secondary); }
+.dc-facts-wide dd { margin: 0; }

@@ -390,6 +390,15 @@
       discover({ profile: p, id: id }).then(function (j) {
         var text = j.blocker ? "Based on your answers: " + j.blocker + " Check the official website before you apply." : j.note;
         if (text) { $("[data-dc-check-text]").textContent = text; $("[data-dc-check]").hidden = false; }
+        var el = j.eligibility;
+        if (el) {
+          $("[data-dc-elig]").hidden = false;
+          var cat = $("[data-dc-elig-cat]"); cat.textContent = el.category; cat.className = "dc-elig-cat dc-st-" + el.status;
+          $("[data-dc-elig-label]").textContent = el.label;
+          $("[data-dc-elig-reason]").textContent = el.reason + " " + el.confirmed + " of " + el.total + " checks confirmed.";
+          var ec = $("[data-dc-elig-checks]"); clear(ec);
+          el.checks.forEach(function (c) { ec.appendChild(h("li", { class: "dc-ck-" + c.result }, h("b", { class: "dc-fit", text: c.result === "pass" ? "\u2713" : c.result === "fail" ? "\u2717" : "?" }), h("span", {}, h("strong", { text: c.label + ": " }), c.detail))); });
+        }
         var m = j.match;
         if (m && m.percent !== null) {
           $("[data-dc-matchbox]").hidden = false;
