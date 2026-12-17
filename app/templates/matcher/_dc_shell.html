@@ -7,20 +7,40 @@
 {% block content %}
 <div class="wrap page-body dc" data-dc-page="{% block dc_key %}{{ page }}{% endblock %}" data-csrf="{{ csrf_token() }}" {% block dc_attrs %}{% endblock %}>
   <svg class="dc-defs" aria-hidden="true" focusable="false"><defs><linearGradient id="dc-match-grad" x1="0" y1="0" x2="1" y2="0"><stop class="dc-stop-a" offset="0"/><stop class="dc-stop-b" offset="1"/></linearGradient></defs></svg>
-  <div class="dc-shell">
-    <nav class="dc-rail" aria-label="Discover navigation">
-      <p class="dc-rail-title">{{ icon('bulb', 'icon-sm') }}Discover</p>
-      <ul>
-        {% for key, ep, label, ico in nav %}<li><a href="{{ url_for('matcher.' ~ ep) }}" {% if key == page %}aria-current="page"{% endif %}>{{ icon(ico, 'icon-sm') }}<span>{{ label }}</span>{% if key == 'saved' %}<b class="dc-count" data-dc-saved-count hidden></b>{% endif %}</a></li>{% endfor %}
-        <li><a href="{{ url_for('public.guides') }}">{{ icon('book', 'icon-sm') }}<span>Guides</span></a></li>
-      </ul>
-      <a class="dc-rail-ai" href="{{ url_for('matcher.assistant') }}">{{ icon('bulb', 'icon-sm') }}<span>Ask Scholar AI</span></a>
-    </nav>
-    <div class="dc-content">
-      {% block dc_body %}{% endblock %}
-      <p class="dc-disclaimer">Match percentages show how well a scholarship fits what you told us. They are not eligibility and not a chance of winning. Always confirm requirements on the official website.</p>
+  <header class="dc-topbar">
+    <button type="button" class="dc-cmdpill" data-dc-open-palette aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
+      {{ icon('search', 'icon-sm') }}<span class="dc-cmd-text">Search scholarships, pages or actions...</span><span class="dc-cmd-short">Search</span><kbd class="dc-kbd" data-dc-kbd>Ctrl K</kbd>
+    </button>
+    <div class="dc-island-wrap">
+      <button type="button" class="dc-island" data-dc-island aria-expanded="false" aria-controls="dc-island-panel"><span class="dc-island-dot" aria-hidden="true"></span><span data-dc-island-text>Checking your status...</span>{{ icon('chev-down', 'icon-sm') }}</button>
+      <div class="dc-island-panel" id="dc-island-panel" data-dc-island-panel role="region" aria-label="Your live scholarship status" hidden></div>
     </div>
+    <a class="dc-iconbtn" href="{{ url_for('matcher.discover_saved') }}" aria-label="Saved scholarships">{{ icon('bookmark', 'icon-sm') }}<b class="dc-count" data-dc-saved-count hidden></b></a>
+  </header>
+  <div class="dc-content">
+    {% block dc_body %}{% endblock %}
+    <p class="dc-disclaimer">Match percentages show how well a scholarship fits what you told us. They are not eligibility and not a chance of winning. Always confirm requirements on the official website.</p>
   </div>
+  <dialog class="dc-palette" data-dc-palette aria-label="Command palette">
+    <div class="dc-pal-box">
+      <div class="dc-pal-input">{{ icon('search', 'icon-sm') }}
+        <input type="text" role="combobox" aria-expanded="true" aria-controls="dc-pal-list" aria-autocomplete="list" aria-label="Search scholarships, pages or actions" placeholder="Search scholarships, pages or actions..." autocomplete="off" spellcheck="false" maxlength="100" data-dc-pal-input>
+        <kbd class="dc-kbd">Esc</kbd></div>
+      <ul class="dc-pal-list" id="dc-pal-list" role="listbox" aria-label="Results" data-dc-pal-list>
+        <li class="dc-pal-head" role="presentation" data-dc-head="pages">Pages</li>
+        {% for key, ep, label, ico, words in palette_pages %}<li role="option" id="pal-{{ key }}" data-dc-static data-words="{{ words }}"><a tabindex="-1" href="{{ url_for(ep) }}">{{ icon(ico, 'icon-sm') }}<span>{{ label }}</span></a></li>{% endfor %}
+        <li class="dc-pal-head" role="presentation" data-dc-head="actions">Actions</li>
+        <li role="option" id="pal-act-profile" data-dc-static data-words="update edit profile cgpa ielts toefl achievements complete"><a tabindex="-1" href="{{ url_for('matcher.discover_profile') }}">{{ icon('edit', 'icon-sm') }}<span>Update my profile</span></a></li>
+        <li role="option" id="pal-act-remind" data-dc-static data-words="reminder remind deadline email calendar alert"><a tabindex="-1" href="{{ url_for('matcher.discover_alerts') }}">{{ icon('bell', 'icon-sm') }}<span>Set a deadline reminder</span></a></li>
+        <li role="option" id="pal-act-ai" data-dc-static data-words="ask scholar ai assistant chat help question"><a tabindex="-1" href="{{ url_for('matcher.assistant') }}">{{ icon('bulb', 'icon-sm') }}<span>Ask Scholar AI</span></a></li>
+        <li role="option" id="pal-act-all" data-dc-static data-words="all scholarships browse list site"><a tabindex="-1" href="{{ url_for('public.scholarships') }}">{{ icon('list', 'icon-sm') }}<span>Browse all scholarships</span></a></li>
+        <li class="dc-pal-head" role="presentation" data-dc-dyn-head hidden>Shortcuts</li>
+        <li class="dc-pal-head" role="presentation" data-dc-dyn-head2 hidden>Scholarships</li>
+      </ul>
+      <p class="dc-pal-empty" data-dc-pal-empty role="status" hidden>No page, action or scholarship matches that.</p>
+      <p class="dc-pal-foot"><span><kbd class="dc-kbd">&uarr;</kbd><kbd class="dc-kbd">&darr;</kbd> move</span><span><kbd class="dc-kbd">Enter</kbd> open</span><span><kbd class="dc-kbd">Esc</kbd> close</span></p>
+    </div>
+  </dialog>
   <nav class="dc-bottom" aria-label="Discover navigation (mobile)">
     {% for key, ep, label, ico in nav %}<a href="{{ url_for('matcher.' ~ ep) }}" {% if key == page %}aria-current="page"{% endif %}>{{ icon(ico) }}<span>{{ label }}</span></a>{% endfor %}
     <a href="{{ url_for('public.guides') }}">{{ icon('book') }}<span>Guides</span></a>
