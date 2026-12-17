@@ -22,7 +22,7 @@ async function newPage(br, profile, size = { width: 1280, height: 900 }) {
   pg.on('dialog', (d) => (d.type() === 'prompt' ? d.accept('Renamed chat') : d.accept()));
   return { ctx, pg };
 }
-const T = async (name, fn) => { try { await fn(); } catch (e) { check(name + ' (threw)', false, String(e).split('\n')[0]); } };
+const T = async (name, fn) => { if (process.env.ONLY && !name.includes(process.env.ONLY)) return; try { await fn(); } catch (e) { check(name + ' (threw)', false, String(e).split('\n')[0]); } };
 
 (async () => {
   const br = await chromium.launch();
@@ -61,6 +61,60 @@ const T = async (name, fn) => { try { await fn(); } catch (e) { check(name + ' (
 
 
   /* ---- 10-15: Scholar AI */
+  /* ---- Scholar Buddy 3.0: the event-based Director reacts to meaningful moments only ---- */
+  await T('scholar buddy director', async () => {
+    const { ctx, pg } = await newPage(br, null);
+    const state = () => pg.getAttribute('[data-sb]', 'data-state');
+    const fire = (d) => pg.evaluate((x) => document.dispatchEvent(new CustomEvent('cs-buddy', { detail: x })), d);
+    const idle = () => pg.waitForFunction(() => document.querySelector('[data-sb]').getAttribute('data-state') === 'idle', null, { timeout: 20000 });
+    const bub = () => pg.evaluate(() => { const b = document.querySelector('[data-sb-bubble]'); return b.hidden ? '' : b.textContent; });
+    await pg.goto(B + '/scholarship-matcher/discover'); await pg.waitForSelector('.sb-char');
+    await pg.waitForSelector('[data-sb-bubble]:not([hidden])', { timeout: 6000 });
+    check('welcome speaks once, with the approved line', (await bub()) === 'Welcome to Scholar Career!');
+    await idle(); await pg.waitForTimeout(6500); await idle();
+    await fire({ ev: 'save', n: 1 }); await pg.waitForTimeout(300);
+    check('saving a scholarship gets a thumbs-up and no bubble', (await state()) === 'thumbs' && (await bub()) === '');
+    await idle();
+    await fire({ ev: 'appstatus', st: 'Accepted' }); await pg.waitForTimeout(300);
+    check('an accepted application gets applause and Congratulations', (await state()) === 'clap' && (await bub()) === 'Congratulations!');
+    await idle();
+    await pg.waitForTimeout(10200);
+    await fire({ ev: 'appstatus', st: 'Rejected' }); await pg.waitForTimeout(300);
+    check('a rejection gets a calm nod and an encouraging line', (await state()) === 'nod' && (await bub()) === 'Keep going. Every application counts.');
+    await idle();
+    await fire({ ev: 'appstatus', st: 'Preparing' }); await pg.waitForTimeout(300);
+    check('tracker statuses share one 10 s cooldown', (await pg.evaluate(() => JSON.parse(sessionStorage.getItem('cs_buddy_s')).n.appPrep)) === undefined);
+    await pg.waitForTimeout(10000);
+    await fire({ ev: 'matches', n: 4 }); await pg.waitForTimeout(300);
+    check('first matches celebrate with the approved line', (await state()) === 'excited' && /found matches/.test(await bub()));
+    await idle();
+    await fire({ ev: 'matches', n: 4 }); await pg.waitForTimeout(300);
+    check('the same match count again is ignored', (await state()) !== 'excited' && (await pg.evaluate(() => JSON.parse(sessionStorage.getItem('cs_buddy_s')).n.matchesFirst)) === 1);
+    /* the reading guard: nothing visible happens while the page is being scrolled, it waits for a calm moment */
+    await pg.waitForTimeout(8000);
+    await pg.evaluate(() => { window.dispatchEvent(new Event('scroll')); });
+    await fire({ ev: 'remind' }); await pg.waitForTimeout(500);
+    check('while scrolling, a reaction waits instead of interrupting', (await state()) !== 'thumbs');
+    await pg.waitForFunction(() => document.querySelector('[data-sb]').getAttribute('data-state') === 'thumbs', null, { timeout: 6000 });
+    check('and it plays once the page is calm again', true);
+    await idle();
+    /* scrolling, mouse moves and ordinary clicks never trigger anything */
+    await pg.mouse.move(600, 300); await pg.mouse.wheel(0, 400); await pg.mouse.click(700, 400); await pg.waitForTimeout(600);
+    check('scrolling, mouse moves and plain clicks cause no reaction', !['thumbs', 'nod', 'cheer', 'excited', 'clap', 'surprised', 'wave'].includes(await state()));
+    /* Quiet Mode silences everything autonomous but still answers the visitor's own actions */
+    await pg.evaluate(() => { const v = JSON.parse(localStorage.getItem('cs_buddy') || '{}'); v.quiet = true; localStorage.setItem('cs_buddy', JSON.stringify(v)); });
+    await pg.reload(); await pg.waitForSelector('.sb-char'); await pg.waitForTimeout(500);
+    await fire({ ev: 'page', page: 'compare' });
+    check('Quiet Mode: no unprompted reactions', (await pg.evaluate(() => JSON.parse(sessionStorage.getItem('cs_buddy_s')).n.pgCompare)) === undefined);
+    await fire({ ev: 'compare', n: 1 }); await pg.waitForTimeout(300);
+    check('Quiet Mode still acknowledges the visitor\'s own action', (await state()) === 'nod');
+    await ctx.close();
+    const nf = await newPage(br, null);
+    await nf.pg.goto(B + '/definitely-not-a-page'); await nf.pg.waitForSelector('.sb-char');
+    await nf.pg.waitForFunction(() => { const b = document.querySelector('[data-sb-bubble]'); return !b.hidden && /wandered off/.test(b.textContent); }, null, { timeout: 8000 });
+    check('a 404 page gets a friendly shrug and line', true);
+    await nf.ctx.close();
+  });
   /* ---- Scholar Buddy: floating companion that opens the existing Scholar AI ---- */
   await T('scholar buddy', async () => {
     const { ctx, pg } = await newPage(br, null);
@@ -72,7 +126,7 @@ const T = async (name, fn) => { try { await fn(); } catch (e) { check(name + ' (
     await pg.waitForSelector('[data-sb-bubble]:not([hidden])', { timeout: 5000 });
     const msg = await pg.innerText('[data-sb-bubble]');
     check('welcome message appears and is one of the set', msg.length > 8, msg);
-    check('welcome wave is playing', (await pg.getAttribute('[data-sb]', 'data-state')) === 'happy');
+    check('welcome wave is playing', (await pg.getAttribute('[data-sb]', 'data-state')) === 'wave');
     await pg.waitForSelector('[data-sb-bubble][hidden]', { state: 'attached', timeout: 9000 });
     check('welcome bubble hides by itself', true);
     await pg.reload(); await pg.waitForTimeout(2600);

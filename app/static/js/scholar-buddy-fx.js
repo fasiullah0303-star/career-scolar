@@ -7,14 +7,14 @@ if (!root || window.CSBuddyFX) return;
 var $ = function (id) { return document.getElementById("sb-" + id); };
 var NS = "http://www.w3.org/2000/svg";
 var el = {};
-["pos", "svg", "float", "body", "head", "eyeL", "eyeR", "eyeLg", "eyeRg", "lidL", "lidR", "browL", "browR", "cheekL", "cheekR", "edge", "armL", "armR", "legL", "legR", "hammer", "wand", "yawnM", "core", "orbG", "ringA", "fxTmp",
+["pos", "svg", "float", "body", "head", "eyeL", "eyeR", "eyeLg", "eyeRg", "lidL", "lidR", "browL", "browR", "cheekL", "cheekR", "edge", "armL", "armR", "legL", "legR", "hammer", "wand", "thumb", "yawnM", "core", "orbG", "ringA", "fxTmp",
  "glSheen", "glRim", "glStreaks", "glHole", "holePoly", "glCracks", "glShards", "glRipples", "glEyes", "st1", "st2", "geL", "geR", "gsL", "gsR",
  "ball", "crystal", "star", "scroll", "gem", "pebble", "lens"].forEach(function (i) { el[i] = $(i); });
 el.pos = root.querySelector("[data-sb-move]");
 el.rail = document.querySelector("[data-sb-rail]"); el.glass = document.querySelector("[data-sb-glass]");
 var OBJ = ["ball", "crystal", "star", "scroll", "gem", "pebble", "lens"];
 OBJ.forEach(function (k) { el[k].style.transformOrigin = "0 0"; });
-el.hammer.style.transformOrigin = "0 0"; el.wand.style.transformOrigin = "0 0";
+el.hammer.style.transformOrigin = "0 0"; el.wand.style.transformOrigin = "0 0"; el.thumb.style.transformOrigin = "0 0";
 var T = function (x, y, r, s) { x = x || 0; y = y || 0; r = r || 0; s = s === undefined ? 1 : s; return "translate(" + x + "px," + y + "px) rotate(" + r + "deg) scale(" + s + ")"; };
 var G = 18;                                        // how far the body drops when it stands on its feet
 var IX = 0, IY = 0;                                // impact point of the imaginary glass (viewport pixels)
@@ -80,7 +80,7 @@ function neutral() {
   ["glSheen", "glRim", "glStreaks", "glEyes"].forEach(function (k) { el[k].style.opacity = 0; }); el.glHole.style.transform = "scale(0)"; el.glass.removeAttribute("data-on");
   el.pos.style.transform = "none"; el.pos.style.opacity = 1; ground(false); el.rail.style.opacity = 0;
   el.float.style.animationDuration = ""; el.ringA.style.animationDuration = "";
-  [el.hammer, el.wand].concat(OBJ.map(function (k) { return el[k]; })).forEach(function (o) { o.style.opacity = 0; o.style.transform = "none"; });
+  [el.hammer, el.wand, el.thumb].concat(OBJ.map(function (k) { return el[k]; })).forEach(function (o) { o.style.opacity = 0; o.style.transform = "none"; });
   ["body", "orbG", "core", "yawnM"].forEach(function (k) { el[k].style.transform = "none"; });
   el.orbG.style.transformOrigin = "85px 22px"; el.core.style.transformOrigin = "85px 156px"; el.yawnM.style.transformOrigin = "85px 114px";
   face(); armsRest();
@@ -371,6 +371,31 @@ def('magic','magic','Magic trick','Takes out a wand, conjures a tiny scholarship
  c.f(el.scroll,[{transform:T(120,64,0,1)},{transform:T(120,58,0,1)}],{duration:900,iterations:3,direction:'alternate'});face({mouth:'grin',eye:[1,.75]});arm('L',24,120,-30);arm('R',148,120,30);
  await c.a(el.body,[{transform:T(0,0)},{transform:T(0,6,14)},{transform:T(0,0)}],{duration:900});burst(120,60,8,'#8B5CF6',34);await c.w(900);
  await c.a(el.scroll,[{transform:T(120,58,0,1),opacity:1},{transform:T(120,10,0,.4),opacity:0}],{duration:700});armsRest();el.wand.style.opacity=0;await c.w(300);});
+def('wave','mini','Welcome wave','',async c=>{face({mouth:'grin',eye:[1,.75],cheek:.15});arm('R',148,84,-16);
+ c.f(el.armR,[{transform:armT('R',148,82,-26)},{transform:armT('R',148,82,16)}],{duration:300,iterations:8,direction:'alternate'});
+ await c.a(el.body,[{transform:T(0,0)},{transform:T(0,-6,3)},{transform:T(0,0)}],{duration:800});await c.w(1700);armsRest();},{mood:1,fp:{mouth:'grin',eye:[1,.75]}});
+def('thumbs','mini','Thumbs-up','',async c=>{face({mouth:'grin',eye:[1,.7],cheek:.2});arm('R',150,100,-6);el.thumb.style.opacity=1;
+ c.f(el.thumb,[{transform:'scale(0)'},{transform:'scale(1.3)',offset:.6},{transform:'scale(1)'}],{duration:350,fill:'forwards'});
+ await c.a(el.body,[{transform:T(0,0)},{transform:'translateY(-7px) scale(.98,1.04)'},{transform:T(0,0)}],{duration:550,easing:'ease-out'});burst(150,66,5,'#22D3EE',22);await c.w(1000);el.thumb.style.opacity=0;armsRest();},{mood:1,fp:{mouth:'grin',eye:[1,.7]}});
+def('cheer','mini','Small cheer','',async c=>{face({mouth:'grin',eye:[1.1,.8],cheek:.2,brow:[[-6,-4],[6,-4]]});arm('L',26,92,-10);arm('R',144,92,10);
+ await bounce(c,18,520);burst(85,56,6,'#22D3EE',40,1.1);await bounce(c,14,460);burst(85,56,6,'#8B5CF6',36,1);await c.w(300);armsRest();},{mood:1,fp:{mouth:'grin',eye:[1.1,.8]}});
+def('shrug','mini','Shrug','',async c=>{face({head:7,brow:[[0,-5],[0,-5]],mouth:'flat',gaze:[-4,-2]});arm('L',22,136,-24);arm('R',148,136,24);
+ await c.a(el.body,[{transform:T(0,0)},{transform:T(0,-4,0,1.02)},{transform:T(0,0)}],{duration:700});await c.w(600);face({head:-5,mouth:'wavy',brow:[[0,-4],[0,-4]]});await c.w(500);armsRest();face({mouth:'smile'});await c.w(300);},{mood:1,fp:{head:7,brow:[[0,-5],[0,-5]],mouth:'flat'}});
+def('nod','mini','Nod','',async c=>{face({mouth:'smile',eye:[1,.8]});for(let i=0;i<2;i++)await c.a(el.head,[{transform:'translateY(0)'},{transform:'translateY(5px)'},{transform:'translateY(0)'}],{duration:320});await c.w(250);},{mood:1,fp:{mouth:'smile',eye:[1,.8]}});
+def('clap','mini','Applause','',async c=>{face({mouth:'grin',eye:[1.1,.75],cheek:.25});arm('L',64,118,0);arm('R',106,118,0);await c.w(400);
+ c.f(el.armL,[{transform:armT('L',66,118,0)},{transform:armT('L',82,118,0)}],{duration:200,iterations:12,direction:'alternate'});c.f(el.armR,[{transform:armT('R',104,118,0)},{transform:armT('R',88,118,0)}],{duration:200,iterations:12,direction:'alternate'});
+ for(let i=0;i<4;i++)setTimeout(()=>{if(el.fxTmp.isConnected)burst(85,118,3,'#F8FAFC',18,.8,500);},i*600);await c.w(2400);
+ arm('L',24,96,-14);arm('R',146,96,14);await bounce(c,22,560);burst(85,56,10,'#22D3EE',50,1.2);burst(85,56,6,'#8B5CF6',40,1);await c.w(400);armsRest();},{mood:1,fp:{mouth:'grin',eye:[1.1,.75]}});
+def('ponder','mini','Ponder','',async c=>{face({head:9,brow:[[0,0],[-10,-6]],mouth:'small',gaze:[-5,-4]});arm('R',100,122,0);await c.w(1100);face({head:6,brow:[[0,-4],[-6,-5]],mouth:'flat',gaze:[5,-5]});await c.w(900);armsRest();face({mouth:'smile'});await c.w(250);},{mood:1,fp:{head:9,brow:[[0,0],[-10,-6]],mouth:'small'}});
+def('alert','mini','Heads-up','',async c=>{face({eye:[1.2,1.2],brow:[[0,-6],[0,-6]],mouth:'o'});ex(130,46,'!');
+ await c.a(el.body,[{transform:T(0,0)},{transform:'translateY(-12px) scale(.97,1.05)'},{transform:T(0,0)}],{duration:480,easing:'ease-out'});await c.w(900);face({mouth:'small',brow:[[0,-3],[0,-3]]});await c.w(500);},{mood:1,fp:{eye:[1.2,1.2],mouth:'o'}});
+def('look','mini','Look around','',async c=>{face({gaze:[-7,0],head:-3});await c.w(600);face({gaze:[7,1],head:3});await c.w(700);face({lid:[1,1]});await c.w(180);face({gaze:[0,0]});await c.w(400);},{mood:1,fp:{gaze:[-7,0]}});
+def('hum','mini','Hum along','',async c=>{face({mouth:'small',eye:[1,.85]});notes(3);c.f(el.body,[{transform:T(-3,0,-3)},{transform:T(3,-2,3)}],{duration:700,iterations:4,direction:'alternate'});await c.w(2800);},{mood:1,fp:{mouth:'small',eye:[1,.85]}});
+def('settle','world','Settle down','',async c=>{const g=geo(),Y=g.gapE+8;rail(true);ground(true);face({mouth:'smile',lid:[.25,.25]});
+ await c.a(el.pos,[{transform:'none'},{transform:T(0,Y+30)}],{duration:900+Y*2});face({mouth:'smile',head:2,lid:[.2,.2],gaze:[0,3]});
+ c.f(el.legL,[{transform:'rotate(-6deg)'},{transform:'rotate(6deg)'}],{duration:1800,iterations:1000,direction:'alternate'});
+ for(;;){await c.w(4200);face({mouth:'smile',head:2,lid:[1,1],gaze:[0,3]});await c.w(160);face({mouth:'smile',head:2,lid:[.2,.2],gaze:[0,3]});}});
+
 window.CSBuddyFX = {
   ids: ORDER, A: A, play: play, stop: stop, hold: hold, busy: function () { return current; },
   isMood: function (id) { return !!(A[id] && A[id].mood); }, has: function (id) { return !!A[id]; },

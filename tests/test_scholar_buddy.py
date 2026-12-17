@@ -95,3 +95,50 @@ def test_playground_is_separate_from_the_scholar_ai_link():
     assert TPL.count("data-sb-act=") == 10 and 'role="switch"' in TPL and 'aria-checked="false"' in TPL, "ten actions and a Quiet Mode switch that starts OFF"
     for act in ("surprise", "peekaboo", "magic", "dance", "pose", "object", "sit", "explorer", "roulette", "sleep"):
         assert f'data-sb-act="{act}"' in TPL, act
+
+
+# ---------- event-based behaviour (Director) ----------
+def _rows():
+    return re.findall(r'\{ k: "(\w+)",(?: g: "\w+",)? ev: "(\w+)", a: (\[[^\]]*\]|"AMB"|SHOW), p: (\d)', JS)
+
+
+def test_reaction_table_covers_the_approved_events():
+    keys = {k for k, *_ in _rows()}
+    for k in ("welcome", "welcomeBack", "pgDiscover", "pg404", "matchesFirst", "matchesMore", "eligYes", "eligNo", "profileFull", "deadline", "save", "save5",
+              "compare", "remind", "calendar", "apply", "appYes", "appNo", "copy", "palette", "error", "tabShort", "tabLong", "wake", "idleRest", "idle30", "ambient", "show", "article"):
+        assert k in keys, k
+
+
+def test_every_reaction_animation_exists_in_the_fx_file():
+    ids = set(re.findall(r"def\('(\w+)'", FX))
+    used = set()
+    for _, _, a, _ in _rows():
+        used |= set(re.findall(r'"(\w+)"', a))
+    for m in re.finditer(r"AMB = \{(.*?)\};", JS, re.S):
+        used |= set(re.findall(r"(\w+): \d", m.group(1)))
+    used -= {"AMB"}
+    assert used and not (used - ids), used - ids
+
+
+def test_speech_bubbles_only_for_major_moments():
+    said = {k for k in re.findall(r'k: "(\w+)"[^\n]*? say: "', JS)}
+    assert said == {"welcome", "welcomeBack", "pg404", "matchesFirst", "matchesMore", "deadline", "appYes", "appNo", "tabLong"}, said
+
+
+def test_attention_budget_and_calm_rules_exist():
+    assert "BUDGET = 3" in JS and "WINDOW = 300000" in JS
+    assert "n - lastScroll > 2500" in JS and "typingNow()" in JS and 'document.querySelector("dialog[open]")' in JS
+    assert "visibilitychange" in JS and "saved.quiet" in JS
+
+
+def test_no_clock_based_nudges():
+    low = JS.lower()
+    assert "late night" not in low and "getHours" not in JS
+    assert not re.search(r"(15|30)\s*\*\s*60\s*\*\s*1000|900000\s*\)\s*\{\s*say", JS), "no fixed 15/30 minute reminders"
+
+
+def test_discover_reports_events_without_touching_the_buddy():
+    d = (ROOT / "app/static/js/discover.js").read_text(encoding="utf-8")
+    for ev in ("save", "compare", "appstatus", "elig", "matches", "search", "profile", "remind", "error"):
+        assert f'ev: "{ev}"' in d, ev
+    assert "scholar-buddy" not in d and "CSBuddyFX" not in d

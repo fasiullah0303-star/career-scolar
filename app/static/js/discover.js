@@ -37,17 +37,19 @@
 
   /* ---------- saved / recent / compare / reminders ---------- */
   function isSaved(id) { return list(K.saved).indexOf(id) >= 0; }
+  /* tells the Scholar Buddy that something meaningful happened; it decides by itself whether and how to react (small facts only, nothing personal) */
+  function buddy(d) { try { document.dispatchEvent(new CustomEvent("cs-buddy", { detail: d })); } catch (e) { /* no Buddy on this page */ } }
   function toggleSaved(id) {
     var l = list(K.saved), i = l.indexOf(id);
     if (i >= 0) l.splice(i, 1); else l.push(id);
-    put(K.saved, l); paintSavedCount(); return i < 0;
+    put(K.saved, l); paintSavedCount(); if (i < 0) buddy({ ev: "save", n: l.length }); return i < 0;
   }
   function paintSavedCount() {
     var n = list(K.saved).length;
     $$("[data-dc-saved-count]").forEach(function (b) { b.textContent = String(n); b.hidden = n === 0; });
   }
   function apps() { var a = get(K.apps, {}); return a && typeof a === "object" && !Array.isArray(a) ? a : {}; }
-  function setApp(id, st) { var a = apps(); if (STATUS.indexOf(st) >= 0) a[id] = st; else delete a[id]; put(K.apps, a); }
+  function setApp(id, st) { var a = apps(); if (STATUS.indexOf(st) >= 0) a[id] = st; else delete a[id]; put(K.apps, a); if (STATUS.indexOf(st) > 0) buddy({ ev: "appstatus", st: st }); }
   function viewed(id) { var l = list(K.recent).filter(function (x) { return x !== id; }); l.unshift(id); put(K.recent, l.slice(0, 12)); }
   function localReminders() { var r = get(K.reminders, {}); return r && typeof r === "object" && !Array.isArray(r) ? r : {}; }
   function setLocalReminder(id, days) { var r = localReminders(); if (days) r[id] = days; else delete r[id]; put(K.reminders, r); }
@@ -148,7 +150,7 @@
       box.addEventListener("change", function () {
         var l = list(K.compare).filter(function (x) { return x !== c.id; });
         if (box.checked) { if (l.length >= 3) { box.checked = false; return; } l.push(c.id); }
-        put(K.compare, l); if (opts.onSelect) opts.onSelect();
+        put(K.compare, l); if (box.checked) buddy({ ev: "compare", n: l.length }); if (opts.onSelect) opts.onSelect();
       });
       actions.insertBefore(h("label", { class: "dc-cmp", for: "cmp-" + c.id }, box, h("span", { text: "Compare" })), save);
     }
@@ -171,7 +173,7 @@
       var days = parseInt($("[data-dc-days]", form.closest("[data-dc-remind-scope]") || document).value, 10);
       msg.textContent = "";
       api("discover/reminder", { id: id, email: form.elements.email.value, days_before: days, consent: form.elements.consent.checked })
-        .then(function (j) { msg.textContent = j.message; form.reset(); }).catch(function (e) { msg.textContent = e.message; });
+        .then(function (j) { msg.textContent = j.message; form.reset(); buddy({ ev: "remind" }); }).catch(function (e) { msg.textContent = e.message; });
     });
   }
 
@@ -203,8 +205,8 @@
         $("[data-dc-sum-total]").textContent = j.summary.visible; $("[data-dc-sum-funded]").textContent = j.summary.fully_funded; $("[data-dc-sum-soon]").textContent = j.summary.closing_soon;
         empty.hidden = j.total !== 0; more.hidden = !j.has_more; more.disabled = false;
         if (!append) count.focus({ preventScroll: true });
-        if (!append && j.total > 0) document.dispatchEvent(new CustomEvent("cs-buddy", { detail: "celebrate" }));
-      }).catch(function (e) { showError(e.message); more.disabled = false; });
+        if (!append) buddy(j.total > 0 ? { ev: "matches", n: j.total } : { ev: "search", count: 0 });
+      }).catch(function (e) { showError(e.message); more.disabled = false; buddy({ ev: "error" }); });
     }
     form.addEventListener("submit", function (ev) {
       ev.preventDefault(); showError("");
@@ -298,7 +300,7 @@
       ev.preventDefault(); err.hidden = true; ok.hidden = true;
       var want = gather();
       if (want.current_status === "studying" && !want.current_level) { err.textContent = "Choose what you are studying now."; err.hidden = false; f.current_level.focus(); return; }
-      api("discover/profile", { profile: want }).then(function (j) { put(K.profile, j.profile); load(); paintCompletion(); ok.hidden = false; window.setTimeout(function () { var a = document.createElement("a"); a.href = "/scholarship-matcher/discover"; document.body.appendChild(a); a.click(); }, 600); })
+      api("discover/profile", { profile: want }).then(function (j) { put(K.profile, j.profile); load(); paintCompletion(); buddy({ ev: "profile", pct: completion(want).pct }); ok.hidden = false; window.setTimeout(function () { var a = document.createElement("a"); a.href = "/scholarship-matcher/discover"; document.body.appendChild(a); a.click(); }, 600); })
         .catch(function (e) { err.textContent = e.message + (e.fields ? " " + Object.keys(e.fields).map(function (k) { return e.fields[k]; }).join(" ") : ""); err.hidden = false; });
     });
     $("[data-dc-delete-all]").addEventListener("click", function () {
@@ -393,7 +395,7 @@
           [1, 3, 7, 14, 30].forEach(function (d) { days.appendChild(h("option", { value: d, text: d + " day" + (d === 1 ? "" : "s") + " before" })); });
           days.value = String(local || 7);
           var lb = h("button", { type: "button", class: "btn btn-ghost btn-sm", "aria-pressed": local ? "true" : "false", text: local ? "On this device \u2713" : "Remind me on this device" });
-          lb.addEventListener("click", function () { var on = lb.getAttribute("aria-pressed") !== "true"; setLocalReminder(c.id, on ? parseInt(days.value, 10) : 0); lb.setAttribute("aria-pressed", on ? "true" : "false"); lb.textContent = on ? "On this device \u2713" : "Remind me on this device"; });
+          lb.addEventListener("click", function () { var on = lb.getAttribute("aria-pressed") !== "true"; setLocalReminder(c.id, on ? parseInt(days.value, 10) : 0); if (on) buddy({ ev: "remind" }); lb.setAttribute("aria-pressed", on ? "true" : "false"); lb.textContent = on ? "On this device \u2713" : "Remind me on this device"; });
           var form = h("form", { class: "dc-remind-form", novalidate: "novalidate" },
             h("input", { class: "input", type: "email", name: "email", autocomplete: "email", maxlength: "254", placeholder: "you@example.com", "aria-label": "Email for the reminder" }),
             h("label", { class: "dc-check-row" }, h("input", { type: "checkbox", name: "consent" }), h("span", { text: "I agree to receive this one reminder email." })),
@@ -421,7 +423,7 @@
         var el = j.eligibility;
         if (el) {
           $("[data-dc-elig]").hidden = false;
-          var cat = $("[data-dc-elig-cat]"); cat.textContent = el.category; cat.className = "dc-elig-cat dc-st-" + el.status;
+          var cat = $("[data-dc-elig-cat]"); cat.textContent = el.category; cat.className = "dc-elig-cat dc-st-" + el.status; buddy({ ev: "elig", status: el.status });
           $("[data-dc-elig-label]").textContent = el.label;
           $("[data-dc-elig-reason]").textContent = el.reason + " " + el.confirmed + " of " + el.total + " checks confirmed.";
           var ec = $("[data-dc-elig-checks]"); clear(ec);
@@ -449,7 +451,7 @@
       var loc = $("[data-dc-remind-local]"), days = $("[data-dc-days]"), msg = $("[data-dc-remind-msg]"), on = !!localReminders()[id];
       function lp() { loc.setAttribute("aria-pressed", on ? "true" : "false"); loc.textContent = on ? "On this device \u2713 (tap to turn off)" : "Remind me on this device"; }
       lp();
-      loc.addEventListener("click", function () { on = !on; setLocalReminder(id, on ? parseInt(days.value, 10) : 0); lp(); msg.textContent = on ? "Saved. Discover will show a notice when the deadline is close." : ""; });
+      loc.addEventListener("click", function () { on = !on; setLocalReminder(id, on ? parseInt(days.value, 10) : 0); if (on) buddy({ ev: "remind" }); lp(); msg.textContent = on ? "Saved. Discover will show a notice when the deadline is close." : ""; });
       reminderForm(id, scope, msg);
     }
   };
