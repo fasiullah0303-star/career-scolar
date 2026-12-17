@@ -7,7 +7,8 @@
   var root = document.querySelector("[data-dc-page]");
   if (!root) return;
   var PAGE = root.getAttribute("data-dc-page"), CSRF = root.getAttribute("data-csrf") || "";
-  var K = { profile: "cs_profile", saved: "cs_saved", recent: "cs_recent", compare: "cs_compare", reminders: "cs_reminders" };
+  var K = { profile: "cs_profile", saved: "cs_saved", recent: "cs_recent", compare: "cs_compare", reminders: "cs_reminders", apps: "cs_apps" };
+  var STATUS = ["Not started", "Preparing", "Submitted", "Under review", "Accepted", "Rejected"];   // the application tracker (kept on this device only)
   var SVGNS = "http://www.w3.org/2000/svg";
 
   function $(s, c) { return (c || document).querySelector(s); }
@@ -45,6 +46,8 @@
     var n = list(K.saved).length;
     $$("[data-dc-saved-count]").forEach(function (b) { b.textContent = String(n); b.hidden = n === 0; });
   }
+  function apps() { var a = get(K.apps, {}); return a && typeof a === "object" && !Array.isArray(a) ? a : {}; }
+  function setApp(id, st) { var a = apps(); if (STATUS.indexOf(st) >= 0) a[id] = st; else delete a[id]; put(K.apps, a); }
   function viewed(id) { var l = list(K.recent).filter(function (x) { return x !== id; }); l.unshift(id); put(K.recent, l.slice(0, 12)); }
   function localReminders() { var r = get(K.reminders, {}); return r && typeof r === "object" && !Array.isArray(r) ? r : {}; }
   function setLocalReminder(id, days) { var r = localReminders(); if (days) r[id] = days; else delete r[id]; put(K.reminders, r); }
@@ -150,6 +153,12 @@
       actions.insertBefore(h("label", { class: "dc-cmp", for: "cmp-" + c.id }, box, h("span", { text: "Compare" })), save);
     }
     el.appendChild(actions);
+    if (opts.tracker) {
+      var sel = h("select", { class: "input dc-track-select", "aria-label": "Application status for " + c.title }, h("option", { value: "", text: "Not tracked" })), cur = apps()[c.id];
+      STATUS.forEach(function (st) { var o = h("option", { value: st, text: st }); if (cur === st) o.selected = true; sel.appendChild(o); });
+      sel.addEventListener("change", function () { setApp(c.id, sel.value); if (opts.onTrack) opts.onTrack(); });
+      el.appendChild(h("label", { class: "dc-track" }, h("span", { text: "Application status" }), sel));
+    }
     return el;
   }
   function fill(grid, cards, opts) { clear(grid); cards.forEach(function (c) { grid.appendChild(card(c, opts)); }); }
@@ -291,6 +300,12 @@
       api("discover/profile", { profile: want }).then(function (j) { put(K.profile, j.profile); load(); paintCompletion(); ok.hidden = false; })
         .catch(function (e) { err.textContent = e.message + (e.fields ? " " + Object.keys(e.fields).map(function (k) { return e.fields[k]; }).join(" ") : ""); err.hidden = false; });
     });
+    $("[data-dc-delete-all]").addEventListener("click", function () {
+      if (!window.confirm("Delete your profile, saved scholarships, compare choices, reminders, application tracker and Scholar AI chats from this device?")) return;
+      ["cs_profile", "cs_saved", "cs_recent", "cs_compare", "cs_reminders", "cs_apps", "cs_ai_chats", "cs_ai_active"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      try { sessionStorage.removeItem("cs_compare"); sessionStorage.removeItem("cs_island"); } catch (e) {}
+      window.location.reload();
+    });
     $("[data-dc-clear]").addEventListener("click", function () {
       if (!window.confirm("Remove your profile from this browser?")) return;
       try { localStorage.removeItem(K.profile); } catch (e) {}
@@ -301,7 +316,19 @@
   PAGES.saved = function () {
     var grid = $("[data-dc-grid]"), empty = $("[data-dc-empty]"), bar = $("[data-dc-cmpbar]"), txt = $("[data-dc-cmp-text]");
     function bar_() { var n = list(K.compare).length; bar.hidden = n === 0; txt.textContent = n + " selected" + (n < 2 ? " (choose at least 2, up to 3)" : ""); $("[data-dc-cmp-go]").setAttribute("aria-disabled", n < 2 ? "true" : "false"); }
-    function render(cards) { fill(grid, cards, { selectable: true, onSelect: bar_, onSaveChange: function (c, on) { if (!on) { var el = grid.children; savedCards().then(render); } } }); empty.hidden = cards.length > 0; bar_(); }
+    var board = $("[data-dc-board]"), lastCards = [];
+    function paintBoard() {
+      clear(board); var a = apps(), any = false;
+      STATUS.forEach(function (st) {
+        var col = h("div", { class: "dc-col" }, h("h3", { text: st })), n = 0;
+        lastCards.forEach(function (c) { if (a[c.id] === st) { n++; col.appendChild(h("a", { class: "dc-col-item", href: c.url, text: c.title })); } });
+        if (n) any = true; else col.appendChild(h("p", { class: "dc-muted", text: "None" }));
+        board.appendChild(col);
+      });
+      $("[data-dc-board-wrap]").hidden = lastCards.length === 0;
+      $("[data-dc-board-note]").hidden = any || lastCards.length === 0;
+    }
+    function render(cards) { lastCards = cards; fill(grid, cards, { selectable: true, tracker: true, onTrack: paintBoard, onSelect: bar_, onSaveChange: function (c, on) { if (!on) { var el = grid.children; savedCards().then(render); } } }); empty.hidden = cards.length > 0; bar_(); paintBoard(); }
     savedCards().then(function (cards) {
       var ids = cards.map(function (c) { return c.id; });
       put(K.compare, list(K.compare).filter(function (i) { return ids.indexOf(i) >= 0; })); render(cards);
@@ -452,6 +479,12 @@
   }
 
   /* ================= command palette and live status (every Discover page) ================= */
+  (function migrateOldCompare() {            // the old matcher kept the compare choice in sessionStorage; carry it over once
+    try {
+      var old = JSON.parse(sessionStorage.getItem("cs_compare") || "[]");
+      if (Array.isArray(old) && old.length && !list(K.compare).length) put(K.compare, old.filter(function (x) { return typeof x === "number"; }).slice(0, 3));
+    } catch (e) {}
+  })();
   paintSavedCount();
   if (PAGES[PAGE]) PAGES[PAGE]();
 })();

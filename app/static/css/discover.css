@@ -327,3 +327,13 @@ html[data-theme="light"] .dc .dc-profile-card a { color: #F4F7FF; }
 .dc-facts-wide { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; margin: 8px 0 0; }
 .dc-facts-wide dt { font-size: .78rem; color: var(--text-secondary); }
 .dc-facts-wide dd { margin: 0; }
+
+/* application tracker (Saved page) */
+.dc-track { display: grid; gap: 4px; margin-top: 10px; font-size: .82rem; color: var(--text-secondary); }
+.dc-track-select { min-height: 40px; }
+.dc-board-wrap { margin-top: 24px; }
+.dc-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 10px; }
+.dc-col { padding: 12px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--glass); display: grid; gap: 6px; align-content: start; }
+.dc-col h3 { margin: 0; font-size: .85rem; color: var(--electric-cyan); }
+.dc-col-item { font-size: .86rem; color: var(--text-primary); text-decoration: none; overflow-wrap: anywhere; }
+.dc-col-item:hover { text-decoration: underline; }

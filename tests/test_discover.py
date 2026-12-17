@@ -510,3 +510,30 @@ def test_discover_detail_without_a_profile_has_no_eligibility(client):
     html = client.get(f"/scholarship-matcher/discover/{oid}").get_data(as_text=True)
     assert "data-dc-elig" in html and 'data-dc-elig hidden' in html           # section exists but stays hidden until a profile is stored
     assert "Requirements at a glance" in html and "Full listing page" in html
+
+
+# ---------------------------------------------------------------- steps 3-4: tracker on the Saved page, delete-my-data, old compare choice carried over
+
+def test_saved_page_has_the_application_tracker(client):
+    from pathlib import Path
+    html = client.get("/scholarship-matcher/discover/saved").get_data(as_text=True)
+    assert "Application tracker" in html and "data-dc-board" in html
+    js = Path("app/static/js/discover.js").read_text()
+    for status in ("Not started", "Preparing", "Submitted", "Under review", "Accepted", "Rejected"):
+        assert f'"{status}"' in js                                       # the same six statuses the old tracker used
+    assert '"cs_apps"' in js
+
+
+def test_profile_page_can_delete_all_device_data(client):
+    html = client.get("/scholarship-matcher/discover/profile").get_data(as_text=True)
+    assert "data-dc-delete-all" in html
+    from pathlib import Path
+    js = Path("app/static/js/discover.js").read_text()
+    for key in ("cs_profile", "cs_saved", "cs_recent", "cs_compare", "cs_reminders", "cs_apps", "cs_ai_chats"):
+        assert f'"{key}"' in js
+
+
+def test_old_session_compare_choice_is_carried_over():
+    from pathlib import Path
+    js = Path("app/static/js/discover.js").read_text()
+    assert 'sessionStorage.getItem("cs_compare")' in js
