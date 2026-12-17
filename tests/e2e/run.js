@@ -101,13 +101,8 @@ const T = async (name, fn) => { if (process.env.ONLY && !name.includes(process.e
     /* scrolling, mouse moves and ordinary clicks never trigger anything */
     await pg.mouse.move(600, 300); await pg.mouse.wheel(0, 400); await pg.mouse.click(700, 400); await pg.waitForTimeout(600);
     check('scrolling, mouse moves and plain clicks cause no reaction', !['thumbs', 'nod', 'cheer', 'excited', 'clap', 'surprised', 'wave'].includes(await state()));
-    /* Quiet Mode silences everything autonomous but still answers the visitor's own actions */
-    await pg.evaluate(() => { const v = JSON.parse(localStorage.getItem('cs_buddy') || '{}'); v.quiet = true; localStorage.setItem('cs_buddy', JSON.stringify(v)); });
-    await pg.reload(); await pg.waitForSelector('.sb-char'); await pg.waitForTimeout(500);
-    await fire({ ev: 'page', page: 'compare' });
-    check('Quiet Mode: no unprompted reactions', (await pg.evaluate(() => JSON.parse(sessionStorage.getItem('cs_buddy_s')).n.pgCompare)) === undefined);
-    await fire({ ev: 'compare', n: 1 }); await pg.waitForTimeout(300);
-    check('Quiet Mode still acknowledges the visitor\'s own action', (await state()) === 'nod');
+    /* there is no manual control: no menu, no mood buttons, no switches */
+    check('the Buddy has no manual menu, mood buttons or switches', await pg.locator('[data-sb-fun], [data-sb-menu], [data-sb-act], [data-sb-quiet]').count() === 0);
     await ctx.close();
     const nf = await newPage(br, null);
     await nf.pg.goto(B + '/definitely-not-a-page'); await nf.pg.waitForSelector('.sb-char');
@@ -131,25 +126,11 @@ const T = async (name, fn) => { if (process.env.ONLY && !name.includes(process.e
     check('welcome bubble hides by itself', true);
     await pg.reload(); await pg.waitForTimeout(2600);
     check('welcome is not repeated in the same visit', await pg.locator('[data-sb-bubble][hidden]').count() === 1);
-    /* the Playground opens from the sparkle button only; Quiet Mode lives inside it */
+    /* holding the Buddy does nothing special: no menu exists */
     await pg.evaluate(() => { const l = document.querySelector('[data-sb-open]'); l.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7, pointerType: 'touch', button: 0 })); });
     await pg.waitForTimeout(1100);
-    check('holding the Buddy no longer opens the Playground', await pg.locator('[data-sb-menu]').isHidden());
+    check('holding the Buddy opens nothing', await pg.locator('[data-sb-menu]').count() === 0);
     await pg.evaluate(() => document.querySelector('[data-sb-open]').dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 7 })));
-    await pg.hover('.sb-char');
-    check('the sparkle button opens the Playground menu', await pg.locator('[data-sb-menu]').isHidden() && (await pg.click('[data-sb-fun]'), await pg.locator('[data-sb-menu]').isVisible()) && (await pg.getAttribute('[data-sb-fun]', 'aria-expanded')) === 'true');
-    check('the menu offers the ten Playground actions', await pg.locator('[data-sb-act]').count() === 10);
-    await pg.keyboard.press('Escape');
-    check('Escape closes the menu', await pg.locator('[data-sb-menu]').isHidden());
-    await pg.click('[data-sb-fun]'); await pg.click('[data-sb-quiet]');
-    check('Quiet Mode switch works and is remembered', (await pg.getAttribute('[data-sb-quiet]', 'aria-checked')) === 'true' && (await pg.evaluate(() => JSON.parse(localStorage.getItem('cs_buddy')).quiet)) === true);
-    await pg.click('[data-sb-quiet]');
-    check('Quiet Mode can be switched off again', (await pg.getAttribute('[data-sb-quiet]', 'aria-checked')) === 'false');
-    await pg.click('[data-sb-act="peekaboo"]');
-    await pg.waitForFunction(() => document.querySelector('[data-sb]').getAttribute('data-state') === 'peekaboo', null, { timeout: 8000 });
-    check('a Playground action plays and the menu closes', await pg.locator('[data-sb-menu]').isHidden() && !/assistant/.test(pg.url()));
-    await pg.waitForFunction(() => document.querySelector('[data-sb]').getAttribute('data-state') === 'idle', null, { timeout: 15000 });
-    check('the Buddy returns to rest afterwards', true);
     /* a drag moves it and does not open Scholar AI */
     const b = await pg.locator('.sb-char').boundingBox();
     await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await pg.mouse.down();
