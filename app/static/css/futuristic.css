@@ -123,7 +123,7 @@ html[data-theme="dark"] .gx-cmdpill { background: rgba(13, 25, 48, .7); }
 @media (min-width: 1024px) and (max-width: 1180px) { .gx-island-text-long { display: none; } .gx-pill { max-width: 360px; } }
 @media (max-width: 1023px) {
   .topbar .gx-slot { display: none; }
-  .gx-strip { display: block; padding: 8px 16px 0; }
+  .gx-strip { display: block; padding: 8px 16px 0; min-height: 52px; }   /* room for the status island, so it never pushes the page down when it appears */
   .gx-strip .gx-island-wrap { display: block; }
   .gx-strip .gx-island { width: 100%; justify-content: space-between; }
   .gx-strip .gx-island-panel { left: 0; right: 0; width: auto; }

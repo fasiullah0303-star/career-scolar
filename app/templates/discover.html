@@ -21,7 +21,7 @@
         {{ icon('search') }}<input class="input" type="search" id="q" name="q" value="{{ args.get('q', '') }}" placeholder="{{ 'Scholarship, university, country or degree' if is_s else ('Programme, university or subject' if is_i else 'Job title, university or country') }}" autocomplete="off">
       </div>
       <div class="sort-box"><label for="sort">Sort by</label>
-        <select class="input" id="sort" name="sort" data-autosubmit>
+        <select class="input" id="sort" name="sort" aria-label="Sort by" data-autosubmit>
           {% for c, l in T.SCHOLARSHIP_SORTS %}<option value="{{ c }}" {{ 'selected' if cur_sort == c }}>{{ l }}</option>{% endfor %}
         </select></div>
       <a class="btn btn-ghost filter-btn" href="#filters" role="button" data-open-filters aria-controls="filters" aria-expanded="false">{{ icon('sliders') }}Filters <span class="count">{{ active|length or '' }}</span></a>
@@ -152,7 +152,7 @@
 
     <div class="results">
     {% if items %}
-      <div class="cards" data-cards>{% for o in items %}{{ card(o) }}{% if loop.index == 6 and items|length > 6 %}</div>{{ ad_slot('discover-mid') }}<div class="cards">{% endif %}{% endfor %}</div>
+      <h2 class="sr-only">{{ nouns|capitalize }} list</h2><div class="cards" data-cards>{% for o in items %}{{ card(o) }}{% if loop.index == 6 and items|length > 6 %}</div>{{ ad_slot('discover-mid') }}<div class="cards">{% endif %}{% endfor %}</div>
     {% else %}
       <div class="empty">
         <div class="empty-ico">{{ icon('search', 'icon-lg') }}</div>
