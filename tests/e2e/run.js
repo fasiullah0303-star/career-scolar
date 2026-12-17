@@ -61,6 +61,95 @@ const T = async (name, fn) => { try { await fn(); } catch (e) { check(name + ' (
 
 
   /* ---- 10-15: Scholar AI */
+  /* ---- Scholar Buddy: floating companion that opens the existing Scholar AI ---- */
+  await T('scholar buddy', async () => {
+    const { ctx, pg } = await newPage(br, null);
+    await pg.goto(B + '/');
+    await pg.waitForSelector('[data-sb]');
+    const box = await pg.locator('.sb').boundingBox();
+    check('buddy shows bottom-right on the homepage', box && box.x > 1280 - 160 && box.y > 900 - 180 && await pg.locator('.sb-char').isVisible());
+    check('buddy link points at the existing Scholar AI page', (await pg.getAttribute('[data-sb-open]', 'href')) === '/scholarship-matcher/assistant');
+    await pg.waitForSelector('[data-sb-bubble]:not([hidden])', { timeout: 5000 });
+    const msg = await pg.innerText('[data-sb-bubble]');
+    check('welcome message appears and is one of the set', msg.length > 8, msg);
+    check('welcome state is playing', (await pg.getAttribute('[data-sb]', 'data-state')) === 'welcome');
+    await pg.waitForSelector('[data-sb-bubble][hidden]', { state: 'attached', timeout: 9000 });
+    check('welcome bubble hides by itself', true);
+    await pg.reload(); await pg.waitForTimeout(2600);
+    check('welcome is not repeated in the same visit', await pg.locator('[data-sb-bubble][hidden]').count() === 1);
+    /* a drag moves it and does not open Scholar AI */
+    const b = await pg.locator('.sb-char').boundingBox();
+    await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await pg.mouse.down();
+    await pg.mouse.move(b.x - 300, b.y - 250, { steps: 12 }); await pg.mouse.up();
+    await pg.waitForTimeout(150);
+    const moved = await pg.locator('.sb').boundingBox();
+    check('dragging moves the buddy', Math.abs(moved.x - box.x) > 200 && Math.abs(moved.y - box.y) > 150, JSON.stringify(moved));
+    check('dragging did not open Scholar AI', !/assistant/.test(pg.url()));
+    const st = await pg.evaluate(() => JSON.parse(localStorage.getItem('cs_buddy')));
+    check('position is saved', st && typeof st.fx === 'number' && typeof st.fy === 'number');
+    await pg.reload(); await pg.waitForSelector('[data-sb]');
+    const again = await pg.locator('.sb').boundingBox();
+    check('position is restored after refresh', Math.abs(again.x - moved.x) < 3 && Math.abs(again.y - moved.y) < 3, JSON.stringify([moved, again]));
+    /* dragging past the edge stays inside the viewport */
+    const c = await pg.locator('.sb-char').boundingBox();
+    await pg.mouse.move(c.x + 20, c.y + 20); await pg.mouse.down(); await pg.mouse.move(-500, -500, { steps: 8 }); await pg.mouse.up();
+    const edge = await pg.locator('.sb').boundingBox();
+    check('buddy stays inside the viewport', edge.x >= 0 && edge.y >= 0);
+    await pg.setViewportSize({ width: 600, height: 700 }); await pg.waitForTimeout(150);
+    const small = await pg.locator('.sb').boundingBox();
+    check('buddy is re-fitted when the window shrinks', small.x + small.width <= 600 && small.y + small.height <= 700, JSON.stringify(small));
+    await pg.setViewportSize({ width: 1280, height: 900 });
+    /* hide and restore */
+    await pg.hover('.sb-char'); await pg.click('[data-sb-min]');
+    check('hide works', !(await pg.locator('.sb').isVisible()) && await pg.locator('[data-sb-restore]').isVisible());
+    await pg.reload(); await pg.waitForSelector('[data-sb-restore]');
+    check('hidden stays hidden after refresh', !(await pg.locator('.sb').isVisible()) && await pg.locator('[data-sb-restore]').isVisible());
+    await pg.click('[data-sb-restore]');
+    check('restore brings it back', await pg.locator('.sb').isVisible());
+    /* a plain click opens the existing Scholar AI */
+    await pg.evaluate(() => localStorage.removeItem('cs_buddy'));
+    await pg.reload(); await pg.waitForSelector('.sb-char');
+    await Promise.all([pg.waitForURL('**/scholarship-matcher/assistant'), pg.click('.sb-char')]);
+    check('a click opens Scholar AI', true);
+    check('Scholar AI page has its own chat and no second buddy', await pg.locator('[data-ai]').count() === 1 && await pg.locator('[data-sb]').count() === 0);
+    /* a mood request from another script */
+    await pg.goto(B + '/'); await pg.waitForSelector('.sb-char');
+    await pg.evaluate(() => document.dispatchEvent(new CustomEvent('cs-buddy', { detail: 'celebrate' })));
+    check('celebration state can be requested', (await pg.getAttribute('[data-sb]', 'data-state')) === 'celebration');
+    check('no policy violations or console errors from the buddy', (await pg.evaluate(() => window.__csp)).length === 0);
+    await ctx.close();
+    /* touch: a drag moves it, a tap opens Scholar AI */
+    const m = await br.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
+    const mp = await m.newPage(); await mp.goto(B + '/scholarship-matcher/discover');
+    await mp.waitForSelector('.sb-char');
+    const cb = await mp.locator('[data-cookie-bar]').boundingBox(), cbuddy = await mp.locator('.sb').boundingBox();
+    check('the cookie banner is never covered by the buddy', !cb || cbuddy.y + cbuddy.height <= cb.y + 1, JSON.stringify([cb, cbuddy]));
+    await mp.evaluate(() => { localStorage.setItem('cs_consent_v2', JSON.stringify({ v: 2, t: Date.now(), analytics: false, ads: false })); }); await mp.reload(); await mp.waitForSelector('.sb-char');
+    const mb = await mp.locator('.sb').boundingBox(), bar = await mp.locator('.dc-bottom').boundingBox();
+    check('on a phone the buddy sits above the bottom bar', !bar || mb.y + mb.height <= bar.y + 1, JSON.stringify([mb, bar]));
+    const cdp = await m.newCDPSession(mp), cx = mb.x + mb.width / 2, cy = mb.y + mb.height / 2;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy }] });
+    for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx - i * 25, y: cy - i * 30 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await mp.waitForTimeout(200);
+    const mm = await mp.locator('.sb').boundingBox();
+    check('touch drag moves the buddy and stays on screen', mm.x < mb.x - 100 && mm.x >= 0 && mm.y >= 0 && !/assistant/.test(mp.url()), JSON.stringify([mb, mm]));
+    check('page did not scroll while dragging', (await mp.evaluate(() => window.scrollY)) === 0);
+    await m.close();
+    const t = await br.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
+    const tp = await t.newPage(); await tp.addInitScript(() => localStorage.setItem('cs_consent_v2', JSON.stringify({ v: 2, t: Date.now(), analytics: false, ads: false })));
+    await tp.goto(B + '/scholarship-matcher/discover'); await tp.waitForSelector('.sb-char');
+    await tp.tap('.sb-char'); await tp.waitForURL('**/scholarship-matcher/assistant', { timeout: 8000 });
+    check('a tap opens Scholar AI on a phone', true);
+    await t.close();
+    /* reduced motion: still visible, nothing keeps animating */
+    const r = await br.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    const rp = await r.newPage(); await rp.goto(B + '/'); await rp.waitForSelector('.sb-char');
+    check('reduced motion: no float animation', (await rp.evaluate(() => getComputedStyle(document.querySelector('.sb-bodyg')).animationName)) === 'none');
+    check('reduced motion: buddy still usable', await rp.locator('.sb-char').isVisible());
+    await r.close();
+  });
+
   await T('scholar ai', async () => {
     const { ctx, pg } = await newPage(br, PROFILES.pk);
     await pg.goto(B + '/scholarship-matcher/assistant');

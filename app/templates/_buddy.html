@@ -1,0 +1,49 @@
+{#- Scholar Buddy: the floating companion. Without JavaScript it is a plain link to the existing Scholar AI page; static/js/scholar-buddy.js adds the animation, dragging and speech bubble. -#}
+<div class="sb" data-sb data-state="idle">
+  <div class="sb-bubble" data-sb-bubble hidden></div>
+  <div class="sb-wrap">
+    <a class="sb-char" href="{{ url_for('matcher.assistant') }}" data-sb-open draggable="false" aria-label="Open Scholar AI. Scholar Buddy, your study companion. You can drag it anywhere.">
+      <svg viewBox="0 0 170 230" width="100%" height="100%" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="sb-head" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563EB"/><stop offset=".55" stop-color="#22D3EE"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+          <linearGradient id="sb-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset=".5" stop-color="#2563EB"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+          <linearGradient id="sb-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8FAFC" stop-opacity=".75"/><stop offset="1" stop-color="#F8FAFC" stop-opacity="0"/></linearGradient>
+          <linearGradient id="sb-screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a44"/><stop offset="1" stop-color="#080F24"/></linearGradient>
+          <radialGradient id="sb-orbg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#F8FAFC"/><stop offset=".35" stop-color="#22D3EE"/><stop offset="1" stop-color="#8B5CF6"/></radialGradient>
+          <radialGradient id="sb-eyeg" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#F8FAFC"/><stop offset=".45" stop-color="#22D3EE"/><stop offset="1" stop-color="#2563EB"/></radialGradient>
+          <filter id="sb-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <ellipse class="sb-shadow" cx="85" cy="222" rx="38" ry="5" fill="#22D3EE" opacity=".3"/>
+        <g class="sb-parts" fill="#22D3EE"><circle class="sb-part" cx="18" cy="120" r="2"/><circle class="sb-part" cx="150" cy="100" r="2.4" fill="#8B5CF6"/><circle class="sb-part" cx="30" cy="170" r="1.8" fill="#8B5CF6"/><circle class="sb-part" cx="146" cy="168" r="2"/><circle class="sb-part" cx="60" cy="40" r="1.6" fill="#F8FAFC"/></g>
+        <g class="sb-bodyg">
+          <g class="sb-orb" filter="url(#sb-glow)"><circle cx="85" cy="22" r="9" fill="url(#sb-orbg)"/><circle cx="82" cy="19" r="2.6" fill="#F8FAFC" opacity=".9"/></g>
+          <path d="M85 31 v9" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+          <ellipse class="sb-ring sb-r1" cx="85" cy="140" rx="70" ry="15" fill="none" stroke="#22D3EE" stroke-width="2" stroke-dasharray="46 14" opacity=".9" filter="url(#sb-glow)"/>
+          <ellipse class="sb-ring sb-r2" cx="85" cy="150" rx="58" ry="11" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-dasharray="26 12" opacity=".9" filter="url(#sb-glow)"/>
+          <path class="sb-arm-l" d="M52 142 q-16 6 -14 22" fill="none" stroke="url(#sb-body)" stroke-width="10" stroke-linecap="round"/>
+          <path class="sb-arm-r" d="M118 142 q16 6 14 22" fill="none" stroke="url(#sb-body)" stroke-width="10" stroke-linecap="round"/>
+          <path d="M55 134 h60 q6 0 6 8 v10 q0 22 -36 22 q-36 0 -36 -22 v-10 q0 -8 6 -8z" fill="url(#sb-body)" stroke="#8fefff" stroke-opacity=".6"/>
+          <path d="M62 138 h46 q4 0 4 5 q-26 9 -54 0 q0 -5 4 -5z" fill="url(#sb-gloss)" opacity=".7"/>
+          <circle cx="85" cy="156" r="7" fill="#080F24" stroke="#22D3EE"/><circle cx="85" cy="156" r="3" fill="#22D3EE" filter="url(#sb-glow)"/>
+          <g class="sb-head">
+            <ellipse class="sb-ear" cx="22" cy="92" rx="6" ry="14" fill="#22D3EE" filter="url(#sb-glow)"/><ellipse class="sb-ear" cx="148" cy="92" rx="6" ry="14" fill="#22D3EE" filter="url(#sb-glow)"/>
+            <rect x="16" y="76" width="12" height="32" rx="6" fill="url(#sb-body)"/><rect x="142" y="76" width="12" height="32" rx="6" fill="url(#sb-body)"/>
+            <rect x="24" y="44" width="122" height="94" rx="47" fill="url(#sb-head)" stroke="#8fefff" stroke-opacity=".7" stroke-width="1.5"/>
+            <rect class="sb-edge" x="24" y="44" width="122" height="94" rx="47" fill="none" stroke="#22D3EE" stroke-width="3" filter="url(#sb-glow)"/>
+            <rect x="35" y="55" width="100" height="72" rx="36" fill="url(#sb-screen)" stroke="#22D3EE" stroke-opacity=".5"/>
+            <path d="M46 62 q39 -14 78 0" fill="none" stroke="#F8FAFC" stroke-opacity=".22" stroke-width="4" stroke-linecap="round"/>
+            <path d="M38 62 q10 -14 40 -16" fill="none" stroke="url(#sb-gloss)" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+            <g class="sb-eyes"><g filter="url(#sb-glow)"><ellipse class="sb-eye" cx="64" cy="88" rx="10.5" ry="13" fill="url(#sb-eyeg)"/><ellipse class="sb-eye" cx="106" cy="88" rx="10.5" ry="13" fill="url(#sb-eyeg)"/></g>
+              <circle class="sb-shine" cx="68" cy="83" r="3.4" fill="#F8FAFC"/><circle class="sb-shine" cx="110" cy="83" r="3.4" fill="#F8FAFC"/></g>
+            <path class="sb-smile" d="M73 108 q12 10 24 0" fill="none" stroke="#22D3EE" stroke-width="3.4" stroke-linecap="round" filter="url(#sb-glow)"/>
+            <ellipse class="sb-mouth" cx="85" cy="110" rx="7" ry="5" fill="#22D3EE" filter="url(#sb-glow)"/>
+            <text class="sb-q" x="132" y="52" font-size="26" font-weight="700" fill="#F8FAFC">?</text>
+          </g>
+        </g>
+        <g class="sb-zz" fill="#22D3EE" font-weight="700"><text x="128" y="40" font-size="18">z</text><text x="144" y="22" font-size="13">z</text></g>
+      </svg>
+    </a>
+    <button class="sb-min" type="button" data-sb-min aria-label="Hide Scholar Buddy" title="Hide"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+<button class="sb-restore" type="button" data-sb-restore hidden aria-label="Show Scholar Buddy" title="Show Scholar Buddy"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4 2 9l10 5 8-4v6h2V9z" fill="currentColor"/><path d="M6 13v3.5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V13l-6 3z" fill="currentColor"/></svg></button>
