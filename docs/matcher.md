@@ -5,21 +5,23 @@ Added to the existing site. Nothing in the existing pages, routes, tables or tes
 ## What it is
 | Route | Purpose | Indexed |
 |---|---|---|
-| `/scholarship-matcher` | Landing page | yes (in the sitemap) |
-| `/scholarship-matcher/profile` | 7-step profile wizard | no |
-| `/scholarship-matcher/results` | Matches with filters, sort, compare | no |
-| `/scholarship-matcher/scholarship/<id>` | Eligibility breakdown for one scholarship | no |
-| `/scholarship-matcher/dashboard` | Summary, deadlines, tracker, real charts | no |
-| `/scholarship-matcher/compare` | 2 to 3 scholarships side by side | no |
+| `/scholarship-matcher` | Landing page (leads to Discover) | yes (in the sitemap) |
+| `/scholarship-matcher/discover` | Discover: the only matcher (matches, filters, search) | no |
+| `/scholarship-matcher/discover/profile` | Profile form (saving opens Discover) | no |
+| `/scholarship-matcher/discover/<id>` | Scholarship detail with "Your eligibility check" | no |
+| `/scholarship-matcher/discover/saved` | Saved scholarships and the application tracker | no |
+| `/scholarship-matcher/discover/compare` | 2 to 3 scholarships side by side | no |
+| `/scholarship-matcher/discover/alerts` | Deadline reminders | no |
 | `/scholarship-matcher/assistant` | Scholar AI chat | no |
-| `POST /scholarship-matcher/api/match` | Rule-based matching (CSRF, rate limited) | blocked in robots.txt |
+| `/scholarship-matcher/{profile,results,dashboard,compare,scholarship/<id>}` | Old URLs: 301 to the matching Discover page | no |
+| `POST /scholarship-matcher/api/discover` | Rule-based matching (CSRF, rate limited) | blocked in robots.txt |
 | `POST /scholarship-matcher/api/ai/chat` | Scholar AI (CSRF, validated, limited) | blocked in robots.txt |
 | `/admin/matcher` | AI settings, usage, data-quality gaps, health | admin login |
 
 ## Where student data lives
 Profile, saved scholarships, application tracker and chats are in the visitor's browser (`localStorage`: `cs_profile`, `cs_saved`, `cs_apps`, `cs_ai_chats`, `cs_ai_active`).
 The server stores no profile and no chat text. The new tables are `ai_usage_log` (sizes, status, error codes), `matcher_events` (a count per match run) and `eligibility_review` (admin data-completion record, no student data).
-Retention (admin-editable in `/admin/matcher`): usage and event rows are pruned after `data_retention_days` (default 90, range 30-730) by `scholar_ai.usage.prune_if_due()` (at most once a day, from a match request) and by `flask --app wsgi prune-matcher [--days N] [--dry-run]`. Browser chats are never removed while open or used in the last 30 days; older chats are removed from the browser only after `chat_retention_days` (default 180, 0 = keep until the visitor deletes). "Delete my data" on the dashboard clears everything from the device. The privacy page states these numbers from the settings.
+Retention (admin-editable in `/admin/matcher`): usage and event rows are pruned after `data_retention_days` (default 90, range 30-730) by `scholar_ai.usage.prune_if_due()` (at most once a day, from a match request) and by `flask --app wsgi prune-matcher [--days N] [--dry-run]`. Browser chats are never removed while open or used in the last 30 days; older chats are removed from the browser only after `chat_retention_days` (default 180, 0 = keep until the visitor deletes). "Delete my data on this device" on the Discover profile page clears everything from the device. The privacy page states these numbers from the settings.
 
 ## Matching (app/matcher)
 Eligibility and preference are separate outputs. A preference score never changes eligibility.
@@ -36,7 +38,7 @@ Eligibility and preference are separate outputs. A preference score never change
 
 **Preference score** (`scoring.py`, weights in `config.WEIGHTS`): Country 20, Education 15, Academic 20, Field 20, Funding 15, Language 10. A factor counts only if the student expressed a preference and the record states the fact; the score is points earned divided by points available, scaled to 0-100. No applicable factor gives "Not scored". Labels: Excellent (85+), Good (70+), Partial (50+), Low; fewer than two applicable factors cap the label at Partial. The detail page shows the breakdown table and an explanation.
 
-**Paging.** `POST /scholarship-matcher/api/match` takes `{profile, filters, sort, page, per_page}` (per_page <= 50) and returns `results, total, page, per_page, pages, has_more, summary, countries`. Filtering and sorting happen on the whole set before slicing, so Load more never repeats or skips a record and filters apply to all results. With `ids` it returns exactly those records (saved/tracked lists). Sorts: best, score, deadline, verified, funded (ties broken by id). Rate limit 120 requests / 10 min / visitor.
+**Paging.** `POST /scholarship-matcher/api/discover` takes `{profile, filters, sort, page, per_page}` (per_page <= 50) and returns `results, total, page, per_page, pages, has_more, summary, countries`. Filtering and sorting happen on the whole set before slicing, so Load more never repeats or skips a record and filters apply to all results. With `ids` it returns exactly those records (saved/tracked lists). Sorts: best, score, deadline, verified, funded (ties broken by id). Rate limit 120 requests / 10 min / visitor.
 
 **Admin data-completion workflow** (`/admin/eligibility`): queue with tabs (all, not started, in progress, complete, ready) and search; one review form per scholarship (missing fields, official source URL, verification status, last verified date, age policy and bounds, notes, completion status). "Complete" is refused until the record is verified, has an official URL, eligible countries, education levels, a known language requirement, a known age policy and a deadline or rolling flag. Saves are audited. Only official sources should be entered; nothing is scraped.
 

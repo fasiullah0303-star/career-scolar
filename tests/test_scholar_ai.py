@@ -190,7 +190,7 @@ def test_per_visitor_hourly_limit(client, fake, app):
 
 def test_api_key_never_appears_in_any_response(client, fake):
     secret = "gsk_secret_for_tests"
-    for path in ("/scholarship-matcher", "/scholarship-matcher/assistant", "/scholarship-matcher/api/ai/status", "/scholarship-matcher/api/stats", "/static/js/scholar-ai.js", "/static/js/matcher.js"):
+    for path in ("/scholarship-matcher", "/scholarship-matcher/assistant", "/scholarship-matcher/api/ai/status", "/scholarship-matcher/discover", "/static/js/scholar-ai.js", "/static/js/discover.js"):
         r = client.get(path)
         assert secret not in r.get_data(as_text=True) and secret not in str(r.headers), path
     r = chat(client, user("hi"))

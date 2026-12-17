@@ -7,7 +7,8 @@
   var root = document.querySelector("[data-dc-page]");
   if (!root) return;
   var PAGE = root.getAttribute("data-dc-page"), CSRF = root.getAttribute("data-csrf") || "";
-  var K = { profile: "cs_profile", saved: "cs_saved", recent: "cs_recent", compare: "cs_compare", reminders: "cs_reminders" };
+  var K = { profile: "cs_profile", saved: "cs_saved", recent: "cs_recent", compare: "cs_compare", reminders: "cs_reminders", apps: "cs_apps" };
+  var STATUS = ["Not started", "Preparing", "Submitted", "Under review", "Accepted", "Rejected"];   // the application tracker (kept on this device only)
   var SVGNS = "http://www.w3.org/2000/svg";
 
   function $(s, c) { return (c || document).querySelector(s); }
@@ -45,6 +46,8 @@
     var n = list(K.saved).length;
     $$("[data-dc-saved-count]").forEach(function (b) { b.textContent = String(n); b.hidden = n === 0; });
   }
+  function apps() { var a = get(K.apps, {}); return a && typeof a === "object" && !Array.isArray(a) ? a : {}; }
+  function setApp(id, st) { var a = apps(); if (STATUS.indexOf(st) >= 0) a[id] = st; else delete a[id]; put(K.apps, a); }
   function viewed(id) { var l = list(K.recent).filter(function (x) { return x !== id; }); l.unshift(id); put(K.recent, l.slice(0, 12)); }
   function localReminders() { var r = get(K.reminders, {}); return r && typeof r === "object" && !Array.isArray(r) ? r : {}; }
   function setLocalReminder(id, days) { var r = localReminders(); if (days) r[id] = days; else delete r[id]; put(K.reminders, r); }
@@ -150,6 +153,12 @@
       actions.insertBefore(h("label", { class: "dc-cmp", for: "cmp-" + c.id }, box, h("span", { text: "Compare" })), save);
     }
     el.appendChild(actions);
+    if (opts.tracker) {
+      var sel = h("select", { class: "input dc-track-select", "aria-label": "Application status for " + c.title }, h("option", { value: "", text: "Not tracked" })), cur = apps()[c.id];
+      STATUS.forEach(function (st) { var o = h("option", { value: st, text: st }); if (cur === st) o.selected = true; sel.appendChild(o); });
+      sel.addEventListener("change", function () { setApp(c.id, sel.value); if (opts.onTrack) opts.onTrack(); });
+      el.appendChild(h("label", { class: "dc-track" }, h("span", { text: "Application status" }), sel));
+    }
     return el;
   }
   function fill(grid, cards, opts) { clear(grid); cards.forEach(function (c) { grid.appendChild(card(c, opts)); }); }
@@ -261,30 +270,41 @@
   PAGES.profile = function () {
     var form = $("[data-dc-profile]"), err = $("[data-dc-error]"), ok = $("[data-dc-ok]"), f = form.elements;
     var TEXT = ["nationality", "residence", "completed", "current_status", "institution", "graduation_year", "grading_scale", "grade", "achievements",
-                "desired_degree", "ielts_status", "ielts_score", "toefl_status", "toefl_score"];
+                "desired_degree", "ielts_status", "ielts_score", "toefl_status", "toefl_score", "age_range", "current_level", "other_language"];
+    var LISTS = ["subjects", "research_interests", "universities"], FLAGS = ["english_medium", "research_experience", "work_experience", "results_awaited"];
+    function studying() { $$("[data-dc-when-studying]", form).forEach(function (el) { el.hidden = f.current_status.value !== "studying"; }); }
     function load() {
       var p = profile();
       TEXT.forEach(function (n) { if (f[n]) f[n].value = p[n] === null || p[n] === undefined ? "" : p[n]; });
-      f.subjects.value = (p.subjects || []).join(", ");
-      ["english_medium", "research_experience", "work_experience"].forEach(function (n) { f[n].checked = !!p[n]; });
+      LISTS.forEach(function (n) { f[n].value = (p[n] || []).join(", "); });
+      FLAGS.forEach(function (n) { f[n].checked = !!p[n]; });
+      studying();
       $$("input[name=countries]", form).forEach(function (b) { b.checked = (p.countries || []).indexOf(b.value) >= 0; });
       $$("input[name=funding]", form).forEach(function (b) { b.checked = (p.funding || []).indexOf(b.value) >= 0; });
     }
     function gather() {
-      var p = {};
+      var p = Object.assign({}, profile());           // fields stored earlier that this form does not show (such as language) are kept
       TEXT.forEach(function (n) { if (f[n]) p[n] = f[n].value.trim(); });
-      p.subjects = f.subjects.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8);
-      ["english_medium", "research_experience", "work_experience"].forEach(function (n) { p[n] = f[n].checked; });
+      LISTS.forEach(function (n) { p[n] = f[n].value.split(",").map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8); });
+      FLAGS.forEach(function (n) { p[n] = f[n].checked; });
       p.countries = $$("input[name=countries]:checked", form).map(function (b) { return b.value; });
       p.funding = $$("input[name=funding]:checked", form).map(function (b) { return b.value; });
       return p;
     }
     load(); paintCompletion();
-    form.addEventListener("input", function () { var c = completion(gather()); $$("[data-dc-pct]").forEach(function (b) { var s = b.parentNode.querySelector(".dc-ring"); if (s) setRing(s, c.pct); b.textContent = c.pct + "%"; }); ok.hidden = true; });
+    form.addEventListener("input", function () { studying(); var c = completion(gather()); $$("[data-dc-pct]").forEach(function (b) { var s = b.parentNode.querySelector(".dc-ring"); if (s) setRing(s, c.pct); b.textContent = c.pct + "%"; }); ok.hidden = true; });
     form.addEventListener("submit", function (ev) {
       ev.preventDefault(); err.hidden = true; ok.hidden = true;
-      api("discover/profile", { profile: gather() }).then(function (j) { put(K.profile, j.profile); load(); paintCompletion(); ok.hidden = false; })
+      var want = gather();
+      if (want.current_status === "studying" && !want.current_level) { err.textContent = "Choose what you are studying now."; err.hidden = false; f.current_level.focus(); return; }
+      api("discover/profile", { profile: want }).then(function (j) { put(K.profile, j.profile); load(); paintCompletion(); ok.hidden = false; window.setTimeout(function () { var a = document.createElement("a"); a.href = "/scholarship-matcher/discover"; document.body.appendChild(a); a.click(); }, 600); })
         .catch(function (e) { err.textContent = e.message + (e.fields ? " " + Object.keys(e.fields).map(function (k) { return e.fields[k]; }).join(" ") : ""); err.hidden = false; });
+    });
+    $("[data-dc-delete-all]").addEventListener("click", function () {
+      if (!window.confirm("Delete your profile, saved scholarships, compare choices, reminders, application tracker and Scholar AI chats from this device?")) return;
+      ["cs_profile", "cs_saved", "cs_recent", "cs_compare", "cs_reminders", "cs_apps", "cs_ai_chats", "cs_ai_active"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      try { sessionStorage.removeItem("cs_compare"); sessionStorage.removeItem("cs_island"); } catch (e) {}
+      window.location.reload();
     });
     $("[data-dc-clear]").addEventListener("click", function () {
       if (!window.confirm("Remove your profile from this browser?")) return;
@@ -296,7 +316,19 @@
   PAGES.saved = function () {
     var grid = $("[data-dc-grid]"), empty = $("[data-dc-empty]"), bar = $("[data-dc-cmpbar]"), txt = $("[data-dc-cmp-text]");
     function bar_() { var n = list(K.compare).length; bar.hidden = n === 0; txt.textContent = n + " selected" + (n < 2 ? " (choose at least 2, up to 3)" : ""); $("[data-dc-cmp-go]").setAttribute("aria-disabled", n < 2 ? "true" : "false"); }
-    function render(cards) { fill(grid, cards, { selectable: true, onSelect: bar_, onSaveChange: function (c, on) { if (!on) { var el = grid.children; savedCards().then(render); } } }); empty.hidden = cards.length > 0; bar_(); }
+    var board = $("[data-dc-board]"), lastCards = [];
+    function paintBoard() {
+      clear(board); var a = apps(), any = false;
+      STATUS.forEach(function (st) {
+        var col = h("div", { class: "dc-col" }, h("h3", { text: st })), n = 0;
+        lastCards.forEach(function (c) { if (a[c.id] === st) { n++; col.appendChild(h("a", { class: "dc-col-item", href: c.url, text: c.title })); } });
+        if (n) any = true; else col.appendChild(h("p", { class: "dc-muted", text: "None" }));
+        board.appendChild(col);
+      });
+      $("[data-dc-board-wrap]").hidden = lastCards.length === 0;
+      $("[data-dc-board-note]").hidden = any || lastCards.length === 0;
+    }
+    function render(cards) { lastCards = cards; fill(grid, cards, { selectable: true, tracker: true, onTrack: paintBoard, onSelect: bar_, onSaveChange: function (c, on) { if (!on) { var el = grid.children; savedCards().then(render); } } }); empty.hidden = cards.length > 0; bar_(); paintBoard(); }
     savedCards().then(function (cards) {
       var ids = cards.map(function (c) { return c.id; });
       put(K.compare, list(K.compare).filter(function (i) { return ids.indexOf(i) >= 0; })); render(cards);
@@ -385,6 +417,15 @@
       discover({ profile: p, id: id }).then(function (j) {
         var text = j.blocker ? "Based on your answers: " + j.blocker + " Check the official website before you apply." : j.note;
         if (text) { $("[data-dc-check-text]").textContent = text; $("[data-dc-check]").hidden = false; }
+        var el = j.eligibility;
+        if (el) {
+          $("[data-dc-elig]").hidden = false;
+          var cat = $("[data-dc-elig-cat]"); cat.textContent = el.category; cat.className = "dc-elig-cat dc-st-" + el.status;
+          $("[data-dc-elig-label]").textContent = el.label;
+          $("[data-dc-elig-reason]").textContent = el.reason + " " + el.confirmed + " of " + el.total + " checks confirmed.";
+          var ec = $("[data-dc-elig-checks]"); clear(ec);
+          el.checks.forEach(function (c) { ec.appendChild(h("li", { class: "dc-ck-" + c.result }, h("b", { class: "dc-fit", text: c.result === "pass" ? "\u2713" : c.result === "fail" ? "\u2717" : "?" }), h("span", {}, h("strong", { text: c.label + ": " }), c.detail))); });
+        }
         var m = j.match;
         if (m && m.percent !== null) {
           $("[data-dc-matchbox]").hidden = false;
@@ -438,6 +479,12 @@
   }
 
   /* ================= command palette and live status (every Discover page) ================= */
+  (function migrateOldCompare() {            // the old matcher kept the compare choice in sessionStorage; carry it over once
+    try {
+      var old = JSON.parse(sessionStorage.getItem("cs_compare") || "[]");
+      if (Array.isArray(old) && old.length && !list(K.compare).length) put(K.compare, old.filter(function (x) { return typeof x === "number"; }).slice(0, 3));
+    } catch (e) {}
+  })();
   paintSavedCount();
   if (PAGES[PAGE]) PAGES[PAGE]();
 })();

@@ -316,3 +316,43 @@ html[data-theme="light"] .dc .dc-profile-card a { color: #F4F7FF; }
   .dc .dc-bottom a[aria-current="page"] .icon { color: #fff; }
 }
 @media (max-width: 380px) { .dc .dc-bottom { gap: 4px; padding-inline: 4px; } .dc .dc-bottom a { font-size: .6rem; } }
+
+/* eligibility check on the detail page (moved from the old matcher detail page) */
+.dc-elig-head { margin: 0 0 6px; font-weight: 700; }
+.dc-elig-cat { display: inline-block; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--border-color); font-size: .85rem; background: var(--glass); }
+.dc-elig-cat.dc-st-eligible { color: var(--success-green); border-color: var(--success-green); }
+.dc-elig-cat.dc-st-likely_match { color: var(--electric-cyan); border-color: var(--electric-cyan); }
+.dc-elig-cat.dc-st-not_eligible { color: var(--accent-gold); border-color: var(--accent-gold); }
+.dc-checks .dc-ck-fail strong { color: var(--accent-gold); }
+.dc-facts-wide { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; margin: 8px 0 0; }
+.dc-facts-wide dt { font-size: .78rem; color: var(--text-secondary); }
+.dc-facts-wide dd { margin: 0; }
+
+/* application tracker (Saved page) */
+.dc-track { display: grid; gap: 4px; margin-top: 10px; font-size: .82rem; color: var(--text-secondary); }
+.dc-track-select { min-height: 40px; }
+.dc-board-wrap { margin-top: 24px; }
+.dc-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 10px; }
+.dc-col { padding: 12px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--glass); display: grid; gap: 6px; align-content: start; }
+.dc-col h3 { margin: 0; font-size: .85rem; color: var(--electric-cyan); }
+.dc-col-item { font-size: .86rem; color: var(--text-primary); text-decoration: none; overflow-wrap: anywhere; }
+.dc-col-item:hover { text-decoration: underline; }
+
+/* landing page (/scholarship-matcher): the indexable "how it works" page, in the Discover look */
+.dc-landhero { grid-template-columns: minmax(0, 1fr); }
+.dc-landhero .dc-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 10px; }
+.dc-land h2 { margin: 0 0 12px; font-size: 1.25rem; }
+.dc-steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.dc-steps li { padding: 14px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--glass); }
+.dc-steps h3, .dc-landcard h3 { margin: 6px 0; font-size: 1rem; }
+.dc-step-n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--grad-button); color: #fff; font-weight: 700; font-size: .85rem; }
+.dc-landgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.dc-landcard { padding: 14px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--glass); }
+.dc-landcard p { margin: 0 0 6px; color: var(--text-secondary); }
+.dc-landico { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--grad-button); color: #fff; }
+.dc-promo { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.dc-faq { padding: 10px 0; border-bottom: 1px solid var(--border-color); }
+.dc-faq summary { cursor: pointer; font-weight: 600; }
+.dc-faq p { margin: 8px 0 0; color: var(--text-secondary); }
+.dc-final { text-align: center; }
+.dc-final h2 { margin: 0 0 12px; }

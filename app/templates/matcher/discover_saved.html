@@ -4,4 +4,8 @@
 <p class="dc-empty" data-dc-empty hidden>You have not saved a scholarship yet. <a href="{{ url_for('matcher.discover_page') }}">Discover scholarships</a></p>
 <div class="dc-compare-bar" data-dc-cmpbar hidden><span data-dc-cmp-text></span><a class="btn btn-primary btn-sm" data-dc-cmp-go href="{{ url_for('matcher.discover_compare') }}">Compare selected</a></div>
 <div class="dc-grid" data-dc-grid></div>
+<section class="dc-block dc-board-wrap" data-dc-board-wrap hidden aria-labelledby="dc-board-h"><h2 id="dc-board-h">Application tracker</h2>
+  <p class="dc-muted">You update these yourself with the status menu on each saved scholarship. Scholar Career does not receive updates from the scholarship providers, and your tracker stays on this device.</p>
+  <p class="dc-muted" data-dc-board-note hidden>Nothing tracked yet. Choose a status on a saved scholarship to start.</p>
+  <div class="dc-board" data-dc-board></div></section>
 {% endblock %}

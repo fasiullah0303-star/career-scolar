@@ -11,7 +11,7 @@ from .groq_client import GroqProvider
 # every chat. Scholar AI stays switched off until a model is chosen in Admin > Matcher (checked against Groq's live
 # model list) or set in the GROQ_MODEL environment variable.
 DEFAULTS = {"ai_model": "", "ai_daily_limit": "300", "ai_hourly_ip_limit": "20", "ai_enabled": "yes",
-            "ai_backup_models": "", "ai_backup_daily_limit": "40", "ai_backup_enabled": "yes", "matcher_discover": "no",
+            "ai_backup_models": "", "ai_backup_daily_limit": "40", "ai_backup_enabled": "yes",
             "data_retention_days": "90", "chat_retention_days": "180"}
 RETENTION_RANGE = (30, 730)   # server-side usage counts: never kept for less than a month, never longer than two years
 PRUNE_BATCH = 2000            # rows deleted per statement, so a cleanup never holds the database for long

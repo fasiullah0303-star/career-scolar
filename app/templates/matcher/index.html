@@ -1,75 +1,65 @@
-{% extends "base.html" %}
-{% from "_macros.html" import icon, flag with context %}
-{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/matcher.css') }}">{% endblock %}
-{% block content %}
-<div class="wrap page-body mx">
-  <section class="mx-hero" aria-labelledby="mx-h1">
-    <div class="mx-hero-copy">
-      <p class="mx-eyebrow">{{ icon('rocket', 'icon-sm') }}Smart Scholarship Matcher</p>
-      <h1 id="mx-h1">Find the Right Scholarship for Your Future</h1>
-      <p class="mx-lead">Discover opportunities that match your academic profile and study goals. We compare your profile with {{ open_count }} open scholarships, each linked to its official source.</p>
-      <div class="mx-actions">
-        <a class="btn btn-primary btn-lg" href="{{ url_for('matcher.profile') }}">Start Matching{{ icon('arrow', 'icon-sm') }}</a>
-        {% if discover_on %}<a class="btn btn-ghost btn-lg" href="{{ url_for('matcher.discover_page') }}">Quick search</a>{% endif %}
+{% extends "matcher/_dc_shell.html" %}
+{% block dc_key %}landing{% endblock %}
+{% block dc_body %}
+  <section class="dc-banner dc-landhero" aria-labelledby="mx-h1">
+    <div>
+      <p class="dc-welcome">Smart Scholarship Matcher</p>
+      <h1 id="mx-h1">Find the Right Scholarship <span>for Your Future</span></h1>
+      <p>Discover opportunities that match your academic profile and study goals. We compare your profile with {{ open_count }} open scholarships, each linked to its official source.</p>
+      <div class="dc-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('matcher.discover_page') }}">Start Matching{{ icon('arrow', 'icon-sm') }}</a>
         <a class="btn btn-ghost btn-lg" href="{{ url_for('public.scholarships') }}">Explore Scholarships</a>
       </div>
-      <p class="mx-note">Free to get started. No account required.</p>
-    </div>
-    <div class="mx-preview" aria-hidden="true">
-      <div class="mx-pv-head"><span class="mx-pv-dot"></span><strong>Your profile</strong><span class="mx-pv-sub">Example layout</span></div>
-      <div class="mx-pv-row"><span>Nationality</span><b>Your country</b></div>
-      <div class="mx-pv-row"><span>Degree goal</span><b>Master's</b></div>
-      <div class="mx-pv-card"><div><b>Scholarship name</b><small>University or organization</small></div><span class="mx-pv-score">Match %</span></div>
-      <div class="mx-pv-card"><div><b>Another scholarship</b><small>Country, funding, deadline</small></div><span class="mx-pv-score">Match %</span></div>
+      <p class="dc-muted">Free to get started. No account required.</p>
     </div>
   </section>
 
-  <section class="mx-section" id="how" aria-labelledby="how-h">
+  <section class="dc-block dc-land" id="how" aria-labelledby="how-h">
     <h2 id="how-h">How it works</h2>
-    <ol class="mx-steps">
-      <li><span class="mx-step-n">1</span><h3>Build your profile</h3><p>Answer a few questions about your education, grades, subject and study plans.</p></li>
-      <li><span class="mx-step-n">2</span><h3>Analyze your eligibility</h3><p>Rules check degree level, deadline, nationality and more against each listing.</p></li>
-      <li><span class="mx-step-n">3</span><h3>Discover matching scholarships</h3><p>See results ranked by how well they fit your preferences, with reasons.</p></li>
-      <li><span class="mx-step-n">4</span><h3>Get application guidance</h3><p>Ask Scholar AI about documents, deadlines and how to prepare.</p></li>
+    <ol class="dc-steps">
+      <li><span class="dc-step-n">1</span><h3>Build your profile</h3><p>Answer a few questions about your education, grades, subject and study plans.</p></li>
+      <li><span class="dc-step-n">2</span><h3>Analyze your eligibility</h3><p>Rules check degree level, deadline, nationality and more against each listing.</p></li>
+      <li><span class="dc-step-n">3</span><h3>Discover matching scholarships</h3><p>See results ranked by how well they fit your preferences, with reasons.</p></li>
+      <li><span class="dc-step-n">4</span><h3>Get application guidance</h3><p>Ask Scholar AI about documents, deadlines and how to prepare.</p></li>
     </ol>
   </section>
 
-  <section class="mx-section" aria-labelledby="feat-h">
+  <section class="dc-block dc-land" aria-labelledby="feat-h">
     <h2 id="feat-h">What you get</h2>
-    <div class="mx-grid3">
+    <div class="dc-landgrid">
       {% for ico, t, d in [('sliders','Personalized matching','Results are scored against your preferences for country, subject and funding.'),
         ('shield','Eligibility analysis','Each requirement is shown as met, not met, or needs checking. Nothing is guessed.'),
         ('trophy','Fully funded discovery','Filter for fully funded scholarships and see what each one covers.'),
         ('bulb','AI scholarship assistant','Scholar AI explains requirements in plain language using the scholarship record.'),
         ('file','Application guidance','See required documents and how to apply, with a link to the official page.'),
-        ('clock','Deadline tracking','Countdowns and an upcoming deadlines list on your dashboard.')] %}
-      <article class="mx-card"><span class="mx-ico">{{ icon(ico) }}</span><h3>{{ t }}</h3><p>{{ d }}</p></article>
+        ('clock','Deadline tracking','Countdowns and an upcoming deadlines list in Deadline Alerts.')] %}
+      <article class="dc-landcard"><span class="dc-landico">{{ icon(ico) }}</span><h3>{{ t }}</h3><p>{{ d }}</p></article>
       {% endfor %}
     </div>
   </section>
 
   {% if samples %}
-  <section class="mx-section" aria-labelledby="samp-h">
+  <section class="dc-block dc-land" aria-labelledby="samp-h">
     <h2 id="samp-h">Sample scholarships from our database</h2>
-    <p class="mx-muted">These are real listings, shown as examples only. They are not matched to you until you build a profile.</p>
-    <div class="mx-grid3">
+    <p class="dc-muted">These are real listings, shown as examples only. They are not matched to you until you build a profile.</p>
+    <div class="dc-landgrid">
       {% for o in samples %}
-      <article class="mx-card"><h3><a href="{{ o.path }}">{{ o.title }}</a></h3>
-        <p class="mx-muted">{{ o.organization }}{% if o.country_name %}, {{ o.country_name }}{% endif %}</p>
-        <p>{% for f in o.funding[:2] %}<span class="badge">{{ f }}</span> {% endfor %}</p>
-        <p class="mx-muted">Deadline: {{ o.deadline_human or 'Not announced' }} · Checked: {{ o.verified_human or 'Not yet' }}</p></article>
+      <article class="dc-landcard"><h3><a href="{{ o.path }}">{{ o.title }}</a></h3>
+        <p class="dc-muted">{{ o.organization }}{% if o.country_name %}, {{ o.country_name }}{% endif %}</p>
+        <p>{% for f in o.funding[:2] %}<span class="dc-tag">{{ f }}</span> {% endfor %}</p>
+        <p class="dc-muted">Deadline: {{ o.deadline_human or 'Not announced' }} · Checked: {{ o.verified_human or 'Not yet' }}</p></article>
       {% endfor %}
     </div>
   </section>
   {% endif %}
 
-  <section class="mx-section mx-ai-promo" aria-labelledby="ai-h">
+  <section class="dc-block dc-land dc-promo" aria-labelledby="ai-h">
     <div><h2 id="ai-h">Meet Scholar AI</h2>
       <p>Your AI assistant for scholarship discovery, eligibility explanations, and application preparation. It uses the scholarship record on this site and tells you when something is not specified.</p></div>
     <a class="btn btn-primary btn-lg" href="{{ url_for('matcher.assistant') }}">Ask Scholar AI</a>
   </section>
 
-  <section class="mx-section" aria-labelledby="faq-h">
+  <section class="dc-block dc-land" aria-labelledby="faq-h">
     <h2 id="faq-h">Frequently asked questions</h2>
     {% for q, a in [
       ('How does matching work?', 'Your answers are compared with each scholarship record. Rules decide eligibility; a separate preference score (0 to 100) shows how well a scholarship fits your wishes for country, subject and funding.'),
@@ -78,17 +68,16 @@
       ('How is scholarship information verified?', 'Each listing shows whether it was checked on the official website and the date. Always confirm details on the official page before you apply.'),
       ('Can I apply on Scholar Career?', 'No. Applications are completed on the official scholarship website. We link to it from every listing.'),
       ('How does the AI assistant work?', 'Scholar AI answers questions using the scholarship record from our database. It does not decide eligibility and can make mistakes, so verify important information with official sources.')] %}
-    <details class="mx-faq"><summary>{{ q }}</summary><p>{{ a }}</p></details>
+    <details class="dc-faq"><summary>{{ q }}</summary><p>{{ a }}</p></details>
     {% endfor %}
   </section>
 
-  <section class="mx-section mx-privacy" aria-labelledby="priv-h">
+  <section class="dc-block dc-land dc-privacy" aria-labelledby="priv-h">
     <h2 id="priv-h">Privacy</h2>
     <p>Your profile and chat history are stored only in your browser on this device. They are sent to our server only when you ask for matches or send a message to Scholar AI, and are not saved there. See the <a href="/privacy">privacy policy</a>.</p>
-    <p class="mx-disclaimer"><strong>Disclaimer:</strong> {{ disclaimer }} Scholar Career does not award scholarships and cannot promise any result.</p>
+    <p class="dc-muted"><strong>Disclaimer:</strong> {{ disclaimer }} Scholar Career does not award scholarships and cannot promise any result.</p>
   </section>
 
-  <section class="mx-final"><h2>Your Next Opportunity Starts Here</h2>
-    <a class="btn btn-primary btn-lg" href="{{ url_for('matcher.profile') }}">Find My Scholarships{{ icon('arrow', 'icon-sm') }}</a></section>
-</div>
+  <section class="dc-block dc-final"><h2>Your Next Opportunity Starts Here</h2>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('matcher.discover_page') }}">Find My Scholarships{{ icon('arrow', 'icon-sm') }}</a></section>
 {% endblock %}

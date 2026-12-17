@@ -133,13 +133,19 @@ def test_detail_has_apply_button_and_no_status_words(client):
         assert word not in html
 
 
-def test_feature_flag_controls_entry_point_only(client, app):
-    assert "Quick search" not in client.get("/scholarship-matcher").get_data(as_text=True)
-    with app.test_request_context("/"):
-        from app.db import execute
-        execute("INSERT INTO settings (key, value) VALUES ('matcher_discover', 'yes') ON CONFLICT(key) DO UPDATE SET value = excluded.value")
-    assert "Quick search" in client.get("/scholarship-matcher").get_data(as_text=True)
-    assert client.get("/scholarship-matcher/discover").status_code == 200
+def test_landing_page_is_the_indexable_entry_and_leads_to_discover(client):
+    r = client.get("/scholarship-matcher")
+    html = r.get_data(as_text=True)
+    assert r.status_code == 200 and "noindex" not in r.headers.get("X-Robots-Tag", "") and 'content="noindex' not in html
+    assert "application/ld+json" in html and "How it works" in html and 'href="/scholarship-matcher/discover"' in html
+    assert "Quick search" not in html and "/scholarship-matcher/profile" not in html and "/scholarship-matcher/results" not in html
+
+
+def test_every_matcher_entry_point_goes_to_discover(client):
+    home = client.get("/").get_data(as_text=True)
+    assert 'href="/scholarship-matcher/discover"' in home and "Find My Scholarships" in home and 'href="/scholarship-matcher/profile"' not in home
+    page = client.get("/scholarships").get_data(as_text=True)
+    assert 'href="/scholarship-matcher/discover" title="Smart Scholarship Matcher"' in page
 
 
 def test_frontend_rules():
@@ -230,8 +236,7 @@ def test_all_discover_pages_render(client):
 
 
 def test_existing_matcher_pages_still_work(client):
-    for p in ("/scholarship-matcher", "/scholarship-matcher/profile", "/scholarship-matcher/results", "/scholarship-matcher/dashboard",
-              "/scholarship-matcher/compare", "/scholarship-matcher/assistant"):
+    for p in ("/scholarship-matcher", "/scholarship-matcher/assistant", "/scholarship-matcher/discover"):
         assert client.get(p).status_code == 200, p
 
 
@@ -469,3 +474,127 @@ def test_palette_api_works_without_an_account(client):
     token = client.get("/").get_data(as_text=True).split('data-csrf="')[1].split('"')[0]
     r = client.post("/scholarship-matcher/api/discover/search", json={"q": "scholarship"}, headers={"X-CSRF-Token": token})
     assert r.status_code == 200 and "scholarships" in r.get_json()
+
+
+# ---------------------------------------------------------------- replacing the old matcher: step 1, every old profile field lives in Discover
+
+OLD_PROFILE_FIELDS = ("age_range", "current_level", "results_awaited", "research_interests", "universities", "other_language", "english_medium",
+                      "institution", "graduation_year", "grading_scale", "grade", "achievements", "research_experience", "work_experience", "residence")
+
+
+def test_discover_profile_has_every_old_profile_field(client):
+    html = client.get("/scholarship-matcher/discover/profile").get_data(as_text=True)
+    for name in OLD_PROFILE_FIELDS:
+        assert f'name="{name}"' in html, name
+
+
+def test_saving_in_discover_keeps_stored_fields_the_form_does_not_show():
+    from pathlib import Path
+    js = Path("app/static/js/discover.js").read_text()
+    assert "Object.assign({}, profile())" in js and '"results_awaited"' in js and '"age_range"' in js
+
+
+# ---------------------------------------------------------------- step 2: the eligibility check lives in the Discover detail page
+
+def test_discover_detail_returns_the_engine_eligibility_check(client):
+    from app.matcher import engine
+    oid = api(client, {"profile": PROFILE}).get_json()["results"][0]["id"]
+    j = api(client, {"profile": PROFILE, "id": oid}).get_json()
+    el = j["eligibility"]
+    assert el["status"] in ("eligible", "likely_match", "needs_verification", "insufficient_information", "not_eligible")
+    assert el["total"] == len(el["checks"]) and all({"label", "result", "detail"} <= set(c) for c in el["checks"])
+    with client.application.test_request_context("/"):
+        opp = engine.load_scholarships([oid])[0]
+        from app.matcher.validators import validate_profile
+        want = engine.evaluate(opp, validate_profile(PROFILE)[0])
+    assert el["status"] == want["status"] and el["reason"] == want["status_reason"]       # exactly the engine's answer, nothing added
+
+
+def test_discover_detail_without_a_profile_has_no_eligibility(client):
+    oid = api(client, {"profile": PROFILE}).get_json()["results"][0]["id"]
+    html = client.get(f"/scholarship-matcher/discover/{oid}").get_data(as_text=True)
+    assert "data-dc-elig" in html and 'data-dc-elig hidden' in html           # section exists but stays hidden until a profile is stored
+    assert "Requirements at a glance" in html and "Full listing page" in html
+
+
+# ---------------------------------------------------------------- steps 3-4: tracker on the Saved page, delete-my-data, old compare choice carried over
+
+def test_saved_page_has_the_application_tracker(client):
+    from pathlib import Path
+    html = client.get("/scholarship-matcher/discover/saved").get_data(as_text=True)
+    assert "Application tracker" in html and "data-dc-board" in html
+    js = Path("app/static/js/discover.js").read_text()
+    for status in ("Not started", "Preparing", "Submitted", "Under review", "Accepted", "Rejected"):
+        assert f'"{status}"' in js                                       # the same six statuses the old tracker used
+    assert '"cs_apps"' in js
+
+
+def test_profile_page_can_delete_all_device_data(client):
+    html = client.get("/scholarship-matcher/discover/profile").get_data(as_text=True)
+    assert "data-dc-delete-all" in html
+    from pathlib import Path
+    js = Path("app/static/js/discover.js").read_text()
+    for key in ("cs_profile", "cs_saved", "cs_recent", "cs_compare", "cs_reminders", "cs_apps", "cs_ai_chats"):
+        assert f'"{key}"' in js
+
+
+def test_old_session_compare_choice_is_carried_over():
+    from pathlib import Path
+    js = Path("app/static/js/discover.js").read_text()
+    assert 'sessionStorage.getItem("cs_compare")' in js
+
+
+# ---------------------------------------------------------------- the old matcher is gone; its URLs only redirect
+
+MOVED = {"/scholarship-matcher/profile": "/scholarship-matcher/discover/profile", "/scholarship-matcher/results": "/scholarship-matcher/discover",
+         "/scholarship-matcher/dashboard": "/scholarship-matcher/discover", "/scholarship-matcher/compare": "/scholarship-matcher/discover/compare"}
+
+
+def test_old_matcher_urls_redirect_permanently(client):
+    for old, new in MOVED.items():
+        r = client.get(old)
+        assert r.status_code == 301 and r.headers["Location"].endswith(new), old
+    oid = api(client, {"profile": PROFILE}).get_json()["results"][0]["id"]
+    r = client.get(f"/scholarship-matcher/scholarship/{oid}")
+    assert r.status_code == 301 and r.headers["Location"].endswith(f"/scholarship-matcher/discover/{oid}")
+
+
+def test_no_redirect_loops_and_exactly_one_hop(client):
+    oid = api(client, {"profile": PROFILE}).get_json()["results"][0]["id"]
+    targets = dict(MOVED, **{f"/scholarship-matcher/scholarship/{oid}": f"/scholarship-matcher/discover/{oid}"})
+    for old, new in targets.items():
+        r = client.get(old, follow_redirects=True)
+        assert r.status_code == 200 and len(r.history) == 1 and r.request.path == new, old
+    for target in set(targets.values()) | {"/scholarship-matcher", "/scholarship-matcher/discover/saved", "/scholarship-matcher/discover/alerts", "/scholarship-matcher/assistant"}:
+        r = client.get(target)
+        assert r.status_code == 200, target                                       # the targets themselves never redirect
+
+
+def test_guest_and_returning_visitors_get_the_same_answer(client, app):
+    other = app.test_client()
+    other.set_cookie("cs_returning", "1")
+    for old in MOVED:
+        a, b = client.get(old), other.get(old)
+        assert (a.status_code, a.headers["Location"]) == (b.status_code, b.headers["Location"])
+
+
+def test_old_matcher_files_and_endpoints_are_gone(client):
+    from pathlib import Path
+    for gone in ("app/static/js/matcher.js", "app/static/css/matcher.css", "app/templates/matcher/profile.html", "app/templates/matcher/results.html",
+                 "app/templates/matcher/dashboard.html", "app/templates/matcher/compare.html", "app/templates/matcher/detail.html"):
+        assert not Path(gone).exists(), gone
+    rules = {r.rule for r in client.application.url_map.iter_rules()}
+    assert "/scholarship-matcher/api/match" not in rules and "/scholarship-matcher/api/stats" not in rules
+
+
+def test_scholar_ai_still_works_after_the_replacement(client):
+    assert client.get("/scholarship-matcher/assistant").status_code == 200
+    assert client.get("/scholarship-matcher/api/scholarship/1").status_code in (200, 404)
+    assert client.get("/scholarship-matcher/api/ai/status").status_code == 200
+
+
+def test_robots_still_close_the_old_urls_and_sitemap_keeps_the_landing_page(client):
+    robots = client.get("/robots.txt").get_data(as_text=True)
+    for old in MOVED:
+        assert f"Disallow: {old}" in robots
+    assert "/scholarship-matcher</loc>" in client.get("/sitemap.xml").get_data(as_text=True)

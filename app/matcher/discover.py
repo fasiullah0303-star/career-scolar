@@ -247,8 +247,17 @@ def about(opp_id, profile):
         result = engine.evaluate(opp, profile)
         confirmed, missing = requirements(result)
         return {"note": note_for(opp, result, profile), "why": why_line(result, profile), "blocker": blocker(result),
-                "listed": visible(opp, result), "match": match_block(result, bool(profile)), "confirmed": confirmed, "missing": missing}
+                "listed": visible(opp, result), "match": match_block(result, bool(profile)), "confirmed": confirmed, "missing": missing,
+                "eligibility": eligibility_block(result) if profile else None}
     return None
+
+
+def eligibility_block(result):
+    """The eligibility check for the detail page: the engine's own status, the reason, and every individual check with its plain detail.
+    Nothing is added or softened here; `Eligible` only ever appears when the engine says so from verified information."""
+    return {"status": result["status"], "category": result["category_label"], "label": result["status_label"], "reason": result["status_reason"],
+            "confirmed": result["confidence"]["confirmed"], "total": result["confidence"]["total"],
+            "checks": [{"label": c["label"], "result": c["result"], "detail": c["detail"]} for c in result["checks"]]}
 
 
 NEW_DAYS = 14
