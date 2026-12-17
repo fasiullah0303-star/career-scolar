@@ -64,7 +64,7 @@
     <a href="{{ url_for('public.jobs') }}" {{ 'aria-current=page' if in_j }}>{{ icon('briefcase') }}Jobs</a>
     <a href="{{ url_for('public.research_internships') }}" {{ 'aria-current=page' if in_i }}>{{ icon('laptop') }}Internships</a>
     <a href="{{ url_for('public.guides') }}" {{ 'aria-current=page' if in_r }}>{{ icon('book') }}Resources</a>
-    <a href="{{ url_for('matcher.index') }}" title="Smart Scholarship Matcher" {{ 'aria-current=page' if ep.startswith(('matcher.', 'scholar_ai.')) }}>{{ icon('sliders') }}Matcher<span class="sb-new">New</span></a>
+    <a href="{{ url_for('matcher.discover_page') }}" title="Smart Scholarship Matcher" {{ 'aria-current=page' if ep.startswith(('matcher.', 'scholar_ai.')) }}>{{ icon('sliders') }}Matcher<span class="sb-new">New</span></a>
     <a href="{{ url_for('public.countries') }}" {{ 'aria-current=page' if ep in ('public.countries', 'public.country_page') }}>{{ icon('globe') }}Countries</a>
     <a href="{{ url_for('public.about') }}" {{ 'aria-current=page' if ep in ('public.about', 'public.editorial', 'public.faq') }}>{{ icon('info') }}About</a>
     <a href="{{ url_for('public.contact') }}" {{ 'aria-current=page' if ep == 'public.contact' }}>{{ icon('mail') }}Contact</a>

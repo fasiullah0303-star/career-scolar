@@ -41,7 +41,8 @@ def index():
     ld = json_ld({"@context": "https://schema.org", "@graph": [
         SC.webpage(site, "/scholarship-matcher", title, desc, load_settings()),
         SC.breadcrumb(site, [("Home", "/"), (title, "/scholarship-matcher")], "/scholarship-matcher")]})
-    return render_template("matcher/index.html", samples=samples, ld=ld, open_count=O.open_count("scholarship"), disclaimer=K.DISCLAIMER, discover_on=_discover_on(),
+    return render_template("matcher/index.html", samples=samples, ld=ld, open_count=O.open_count("scholarship"), disclaimer=K.DISCLAIMER,
+                           nav=_NAV, page="landing", countries=C.ordered(), degrees=DEGREE_OPTIONS, destinations=_destinations(), ai_ready=_ai_ready(), smtp_ready=_smtp_ready(),
                            meta=_meta("Smart Scholarship Matcher | Scholar Career",
                                       "Find scholarships that match your education, nationality, grades, subject and study destination. "
                                       "Free, no account needed, and every result links to the official source.",

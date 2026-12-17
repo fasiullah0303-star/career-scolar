@@ -133,13 +133,19 @@ def test_detail_has_apply_button_and_no_status_words(client):
         assert word not in html
 
 
-def test_feature_flag_controls_entry_point_only(client, app):
-    assert "Quick search" not in client.get("/scholarship-matcher").get_data(as_text=True)
-    with app.test_request_context("/"):
-        from app.db import execute
-        execute("INSERT INTO settings (key, value) VALUES ('matcher_discover', 'yes') ON CONFLICT(key) DO UPDATE SET value = excluded.value")
-    assert "Quick search" in client.get("/scholarship-matcher").get_data(as_text=True)
-    assert client.get("/scholarship-matcher/discover").status_code == 200
+def test_landing_page_is_the_indexable_entry_and_leads_to_discover(client):
+    r = client.get("/scholarship-matcher")
+    html = r.get_data(as_text=True)
+    assert r.status_code == 200 and "noindex" not in r.headers.get("X-Robots-Tag", "") and 'content="noindex' not in html
+    assert "application/ld+json" in html and "How it works" in html and 'href="/scholarship-matcher/discover"' in html
+    assert "Quick search" not in html and "/scholarship-matcher/profile" not in html and "/scholarship-matcher/results" not in html
+
+
+def test_every_matcher_entry_point_goes_to_discover(client):
+    home = client.get("/").get_data(as_text=True)
+    assert 'href="/scholarship-matcher/discover"' in home and "Find My Scholarships" in home and 'href="/scholarship-matcher/profile"' not in home
+    page = client.get("/scholarships").get_data(as_text=True)
+    assert 'href="/scholarship-matcher/discover" title="Smart Scholarship Matcher"' in page
 
 
 def test_frontend_rules():
