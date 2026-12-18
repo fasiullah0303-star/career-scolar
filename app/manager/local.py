@@ -30,7 +30,7 @@ _SCHEMA = None
 def _schema():
     global _SCHEMA
     if _SCHEMA is None:
-        sql = (Path(MIGRATIONS_DIR) / "019_scholar_manager.sql").read_text(encoding="utf-8")
+        sql = "\n".join((Path(MIGRATIONS_DIR) / name).read_text(encoding="utf-8") for name in ("019_scholar_manager.sql", "020_manager_ux.sql"))
         _SCHEMA = "CREATE TABLE opportunities (id INTEGER PRIMARY KEY);\n" + sql      # stub parent for source_opportunity_id
     return _SCHEMA
 
@@ -100,7 +100,7 @@ def _open(ws):
 def _dump(db):
     out = {}
     for t in _tables(db):
-        out[t] = [dict(r) for r in db.execute(f"SELECT * FROM {t} ORDER BY " + ("user_id" if t in ("mgr_profiles", "mgr_preferences") else "id"))]
+        out[t] = [dict(r) for r in db.execute(f"SELECT * FROM {t} ORDER BY " + {"mgr_profiles": "user_id", "mgr_preferences": "user_id", "mgr_opportunity_details": "opportunity_id"}.get(t, "id"))]
     return out
 
 

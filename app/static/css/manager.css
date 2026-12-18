@@ -321,3 +321,32 @@ html[data-theme="dark"] .sm .sm-side-link { color: #AFC6F5; }
 html[data-theme="dark"] .sm a.btn-ghost { color: #9CC2FF; }
 .sm-stat .sm-stat-ico { display: grid; place-items: center; margin-top: 0; font-size: 1.3rem; }
 .sm-user i .icon { width: 16px; height: 16px; }
+
+/* ---- Your next step, getting started guide (UX improvements) ---- */
+.sm-next { display: flex; gap: 18px; align-items: flex-start; border-left: 5px solid var(--sm-primary, #0F4BC4); background: linear-gradient(135deg, #F3F8FF, #fff); }
+.sm-next-ico { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: #0F4BC4; color: #fff; font-size: 1.5rem; }
+.sm-next-eyebrow { margin: 0 0 2px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #0F4BC4; }
+.sm-next h2 { margin: 0 0 6px; font-size: clamp(1.15rem, 2.4vw, 1.5rem); }
+.sm-next p { margin: 0 0 12px; }
+.sm-next-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.sm-next-then { margin-top: 12px; font-size: .92rem; }
+.sm-next-then summary { cursor: pointer; font-weight: 600; }
+.sm-next-then ul { margin: 6px 0 0; padding-left: 18px; }
+.sm-onb-steps { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.sm-onb-steps li { display: flex; gap: 12px; align-items: flex-start; }
+.sm-onb-steps small { display: block; color: var(--sm-muted, #5b6b8c); }
+.sm-onb-n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: #E6ECF8; color: #0A1F4F; }
+.sm-onb-steps .done .sm-onb-n { background: #16A34A; color: #fff; }
+.sm-onb-steps .cur .sm-onb-n { background: #0F4BC4; color: #fff; }
+.sm-onb-steps .done b { color: #475569; }
+@media (max-width: 560px) { .sm-next { flex-direction: column; } }
+.sm-defs { margin: 12px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; }
+.sm-defs dt { font-weight: 700; } .sm-defs dd { margin: 0; color: var(--sm-muted, #5b6b8c); }
+.sm-xlist { display: grid; gap: 14px; }
+.sm-xrow { border: 1px solid var(--sm-line, #D9E2F2); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; list-style: none; }
+.sm-quote { margin: 0; padding: 6px 10px; border-left: 3px solid #CBD5E1; color: #475569; font-size: .88rem; background: #F8FAFC; }
+.sm-suggest { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.sm-link { background: none; border: 0; padding: 0; color: #0F4BC4; text-decoration: underline; cursor: pointer; font: inherit; }
+.sm-req-dl { margin: 6px 0; }
+.sm-msg-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+.sm-msg-links a { font-size: .85rem; padding: 4px 10px; border-radius: 999px; background: #E8F0FF; color: #0F4BC4; text-decoration: none; }

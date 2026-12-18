@@ -25,12 +25,15 @@ from .. import countries as C
 METHOD_VERSION = "1"
 PASS, FAIL, UNKNOWN = "pass", "fail", "unknown"
 
-OVERALL_LABEL = {"not_eligible": "Not eligible", "confirmed": "Eligibility confirmed", "estimated": "Estimated eligibility", "unknown": "Not enough information"}
+# The student sees exactly three words for one requirement. Missing information is "Needs Confirmation", never "Does Not Meet"; unknown is never "Meets".
+RESULT_LABEL = {PASS: "Meets Requirement", FAIL: "Does Not Meet", UNKNOWN: "Needs Confirmation"}
+BASIS_LABEL = {"profile": "Confirmed from your profile", "self_confirmed": "Confirmed by you (not checked by Scholar Manager)"}
+OVERALL_LABEL = {"not_eligible": "Does not meet requirements", "confirmed": "Meets all requirements", "estimated": "Needs confirmation", "unknown": "Add requirements to check"}
 OVERALL_EXPLAIN = {
-    "not_eligible": "At least one requirement you entered is not met according to your profile.",
-    "confirmed": "Every requirement you entered is met by your profile, and you marked the requirement list as complete.",
-    "estimated": "No requirement is clearly unmet, but some are still unverified, rest on your own confirmation, or the list is not marked complete.",
-    "unknown": "There is not enough information to check any requirement yet.",
+    "not_eligible": "At least one requirement is not met according to your profile.",
+    "confirmed": "Every requirement is met according to your profile, and you marked the requirement list as complete.",
+    "estimated": "Nothing is clearly unmet, but some requirements still need your confirmation, or the list is not marked complete. Treat this as an estimate.",
+    "unknown": "No requirement could be checked yet. Add the requirements from the official page.",
 }
 EDU_LEVELS = (("school", "School (Matric / Grade 9-10)"), ("intermediate", "Intermediate (Grade 11-12 / A-levels)"), ("bachelors", "Bachelor's degree"),
               ("masters", "Master's degree"), ("phd", "PhD"))
@@ -262,6 +265,10 @@ def evaluate_requirement(req, profile, docs_by_cat=None):
         titles = (docs_by_cat or {}).get(cat) or []
         if titles and out["result"] != PASS:
             out["evidence"].append("In your vault: " + ", ".join(titles[:3]) + ". Scholar Manager does not read documents, so check them yourself.")
+    out["result_label"] = RESULT_LABEL[out["result"]]
+    out["basis_label"] = BASIS_LABEL.get(out["basis"], "") if out["result"] != UNKNOWN else "Estimate: this could not be confirmed"
+    ev = out["evidence"][0] if out["evidence"] else ""
+    out["student"] = ev.replace("Profile: ", "", 1).rstrip(".") if ev.startswith("Profile:") else ("Confirmed by you" if out["basis"] == "self_confirmed" and out["result"] == PASS else "Not in your profile")
     return {"id": req.get("id"), "kind": kind, "label": req["label"], **out}
 
 
@@ -292,7 +299,7 @@ def assess(requirements, profile, complete=False, docs_by_cat=None):
     else:
         why = OVERALL_EXPLAIN[overall]
         if overall == "estimated" and n[PASS] == total and not complete:
-            why = "Every requirement you entered is met, but you have not marked the list as complete, so this is only an estimate."
+            why = "Every requirement you entered is met, but you have not marked the list as complete, so this is only an estimate (more requirements may exist on the official page)."
     missing = []
     for x in results:
         if x["result"] != PASS and x["action"] and x["action"] not in missing:

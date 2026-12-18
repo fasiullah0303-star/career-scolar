@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import icon, state_badge, save_button, card, domain, flag, days_text, ad_slot, share_bar, community_links, opportunity_summary, source_list, faq_block with context %}
+{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/manager-add.css') }}"><script src="{{ url_for('static', filename='js/manager/local-store.js') }}" defer></script><script src="{{ url_for('static', filename='js/manager/manager-add.js') }}" defer></script>{% endblock %}
 {% set nav_section = "internship" if opp.job_category == "internship" else opp.kind %}
 {% block content %}
 {% set is_s = opp.kind == 'scholarship' %}
@@ -71,6 +72,7 @@
         <p class="apply-note">Opens {{ domain(opp.official_source_url) }} in a new tab</p>
         {% endif %}
         {{ save_button(opp, wide=True) }}
+        <button type="button" class="btn btn-ghost sm-add-btn wide" data-sm-add="{{ opp.id }}" hidden><span data-sm-label>Add to Scholar Manager</span></button>
         {% if can_remind %}
         <div class="ap-cal"><a href="{{ gcal }}" target="_blank" rel="noopener">{{ icon('cal-plus', 'icon-sm') }}Add to Google Calendar</a><a href="{{ url_for('public.calendar_file', opp_id=opp.id) }}" rel="nofollow">Download .ics</a></div>
         {% endif %}

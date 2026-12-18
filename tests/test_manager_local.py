@@ -128,7 +128,7 @@ def test_upload_rules_still_apply_and_nothing_is_written_to_disk(app, b, tmp_pat
     assert b.call("POST", "documents", {"title": "x", "category": "cv"}, file=("cv.png", PDF))[0] == 400            # name does not match content
     assert b.call("POST", "documents", {"title": "x", "category": "cv"}, file=("big.pdf", b"%PDF-" + b"0" * (5 * 1024 * 1024 + 10)))[0] == 400
     assert b.call("POST", "documents", {"title": "ok", "category": "cv"}, file=("ok.pdf", PDF))[0] == 201
-    st, d = b.call("POST", f"documents/{b.ws['mgr_documents'][0]['id']}/versions", file=("v2.pdf", PDF))
+    st, d = b.call("POST", f"documents/{b.ws['mgr_documents'][0]['id']}/versions", file=("v2.pdf", PDF + b"\n% second version"))
     assert st in (200, 201) and len(b.ws["mgr_document_versions"]) == 2
     assert not os.path.exists(tmp_path / "files") or not any((tmp_path / "files").rglob("*"))
     did = b.ws["mgr_documents"][0]["id"]

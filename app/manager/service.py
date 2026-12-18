@@ -114,10 +114,25 @@ SORTS = {"deadline": "CASE WHEN deadline_utc IS NULL THEN 1 ELSE 0 END, deadline
          "created": "created_at DESC, id DESC", "title": "title COLLATE NOCASE ASC, id ASC"}
 
 
+# An opportunity row carries its optional texts (description, source_url, requirements_text) from the details table, empty when there are none.
+OPP_SELECT = ("SELECT o.*, COALESCE(d.description, '') AS description, COALESCE(d.source_url, '') AS source_url, COALESCE(d.requirements_text, '') AS requirements_text "
+              "FROM mgr_opportunities o LEFT JOIN mgr_opportunity_details d ON d.opportunity_id = o.id")
+DETAIL_COLS = ("description", "source_url", "requirements_text")
+
+
+def save_details(opp_id, f):
+    cols = {k: f[k] for k in DETAIL_COLS if k in f}
+    if not cols:
+        return
+    db = get_db()
+    db.execute("INSERT OR IGNORE INTO mgr_opportunity_details (opportunity_id, updated_at) VALUES (?, ?)", (opp_id, iso_utc()))
+    db.execute(f"UPDATE mgr_opportunity_details SET {', '.join(c + ' = ?' for c in cols)}, updated_at = ? WHERE opportunity_id = ?", list(cols.values()) + [iso_utc(), opp_id])
+
+
 def opp_row(user_id, opp_id):
     if not isinstance(opp_id, int) or isinstance(opp_id, bool):
         return None
-    return get_db().execute("SELECT * FROM mgr_opportunities WHERE id = ? AND user_id = ?", (opp_id, user_id)).fetchone()
+    return get_db().execute(OPP_SELECT + " WHERE o.id = ? AND o.user_id = ?", (opp_id, user_id)).fetchone()
 
 
 def count_opportunities(user_id):
@@ -125,17 +140,18 @@ def count_opportunities(user_id):
 
 
 def list_opp_rows(user_id, q="", status="", category="", sort="deadline"):
-    sql, args = "SELECT * FROM mgr_opportunities WHERE user_id = ?", [user_id]
+    sql, args = OPP_SELECT + " WHERE o.user_id = ?", [user_id]
     q = (q or "").strip()[:80]
     if q:
         like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         sql += " AND (title LIKE ? ESCAPE '\\' OR organization LIKE ? ESCAPE '\\' OR notes LIKE ? ESCAPE '\\')"
         args += [like, like, like]
     if status in K.STATUS_KEYS:
-        sql += " AND status = ?"
-        args.append(status)
+        group = K.STATUS_GROUP.get(status, (status,))
+        sql += " AND status IN (" + ", ".join("?" * len(group)) + ")"
+        args += list(group)
     elif status == "active":
-        sql += " AND status IN ('planning', 'not_started', 'in_progress', 'ready_to_apply')"
+        sql += " AND status IN (" + ", ".join("'%s'" % x for x in K.ACTIVE_STATUSES) + ")"
     if category in K.CATEGORY_KEYS:
         sql += " AND category = ?"
         args.append(category)
@@ -151,7 +167,8 @@ def create_opportunity(user_id, f, source_id=None):
                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                      (user_id, source_id, f.get("category", "scholarship"), f["title"], f.get("organization", ""), f.get("country_code", ""), f.get("application_url", ""),
                       f.get("deadline_date"), f.get("deadline_time", ""), f.get("deadline_tz", ""), f.get("deadline_utc"), f.get("notes", ""),
-                      f.get("status", "planning"), now, now, now)).lastrowid
+                      f.get("status", "not_started"), now, now, now)).lastrowid
+    save_details(oid, f)
     log(user_id, oid, "opportunity_imported" if source_id else "opportunity_added", f"Added \"{f['title']}\"", commit=False)
     db.commit()
     return oid
@@ -168,6 +185,9 @@ def update_opportunity(user_id, opp_id, f):
         db.execute(f"UPDATE mgr_opportunities SET {', '.join(c + ' = ?' for c in cols)}, updated_at = ? WHERE id = ? AND user_id = ?",
                    [f[c] for c in cols] + [iso_utc(), opp_id, user_id])
         log(user_id, opp_id, "opportunity_updated", "Updated the opportunity details", commit=False)
+    if any(k in f for k in DETAIL_COLS):
+        save_details(opp_id, f)
+        db.execute("UPDATE mgr_opportunities SET updated_at = ? WHERE id = ? AND user_id = ?", (iso_utc(), opp_id, user_id))
     db.commit()
     if status:
         set_status(user_id, opp_id, status)
@@ -181,12 +201,12 @@ def set_status(user_id, opp_id, status):
     row = opp_row(user_id, opp_id)
     if not row or status not in K.STATUS_KEYS:
         return False
-    if row["status"] == status:
+    if K.canon(row["status"]) == status:
         return True
     db, now = get_db(), iso_utc()
     db.execute("UPDATE mgr_opportunities SET status = ?, status_changed_at = ?, updated_at = ? WHERE id = ? AND user_id = ?", (status, now, now, opp_id, user_id))
     event = STATUS_EVENT.get(status, "status_changed")
-    log(user_id, opp_id, event, f"Status changed from {K.STATUS_LABEL[row['status']]} to {K.STATUS_LABEL[status]}", {"from": row["status"], "to": status}, commit=False)
+    log(user_id, opp_id, event, f"Status changed from {K.STATUS_LABEL[row['status']]} to {K.STATUS_LABEL[status]}", {"from": K.canon(row["status"]), "to": status}, commit=False)
     db.commit()
     return True
 
@@ -462,6 +482,10 @@ def add_reminder(user_id, f):
         return None
     if db.execute("SELECT COUNT(*) FROM mgr_reminders WHERE user_id = ?", (user_id,)).fetchone()[0] >= MAX_REMINDERS:
         return -1
+    same = db.execute("SELECT id FROM mgr_reminders WHERE user_id = ? AND status = 'pending' AND remind_at = ? AND kind = ? AND lower(title) = lower(?) AND COALESCE(opportunity_id, 0) = ?",
+                      (user_id, f["remind_at"], f["kind"], f["title"], opp or 0)).fetchone()
+    if same:
+        return -2                                                         # the same reminder already exists: never create a second one
     now = iso_utc()
     rid = db.execute("INSERT INTO mgr_reminders (user_id, opportunity_id, kind, title, notes, remind_at, priority, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                      (user_id, opp, f["kind"], f["title"], f.get("notes", ""), f["remind_at"], f["priority"], now, now)).lastrowid
@@ -543,4 +567,5 @@ def deadline_human(row):
     if not row["deadline_date"]:
         return ""
     d = date.fromisoformat(row["deadline_date"])
-    return f"{d.day} {d.strftime('%b %Y')}" + (f", {row['deadline_time']}" if row["deadline_time"] else "")
+    # A time without a zone is read as UTC (see validators); say so instead of letting the student assume local time.
+    return f"{d.day} {d.strftime('%b %Y')}" + (f", {row['deadline_time']} {row['deadline_tz'] or 'UTC'}" if row["deadline_time"] else "")
