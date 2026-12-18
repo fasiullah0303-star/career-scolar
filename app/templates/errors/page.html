@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark light">
+<title>{{ code }} · {{ title }} | Scholar Career</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
+{% if consent_on %}{% if settings.search_console_token %}<meta name="google-site-verification" content="{{ settings.search_console_token }}">{% endif %}
+<meta name="google-adsense-account" content="ca-pub-6620264685340583">{% endif %}
+<link rel="stylesheet" href="/static/css/errors.css">
+{% if notfound %}<link rel="stylesheet" href="/static/css/scholar-buddy.css">{% endif %}
+<script src="/static/js/theme.js"></script>
+</head>
+{% set consent_analytics = consent_on and (gtm_id or settings.ga_measurement_id) %}
+{% set consent_ads = consent_on and settings.adsense_publisher_id %}
+<body class="er"{% if consent_on %} data-ga="{{ '' if gtm_id else settings.ga_measurement_id }}" data-gtm="{{ gtm_id }}" data-adsense="{{ settings.adsense_publisher_id }}"{% endif %}>
+<a class="er-skip" href="#er-main">Skip to the message</a>
+<header class="er-top">
+  <a class="er-brand" href="/" aria-label="Scholar Career home"><img src="/static/img/favicon.svg" width="36" height="36" alt=""><span>Scholar <b>Career</b></span></a>
+</header>
+<main id="er-main" class="er-main" tabindex="-1">
+  <section class="error-page er-card" aria-labelledby="er-title" data-code="{{ code }}"{% if maintenance %} data-auto-retry="30"{% endif %}>
+    <div class="er-art" aria-hidden="true">
+      <svg viewBox="0 0 320 250" role="presentation" focusable="false">
+        <defs>
+          <linearGradient id="er-g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4C8DFF"/><stop offset="1" stop-color="#1769FF"/></linearGradient>
+          <linearGradient id="er-g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE29A"/><stop offset="1" stop-color="#FFB020"/></linearGradient>
+          <radialGradient id="er-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2F7BFF" stop-opacity=".55"/><stop offset="1" stop-color="#2F7BFF" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="160" cy="125" r="118" fill="url(#er-glow)"/>
+        <ellipse class="er-ring er-ring-a" cx="160" cy="132" rx="122" ry="34" fill="none" stroke="#5FA0FF" stroke-width="2" stroke-dasharray="70 22" opacity=".8"/>
+        <ellipse class="er-ring er-ring-b" cx="160" cy="140" rx="98" ry="24" fill="none" stroke="#FFC247" stroke-width="2" stroke-dasharray="34 16" opacity=".75"/>
+        <g class="er-float">
+          <ellipse cx="160" cy="214" rx="58" ry="9" fill="#000" opacity=".22"/>
+          <path d="M160 48 252 92 160 136 68 92Z" fill="#fff"/>
+          <path d="M104 112v38c14 15 34 22 56 22s42-7 56-22v-38l-56 27Z" fill="url(#er-g1)"/>
+          <path d="M104 112v38c14 15 34 22 56 22s42-7 56-22v-38l-56 27Z" fill="#fff" opacity=".12"/>
+          <path d="M248 95v44" stroke="url(#er-g2)" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="248" cy="146" r="7" fill="url(#er-g2)"/>
+          <path d="M160 48 252 92 160 136 68 92Z" fill="none" stroke="#9CC2FF" stroke-opacity=".6"/>
+        </g>
+        <g class="er-star er-s1"><path d="M52 52l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#FFC247"/></g>
+        <g class="er-star er-s2"><path d="M270 40l2.4 7 7 2.4-7 2.4-2.4 7-2.4-7-7-2.4 7-2.4Z" fill="#9CC2FF"/></g>
+        <g class="er-star er-s3"><circle cx="40" cy="170" r="3" fill="#9CC2FF"/><circle cx="286" cy="176" r="3.5" fill="#FFC247"/></g>
+      </svg>
+      <span class="er-badge" data-kind="{{ 'q' if notfound else ('clock' if maintenance else 'bang') }}">{{ '?' if notfound else ('⏱' if maintenance else '!') }}</span>
+    </div>
+    <p class="er-eyebrow">{% if maintenance %}Scheduled break{% elif code >= 500 %}Our side{% else %}Error {{ code }}{% endif %}</p>
+    <p class="code er-code" aria-hidden="true">{{ code }}</p>
+    <h1 id="er-title">{{ title }}</h1>
+    <p class="er-msg">{{ message }}</p>
+    <div class="er-actions">
+      <a class="er-btn er-primary" href="/">Back to Home</a>
+      {% if action == 'reload' %}<button class="er-btn er-ghost" type="button" data-retry>Try Again</button>{% endif %}
+    </div>
+    {% if maintenance %}<p class="er-hint" data-auto-note hidden>Checking again in <span data-count>30</span>s…</p>{% endif %}
+    {% if notfound %}
+    <form class="er-search" action="/search" method="get" role="search">
+      <label class="er-sr" for="er-q">Search scholarships, jobs and guides</label>
+      <input id="er-q" name="q" type="search" maxlength="100" placeholder="Search scholarships, jobs and guides" autocomplete="off">
+      <button class="er-btn er-primary" type="submit">Search</button>
+    </form>
+    <nav class="er-links" aria-label="Popular pages">
+      <a href="/scholarships">Scholarships</a><a href="/jobs">Jobs</a><a href="/guides">Guides</a><a href="/scholarship-matcher">Smart Matcher</a><a href="/scholar-manager">Scholar Manager</a>
+    </nav>
+    {% endif %}
+    {% if reference %}<p class="er-ref">Reference <code>{{ reference }}</code> <span>Quote this if you contact us.</span></p>{% endif %}
+  </section>
+</main>
+<footer class="er-foot">Be Ready. Apply Smart. Achieve More.{% if consent_analytics or consent_ads %} · <button class="er-linklike" type="button" data-open-consent>Cookie settings</button>{% endif %}</footer>
+<script src="/static/js/errors.js" defer></script>
+{% if consent_on %}<script src="/static/js/site.js" defer></script>{% include "errors/_cookie_bar.html" %}{% endif %}
+{% if notfound %}{% include "_buddy.html" %}<script src="/static/js/scholar-buddy.js" defer></script>{% endif %}
+</body>
+</html>
