@@ -53,6 +53,7 @@ def login():
                 session.clear()
                 session.permanent = True
                 session["admin_id"] = user["id"]
+                session["admin_at"] = utcnow().timestamp()
                 execute("UPDATE admin_users SET last_login_at = ? WHERE id = ?", (iso_utc(), user["id"]))
                 audit("login", "admin", user["id"])
                 nxt = request.args.get("next", "")

@@ -1,0 +1,6 @@
+{% extends "manager/_shell.html" %}
+{% block content %}
+<div class="sm-toolbar"><select class="sm-select" data-opp aria-label="Opportunity"><option value="">Everything</option></select></div>
+<div data-sm-root><div class="sm-skel" aria-hidden="true"></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/manager/timeline.js') }}"></script>{% endblock %}

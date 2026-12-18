@@ -220,6 +220,8 @@ PRIVATE_PATHS = (
     ("/admin", "the admin area, including /admin/login"),
     ("/api/", "JSON endpoints used by the page scripts"),
     ("/saved", "a visitor's own saved list"),
+    ("/scholar-manager", "the signed-in Scholar Manager workspace"),
+    ("/account", "sign-in and account pages"),
     ("/scholarship-matcher/profile", "a student's own profile form"),
     ("/scholarship-matcher/results", "a student's own matches"),
     ("/scholarship-matcher/dashboard", "a student's own dashboard"),

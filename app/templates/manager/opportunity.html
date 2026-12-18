@@ -1,0 +1,13 @@
+{% extends "manager/_shell.html" %}
+{% block page_title %}Opportunity{% endblock %}
+{% block content %}
+<p><a class="sm-back" href="{{ url_for('manager.opportunities') }}">&larr; All opportunities</a></p>
+<div data-sm-root data-oid="{{ oid }}"><div class="sm-skel" aria-hidden="true"></div></div>
+<template data-sm-countries>{% for code, name in countries %}<option value="{{ code }}">{{ name }}</option>{% endfor %}</template>
+<template data-sm-docs>{% for k, l in doc_categories %}<label class="sm-check"><input type="checkbox" name="doc_{{ k }}" value="{{ k }}"> <span>{{ l }}</span></label>{% endfor %}</template>
+<script type="application/json" id="sm-opp-data">{{ {"kinds": kinds, "edu": edu_levels, "tests": lang_tests, "docs": doc_categories, "reminders": reminder_kinds} | tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/manager/opportunities.js') }}"></script>
+<script src="{{ url_for('static', filename='js/manager/opportunity.js') }}"></script>
+{% endblock %}
