@@ -36,6 +36,8 @@
 #sb-cheekL, #sb-cheekR, #sb-edge { opacity: 0; transition: opacity .3s; }
 .sb-m { opacity: 0; transition: opacity .12s; } .sb-m.on { opacity: 1; }
 #sb-armL, #sb-armR { transform-origin: 0 0; transition: transform .4s cubic-bezier(.3, .7, .3, 1); }
+/* Resting pose (same as armsRest() in scholar-buddy-fx.js). Without it the arms sit at the SVG origin, a stray arch with two dots at the top-left, until the animation script loads. */
+#sb-armL { transform: translate(52px, 142px); } #sb-armR { transform: translate(118px, 142px); }
 #sb-feet { opacity: 0; transition: opacity .25s; } #sb-legL { transform-origin: 72px 172px; } #sb-legR { transform-origin: 98px 172px; }
 .sb-obj { opacity: 0; }
 #sb-rings, #sb-shadow { transition: opacity .3s; }
