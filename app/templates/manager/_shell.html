@@ -1,0 +1,39 @@
+{% extends "manager/_base.html" %}
+{% from "_macros.html" import icon with context %}
+{% block page %}
+<div class="sm-app">
+  <aside class="sm-side" id="sm-side" aria-label="Scholar Manager navigation">
+    <a class="sm-brand" href="{{ url_for('manager.overview') }}" aria-label="Scholar Manager home">
+      <span class="sm-logo" aria-hidden="true">{{ icon('cap') }}</span>
+      <span><b>Scholar</b><span>Manager</span></span>
+    </a>
+    <nav class="sm-nav" aria-label="Sections">
+      {% for key, ep, label, ico in nav %}<a href="{{ url_for(ep) }}" {% if key == section %}aria-current="page"{% endif %}>{{ icon(ico) }}{{ label }}</a>{% endfor %}
+    </nav>
+    <div class="sm-side-foot">
+      <div class="sm-premium"><b>Premium Tool</b>Manage &bull; Track &bull; Achieve</div>
+      <a class="sm-side-link" href="{{ url_for('matcher.discover_page') }}">{{ icon('search') }}Find scholarships</a>
+      <a class="sm-side-link" href="{{ url_for('public.home') }}">{{ icon('home') }}Scholar Career</a>
+      <button class="sm-side-link" type="button" data-sm-theme>{{ icon('moon') }}<span data-sm-theme-label>Dark mode</span></button>
+      <form method="post" action="{{ url_for('account.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="sm-side-link" type="submit">{{ icon('logout') }}Log out</button></form>
+    </div>
+  </aside>
+  <div class="sm-scrim" data-sm-scrim></div>
+  <div class="sm-main">
+    <header class="sm-top">
+      <button class="sm-iconbtn sm-menu" type="button" data-sm-menu aria-controls="sm-side" aria-expanded="false" aria-label="Open menu">{{ icon('menu') }}</button>
+      <h1>{% block page_title %}{{ nav_title if nav_title is defined else '' }}{% for key, ep, label, ico in nav %}{% if key == section %}{{ label }}{% endif %}{% endfor %}{% endblock %}</h1>
+      <a class="sm-user" href="{{ url_for('manager.settings') }}" aria-label="Account settings"><i aria-hidden="true">{{ ((user.display_name or user.email)[:1])|upper }}</i><span>{{ user.display_name or user.email }}</span></a>
+    </header>
+    <main id="main" class="sm-content" tabindex="-1">
+      {% with messages = get_flashed_messages(with_categories=true) %}{% for cat, msg in messages %}<p class="sm-note {{ 'green' if cat == 'success' else 'amber' }}" role="status">{{ msg }}</p>{% endfor %}{% endwith %}
+      <noscript><p class="sm-note red">Scholar Manager needs JavaScript to load your workspace. Please turn it on and reload.</p></noscript>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<div class="sm-toasts" data-sm-toasts role="status" aria-live="polite"></div>
+<dialog class="sm-dialog" data-sm-dialog aria-labelledby="sm-dialog-title"><div class="sm-dialog-in" data-sm-dialog-body></div></dialog>
+<script src="{{ url_for('static', filename='js/manager/core.js') }}"></script>
+{% block scripts %}{% endblock %}
+{% endblock %}

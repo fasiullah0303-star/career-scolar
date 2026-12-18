@@ -1,0 +1,9 @@
+{% extends "manager/_shell.html" %}
+{% from "_macros.html" import icon with context %}
+{% block content %}
+<div class="sm-toolbar"><div class="sm-chips" data-chips role="group" aria-label="Filter by category"></div><button class="btn btn-primary" type="button" data-upload>{{ icon("plus") }} Upload document</button></div>
+<p class="sm-hint" data-usage></p>
+<div data-sm-root><div class="sm-skel" aria-hidden="true"></div></div>
+<template data-sm-cats>{% for k, l in doc_categories %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</template>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/manager/documents.js') }}"></script>{% endblock %}

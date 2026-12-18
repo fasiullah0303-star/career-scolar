@@ -1,0 +1,23 @@
+{#- The standalone layout of Scholar Manager pages (no ads, no analytics: these are private pages). -#}
+{% from "_macros.html" import icon with context %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ meta.title }}</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0A1F4F">
+<link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml" sizes="any">
+<link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin-var.woff2', v=None) }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/futuristic.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/manager.css') }}">
+<script src="{{ url_for('static', filename='js/manager/theme.js') }}"></script>
+{% block head_extra %}{% endblock %}
+</head>
+<body class="sm {% block body_class %}{% endblock %}" data-csrf="{{ csrf_token() }}">
+{% include "_icons.html" %}
+<a class="skip" href="#main">Skip to content</a>
+{% block page %}{% endblock %}
+</body>
+</html>

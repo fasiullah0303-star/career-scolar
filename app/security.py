@@ -23,9 +23,10 @@ def csrf_token():
 
 
 def check_csrf():
-    if request.method != "POST":
-        return
-    sent = request.form.get("_csrf", "") or request.headers.get("X-CSRF-Token", "")
+    if request.method in ("GET", "HEAD", "OPTIONS"):
+        return   # every state-changing method (POST, PUT, PATCH, DELETE) needs the token
+    # The header first: a script that sends it (the Manager's uploads) never makes the server parse a large body just to find the token.
+    sent = request.headers.get("X-CSRF-Token", "") or request.form.get("_csrf", "")
     expected = session.get("_csrf", "")
     if not expected or not hmac.compare_digest(sent, expected):
         abort(400, description="Your form session expired. Please reload the page and try again.")
@@ -59,10 +60,16 @@ def prune_rate_events():
 
 # ---------------------------------------------------------------- admin auth
 
+ADMIN_SESSION_HOURS = 8
+
+
 def current_admin():
     if "admin" in g:
         return g.admin
     admin_id = session.get("admin_id")
+    # The session cookie lives long enough for student accounts (30 days); an admin login still ends after ADMIN_SESSION_HOURS.
+    if admin_id and utcnow().timestamp() - float(session.get("admin_at") or 0) > ADMIN_SESSION_HOURS * 3600:
+        admin_id = None
     g.admin = query("SELECT id, email FROM admin_users WHERE id = ?", (admin_id,), one=True) if admin_id else None
     return g.admin
 

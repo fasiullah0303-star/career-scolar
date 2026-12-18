@@ -1,0 +1,8 @@
+{% extends "manager/_shell.html" %}
+{% from "_macros.html" import icon with context %}
+{% block content %}
+<div class="sm-toolbar"><select class="sm-select" data-state aria-label="Show"><option value="pending">Upcoming</option><option value="done">Done</option><option value="">All</option></select><button class="btn btn-primary" type="button" data-add>{{ icon("plus") }} Add reminder</button></div>
+<div data-sm-root><div class="sm-skel" aria-hidden="true"></div></div>
+<script type="application/json" id="sm-kinds">{{ reminder_kinds | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/manager/reminders.js') }}"></script>{% endblock %}

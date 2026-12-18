@@ -1,0 +1,24 @@
+{% extends "manager/_auth.html" %}
+{% block auth_title %}Create your Scholar Manager account{% endblock %}
+{% block auth_body %}
+<form method="post" class="sm-form" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% if errors.form %}<p class="sm-error" role="alert">{{ errors.form }}</p>{% endif %}
+  <label for="name">Your name <span class="sm-opt">(optional)</span></label>
+  <input id="name" name="name" autocomplete="name" maxlength="80" value="{{ form.name }}">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="email" required value="{{ form.email }}" {% if errors.email %}aria-invalid="true" aria-describedby="e-email"{% endif %}>
+  {% if errors.email %}<p class="sm-error" id="e-email">{{ errors.email }}</p>{% endif %}
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="new-password" minlength="{{ min_password }}" required {% if errors.password %}aria-invalid="true" aria-describedby="e-pw"{% endif %}>
+  <p class="sm-hint">At least {{ min_password }} characters.</p>
+  {% if errors.password %}<p class="sm-error" id="e-pw">{{ errors.password }}</p>{% endif %}
+  <label for="password2">Repeat password</label>
+  <input id="password2" name="password2" type="password" autocomplete="new-password" required>
+  {% if errors.password2 %}<p class="sm-error">{{ errors.password2 }}</p>{% endif %}
+  <label class="sm-check"><input type="checkbox" name="terms" value="1"> <span>I agree to the <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</span></label>
+  {% if errors.terms %}<p class="sm-error">{{ errors.terms }}</p>{% endif %}
+  <button class="btn btn-primary btn-block" type="submit">Create account</button>
+</form>
+<p class="sm-auth-links">Already have an account? <a href="{{ url_for('account.login') }}">Log in</a></p>
+{% endblock %}

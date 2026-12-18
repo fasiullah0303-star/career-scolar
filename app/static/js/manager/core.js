@@ -1,0 +1,181 @@
+/* Scholar Manager: shared helpers. Everything a page needs: API calls with CSRF, safe HTML building, dialogs, toasts, progress painting.
+   No inline styles are ever written into HTML (the site CSP forbids them): widths are applied here, after rendering, from data-pct attributes. */
+(function () {
+  "use strict";
+  var SM = window.SM = {};
+  var csrf = document.body.getAttribute("data-csrf") || "";
+  var API = "/scholar-manager/api";
+  SM.API = API;
+
+  /* ---------- text and dates */
+  var ENT = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  SM.esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ENT[c]; }); };
+  SM.date = function (iso) {
+    if (!iso) return "";
+    var d = new Date(iso.length === 10 ? iso + "T00:00:00" : iso);
+    return isNaN(d) ? "" : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  };
+  SM.dateTime = function (iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? "" : d.toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  };
+  SM.left = function (days) {
+    if (days == null) return "";
+    if (days < 0) return Math.abs(days) + (days === -1 ? " day" : " days") + " ago";
+    if (days === 0) return "today";
+    return "in " + days + (days === 1 ? " day" : " days");
+  };
+  SM.size = function (b) { return b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; };
+  SM.today = function () { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); };
+
+  /* ---------- icons, badges, rings */
+  SM.icon = function (name, cls) { return '<svg class="icon ' + (cls || "") + '" aria-hidden="true" focusable="false"><use href="#i-' + name + '"/></svg>'; };
+  SM.badge = function (text, cls) { return '<span class="sm-badge ' + (cls || "") + '">' + SM.esc(text) + "</span>"; };
+  var STATUS_CLS = { planning: "gray", not_started: "gray", in_progress: "", ready_to_apply: "green", submitted: "green", under_review: "", interview: "amber", accepted: "green", rejected: "red", withdrawn: "gray" };
+  var READY_CLS = { ready_to_apply: "green", submitted: "green", requirements_incomplete: "red", documents_incomplete: "amber", needs_review: "amber", not_started: "gray" };
+  var ELIG_CLS = { confirmed: "green", estimated: "", not_eligible: "red", unknown: "gray" };
+  SM.statusBadge = function (o) { return SM.badge(o.status_label, STATUS_CLS[o.status]); };
+  SM.readyBadge = function (label, state) { return SM.badge(label, READY_CLS[state] || "gray"); };
+  SM.eligBadge = function (e) { return SM.badge(e.overall_label, ELIG_CLS[e.overall]); };
+  SM.eligClass = function (overall) { return { confirmed: "", estimated: "blue", not_eligible: "red", unknown: "gray" }[overall] || "gray"; };
+  /* A ring showing "verified of total". The arc is the share of requirements verified: the numbers shown beside it are the real counts. */
+  SM.ring = function (done, total, cls, label, small) {
+    var C = 282.74, frac = total ? done / total : 0;
+    return '<div class="sm-ring ' + (small ? "sm " : "") + (cls || "") + '" role="img" aria-label="' + done + " of " + total + " " + SM.esc(label || "") + '"><svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<circle class="bg" cx="50" cy="50" r="45"/><circle class="fg" cx="50" cy="50" r="45" stroke-dasharray="' + (C * frac).toFixed(1) + " " + C + '"/></svg>' +
+      "<div><b>" + done + "/" + total + "</b>" + (small ? "" : "<small>" + SM.esc(label || "") + "</small>") + "</div></div>";
+  };
+  SM.bar = function (done, total, cls) {
+    var pct = total ? Math.round(done / total * 100) : 0;
+    return '<div class="sm-bar ' + (cls || "") + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i data-pct="' + pct + '"></i></div>';
+  };
+  SM.paint = function (root) {
+    (root || document).querySelectorAll("[data-pct]").forEach(function (el) { el.style.width = el.getAttribute("data-pct") + "%"; });
+  };
+  SM.render = function (el, html) { el.innerHTML = html; SM.paint(el); return el; };
+  SM.empty = function (icon, title, text, action) {
+    return '<div class="sm-empty">' + SM.icon(icon) + "<h3>" + SM.esc(title) + "</h3><p>" + SM.esc(text) + "</p>" + (action || "") + "</div>";
+  };
+  SM.skeleton = function (n) { var s = ""; for (var i = 0; i < (n || 3); i++) s += '<div class="sm-skel" aria-hidden="true"></div>'; return '<div class="sm-list" role="status" aria-label="Loading">' + s + "</div>"; };
+  SM.errorBox = function (msg) {
+    return '<div class="sm-empty" role="alert">' + SM.icon("alert") + "<h3>That did not load</h3><p>" + SM.esc(msg) + '</p><button class="btn btn-primary btn-sm" type="button" data-sm-retry>Try again</button></div>';
+  };
+
+  /* ---------- API */
+  SM.api = function (method, path, body) {
+    var opts = { method: method, credentials: "same-origin", headers: { "Accept": "application/json", "X-CSRF-Token": csrf } };
+    if (body instanceof FormData) opts.body = body;
+    else if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+    return fetch(path.charAt(0) === "/" ? path : API + "/" + path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (r.status === 401) { window.location = "/account/login?next=" + encodeURIComponent(location.pathname + location.search); throw new Error("Please log in."); }
+        if (!r.ok) { var e = new Error(data.error || (r.status === 413 ? "That file is too large." : "Something went wrong. Please try again.")); e.fields = data.fields || {}; e.status = r.status; throw e; }
+        return data;
+      });
+    }, function () { throw new Error("Could not reach the server. Check your connection and try again."); });
+  };
+  SM.get = function (p) { return SM.api("GET", p); };
+  SM.post = function (p, b) { return SM.api("POST", p, b === undefined ? {} : b); };
+  SM.patch = function (p, b) { return SM.api("PATCH", p, b); };
+  SM.put = function (p, b) { return SM.api("PUT", p, b); };
+  SM.del = function (p) { return SM.api("DELETE", p); };
+
+  /* ---------- toasts */
+  SM.toast = function (msg, type) {
+    var box = document.querySelector("[data-sm-toasts]");
+    var t = document.createElement("div");
+    t.className = "sm-toast " + (type || "");
+    t.textContent = msg;
+    box.appendChild(t);
+    setTimeout(function () { t.remove(); }, type === "error" ? 7000 : 3800);
+  };
+  SM.fail = function (e) { SM.toast(e && e.message ? e.message : "Something went wrong.", "error"); };
+
+  /* ---------- dialogs */
+  var dlg = document.querySelector("[data-sm-dialog]"), dbody = document.querySelector("[data-sm-dialog-body]"), lastFocus = null;
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("close", function () { dbody.innerHTML = ""; if (lastFocus && lastFocus.focus) lastFocus.focus(); });
+  SM.dialog = function (html, mount) {
+    lastFocus = document.activeElement;
+    dbody.innerHTML = html;
+    SM.paint(dbody);
+    dbody.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", function () { dlg.close(); }); });
+    if (!dlg.open) dlg.showModal();
+    var first = dbody.querySelector("input:not([type=hidden]), select, textarea, button");
+    if (first) first.focus();
+    if (mount) mount(dbody);
+    return dbody;
+  };
+  SM.closeDialog = function () { if (dlg.open) dlg.close(); };
+  SM.confirm = function (o) {
+    return new Promise(function (resolve) {
+      var done = false;
+      SM.dialog('<h2 id="sm-dialog-title">' + SM.esc(o.title) + "</h2><p>" + SM.esc(o.text || "") + '</p><div class="sm-dialog-foot"><button class="btn btn-ghost" type="button" data-close>Cancel</button>' +
+        '<button class="btn ' + (o.danger ? "sm-btn-danger" : "btn-primary") + '" type="button" data-ok>' + SM.esc(o.ok || "Confirm") + "</button></div>", function (b) {
+        b.querySelector("[data-ok]").addEventListener("click", function () { done = true; resolve(true); dlg.close(); });
+        dlg.addEventListener("close", function once() { dlg.removeEventListener("close", once); if (!done) resolve(false); });
+      });
+    });
+  };
+
+  /* ---------- forms */
+  SM.formData = function (form) {
+    var o = {};
+    new FormData(form).forEach(function (v, k) { o[k] = v; });
+    form.querySelectorAll("input[type=checkbox]").forEach(function (c) { o[c.name] = c.checked; });
+    return o;
+  };
+  SM.showErrors = function (form, fields) {
+    form.querySelectorAll(".sm-error[data-err]").forEach(function (n) { n.remove(); });
+    form.querySelectorAll("[aria-invalid]").forEach(function (n) { n.removeAttribute("aria-invalid"); });
+    var firstBad = null;
+    Object.keys(fields || {}).forEach(function (k) {
+      var inp = form.querySelector('[name="' + k + '"]');
+      var p = document.createElement("p");
+      p.className = "sm-error"; p.setAttribute("data-err", ""); p.textContent = fields[k];
+      if (inp) { inp.setAttribute("aria-invalid", "true"); inp.insertAdjacentElement("afterend", p); firstBad = firstBad || inp; }
+      else form.insertAdjacentElement("afterbegin", p);
+    });
+    if (firstBad) firstBad.focus();
+  };
+  /* Submit a form to the API with a busy state and inline field errors. `send(data, form)` returns a promise. */
+  SM.submit = function (form, send, done) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var btn = form.querySelector("[type=submit]");
+      if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); }
+      send(SM.formData(form), form).then(function (r) { done(r); }).catch(function (err) {
+        if (err.fields && Object.keys(err.fields).length) SM.showErrors(form, err.fields);
+        else SM.fail(err);
+      }).then(function () { if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); } });
+    });
+  };
+  SM.opts = function (pairs, sel, blank) {
+    return (blank ? '<option value="">' + SM.esc(blank) + "</option>" : "") + pairs.map(function (p) {
+      return '<option value="' + SM.esc(p[0]) + '"' + (String(p[0]) === String(sel) ? " selected" : "") + ">" + SM.esc(p[1]) + "</option>";
+    }).join("");
+  };
+  SM.qs = function (k) { return new URLSearchParams(location.search).get(k) || ""; };
+  SM.debounce = function (fn, ms) { var t; return function () { var a = arguments, s = this; clearTimeout(t); t = setTimeout(function () { fn.apply(s, a); }, ms); }; };
+
+  /* ---------- shell: mobile menu, theme switch */
+  var side = document.getElementById("sm-side"), scrim = document.querySelector("[data-sm-scrim]"), menu = document.querySelector("[data-sm-menu]");
+  function setMenu(open) {
+    if (!side) return;
+    side.setAttribute("data-open", open); scrim.setAttribute("data-open", open); menu.setAttribute("aria-expanded", open);
+  }
+  if (menu) { menu.addEventListener("click", function () { setMenu(side.getAttribute("data-open") !== "true"); }); scrim.addEventListener("click", function () { setMenu(false); }); }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+  var tb = document.querySelector("[data-sm-theme]");
+  function themeLabel() { if (tb) tb.querySelector("[data-sm-theme-label]").textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light mode" : "Dark mode"; }
+  if (tb) {
+    themeLabel();
+    tb.addEventListener("click", function () {
+      var dark = document.documentElement.getAttribute("data-theme") !== "dark";
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      try { localStorage.setItem("cs_theme", dark ? "dark" : "light"); } catch (e) { /* ignore */ }
+      themeLabel();
+    });
+  }
+  document.addEventListener("click", function (e) { var r = e.target.closest("[data-sm-retry]"); if (r && SM.reload) SM.reload(); });
+})();

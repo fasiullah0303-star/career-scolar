@@ -101,14 +101,22 @@ def describe_current_app():
     from .db import get_db
 
     base_dir = Path(current_app.root_path).parent
-    return storage_report(
-        get_db(),
-        current_app.config["DATABASE"],
-        current_app.config["BACKUP_DIR"],
-        base_dir,
-        bool(os.environ.get("DATABASE_PATH")),
-        current_app.config.get("ENV_NAME") == "production",
-    )
+    production = current_app.config.get("ENV_NAME") == "production"
+    rep = storage_report(get_db(), current_app.config["DATABASE"], current_app.config["BACKUP_DIR"], base_dir,
+                         bool(os.environ.get("DATABASE_PATH")), production)
+    # Scholar Manager documents are files outside the database: they need the same persistence and backup care.
+    from .manager.documents import storage_root
+    root = storage_root()
+    files = sum(1 for p in root.rglob("*") if p.is_file()) if root.is_dir() else 0
+    archives = sorted(Path(current_app.config["BACKUP_DIR"]).glob("manager_files-*.tar.gz")) if os.path.isdir(current_app.config["BACKUP_DIR"]) else []
+    rep["facts"].update(manager_files_folder=str(root), manager_files=files, manager_file_archives=len(archives), newest_manager_archive=archives[-1].name if archives else None)
+    if production and _inside(root, base_dir):
+        rep["warnings"].append("Scholar Manager documents are stored inside the application folder, which is rebuilt on every deploy, so uploads would be lost. "
+                               "Set MANAGER_STORAGE_DIR to the volume (for example /data/manager_files) or keep it next to the database.")
+    if production and files and not archives:
+        rep["warnings"].append("Scholar Manager has uploaded documents but no manager_files-*.tar.gz archive was found in the backup folder. "
+                               "`flask --app wsgi backup` now archives them too: run and schedule it.")
+    return rep
 
 
 def log_startup_warnings(app):

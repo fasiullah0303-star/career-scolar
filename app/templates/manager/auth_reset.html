@@ -1,0 +1,18 @@
+{% extends "manager/_auth.html" %}
+{% block auth_title %}Choose a new password{% endblock %}
+{% block auth_body %}
+{% if not valid %}
+<p class="sm-error" role="alert">This reset link is invalid or has expired.</p>
+<p class="sm-auth-links"><a href="{{ url_for('account.forgot') }}">Ask for a new link</a></p>
+{% else %}
+<form method="post" class="sm-form" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% if error %}<p class="sm-error" role="alert">{{ error }}</p>{% endif %}
+  <label for="password">New password</label>
+  <input id="password" name="password" type="password" autocomplete="new-password" minlength="{{ min_password }}" required>
+  <label for="password2">Repeat password</label>
+  <input id="password2" name="password2" type="password" autocomplete="new-password" required>
+  <button class="btn btn-primary btn-block" type="submit">Change password</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "manager/_shell.html" %}
+{% block content %}
+<section class="sm-hero" aria-labelledby="sm-hero-h">
+  <div>
+    <h2 id="sm-hero-h">Your Personal <em>Opportunity Manager</em></h2>
+    <p>Be Ready. Apply Smart. Achieve More.</p>
+  </div>
+  <div class="sm-hero-art" aria-hidden="true">{{ icon('cap') }}</div>
+</section>
+<div data-sm-root>{{ '' }}<div class="sm-skel" aria-hidden="true"></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/manager/overview.js') }}"></script>{% endblock %}

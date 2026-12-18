@@ -76,7 +76,8 @@ def create_app(test_config=None):
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=https_site,
         SESSION_COOKIE_NAME="cs_session",
-        PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
+        # 30 days for student accounts; an admin login is limited to 8 hours in security.current_admin
+        PERMANENT_SESSION_LIFETIME=timedelta(days=30),
         MAX_CONTENT_LENGTH=512 * 1024,
         BACKUP_DIR=os.environ.get("BACKUP_DIR", str(BASE_DIR / "backups")),
     )
@@ -262,6 +263,8 @@ def create_app(test_config=None):
     app.register_blueprint(admin_bp)
     app.register_blueprint(matcher_bp)
     app.register_blueprint(scholar_ai_bp)
+    from .manager import register as register_manager
+    register_manager(app)
 
     @app.errorhandler(400)
     def bad_request(e):
