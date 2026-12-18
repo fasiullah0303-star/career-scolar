@@ -316,3 +316,20 @@ def required_status(row, doc, has_vault_match):
 
 
 STATUS_LABEL = {"missing": "Missing", "available": "Available in vault", "uploaded": "Uploaded", "needs_review": "Needs review", "expired": "Expired"}
+
+
+def backup_files(dest_dir, stamp):
+    """Archive every uploaded Manager file next to the database backup (same time stamp). Returns the archive path, or None when there are no files.
+    Files are immutable (new versions get new keys), so a plain archive is consistent; the database backup says which keys are live."""
+    import tarfile
+    root = Path(storage_root())
+    if not root.is_dir() or not any(p.is_file() for p in root.rglob("*")):
+        return None
+    os.makedirs(dest_dir, exist_ok=True)
+    dest = os.path.join(dest_dir, f"manager_files-{stamp}.tar.gz")
+    tmp = dest + ".part"
+    with tarfile.open(tmp, "w:gz") as tar:
+        tar.add(str(root), arcname="manager_files")
+    os.replace(tmp, dest)
+    os.chmod(dest, 0o600)
+    return dest

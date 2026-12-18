@@ -42,7 +42,7 @@ html[data-theme="dark"] .sm { --sm-sky: rgba(18, 101, 255, .16); --sm-green-bg: 
 
 /* ---------- hero, cards, grids */
 .sm-hero { position: relative; overflow: hidden; border-radius: 22px; padding: 28px 32px; color: #fff; background: radial-gradient(900px 300px at 90% -20%, rgba(0, 217, 255, .35), transparent 60%), linear-gradient(120deg, #06122D 0%, #0B2468 55%, #0F4BC4 100%); box-shadow: var(--sm-shadow); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.sm-hero h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.1; }
+.sm-hero h2 { color: #fff; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.1; }
 .sm-hero h2 em { font-style: normal; color: #FFC247; display: block; }
 .sm-hero p { margin: 10px 0 0; color: #C9D8FA; font-size: 1.05rem; }
 .sm-hero-art { font-size: 6.5rem; color: rgba(255, 255, 255, .92); filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .35)); line-height: 0; }
@@ -53,7 +53,7 @@ html[data-theme="dark"] .sm { --sm-sky: rgba(18, 101, 255, .16); --sm-green-bg: 
 .sm-card-head h2 .icon, .sm-card-head h3 .icon { color: var(--sm-blue); }
 .sm-more { font-size: .88rem; font-weight: 700; white-space: nowrap; }
 .sm-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
-.sm-stat { display: flex; align-items: center; gap: 14px; color: inherit; transition: transform .15s ease, box-shadow .15s ease; }
+.sm-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; color: inherit; transition: transform .15s ease, box-shadow .15s ease; }
 .sm-stat:hover { text-decoration: none; transform: translateY(-2px); }
 .sm-stat-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; font-size: 1.4rem; flex: none; }
 .sm-stat-ico.blue { background: var(--sm-sky); color: var(--sm-blue); } .sm-stat-ico.green { background: var(--sm-green-bg); color: var(--sm-green); }
@@ -195,8 +195,8 @@ details.sm-details summary { cursor: pointer; font-weight: 700; }
 @media (max-width: 1180px) { .sm-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sm-grid-main { grid-template-columns: 1fr; } .sm-grid-3 { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 960px) {
   .sm-app { grid-template-columns: 1fr; }
-  .sm-side { position: fixed; inset: 0 auto 0 0; width: min(290px, 86vw); z-index: 60; transform: translateX(-102%); transition: transform .25s ease; box-shadow: 20px 0 60px rgba(0, 0, 0, .4); }
-  .sm-side[data-open="true"] { transform: none; }
+  .sm-side { position: fixed; inset: 0 auto 0 0; width: min(290px, 86vw); z-index: 60; transform: translateX(-102%); visibility: hidden; transition: transform .25s ease, visibility .25s; }
+  .sm-side[data-open="true"] { transform: none; visibility: visible; box-shadow: 20px 0 60px rgba(0, 0, 0, .4); }
   .sm-scrim[data-open="true"] { display: block; position: fixed; inset: 0; background: rgba(5, 11, 26, .55); z-index: 50; }
   .sm-iconbtn.sm-menu { display: inline-grid; }
   .sm-grid-2 { grid-template-columns: 1fr; }
@@ -206,7 +206,7 @@ details.sm-details summary { cursor: pointer; font-weight: 700; }
 }
 @media (max-width: 640px) {
   .sm-content { padding: 14px; gap: 14px; } .sm-top { padding: 10px 14px; }
-  .sm-stats { grid-template-columns: 1fr 1fr; } .sm-stat { flex-direction: column; align-items: flex-start; gap: 8px; } .sm-grid-3 { grid-template-columns: 1fr; }
+  .sm-stats { grid-template-columns: 1fr 1fr; } .sm-grid-3 { grid-template-columns: 1fr; }
   .sm-opp { grid-template-columns: 1fr; } .sm-row2 { grid-template-columns: 1fr; } .sm-hero { padding: 20px; } .sm-user span { display: none; }
   .sm-elig { justify-content: center; } .sm-msg { max-width: 94%; } .sm-top h1 { font-size: 1rem; }
 }
@@ -238,3 +238,5 @@ details.sm-details summary { cursor: pointer; font-weight: 700; }
 .sm-req.green { border-color: var(--sm-green); } .sm-req.red { border-color: var(--sm-red); } .sm-req.amber { border-color: var(--sm-amber); }
 .sm-scale { display: grid; gap: 8px; }
 @media (max-width: 640px) { .sm-dl { grid-template-columns: 1fr; } }
+.sm-opp-head .sm-actions label { margin: 0; }
+@media (max-width: 960px) { .sm-opp-head > .sm-actions { width: 100%; } .sm-opp-head .sm-select { flex: 1 1 160px; width: auto; } }

@@ -14,7 +14,7 @@
   function head(d) {
     var o = d.opportunity;
     return '<section class="sm-card sm-opp-head"><div><h2>' + SM.esc(o.title) + '</h2><p class="sm-muted">' + SM.esc([o.organization, o.country, o.category_label].filter(Boolean).join(" · ")) + "</p>" +
-      '<div class="sm-actions">' + SM.statusBadge(o) + " " + SM.readyBadge(d.readiness.label, d.readiness.state) + " " + SM.eligBadge(d.assessment) + "</div></div>" +
+      '<div class="sm-actions">' + SM.statusBadge(o) + (d.readiness.state === "submitted" ? "" : " " + SM.readyBadge(d.readiness.label, d.readiness.state)) + (d.assessment.total ? " " + SM.eligBadge(d.assessment) : "") + "</div></div>" +
       '<div class="sm-actions"><label class="sm-opt" for="o-status">Status</label><select id="o-status" class="sm-select" data-status>' + SM.opts(window.SM_STATUSES, o.status) + "</select>" +
       '<button class="btn btn-ghost" type="button" data-edit>' + SM.icon("edit") + " Edit</button>" +
       '<button class="btn btn-ghost sm-danger" type="button" data-del>' + SM.icon("trash") + " Delete</button></div></section>" +
@@ -94,7 +94,7 @@
         '<div class="sm-actions">' + (x.result !== "pass" || q.self_confirmed ? '<label class="sm-check"><input type="checkbox" data-selfconf ' + (q.self_confirmed ? "checked" : "") + "> <span>I confirm I meet this requirement</span></label>" : "") +
         '<button class="sm-iconbtn" type="button" data-redit aria-label="Edit requirement">' + SM.icon("edit") + '</button><button class="sm-iconbtn danger" type="button" data-rdel aria-label="Delete requirement">' + SM.icon("trash") + "</button></div></li>";
     }).join("") + "</ul>" : SM.empty("shield", "No requirements yet", "Add the requirements from the official announcement, one by one. Scholar Manager checks each against your profile and never makes any up.");
-    var top = '<section class="sm-card sm-elig"><div>' + SM.ring(a.verified, a.total, SM.eligClass(a.overall), a.verified + "/" + a.total) + '</div><div><h3>' + SM.esc(a.overall_label) + "</h3><p>" + SM.esc(a.explanation) + "</p>" +
+    var top = '<section class="sm-card sm-elig"><div>' + SM.ring(a.verified, a.total, SM.eligClass(a.overall), "verified") + '</div><div><h3>' + SM.esc(a.overall_label) + "</h3><p>" + SM.esc(a.explanation) + "</p>" +
       '<p class="sm-small sm-muted">' + a.verified + " verified, " + a.unmet + " not met, " + a.unverified + ' that cannot be verified.</p></div></section>';
     return top + '<div class="sm-toolbar"><button class="btn btn-primary" type="button" data-radd>' + SM.icon("plus") + " Add requirement</button>" +
       '<label class="sm-check"><input type="checkbox" data-complete ' + (a.requirements_complete ? "checked" : "") + '> <span>This is the complete requirement list from the official page</span></label>' +

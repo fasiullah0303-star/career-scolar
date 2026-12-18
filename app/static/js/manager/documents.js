@@ -25,7 +25,7 @@
   SM.reload = load;
 
   function upload() {
-    SM.dialog('<h2 id="sm-dialog-title">Upload a document</h2><form class="sm-form" novalidate><label for="u-file">File <span class="sm-opt">(PDF, PNG or JPG, up to 5 MB)</span></label><input id="u-file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required>' +
+    SM.dialog('<h2 id="sm-dialog-title">Upload a document</h2><form class="sm-form" novalidate><label for="u-file">File <span class="sm-opt">(PDF, PNG, JPG or Word .docx, up to 5 MB)</span></label><input id="u-file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.docx" required>' +
       '<label for="u-title">Name</label><input id="u-title" name="title" maxlength="120" required><label for="u-cat">Category</label><select id="u-cat" name="category">' + cats + '</select>' +
       '<label for="u-desc">Description <span class="sm-opt">(optional)</span></label><input id="u-desc" name="description" maxlength="300"><label for="u-exp">Expiry date <span class="sm-opt">(optional, e.g. passport)</span></label><input id="u-exp" name="expiry_date" type="date">' +
       '<div class="sm-dialog-foot"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary" type="submit">Upload</button></div></form>', function (b) {
@@ -46,7 +46,7 @@
       var f = b.querySelector("form"); f.category.value = d.category;
       SM.submit(f, function (x) { return SM.patch("documents/" + d.id, { title: x.title, category: x.category, description: x.description, expiry_date: x.expiry_date }); }, function (r) { SM.closeDialog(); SM.toast("Saved.", "success"); apply(r); });
     });
-    if (e.target.closest("[data-ver]")) SM.dialog('<h2 id="sm-dialog-title">New version of "' + SM.esc(d.title) + '"</h2><p class="sm-muted sm-small">Applications keep using this document and see the newest version. Older versions stay available.</p><form class="sm-form" novalidate><input name="file" type="file" aria-label="File" accept=".pdf,.png,.jpg,.jpeg" required><div class="sm-dialog-foot"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary" type="submit">Upload</button></div></form>', function (b) {
+    if (e.target.closest("[data-ver]")) SM.dialog('<h2 id="sm-dialog-title">New version of "' + SM.esc(d.title) + '"</h2><p class="sm-muted sm-small">Applications keep using this document and see the newest version. Older versions stay available.</p><form class="sm-form" novalidate><input name="file" type="file" aria-label="File" accept=".pdf,.png,.jpg,.jpeg,.docx" required><div class="sm-dialog-foot"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary" type="submit">Upload</button></div></form>', function (b) {
       var f = b.querySelector("form");
       SM.submit(f, function () { var fd = new FormData(); if (f.file.files[0]) fd.append("file", f.file.files[0]); return SM.api("POST", "documents/" + d.id + "/versions", fd); }, function (r) { SM.closeDialog(); SM.toast("New version uploaded.", "success"); apply(r); });
     });

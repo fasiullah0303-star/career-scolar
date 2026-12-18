@@ -25,7 +25,8 @@ def csrf_token():
 def check_csrf():
     if request.method in ("GET", "HEAD", "OPTIONS"):
         return   # every state-changing method (POST, PUT, PATCH, DELETE) needs the token
-    sent = request.form.get("_csrf", "") or request.headers.get("X-CSRF-Token", "")
+    # The header first: a script that sends it (the Manager's uploads) never makes the server parse a large body just to find the token.
+    sent = request.headers.get("X-CSRF-Token", "") or request.form.get("_csrf", "")
     expected = session.get("_csrf", "")
     if not expected or not hmac.compare_digest(sent, expected):
         abort(400, description="Your form session expired. Please reload the page and try again.")

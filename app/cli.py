@@ -2,6 +2,8 @@
 
 import getpass
 
+import os
+
 import click
 from flask import current_app
 from werkzeug.security import generate_password_hash
@@ -46,6 +48,37 @@ def register(app):
         """Write a consistent copy of the database to BACKUP_DIR."""
         dest = db_backup(current_app.config["DATABASE"], current_app.config["BACKUP_DIR"])
         click.echo(f"Backup written to {dest}")
+        # Scholar Manager documents live outside the database; archive them with the same time stamp so the two can be restored together.
+        from .manager import documents as mdocs
+        stamp = os.path.basename(dest)[len("career_scholar-"):-len(".db")]
+        files = mdocs.backup_files(current_app.config["BACKUP_DIR"], stamp)
+        click.echo(f"Scholar Manager files archived to {files}" if files else "No Scholar Manager files to archive.")
+
+    @app.cli.command("manager-restore-files")
+    @click.argument("archive", type=click.Path(exists=True, dir_okay=False))
+    def manager_restore_files(archive):
+        """Restore Scholar Manager documents from a manager_files-*.tar.gz made by `backup` (existing files are never overwritten)."""
+        import tarfile
+        from pathlib import Path
+        from .manager import documents as mdocs
+        root = Path(mdocs.storage_root()).resolve()
+        root.mkdir(parents=True, exist_ok=True)
+        n = 0
+        with tarfile.open(archive, "r:gz") as tar:
+            for m in tar:
+                parts = Path(m.name).parts
+                # only regular files shaped user_id/32-hex-key; nothing else (no links, no paths that climb out) is ever written
+                if not m.isfile() or len(parts) != 3 or parts[0] != "manager_files" or not parts[1].isdigit() or len(parts[2]) != 32 or any(c not in "0123456789abcdef" for c in parts[2]):
+                    continue
+                dest = root / parts[1] / parts[2]
+                if dest.exists():
+                    continue
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with tar.extractfile(m) as src, open(dest, "wb") as out:
+                    out.write(src.read())
+                os.chmod(dest, 0o600)
+                n += 1
+        click.echo(f"Restored {n} file(s) to {root}")
 
     @app.cli.command("db-info")
     def db_info():
@@ -63,6 +96,7 @@ def register(app):
         click.echo(f"Database created:         {f['database_created']}   (the day migration 001_initial ran)")
         click.echo(f"Latest migration:         {f['latest_migration']}")
         click.echo(f"Listings created:         {f['oldest_listing_created']}  to  {f['newest_listing_created']}")
+        click.echo(f"Manager documents:        {f['manager_files']} file(s) in {f['manager_files_folder']}  (archives: {f['manager_file_archives']}, newest: {f['newest_manager_archive'] or 'none'})")
         for d in f["listing_creation_days"]:
             click.echo(f"    {d['day']}: {d['listings']} listings")
         click.echo(f"Oldest admin account:     {f['oldest_admin_created']}")

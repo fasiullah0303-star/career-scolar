@@ -39,7 +39,7 @@
     if (!items.length) return SM.empty("shield", "Nothing to check yet", "Add an opportunity and its requirements. Each requirement is then checked against your profile.", '<a class="btn btn-primary" href="' + B + '/opportunities?new=1">Add opportunity</a>');
     return '<div class="sm-list">' + items.map(function (d) {
       var a = d.assessment, o = d.opportunity;
-      return '<article class="sm-card sm-elig">' + SM.ring(a.verified, a.total, SM.eligClass(a.overall), a.verified + "/" + a.total) + '<div class="grow"><h3><a href="' + B + "/opportunities/" + o.id + '#requirements">' + SM.esc(o.title) + "</a></h3><p>" + SM.badge(a.overall_label, SM.eligClass(a.overall) || "green") + "</p><p>" + SM.esc(a.explanation) + "</p>" +
+      return '<article class="sm-card sm-elig">' + SM.ring(a.verified, a.total, SM.eligClass(a.overall), "verified") + '<div class="grow"><h3><a href="' + B + "/opportunities/" + o.id + '#requirements">' + SM.esc(o.title) + "</a></h3><p>" + SM.badge(a.overall_label, SM.eligClass(a.overall) || "green") + "</p><p>" + SM.esc(a.explanation) + "</p>" +
         (a.recommendations.length ? '<ul class="sm-bullets">' + a.recommendations.slice(0, 3).map(function (x) { return "<li>" + SM.esc(x) + "</li>"; }).join("") + "</ul>" : "") + "</div></article>";
     }).join("") + "</div>";
   }

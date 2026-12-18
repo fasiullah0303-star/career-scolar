@@ -56,7 +56,7 @@
     return '<article class="sm-opp" data-id="' + o.id + '"><div><h3><a href="' + B + "/opportunities/" + o.id + '">' + SM.esc(o.title) + '</a></h3><div class="sm-opp-meta">' +
       [o.organization, o.country, o.category_label].filter(Boolean).map(SM.esc).join(" · ").replace(/^/, "<span>").replace(/$/, "</span>") +
       (o.deadline_human ? "<span>" + SM.icon("calendar") + " " + SM.esc(o.deadline_human) + " (" + SM.left(o.days_left) + ")</span>" : "<span>No deadline set</span>") + "</div>" +
-      '<div class="sm-actions">' + SM.statusBadge(o) + " " + SM.readyBadge(o.readiness_label, o.readiness) + " " + SM.eligBadge(o.eligibility) + "</div></div>" +
+      '<div class="sm-actions">' + SM.statusBadge(o) + (o.readiness === "submitted" ? "" : " " + SM.readyBadge(o.readiness_label, o.readiness)) + (o.eligibility.total ? " " + SM.eligBadge(o.eligibility) : "") + "</div></div>" +
       '<div class="sm-opp-prog"><small><span>Checklist</span><span>' + o.progress.done + " of " + o.progress.total + "</span></small>" + SM.bar(o.progress.done, o.progress.total) +
       '<small class="sm-small">' + (o.documents.required ? o.documents.ready + " of " + o.documents.required + " required documents attached" : "No required documents listed") + "</small></div>" +
       '<div class="sm-opp-prog"><small><span>Requirements verified</span><span>' + o.eligibility.verified + " of " + o.eligibility.total + "</span></small>" + SM.bar(o.eligibility.verified, o.eligibility.total, "green") + "</div>" +
