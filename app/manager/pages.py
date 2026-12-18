@@ -1,6 +1,6 @@
 """The Scholar Manager pages. Each page is a server-rendered shell (navigation, headings, empty-state text) that the page's script fills with the
 user's own data from the JSON API. Private pages: never indexed, never cached."""
-from flask import Blueprint, abort, make_response, render_template
+from flask import Blueprint, abort, current_app, make_response, render_template
 
 from .. import countries as C
 from ..matcher.validators import DEGREE_OPTIONS
@@ -25,7 +25,8 @@ def _page(section, template=None, **ctx):
     from ..public import page_meta
     title = TITLES.get(section, "Scholar Manager")
     html = render_template(template or f"manager/{section}.html", section=section, nav=NAV, user=current_user(), categories=K.CATEGORIES, statuses=K.STATUSES,
-                           meta=page_meta(f"{title} | Scholar Manager", "Be Ready. Apply Smart. Achieve More.", noindex=True), **ctx)
+                           meta=page_meta(f"{title} | Scholar Manager", "Be Ready. Apply Smart. Achieve More.", noindex=True),
+                           local_mode=current_app.config.get("MANAGER_MODE") == "local", **ctx)
     resp = make_response(html)
     resp.headers["Cache-Control"] = "private, no-store"
     resp.headers["X-Robots-Tag"] = "noindex, nofollow"

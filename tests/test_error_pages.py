@@ -127,8 +127,8 @@ def test_api_and_json_clients_get_json(app):
     assert r.status_code == 404 and r.get_json()["code"] == 404
     r = c.get("/nope", headers={"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"})
     assert not r.is_json
-    r = c.get("/scholar-manager/api/overview")                                # existing JSON 401 is untouched
-    assert r.status_code == 401 and r.is_json
+    r = c.get("/scholar-manager/api/overview")                                # Manager's own JSON answer is untouched (404 in local mode, 401 with accounts)
+    assert r.status_code in (401, 404) and r.is_json
 
 
 def test_csrf_message_is_still_shown_but_other_descriptions_are_not(app):

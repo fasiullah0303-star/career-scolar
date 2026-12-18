@@ -3,6 +3,26 @@
 A separate premium tool inside Scholar Career for managing the opportunities a student has *chosen* to pursue. It does not discover
 scholarships (that is the Smart Scholarship Matcher) and it never submits anything to an external site.
 
+## Modes: local (default, testing phase) and accounts
+`MANAGER_MODE` selects how the workspace is stored. Nothing else about the tool changes.
+
+| | `local` (default) | `accounts` (kept for later) |
+|---|---|---|
+| Who can use it | anyone, no signup or login | logged-in students |
+| Where the data lives | the visitor's own browser: IndexedDB (`static/js/manager/local-store.js`) | the site database + `MANAGER_STORAGE_DIR` |
+| Documents | Blobs in the browser; the server only checks the bytes in memory and discards them | files on the server volume |
+| Server-side personal data | none | everything |
+| Lost when | the visitor clears site data, uses private browsing, or changes device/browser | never (backups cover it) |
+| Email (reset, confirmation, reminders) | not available | needs SMTP |
+
+How local mode works: the page script sends ONE stateless call per action, `POST /scholar-manager/api/local` with `{method, path, body, ws}`
+(`ws` = the workspace rows from IndexedDB). `app/manager/local.py` loads them into a throw-away in-memory copy of the Manager schema, runs the
+unchanged Manager code (`dbx.get_db()` returns that copy), returns the tables that changed and drops the copy. Nothing is written to the site
+database or to disk, and the request body is never logged. The direct `/scholar-manager/api/*` routes and `/account/*` are not served in local mode.
+
+Going back to accounts or adding cloud sync later: set `MANAGER_MODE=accounts` (everything in `auth.py` and the tables are still there), or replace
+`local-store.js` with a store that talks to a server, behind the same `SM.api(method, path, body)` contract.
+
 ## Where things live
 | Area | Location |
 |---|---|

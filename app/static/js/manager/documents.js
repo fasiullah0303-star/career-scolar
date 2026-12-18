@@ -11,7 +11,8 @@
     return '<article class="sm-card sm-doc" data-id="' + d.id + '"><div class="sm-doc-ico" aria-hidden="true">' + (ICON[d.mime] || "DOC") + "</div><h3>" + SM.esc(d.title) + "</h3><div class=\"sm-chips\">" + SM.badge(d.category_label) + " " + flag + "</div>" +
       (d.description ? '<p class="sm-muted sm-small">' + SM.esc(d.description) + "</p>" : "") +
       '<small class="sm-muted">' + SM.esc(d.file_name || "") + " · " + SM.size(d.size_bytes || 0) + " · version " + d.version_no + (d.expiry_date ? " · expires " + SM.date(d.expiry_date) : "") + (d.used_in ? " · used in " + d.used_in + " application" + (d.used_in > 1 ? "s" : "") : " · not used yet") + "</small>" +
-      '<div class="sm-actions">' + (d.previewable ? '<a class="btn btn-ghost btn-sm" href="' + F + d.id + '/file?inline=1" target="_blank" rel="noopener">Preview</a>' : "") + '<a class="btn btn-ghost btn-sm" href="' + F + d.id + '/file" download>Download</a>' +
+      '<div class="sm-actions">' + (SM.local ? (d.previewable ? '<button class="btn btn-ghost btn-sm" type="button" data-open="inline">Preview</button>' : "") + '<button class="btn btn-ghost btn-sm" type="button" data-open="save">Download</button>' :
+        (d.previewable ? '<a class="btn btn-ghost btn-sm" href="' + F + d.id + '/file?inline=1" target="_blank" rel="noopener">Preview</a>' : "") + '<a class="btn btn-ghost btn-sm" href="' + F + d.id + '/file" download>Download</a>') +
       '<button class="btn btn-ghost btn-sm" type="button" data-edit>Rename</button><button class="btn btn-ghost btn-sm" type="button" data-ver>New version' + (d.versions > 1 ? " (" + d.versions + ")" : "") + '</button><button class="sm-iconbtn danger" type="button" data-del aria-label="Delete ' + SM.esc(d.title) + '">' + SM.icon("trash") + "</button></div></article>";
   }
   function draw() {
@@ -41,6 +42,7 @@
   document.addEventListener("click", function (e) {
     var c = e.target.closest("[data-cat]"); if (c) { filter = c.getAttribute("data-cat"); return draw(); }
     if (e.target.closest("[data-upload]")) return upload();
+    var op = e.target.closest("[data-open]"); if (op) { var od = find(op); if (od) SM.openFile(od.id, op.getAttribute("data-open") === "inline"); return; }
     var d = find(e.target); if (!d) return;
     if (e.target.closest("[data-edit]")) SM.dialog('<h2 id="sm-dialog-title">Edit document</h2><form class="sm-form" novalidate><label for="e-title">Name</label><input id="e-title" name="title" maxlength="120" value="' + SM.esc(d.title) + '"><label for="e-cat">Category</label><select id="e-cat" name="category">' + cats + '</select><label for="e-desc">Description</label><input id="e-desc" name="description" maxlength="300" value="' + SM.esc(d.description || "") + '"><label for="e-exp">Expiry date</label><input id="e-exp" name="expiry_date" type="date" value="' + SM.esc(d.expiry_date || "") + '"><div class="sm-dialog-foot"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save</button></div></form>', function (b) {
       var f = b.querySelector("form"); f.category.value = d.category;
