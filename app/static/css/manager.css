@@ -240,3 +240,83 @@ details.sm-details summary { cursor: pointer; font-weight: 700; }
 @media (max-width: 640px) { .sm-dl { grid-template-columns: 1fr; } }
 .sm-opp-head .sm-actions label { margin: 0; }
 @media (max-width: 960px) { .sm-opp-head > .sm-actions { width: 100%; } .sm-opp-head .sm-select { flex: 1 1 160px; width: auto; } }
+
+/* ======================================================================================================================
+   Premium layer: spacing fix + richer surfaces. Everything below only refines what is above (tokens, borders, shadows, glow).
+   ====================================================================================================================== */
+/* The wrapper every page script fills: its children (stat row, cards, grids) need the same gap as the page itself. */
+[data-sm-root], [data-sm-insights] { display: grid; gap: 20px; align-content: start; min-width: 0; }
+[data-sm-root] > *, .sm-grid-2 > *, .sm-grid-3 > *, .sm-grid-main > * { min-width: 0; }
+.sm-grid-2, .sm-grid-3, .sm-grid-main, .sm-stats { align-items: stretch; }
+.sm-list { gap: 14px; }
+.sm-h2 { font-size: 1.15rem; margin: 6px 0 -4px; }
+
+.sm { --sm-gold: #F5B83D; --sm-gold-2: #FFD982; --sm-glow: 0 0 0 1px rgba(18, 101, 255, .18), 0 18px 40px -18px rgba(18, 101, 255, .45); }
+html[data-theme="dark"] .sm { --sm-card: #0F1D3E; --sm-line: rgba(120, 160, 255, .16); --bg: #070F26; --sm-sky: rgba(60, 130, 255, .16);
+  --sm-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 18px 38px -20px rgba(0, 0, 0, .85); }
+
+/* page background: soft light in the corners instead of a flat colour */
+.sm-main { background: radial-gradient(900px 420px at 100% -8%, rgba(18, 101, 255, .10), transparent 60%), radial-gradient(700px 360px at -10% 40%, rgba(0, 184, 240, .07), transparent 60%); }
+html[data-theme="dark"] .sm-main { background: radial-gradient(900px 480px at 100% -10%, rgba(18, 101, 255, .22), transparent 62%), radial-gradient(760px 420px at -10% 45%, rgba(0, 184, 240, .10), transparent 62%), #070F26; }
+
+/* cards: layered surface, fine top highlight, gentle lift */
+.sm-card { border-radius: 20px; background: linear-gradient(180deg, color-mix(in srgb, var(--sm-card) 100%, #fff 3%), var(--sm-card)); padding: 20px 22px; position: relative; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.sm-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 1px; border-radius: 20px 20px 0 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); opacity: .55; pointer-events: none; }
+html[data-theme="dark"] .sm-card::before { background: linear-gradient(90deg, transparent, rgba(150, 190, 255, .35), transparent); }
+.sm-card:hover { border-color: color-mix(in srgb, var(--sm-blue) 35%, var(--sm-line)); }
+.sm-card-head h2, .sm-card-head h3 { font-size: 1.08rem; }
+.sm-card-head h2 .icon, .sm-card-head h3 .icon { display: grid; place-items: center; width: 30px; height: 30px; padding: 6px; border-radius: 10px; background: var(--sm-sky); color: var(--sm-blue); }
+
+/* hero: deeper gradient, gold accent line, light sweep */
+.sm-hero { border-radius: 24px; padding: 34px 38px; box-shadow: 0 30px 60px -30px rgba(10, 36, 120, .7), 0 0 0 1px rgba(255, 255, 255, .08) inset; }
+.sm-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .07) 50%, transparent 60%); pointer-events: none; }
+.sm-hero h2::before { content: "PREMIUM TOOL"; display: inline-block; margin-bottom: 12px; padding: 4px 12px; border-radius: 999px; font-size: .68rem; letter-spacing: .14em; font-weight: 800; color: #3A2600; background: linear-gradient(135deg, var(--sm-gold-2), var(--sm-gold)); }
+.sm-hero h2 { display: flex; flex-direction: column; align-items: flex-start; }
+.sm-hero h2 em { background: linear-gradient(90deg, #FFD982, #FFB020); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* summary cards: each icon gets a lit gradient tile */
+.sm-stats { gap: 16px; }
+.sm-stat { padding: 18px 18px 16px; }
+.sm-stat:hover { box-shadow: var(--sm-glow); }
+.sm-stat-ico { width: 46px; height: 46px; border-radius: 14px; box-shadow: 0 10px 22px -10px currentColor; }
+.sm-stat-ico.blue { background: linear-gradient(135deg, rgba(18, 101, 255, .22), rgba(0, 184, 240, .18)); }
+.sm-stat-ico.green { background: linear-gradient(135deg, rgba(18, 168, 107, .25), rgba(60, 220, 150, .16)); }
+.sm-stat-ico.amber { background: linear-gradient(135deg, rgba(245, 184, 61, .28), rgba(255, 140, 0, .16)); }
+.sm-stat-ico.violet { background: linear-gradient(135deg, rgba(139, 92, 246, .26), rgba(180, 130, 255, .16)); }
+.sm-stat-ico.red { background: linear-gradient(135deg, rgba(216, 57, 63, .24), rgba(255, 110, 110, .14)); }
+.sm-stat b { font-size: 2.1rem; letter-spacing: -.02em; }
+.sm-stat > span:not(.sm-stat-ico), .sm-stat span { color: var(--ink); }
+.sm-stat small { margin-top: 2px; }
+
+/* sidebar: glow on the Premium card, quieter dividers */
+.sm-side { background: radial-gradient(420px 260px at 0% 0%, rgba(18, 101, 255, .35), transparent 60%), linear-gradient(180deg, #0A1F4F 0%, #061233 100%); border-right: 1px solid rgba(255, 255, 255, .06); }
+.sm-premium { background: linear-gradient(135deg, rgba(245, 184, 61, .16), rgba(245, 184, 61, .04)); box-shadow: 0 0 28px -10px rgba(245, 184, 61, .55); }
+.sm-nav a { transition: background .15s ease, color .15s ease; }
+
+/* controls */
+.btn-primary, .sm .btn-primary { background: linear-gradient(135deg, #1265FF, #0A8BFF); box-shadow: 0 12px 24px -12px rgba(18, 101, 255, .85); }
+.sm .btn-primary:hover { filter: brightness(1.08); }
+html[data-theme="dark"] .sm .sm-input, html[data-theme="dark"] .sm .sm-select, html[data-theme="dark"] .sm .sm-form input:not([type=checkbox]):not([type=radio]),
+html[data-theme="dark"] .sm .sm-form select, html[data-theme="dark"] .sm .sm-form textarea { background: #0A1630; border-color: rgba(120, 160, 255, .22); }
+.sm .sm-input:focus, .sm .sm-select:focus, .sm-form input:focus, .sm-form select:focus, .sm-form textarea:focus { border-color: var(--sm-blue); box-shadow: 0 0 0 4px rgba(18, 101, 255, .16); outline: none; }
+.sm-note { border: 1px solid var(--sm-line); }
+.sm-note.amber { border-color: rgba(224, 138, 0, .35); } .sm-note.red { border-color: rgba(216, 57, 63, .35); } .sm-note.green { border-color: rgba(18, 168, 107, .35); }
+.sm-badge { letter-spacing: .01em; }
+.sm-opp { transition: transform .18s ease, box-shadow .18s ease; }
+.sm-opp:hover { transform: translateY(-2px); box-shadow: var(--sm-glow); }
+.sm-top { border-bottom-color: var(--sm-line); }
+.sm-empty { border: 1px dashed var(--sm-line); border-radius: 18px; background: color-mix(in srgb, var(--sm-card) 70%, transparent); }
+.sm-card .sm-empty { border: 0; background: none; }
+@media (max-width: 640px) { .sm-hero { padding: 24px 20px; } .sm-card { padding: 16px; } [data-sm-root], [data-sm-insights] { gap: 14px; } }
+@media (prefers-reduced-motion: reduce) { .sm-card, .sm-opp, .sm-stat { transition: none !important; } }
+.sm-stat-ico { box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 8px 16px -12px rgba(0, 0, 0, .5); }
+html[data-theme="dark"] .sm a:not(.btn):not(.sm-nav a):not(.sm-side-link):not(.sm-user), html[data-theme="dark"] .sm .sm-more { color: #7FB0FF; }
+html[data-theme="dark"] .sm .sm-card-head h2 .icon, html[data-theme="dark"] .sm .sm-card-head h3 .icon, html[data-theme="dark"] .sm .sm-empty .icon { color: #7FB0FF; }
+html[data-theme="dark"] .sm-stat-ico.blue { color: #7FB0FF; } html[data-theme="dark"] .sm-stat-ico.violet { color: #B79BFF; } html[data-theme="dark"] .sm-stat-ico.green { color: #43D69B; }
+html[data-theme="dark"] .sm-stat-ico.amber { color: #FFC247; } html[data-theme="dark"] .sm-stat-ico.red { color: #FF8A8F; }
+html[data-theme="dark"] .sm-stat b { color: #fff; }
+html[data-theme="dark"] .sm .sm-side-link { color: #AFC6F5; }
+.sm a.btn-primary, .sm a.btn-primary:hover { color: #fff; text-decoration: none; }
+.sm a.btn-ghost { color: var(--sm-blue); text-decoration: none; }
+html[data-theme="dark"] .sm a.btn-ghost { color: #9CC2FF; }
+.sm-stat .sm-stat-ico { display: grid; place-items: center; margin-top: 0; font-size: 1.3rem; }
