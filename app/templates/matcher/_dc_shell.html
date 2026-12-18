@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import icon, flag with context %}
-{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/discover.css') }}"><script src="{{ url_for('static', filename='js/discover.js') }}" defer></script>{% endblock %}
+{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/discover.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/manager-add.css') }}"><script src="{{ url_for('static', filename='js/manager/local-store.js') }}" defer></script><script src="{{ url_for('static', filename='js/manager/manager-add.js') }}" defer></script><script src="{{ url_for('static', filename='js/discover.js') }}" defer></script>{% endblock %}
 {% macro opts(items, blank='Choose...') %}<option value="">{{ blank }}</option>{% for v, l in items %}<option value="{{ v }}">{{ l }}</option>{% endfor %}{% endmacro %}
 {% macro ring(cls='') %}<svg class="dc-ring {{ cls }}" viewBox="0 0 100 100" aria-hidden="true"><circle class="dc-ring-bg" cx="50" cy="50" r="45"/><circle class="dc-ring-fg" cx="50" cy="50" r="45" stroke-dasharray="0 282.7" transform="rotate(-90 50 50)"/></svg>{% endmacro %}
 {% macro flag3d(code, size='') %}{% set f = flag_url(code) if code else '' %}{% if f %}<span class="dc-flag {{ size }}"><img src="{{ f }}" alt="" width="56" height="40" loading="lazy"></span>{% endif %}{% endmacro %}

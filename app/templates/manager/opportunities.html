@@ -6,6 +6,7 @@
   <select class="sm-select" data-f="status" aria-label="Filter by status"><option value="">All statuses</option><option value="active">Active only</option>{% for k, l in statuses %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>
   <select class="sm-select" data-f="category" aria-label="Filter by type"><option value="">All types</option>{% for k, l in categories %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>
   <select class="sm-select" data-f="sort" aria-label="Sort by"><option value="deadline">Sort: Deadline</option><option value="status">Sort: Status</option><option value="created">Sort: Newest first</option><option value="title">Sort: Title</option></select>
+  <button class="btn btn-ghost" type="button" data-status-help>What do the statuses mean?</button>
   <button class="btn btn-ghost" type="button" data-import>{{ icon('search') }} Import from Scholar Career</button>
   <button class="btn btn-primary" type="button" data-add>{{ icon('plus') }} Add opportunity</button>
 </div>

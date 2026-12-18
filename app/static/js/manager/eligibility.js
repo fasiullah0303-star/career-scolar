@@ -39,7 +39,7 @@
     if (!items.length) return SM.empty("shield", "Nothing to check yet", "Add an opportunity and its requirements. Each requirement is then checked against your profile.", '<a class="btn btn-primary" href="' + B + '/opportunities?new=1">Add opportunity</a>');
     return '<div class="sm-list">' + items.map(function (d) {
       var a = d.assessment, o = d.opportunity;
-      return '<article class="sm-card sm-elig">' + SM.ring(a.verified, a.total, SM.eligClass(a.overall), "verified") + '<div class="grow"><h3><a href="' + B + "/opportunities/" + o.id + '#requirements">' + SM.esc(o.title) + "</a></h3><p>" + SM.badge(a.overall_label, SM.eligClass(a.overall) || "green") + "</p><p>" + SM.esc(a.explanation) + "</p>" +
+      return '<article class="sm-card sm-elig">' + SM.ring(a.verified, a.total, SM.eligClass(a.overall), "met") + '<div class="grow"><h3><a href="' + B + "/opportunities/" + o.id + '#requirements">' + SM.esc(o.title) + "</a></h3><p>" + SM.badge(a.overall_label, SM.eligClass(a.overall) || "green") + "</p><p>" + SM.esc(a.explanation) + "</p>" +
         (a.recommendations.length ? '<ul class="sm-bullets">' + a.recommendations.slice(0, 3).map(function (x) { return "<li>" + SM.esc(x) + "</li>"; }).join("") + "</ul>" : "") + "</div></article>";
     }).join("") + "</div>";
   }
@@ -48,8 +48,8 @@
       SM.get("profile").then(function (pr) {
         state = { profile: pr.profile };
         SM.render(root, profileCard(pr.profile, pr.gaps) + '<h2 class="sm-h2">Results by opportunity</h2>' + results(d.items) +
-          '<details class="sm-card"><summary><b>How is this calculated?</b></summary><p>Each requirement you add is compared with your profile and marked <b>Met</b>, <b>Not met</b> or <b>Cannot verify</b>, with the reason. The ring shows how many requirements are verified out of the total you entered, never a chance of winning. ' +
-          "<b>Confirmed</b> needs a requirement list you marked complete and no self-confirmed items; <b>Estimated</b> means some requirements are met but others are unchecked; <b>Not eligible</b> means a stated requirement is clearly not met. Scholar Manager never invents requirements.</p><p class=\"sm-disclaimer\">" + SM.esc(d.disclaimer) + "</p></details>");
+          '<details class="sm-card"><summary><b>How is this calculated?</b></summary><p>Each requirement you add is compared with your profile and marked <b>Meets Requirement</b>, <b>Does Not Meet</b> or <b>Needs Confirmation</b>, with the reason. Missing information is never treated as a failure, and an unknown is never treated as a success. The ring shows how many requirements are met out of the total, never a chance of winning. ' +
+          "<b>Meets all requirements</b> needs every requirement met from your profile, a list you marked complete and nothing that only you confirmed; <b>Needs confirmation</b> is an estimate: nothing is clearly unmet, but something is unchecked; <b>Does not meet requirements</b> means a stated requirement is clearly not met. Scholar Manager never invents requirements.</p><p class=\"sm-disclaimer\">" + SM.esc(d.disclaimer) + "</p></details>");
         fill(pr.profile);
       });
     }).catch(function (e) { SM.render(root, SM.errorBox(e.message)); });

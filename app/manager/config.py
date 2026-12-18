@@ -3,14 +3,35 @@
 CATEGORIES = (("scholarship", "Scholarship"), ("research_internship", "Research internship"), ("university_job", "University job"), ("other", "Other"))
 CATEGORY_KEYS = tuple(k for k, _ in CATEGORIES)
 
-STATUSES = (("planning", "Planning"), ("not_started", "Not Started"), ("in_progress", "In Progress"), ("ready_to_apply", "Ready to Apply"),
-            ("submitted", "Submitted"), ("under_review", "Under Review"), ("interview", "Interview"), ("accepted", "Accepted"),
-            ("rejected", "Rejected"), ("withdrawn", "Withdrawn"))
+# One application status, chosen by the student. The keys are the values already stored (the database allows exactly these), so no record is rewritten:
+# the labels are what changed. Older records are read through LEGACY_STATUS (planning is Not Started, under_review is Applied).
+STATUSES = (("not_started", "Not Started"), ("in_progress", "Preparing"), ("ready_to_apply", "Ready to Apply"), ("submitted", "Applied"),
+            ("interview", "Interview"), ("accepted", "Accepted"), ("rejected", "Rejected"), ("withdrawn", "Withdrawn"))
 STATUS_KEYS = tuple(k for k, _ in STATUSES)
-STATUS_LABEL = dict(STATUSES)
+LEGACY_STATUS = {"planning": "not_started", "under_review": "submitted"}
+STATUS_LABEL = {**dict(STATUSES), **{old: dict(STATUSES)[new] for old, new in LEGACY_STATUS.items()}}
+STATUS_HELP = {
+    "not_started": "You have saved it but have not begun preparing.",
+    "in_progress": "You are gathering requirements, documents and tasks.",
+    "ready_to_apply": "You decided it is ready. Apply on the official website.",
+    "submitted": "You applied on the official website.",
+    "interview": "You were invited to an interview or next round.",
+    "accepted": "You received an offer or acceptance.",
+    "rejected": "The application was not successful.",
+    "withdrawn": "You decided not to continue.",
+}
+# Statuses that include their older equivalents (for filters and counts).
+STATUS_GROUP = {"not_started": ("not_started", "planning"), "submitted": ("submitted", "under_review")}
+ACTIVE_STATUSES = ("planning", "not_started", "in_progress", "ready_to_apply")
 # Statuses after the application went out (or ended): readiness and checklist no longer apply.
 SENT_STATUSES = ("submitted", "under_review", "interview", "accepted", "rejected")
 CLOSED_STATUSES = ("accepted", "rejected", "withdrawn")
+
+
+def canon(status):
+    """The current name of a stored status (older records keep their stored value; they are only read through this)."""
+    return LEGACY_STATUS.get(status, status)
+
 
 DOC_CATEGORIES = (("cv", "CV / Resume"), ("sop", "Statement of Purpose"), ("transcript", "Academic Transcripts"), ("degree", "Degree Certificates"),
                   ("recommendation", "Recommendation Letters"), ("passport", "Passport"), ("language_certificate", "English Language Certificates"),

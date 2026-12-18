@@ -31,12 +31,22 @@
   /* ---------- icons, badges, rings */
   SM.icon = function (name, cls) { return '<svg class="icon ' + (cls || "") + '" aria-hidden="true" focusable="false"><use href="#i-' + name + '"/></svg>'; };
   SM.badge = function (text, cls) { return '<span class="sm-badge ' + (cls || "") + '">' + SM.esc(text) + "</span>"; };
-  var STATUS_CLS = { planning: "gray", not_started: "gray", in_progress: "", ready_to_apply: "green", submitted: "green", under_review: "", interview: "amber", accepted: "green", rejected: "red", withdrawn: "gray" };
+  var STATUS_CLS = { planning: "gray", not_started: "gray", in_progress: "", ready_to_apply: "green", submitted: "blue", under_review: "blue", interview: "amber", accepted: "green", rejected: "red", withdrawn: "gray" };
   var READY_CLS = { ready_to_apply: "green", submitted: "green", requirements_incomplete: "red", documents_incomplete: "amber", needs_review: "amber", not_started: "gray" };
   var ELIG_CLS = { confirmed: "green", estimated: "", not_eligible: "red", unknown: "gray" };
   SM.statusBadge = function (o) { return SM.badge(o.status_label, STATUS_CLS[o.status]); };
   SM.readyBadge = function (label, state) { return SM.badge(label, READY_CLS[state] || "gray"); };
   SM.eligBadge = function (e) { return SM.badge(e.overall_label, ELIG_CLS[e.overall]); };
+  /* The single status system. Eligibility and checklist progress are shown separately: changing the status never changes eligibility. */
+  var STATUS_HELP = [["Not Started", "You saved it but have not begun."], ["Preparing", "You are gathering requirements, documents and tasks."], ["Ready to Apply", "You decided it is ready. Apply on the official website yourself."],
+    ["Applied", "You applied on the official website."], ["Interview", "You were invited to an interview or the next round."], ["Accepted", "You received an offer or acceptance."],
+    ["Rejected", "The application was not successful."], ["Withdrawn", "You decided not to continue."]];
+  SM.statusHelp = function () {
+    SM.dialog('<h2 id="sm-dialog-title">What do the statuses mean?</h2><p class="sm-muted sm-small">You choose the status yourself. Scholar Manager never changes it for you, and it never changes your eligibility result. Eligibility (are you allowed to apply?) and Checklist progress (how much is prepared?) are shown separately.</p><dl class="sm-defs">' +
+      STATUS_HELP.map(function (x) { return "<dt>" + SM.esc(x[0]) + "</dt><dd>" + SM.esc(x[1]) + "</dd>"; }).join("") + '</dl><div class="sm-dialog-foot"><button class="btn btn-primary" type="button" data-close>Got it</button></div>');
+  };
+  /* One requirement: three words only. Missing information is "Needs Confirmation", never a failure. */
+  SM.RESULT = { pass: "Meets Requirement", fail: "Does Not Meet", unknown: "Needs Confirmation" };
   SM.eligClass = function (overall) { return { confirmed: "", estimated: "blue", not_eligible: "red", unknown: "gray" }[overall] || "gray"; };
   /* A ring showing "verified of total". The arc is the share of requirements verified: the numbers shown beside it are the real counts. */
   SM.ring = function (done, total, cls, label, small) {

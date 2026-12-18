@@ -15,7 +15,7 @@ bp = Blueprint("manager", __name__, url_prefix="/scholar-manager")
 # key, endpoint, label, icon (icons exist in templates/_icons.html)
 NAV = (("overview", "manager.overview", "Overview", "home"), ("opportunities", "manager.opportunities", "My Opportunities", "briefcase"),
        ("eligibility", "manager.eligibility", "Eligibility Check", "shield"), ("documents", "manager.documents", "Documents Vault", "file"),
-       ("checklist", "manager.checklist", "Smart Checklist", "list"), ("reminders", "manager.reminders", "Reminders", "bell"),
+       ("checklist", "manager.checklist", "Smart Checklist", "list"), ("reminders", "manager.reminders", "Deadlines & Reminders", "bell"),
        ("timeline", "manager.timeline", "Application Timeline", "clock"), ("assistant", "manager.assistant", "AI Assistant", "bulb"),
        ("settings", "manager.settings", "Settings", "sliders"))
 TITLES = {k: label for k, _e, label, _i in NAV}
@@ -28,6 +28,19 @@ def _page(section, template=None, **ctx):
                            meta=page_meta(f"{title} | Scholar Manager", "Be Ready. Apply Smart. Achieve More.", noindex=True),
                            local_mode=current_app.config.get("MANAGER_MODE") == "local", **ctx)
     resp = make_response(html)
+    resp.headers["Cache-Control"] = "private, no-store"
+    resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return resp
+
+
+@bp.get("/csrf")
+def csrf():
+    """A form token for the one-click "Add to Scholar Manager" button on public pages (those pages are cached and carry no token of their own).
+    Local mode only; the answer is never cached, and another site cannot read it (no CORS headers)."""
+    from ..security import csrf_token
+    if current_app.config.get("MANAGER_MODE") != "local":
+        abort(404)
+    resp = make_response({"token": csrf_token()})
     resp.headers["Cache-Control"] = "private, no-store"
     resp.headers["X-Robots-Tag"] = "noindex, nofollow"
     return resp
@@ -48,7 +61,9 @@ def opportunities():
 @bp.route("/opportunities/<int:oid>")
 @login_required
 def opportunity(oid):
-    if not S.opp_row(uid(), oid):
+    # Local mode: the workspace is in the browser, not on the server, so the page cannot know whether the record exists. The page script asks
+    # for it and shows "Opportunity not found" when it does not.
+    if current_app.config.get("MANAGER_MODE") != "local" and not S.opp_row(uid(), oid):
         abort(404)
     return _page("opportunities", "manager/opportunity.html", oid=oid, countries=C.ordered(), doc_categories=K.DOC_CATEGORIES, kinds=K.REQUIREMENT_KINDS,
                  edu_levels=E.EDU_LEVELS, lang_tests=E.LANG_TESTS, reminder_kinds=K.REMINDER_KINDS)

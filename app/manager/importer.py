@@ -100,7 +100,10 @@ def import_listing(user_id, listing_id):
     fields = {"category": category, "title": row["title"][:160], "organization": (row["organization"] or "")[:160], "country_code": row["country_code"] or "",
               "application_url": url if re.match(r"^https?://", url or "") else "", "deadline_date": row["deadline_date"], "deadline_time": row["deadline_time"] or "",
               "deadline_tz": row["deadline_tz"] or "", "deadline_utc": deadline_to_utc(row["deadline_date"], row["deadline_time"] or "", row["deadline_tz"] or "") if row["deadline_date"] else None,
-              "notes": "Imported from the Scholar Career listing. Check every detail on the official website before you rely on it.", "status": "planning"}
+              "notes": "Imported from the Scholar Career listing. Check every detail on the official website before you rely on it.", "status": "not_started",
+              "description": (row["summary"] or "").strip()[:1500],
+              "source_url": row["official_source_url"] if re.match(r"^https?://", row["official_source_url"] or "") else "",
+              "requirements_text": (row["eligibility"] or "").strip()[:4000]}
     oid = S.create_opportunity(user_id, fields, source_id=listing_id)
     if oid is None:
         return None, False, f"You can keep up to {S.MAX_OPPORTUNITIES} opportunities."
@@ -111,3 +114,15 @@ def import_listing(user_id, listing_id):
         S.add_required_doc(user_id, oid, cat, label)
     # Imported requirements are a copy of what the listing states; the user decides when the list is complete.
     return oid, True, ""
+
+
+def missing_fields(opp):
+    """What the student still needs to fill in, from the stored record (never guessed). `opp` is workspace.opp_public()."""
+    out = []
+    if not opp.get("deadline_date"):
+        out.append("deadline")
+    if not opp.get("application_url"):
+        out.append("application link")
+    if not opp.get("country_code"):
+        out.append("country")
+    return out

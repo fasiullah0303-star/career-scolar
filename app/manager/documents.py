@@ -7,6 +7,7 @@ served from /static; a file is only ever returned by an authenticated route that
 What is accepted: PDF, PNG, JPEG and DOCX, up to MAX_FILE bytes each, MAX_FILES files and MAX_TOTAL bytes per user. The type is decided by
 the file's own bytes (never by its name or the browser's claim). There is no virus scanner: files are only ever sent back as downloads
 or as sandboxed previews, never executed or rendered into a page."""
+import hashlib
 import io
 import os
 import re
@@ -159,9 +160,19 @@ def _add_version(db, user_id, doc_id, data, kind, original_name):
     return vid, n, key
 
 
+def duplicate_of(user_id, data):
+    """The vault document that already holds exactly this file (same SHA-256), or None. One document can be reused for every opportunity, so a second copy is never needed."""
+    row = get_db().execute("SELECT d.id, d.title FROM mgr_document_versions v JOIN mgr_documents d ON d.id = v.document_id AND d.user_id = v.user_id "
+                           "WHERE v.user_id = ? AND v.sha256 = ? LIMIT 1", (user_id, hashlib.sha256(data).hexdigest())).fetchone()
+    return row
+
+
 def create(user_id, meta, storage):
     """Create a vault document with its first file. Returns the new document id."""
     data, kind = validate_upload(storage)
+    same = duplicate_of(user_id, data)
+    if same:
+        raise UploadError(f"You already uploaded this exact file as \"{same['title']}\" (Documents). Reuse that document for every opportunity instead of uploading it again.")
     db = get_db()
     now = iso_utc()
     doc_id = db.execute("INSERT INTO mgr_documents (user_id, category, title, description, expiry_date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -180,6 +191,9 @@ def add_version(user_id, doc_id, storage):
     if not get(user_id, doc_id):
         return None
     data, kind = validate_upload(storage)
+    same = duplicate_of(user_id, data)
+    if same and same["id"] == doc_id:
+        raise UploadError("This exact file is already the latest version of this document.")
     db = get_db()
     try:
         vid, n, _key = _add_version(db, user_id, doc_id, data, kind, storage.filename)
@@ -319,7 +333,8 @@ def required_status(row, doc, has_vault_match):
     return "uploaded"
 
 
-STATUS_LABEL = {"missing": "Missing", "available": "Available in vault", "uploaded": "Uploaded", "needs_review": "Needs review", "expired": "Expired"}
+# Wording never claims a document satisfies the requirement: only that a file is attached (the student decides whether it is the right one).
+STATUS_LABEL = {"missing": "Missing", "available": "In your vault, not attached", "uploaded": "Attached by you", "needs_review": "Check this document", "expired": "Expired"}
 
 
 def backup_files(dest_dir, stamp):

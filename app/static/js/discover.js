@@ -154,6 +154,8 @@
       });
       actions.insertBefore(h("label", { class: "dc-cmp", for: "cmp-" + c.id }, box, h("span", { text: "Compare" })), save);
     }
+    var addBtn = window.SMAdd ? window.SMAdd.button(c.id) : null;      // "Add to Scholar Manager" (manager-add.js; hidden unless Scholar Manager is available)
+    if (addBtn) actions.appendChild(addBtn);
     el.appendChild(actions);
     if (opts.tracker) {
       var sel = h("select", { class: "input dc-track-select", "aria-label": "Application status for " + c.title }, h("option", { value: "", text: "Not tracked" })), cur = apps()[c.id];

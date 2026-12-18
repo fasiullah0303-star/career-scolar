@@ -131,7 +131,7 @@ def test_migration_is_additive_and_keeps_existing_data(tmp_path, monkeypatch):
     tables = ("admin_users", "opportunities", "subscribers", "deadline_reminders", "settings", "ai_usage_log")
     before = {t: conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in tables}
     monkeypatch.setattr(DB, "MIGRATIONS_DIR", real_dir)
-    assert DB.migrate(conn) == ["019_scholar_manager"]
+    assert DB.migrate(conn) == ["019_scholar_manager", "020_manager_ux"]
     assert before == {t: conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in tables}      # nothing existing was touched
     names = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     assert {"users", "mgr_opportunities", "mgr_requirements", "mgr_documents", "mgr_tasks", "mgr_reminders", "mgr_activity"} <= names
@@ -386,7 +386,7 @@ def test_readiness_explains_itself_and_reaches_ready_to_apply(app, alice):
     r = alice.get(f"{API}/opportunities/{oid}").get_json()["readiness"]
     assert r["state"] == "ready_to_apply" and r["ready"], r
     # the application is not submitted by Scholar Manager: the status stays whatever the user set
-    assert alice.get(f"{API}/opportunities/{oid}").get_json()["opportunity"]["status"] == "planning"
+    assert alice.get(f"{API}/opportunities/{oid}").get_json()["opportunity"]["status"] == "not_started"
     alice.post(f"{API}/opportunities/{oid}/status", {"status": "submitted"})
     d = alice.get(f"{API}/opportunities/{oid}").get_json()
     assert d["readiness"]["state"] == "submitted" and {t["auto_key"]: t["status"] for t in d["tasks"]}["submit"] == "done"
@@ -475,7 +475,7 @@ def test_user_b_cannot_touch_user_a_anything(app, alice, bob):
     assert bob.post(f"{API}/reminders", {"title": "x", "remind_at": "2099-01-01", "opportunity_id": oid}).status_code == 404
     # and nothing of Alice's was changed by any of it
     d = alice.get(f"{API}/opportunities/{oid}").get_json()
-    assert d["opportunity"]["title"] == "DAAD Scholarship" and d["opportunity"]["status"] == "planning" and len(d["requirements"]) == 1
+    assert d["opportunity"]["title"] == "DAAD Scholarship" and d["opportunity"]["status"] == "not_started" and len(d["requirements"]) == 1
     assert len(alice.get(f"{API}/documents").get_json()["documents"]) == 1
 
 

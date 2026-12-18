@@ -42,7 +42,7 @@ def compute(opp, assessment, req_docs, tasks):
     if assessment["total"] and not opp["requirements_complete"]:
         add("requirements", "The requirement list is not marked as complete.")
     if not opp["application_url"]:
-        add("requirements", "The official application link is missing.")
+        add("review", "The official application link is not saved yet. Add it so you can open the application page.")
     open_tasks = [t for t in tasks if t["status"] == "open" and t["auto_key"] not in NON_BLOCKING_TASKS and not str(t["auto_key"] or "").startswith("req:")]
     for t in open_tasks:
         if not (t["auto_key"] or "").startswith("doc:") and t["auto_key"] != "eligibility":

@@ -37,5 +37,6 @@
 <dialog class="sm-dialog" data-sm-dialog aria-labelledby="sm-dialog-title"><div class="sm-dialog-in" data-sm-dialog-body></div></dialog>
 {% if local_mode %}<script src="{{ url_for('static', filename='js/manager/local-store.js') }}"></script>{% endif %}
 <script src="{{ url_for('static', filename='js/manager/core.js') }}"></script>
+<script src="{{ url_for('static', filename='js/manager/notify.js') }}"></script>
 {% block scripts %}{% endblock %}
 {% endblock %}

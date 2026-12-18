@@ -1,7 +1,7 @@
 {% extends "manager/_shell.html" %}
 {% from "_macros.html" import icon with context %}
 {% block content %}
-<p class="sm-muted">A workflow helper that reads your own opportunities, documents and tasks. It does not teach and it does not guarantee outcomes.</p>
+<p class="sm-muted">The Scholar Manager Application Assistant reads your own opportunities, requirements, documents and tasks. It does not teach, it does not submit anything for you and it does not guarantee outcomes.</p>
 {% if not ai_ready %}<p class="sm-note">The AI part is not switched on here. Answers come straight from your records.</p>{% endif %}
 <div data-sm-insights></div>
 <section class="sm-card sm-chat"><div class="sm-msgs" data-msgs aria-live="polite"></div><form class="sm-chatform" data-form><label class="sm-opt" for="q" hidden>Ask</label><input class="sm-input" id="q" name="q" maxlength="600" autocomplete="off" placeholder="e.g. What should I do first this week?" required><button class="btn btn-primary" type="submit">{{ icon("send") }} Send</button></form></section>

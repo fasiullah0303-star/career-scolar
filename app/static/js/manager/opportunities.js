@@ -52,14 +52,20 @@
   var urlStatus = SM.qs("status"), urlReady = SM.qs("readiness"), urlDeadline = SM.qs("deadline");
   if (urlStatus) f.status.value = urlStatus;
 
+  /* An imported listing may not state everything: say exactly which details are still empty (never guessed). */
+  function missingNote(o) {
+    if (!o.source_opportunity_id) return "";
+    var m = []; if (!o.deadline_date) m.push("deadline"); if (!o.application_url) m.push("application link"); if (!o.country_code) m.push("country"); if (!o.eligibility.total) m.push("requirements");
+    return m.length ? '<p class="sm-hint sm-small">Still to add: ' + m.join(", ") + ".</p>" : "";
+  }
   function card(o) {
     return '<article class="sm-opp" data-id="' + o.id + '"><div><h3><a href="' + B + "/opportunities/" + o.id + '">' + SM.esc(o.title) + '</a></h3><div class="sm-opp-meta">' +
       [o.organization, o.country, o.category_label].filter(Boolean).map(SM.esc).join(" · ").replace(/^/, "<span>").replace(/$/, "</span>") +
       (o.deadline_human ? "<span>" + SM.icon("calendar") + " " + SM.esc(o.deadline_human) + " (" + SM.left(o.days_left) + ")</span>" : "<span>No deadline set</span>") + "</div>" +
-      '<div class="sm-actions">' + SM.statusBadge(o) + (o.readiness === "submitted" ? "" : " " + SM.readyBadge(o.readiness_label, o.readiness)) + (o.eligibility.total ? " " + SM.eligBadge(o.eligibility) : "") + "</div></div>" +
+      '<div class="sm-actions">' + SM.statusBadge(o) + " " + SM.eligBadge(o.eligibility) + "</div>" + missingNote(o) + "</div>" +
       '<div class="sm-opp-prog"><small><span>Checklist</span><span>' + o.progress.done + " of " + o.progress.total + "</span></small>" + SM.bar(o.progress.done, o.progress.total) +
       '<small class="sm-small">' + (o.documents.required ? o.documents.ready + " of " + o.documents.required + " required documents attached" : "No required documents listed") + "</small></div>" +
-      '<div class="sm-opp-prog"><small><span>Requirements verified</span><span>' + o.eligibility.verified + " of " + o.eligibility.total + "</span></small>" + SM.bar(o.eligibility.verified, o.eligibility.total, "green") + "</div>" +
+      '<div class="sm-opp-prog"><small><span>Requirements met</span><span>' + o.eligibility.verified + " of " + o.eligibility.total + "</span></small>" + SM.bar(o.eligibility.verified, o.eligibility.total, "green") + "</div>" +
       '<div class="sm-actions"><select class="sm-select" data-status aria-label="Status of ' + SM.esc(o.title) + '">' + SM.opts(window.SM_STATUSES, o.status) + "</select>" +
       (o.application_url ? '<a class="sm-iconbtn" href="' + SM.esc(o.application_url) + '" target="_blank" rel="noopener noreferrer" title="Open the official application page" aria-label="Open the official application page">' + SM.icon("external") + "</a>" : "") +
       '<button class="sm-iconbtn" type="button" data-edit title="Edit" aria-label="Edit ' + SM.esc(o.title) + '">' + SM.icon("edit") + "</button>" +
@@ -69,7 +75,7 @@
   function show() {
     var rows = all.filter(function (o) {
       if (urlReady && o.readiness !== urlReady) return false;
-      if (urlDeadline && !(o.days_left != null && o.days_left >= 0 && o.days_left <= +urlDeadline && ["planning", "not_started", "in_progress", "ready_to_apply"].indexOf(o.status) >= 0)) return false;
+      if (urlDeadline && !(o.days_left != null && o.days_left >= 0 && o.days_left <= +urlDeadline && ["not_started", "in_progress", "ready_to_apply"].indexOf(o.status) >= 0)) return false;
       return true;
     });
     var note = document.querySelector("[data-filter-note]");
@@ -101,6 +107,7 @@
   document.addEventListener("click", function (e) {
     if (e.target.closest("[data-add]")) return add();
     if (e.target.closest("[data-import]")) return importDialog();
+    if (e.target.closest("[data-status-help]")) return SM.statusHelp();
     var art = e.target.closest(".sm-opp"); if (!art) return;
     var o = all.filter(function (x) { return x.id === +art.getAttribute("data-id"); })[0];
     if (e.target.closest("[data-edit]")) SM.oppDialog(o, load, countriesTpl.innerHTML);
@@ -130,7 +137,7 @@
       res.addEventListener("click", function (e) {
         var btn = e.target.closest("[data-imp]"); if (!btn) return;
         btn.disabled = true;
-        SM.post("opportunities/import", { listing_id: +btn.getAttribute("data-imp") }).then(function (r) { window.location = B + "/opportunities/" + r.id; }).catch(function (err) { btn.disabled = false; SM.fail(err); });
+        SM.post("opportunities/import", { listing_id: +btn.getAttribute("data-imp") }).then(function (r) { if (!r.created) SM.toast("This listing is already in your workspace. Opening it."); window.location = B + "/opportunities/" + r.id; }).catch(function (err) { btn.disabled = false; SM.fail(err); });
       });
     });
   }

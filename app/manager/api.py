@@ -16,6 +16,7 @@ from . import assistant as AS
 from . import config as K
 from . import documents as D
 from . import eligibility as E
+from . import extractor as X
 from . import importer as IM
 from . import insights as I
 from . import service as S
@@ -165,7 +166,8 @@ def opportunities_import():
     oid, created, error = IM.import_listing(uid(), lid)
     if error:
         return bad(error)
-    return jsonify(id=oid, created=created, opportunity=W.opp_public(_opp(oid))), (201 if created else 200)
+    opp = W.opp_public(_opp(oid))
+    return jsonify(id=oid, created=created, opportunity=opp, missing=IM.missing_fields(opp)), (201 if created else 200)
 
 
 # ---------------------------------------------------------------- requirements and eligibility
@@ -234,6 +236,60 @@ def requirements_complete(oid):
     if not S.set_requirements_complete(uid(), oid, value):
         return missing()
     return jsonify(W.build(uid(), _opp(oid)))
+
+
+@bp.post("/opportunities/<int:oid>/extract")
+def requirements_extract(oid):
+    """Reads pasted official text and returns CANDIDATE requirements. Nothing is saved: the student reviews and confirms (extract/confirm)."""
+    if not _opp(oid):
+        return missing()
+    t = X.clean_text(body().get("text"))
+    if len(t) < 30:
+        return bad("Paste the official requirements text first (at least a couple of sentences).", {"text": "Paste the official requirements text."})
+    if limited("mgr_extract", uid(), 20, 60):
+        return bad("You have used the extractor many times in the last hour. Please try again later, or add the requirements by hand.", status=429)
+    use_ai = body().get("ai") is not False
+    return jsonify(**X.extract(t, use_ai), text=t)
+
+
+@bp.post("/opportunities/<int:oid>/extract/confirm")
+def requirements_extract_confirm(oid):
+    """Saves ONLY what the student confirmed (after editing). The pasted text is kept as the reference. Nothing is marked as met."""
+    row = _opp(oid)
+    if not row:
+        return missing()
+    b = body()
+    have = {(r["kind"], r["label"] if r["kind"] == "other" else json.dumps(r["value"], sort_keys=True)) for r in S.list_requirements(uid(), oid)}
+    saved, skipped, errors = 0, 0, []
+    for item in (b.get("requirements") if isinstance(b.get("requirements"), list) else [])[:X.MAX_ITEMS]:
+        if not isinstance(item, dict) or item.get("kind") not in K.REQUIREMENT_KEYS:
+            continue
+        kind = item["kind"]
+        value, err = E.clean_value(kind, item.get("value"))
+        if err:
+            errors.append(err)
+            continue
+        label = text(item.get("label"), 300) or E.default_label(kind, value)
+        key = (kind, json.dumps(value, sort_keys=True)) if kind != "other" else (kind, label)
+        if key in have or not label:
+            skipped += 1
+            continue
+        if S.add_requirement(uid(), oid, kind, label, value, "user") == -1:
+            errors.append(f"You can add up to {S.MAX_REQUIREMENTS} requirements to one opportunity.")
+            break
+        have.add(key)
+        saved += 1
+    existing = {d["category"] for d in S.list_required_docs(uid(), oid)}
+    docs = 0
+    for cat in (b.get("documents") if isinstance(b.get("documents"), list) else [])[:len(K.DOC_CATEGORY_KEYS)]:
+        if cat in K.DOC_CATEGORY_KEYS and cat not in existing:
+            if S.add_required_doc(uid(), oid, cat, K.DOC_LABEL[cat]) not in (None, -1):
+                existing.add(cat)
+                docs += 1
+    source = X.clean_text(b.get("text"))
+    if source:
+        S.update_opportunity(uid(), oid, {"requirements_text": source})
+    return jsonify(saved=saved, skipped=skipped, documents_added=docs, errors=errors, **{"detail": W.build(uid(), _opp(oid))})
 
 
 @bp.post("/opportunities/<int:oid>/assess")
@@ -473,7 +529,7 @@ def reminders_list():
     cards = W.all_cards(uid(), S.list_opp_rows(uid(), sort="deadline"))
     from . import mail
     return jsonify(reminders=S.list_reminders(uid(), status, request.args.get("opportunity_id", type=int)), alerts=I.alerts(cards, prefs["deadline_lead"]),
-                   preferences=prefs, email_available=mail.available(), kinds=K.REMINDER_KINDS, opportunities=[{"id": c["id"], "title": c["title"]} for c in cards])
+                   deadlines=I.deadline_groups(cards, prefs["deadline_lead"]), preferences=prefs, email_available=mail.available(), kinds=K.REMINDER_KINDS, opportunities=[{"id": c["id"], "title": c["title"]} for c in cards])
 
 
 @bp.post("/reminders")
@@ -486,6 +542,8 @@ def reminders_add():
         return missing()
     if rid == -1:
         return bad(f"You can keep up to {S.MAX_REMINDERS} reminders. Delete old ones first.")
+    if rid == -2:
+        return bad("You already have this reminder (same title, date and type), so a second one was not created.", {"title": "This reminder already exists."}, 409)
     return jsonify(id=rid, reminders=S.list_reminders(uid(), "pending")), 201
 
 
@@ -541,7 +599,7 @@ def activity_list():
 @bp.get("/assistant/insights")
 def assistant_insights():
     ov = I.overview(uid())
-    return jsonify(summary=ov["summary"], next_actions=ov["next_actions"], alerts=ov["alerts"], ai=AS.ai_available())
+    return jsonify(summary=ov["summary"], next_actions=ov["next_actions"], alerts=ov["alerts"], ai=AS.ai_available(), can=AS.CAPABILITIES, cannot=AS.CANNOT)
 
 
 @bp.post("/assistant/chat")
@@ -572,6 +630,7 @@ def account_export():
             for r in rows:
                 r.pop("storage_key", None)
         data[key] = rows
+    data["opportunity_details"] = [dict(r) for r in db.execute("SELECT d.* FROM mgr_opportunity_details d JOIN mgr_opportunities o ON o.id = d.opportunity_id WHERE o.user_id = ?", (u,))]
     resp = Response(json.dumps(data, indent=2, default=str), mimetype="application/json")
     resp.headers["Content-Disposition"] = "attachment; filename=scholar-manager-export.json"
     return resp

@@ -19,7 +19,10 @@
     root.querySelector("[data-delete]").addEventListener("click", function () {
       SM.confirm({ title: "Erase data on this device?", text: "This permanently deletes your opportunities, documents, reminders and profile from this browser. It cannot be undone.", ok: "Erase everything", danger: true }).then(function (ok) {
         if (ok === false) return;
-        SMStore.clear().then(function () { window.location = "/scholar-manager"; });
+        SMStore.clear().then(function () {
+          ["sm_onboard", "sm_notify", "sm_notified"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* nothing to clear */ } });   // the guide and notification choices are part of the data on this device
+          window.location = "/scholar-manager";
+        });
       });
     });
   }

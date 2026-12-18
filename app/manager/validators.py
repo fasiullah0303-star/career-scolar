@@ -79,6 +79,16 @@ def clean_opportunity(raw, partial=False):
         out["application_url"] = u
     if has("notes"):
         out["notes"] = long_text(raw.get("notes"), K.MAX_NOTES)
+    if "description" in raw:
+        out["description"] = long_text(raw.get("description"), 4000)
+    if "requirements_text" in raw:
+        out["requirements_text"] = long_text(raw.get("requirements_text"), 8000)
+    if "source_url" in raw:
+        u = text(raw.get("source_url"), 600)
+        if u and not _URL.match(u):
+            err["source_url"] = "Enter a full web address starting with https://"
+            u = ""
+        out["source_url"] = u
     if has("deadline_date") or has("deadline_time") or has("deadline_tz"):
         d, ok = date_str(raw.get("deadline_date"))
         if not ok:
