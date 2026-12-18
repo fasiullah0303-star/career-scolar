@@ -8,7 +8,7 @@ Generated tasks have an auto_key:
   submit             "Submit on the official website"   done when the status shows the application was sent
 The system owns the done state of the generated ones (tick-by-hand is refused for them) so progress always reflects real records.
 The user's own tasks (auto_key NULL) are fully theirs. Progress is done / total of the task rows."""
-from ..db import get_db
+from .dbx import get_db
 from ..utils import iso_utc
 from . import config as K
 from . import service as S

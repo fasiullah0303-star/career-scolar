@@ -8,7 +8,7 @@ import secrets
 from datetime import timedelta
 from functools import wraps
 
-from flask import Blueprint, abort, flash, g, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..db import execute, get_db, query
@@ -27,7 +27,12 @@ _DUMMY_HASH = generate_password_hash("not-a-real-password")
 
 # ---------------------------------------------------------------- current user
 
+LOCAL_USER = {"id": 1, "email": "", "display_name": "", "email_verified_at": None, "status": "active"}
+
+
 def current_user():
+    if current_app.config.get("MANAGER_MODE") == "local":
+        return LOCAL_USER          # no accounts in local mode: one anonymous workspace per browser, kept in that browser
     if "user" in g:
         return g.user
     uid = session.get("user_id")

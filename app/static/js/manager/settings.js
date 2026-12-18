@@ -2,7 +2,29 @@
 (function () {
   "use strict";
   var root = document.querySelector("[data-sm-root]"), S = JSON.parse(document.getElementById("sm-set").textContent);
+  function drawLocal(p) {
+    SM.render(root, '<div class="sm-grid2"><section class="sm-card"><h2>Where your data is</h2><p>This testing version has no accounts. Your profile, opportunities, documents, reminders and checklist are saved <b>in this browser on this device</b> and stay after you refresh or restart the browser. The server does not store them.</p>' +
+      '<p class="sm-small sm-muted">If you clear this site\'s browser data, use private browsing, or switch device or browser, your workspace will not be there. There is no recovery in this version.</p><p class="sm-small" data-persist>Checking browser storage...</p></section>' +
+      '<section class="sm-card"><h2>Reminder preferences</h2><form class="sm-form" data-pref novalidate><label for="pf-lead">Warn me about deadlines this many days ahead</label><input id="pf-lead" name="deadline_lead" type="number" min="1" max="60" value="' + p.deadline_lead + '"><button class="btn btn-primary" type="submit">Save preferences</button></form></section>' +
+      '<section class="sm-card"><h2>Your data</h2><p>Download a copy of your records (documents are not included) to report a problem, or erase everything this tool keeps in this browser.</p><div class="sm-actions"><button class="btn btn-ghost" type="button" data-export>Download my records</button><button class="btn btn-ghost sm-danger" type="button" data-delete>Erase data on this device</button></div></section></div>');
+    SM.submit(root.querySelector("[data-pref]"), function (d) { return SM.put("preferences", { deadline_lead: +d.deadline_lead, email_reminders: false }); }, function () { SM.toast("Preferences saved.", "success"); });
+    Promise.all([SMStore.persisted(), SMStore.isMemoryOnly()]).then(function (r) {
+      root.querySelector("[data-persist]").textContent = r[1] ? "Your browser is blocking local storage, so this workspace will be lost when you close the tab." : r[0] ? "Browser storage: protected (the browser will not clear it automatically)." : "Browser storage: standard (the browser may clear it if the device runs low on space).";
+    });
+    root.querySelector("[data-export]").addEventListener("click", function () {
+      SMStore.workspace().then(function (ws) {
+        var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(ws, null, 2)], { type: "application/json" })); a.download = "scholar-manager-records.json"; document.body.appendChild(a); a.click(); a.remove();
+      });
+    });
+    root.querySelector("[data-delete]").addEventListener("click", function () {
+      SM.confirm({ title: "Erase data on this device?", text: "This permanently deletes your opportunities, documents, reminders and profile from this browser. It cannot be undone.", ok: "Erase everything", danger: true }).then(function (ok) {
+        if (ok === false) return;
+        SMStore.clear().then(function () { window.location = "/scholar-manager"; });
+      });
+    });
+  }
   function draw(p) {
+    if (S.local) return drawLocal(p);
     SM.render(root, '<div class="sm-grid2"><section class="sm-card"><h2>Account</h2><dl class="sm-dl"><dt>Email</dt><dd>' + SM.esc(S.email) + "</dd><dt>Verified</dt><dd>" + (S.verified ? "Yes" : "No") + "</dd></dl>" +
       (!S.verified && S.email_ready ? '<button class="btn btn-ghost" type="button" data-resend>Send verification email</button>' : "") +
       '<h3>Change password</h3><form class="sm-form" data-pw novalidate><label for="pw-c">Current password</label><input id="pw-c" name="current" type="password" autocomplete="current-password" required><label for="pw-n">New password <span class="sm-opt">(10 characters or more)</span></label><input id="pw-n" name="new" type="password" autocomplete="new-password" minlength="10" required><button class="btn btn-primary" type="submit">Change password</button></form></section>' +

@@ -15,7 +15,7 @@
 <script src="{{ url_for('static', filename='js/manager/theme.js') }}"></script>
 {% block head_extra %}{% endblock %}
 </head>
-<body class="sm {% block body_class %}{% endblock %}" data-csrf="{{ csrf_token() }}">
+<body class="sm {% block body_class %}{% endblock %}" data-csrf="{{ csrf_token() }}" data-sm-mode="{{ 'local' if local_mode else 'accounts' }}">
 {% include "_icons.html" %}
 <a class="skip" href="#main">Skip to content</a>
 {% block page %}{% endblock %}

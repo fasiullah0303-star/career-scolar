@@ -110,6 +110,8 @@ def describe_current_app():
     files = sum(1 for p in root.rglob("*") if p.is_file()) if root.is_dir() else 0
     archives = sorted(Path(current_app.config["BACKUP_DIR"]).glob("manager_files-*.tar.gz")) if os.path.isdir(current_app.config["BACKUP_DIR"]) else []
     rep["facts"].update(manager_files_folder=str(root), manager_files=files, manager_file_archives=len(archives), newest_manager_archive=archives[-1].name if archives else None)
+    if current_app.config.get("MANAGER_MODE") == "local":
+        return rep          # local mode keeps no documents on the server, so there is nothing to warn about
     if production and _inside(root, base_dir):
         rep["warnings"].append("Scholar Manager documents are stored inside the application folder, which is rebuilt on every deploy, so uploads would be lost. "
                                "Set MANAGER_STORAGE_DIR to the volume (for example /data/manager_files) or keep it next to the database.")

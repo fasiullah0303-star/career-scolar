@@ -62,17 +62,67 @@
   };
 
   /* ---------- API */
+  SM.local = document.body.getAttribute("data-sm-mode") === "local";
+  function fail(data, status) {
+    var e = new Error(data.error || (status === 413 ? "That file is too large." : "Something went wrong. Please try again."));
+    e.fields = data.fields || {}; e.status = status; return e;
+  }
+  /* Local mode (no accounts): the workspace lives in this browser (local-store.js). Each action is one stateless call; the server works on the copy
+     we send, returns the tables that changed and keeps nothing. Uploaded files stay here as Blobs. */
+  function localApi(method, path, body) {
+    if (path.charAt(0) === "/") return Promise.reject(new Error("That is not available without an account."));
+    return SMStore.serial(function () {
+      return SMStore.workspace().then(function (ws) {
+        var env = { method: method, path: path, ws: ws }, file = null, opts = { method: "POST", credentials: "same-origin", headers: { "Accept": "application/json", "X-CSRF-Token": csrf } };
+        if (body instanceof FormData) {
+          var fields = {}; body.forEach(function (v, k) { if (k === "file") file = v; else fields[k] = v; });
+          env.body = fields; var fd = new FormData(); fd.append("envelope", JSON.stringify(env)); if (file) fd.append("file", file); opts.body = fd;
+        } else { if (body !== undefined) env.body = body; opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(env); }
+        var before = {}; (ws.mgr_document_versions || []).forEach(function (v) { before[v.id] = true; });
+        return fetch(API + "/local", opts).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (res) {
+            if (!r.ok) throw fail(res, r.status === 413 ? 413 : r.status);
+            if (res.status >= 400) throw fail(res.data || {}, res.status);
+            var changed = res.changed || {};
+            return SMStore.apply(changed).then(function () {
+              var vers = changed.mgr_document_versions;
+              if (!vers) return;
+              var put = Promise.resolve();
+              if (file) vers.forEach(function (v) { if (!before[v.id]) put = put.then(function () { return SMStore.putBlob(v.id, file); }); });
+              return put.then(function () { return SMStore.pruneBlobs(vers.map(function (v) { return v.id; })); });
+            }).then(function () { if (Object.keys(changed).length) SMStore.persist(); return res.data; });
+          });
+        }, function () { throw new Error("Could not reach the server. Scholar Manager needs an internet connection to check eligibility and validate files."); });
+      });
+    });
+  }
   SM.api = function (method, path, body) {
+    if (SM.local) return localApi(method, path, body);
     var opts = { method: method, credentials: "same-origin", headers: { "Accept": "application/json", "X-CSRF-Token": csrf } };
     if (body instanceof FormData) opts.body = body;
     else if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
     return fetch(path.charAt(0) === "/" ? path : API + "/" + path, opts).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (data) {
         if (r.status === 401) { window.location = "/account/login?next=" + encodeURIComponent(location.pathname + location.search); throw new Error("Please log in."); }
-        if (!r.ok) { var e = new Error(data.error || (r.status === 413 ? "That file is too large." : "Something went wrong. Please try again.")); e.fields = data.fields || {}; e.status = r.status; throw e; }
+        if (!r.ok) throw fail(data, r.status);
         return data;
       });
     }, function () { throw new Error("Could not reach the server. Check your connection and try again."); });
+  };
+  /* A stored file (local mode): open it in a tab or save it. The blob never touches the server. */
+  SM.openFile = function (docId, inline) {
+    var w = inline ? window.open("", "_blank") : null;
+    return SMStore.workspace().then(function (ws) {
+      var d = (ws.mgr_documents || []).filter(function (x) { return x.id === docId; })[0];
+      var v = d && (ws.mgr_document_versions || []).filter(function (x) { return x.id === d.current_version_id; })[0];
+      if (!v) throw new Error("That file was not found in this browser.");
+      return SMStore.getBlob(v.id).then(function (b) {
+        if (!b) throw new Error("That file is no longer stored in this browser (browser data may have been cleared). Upload it again.");
+        var url = URL.createObjectURL(new Blob([b], { type: v.mime }));
+        if (inline && w) { w.location = url; } else { var a = document.createElement("a"); a.href = url; a.download = v.original_name; document.body.appendChild(a); a.click(); a.remove(); }
+        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      });
+    }).catch(function (e) { if (w) w.close(); SM.fail(e); });
   };
   SM.get = function (p) { return SM.api("GET", p); };
   SM.post = function (p, b) { return SM.api("POST", p, b === undefined ? {} : b); };

@@ -15,7 +15,7 @@
       <a class="sm-side-link" href="{{ url_for('matcher.discover_page') }}">{{ icon('search') }}Find scholarships</a>
       <a class="sm-side-link" href="{{ url_for('public.home') }}">{{ icon('home') }}Scholar Career</a>
       <button class="sm-side-link" type="button" data-sm-theme>{{ icon('moon') }}<span data-sm-theme-label>Dark mode</span></button>
-      <form method="post" action="{{ url_for('account.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="sm-side-link" type="submit">{{ icon('logout') }}Log out</button></form>
+      {% if not local_mode %}<form method="post" action="{{ url_for('account.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="sm-side-link" type="submit">{{ icon('logout') }}Log out</button></form>{% endif %}
     </div>
   </aside>
   <div class="sm-scrim" data-sm-scrim></div>
@@ -23,7 +23,8 @@
     <header class="sm-top">
       <button class="sm-iconbtn sm-menu" type="button" data-sm-menu aria-controls="sm-side" aria-expanded="false" aria-label="Open menu">{{ icon('menu') }}</button>
       <h1>{% block page_title %}{{ nav_title if nav_title is defined else '' }}{% for key, ep, label, ico in nav %}{% if key == section %}{{ label }}{% endif %}{% endfor %}{% endblock %}</h1>
-      <a class="sm-user" href="{{ url_for('manager.settings') }}" aria-label="Account settings"><i aria-hidden="true">{{ ((user.display_name or user.email)[:1])|upper }}</i><span>{{ user.display_name or user.email }}</span></a>
+      {% if local_mode %}<a class="sm-user" href="{{ url_for('manager.settings') }}" aria-label="Settings: this workspace is saved in this browser"><i aria-hidden="true">{{ icon('shield') }}</i><span>Saved in this browser</span></a>
+      {% else %}<a class="sm-user" href="{{ url_for('manager.settings') }}" aria-label="Account settings"><i aria-hidden="true">{{ ((user.display_name or user.email)[:1])|upper }}</i><span>{{ user.display_name or user.email }}</span></a>{% endif %}
     </header>
     <main id="main" class="sm-content" tabindex="-1">
       {% with messages = get_flashed_messages(with_categories=true) %}{% for cat, msg in messages %}<p class="sm-note {{ 'green' if cat == 'success' else 'amber' }}" role="status">{{ msg }}</p>{% endfor %}{% endwith %}
@@ -34,6 +35,7 @@
 </div>
 <div class="sm-toasts" data-sm-toasts role="status" aria-live="polite"></div>
 <dialog class="sm-dialog" data-sm-dialog aria-labelledby="sm-dialog-title"><div class="sm-dialog-in" data-sm-dialog-body></div></dialog>
+{% if local_mode %}<script src="{{ url_for('static', filename='js/manager/local-store.js') }}"></script>{% endif %}
 <script src="{{ url_for('static', filename='js/manager/core.js') }}"></script>
 {% block scripts %}{% endblock %}
 {% endblock %}

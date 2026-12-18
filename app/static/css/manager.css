@@ -320,3 +320,4 @@ html[data-theme="dark"] .sm .sm-side-link { color: #AFC6F5; }
 .sm a.btn-ghost { color: var(--sm-blue); text-decoration: none; }
 html[data-theme="dark"] .sm a.btn-ghost { color: #9CC2FF; }
 .sm-stat .sm-stat-ico { display: grid; place-items: center; margin-top: 0; font-size: 1.3rem; }
+.sm-user i .icon { width: 16px; height: 16px; }

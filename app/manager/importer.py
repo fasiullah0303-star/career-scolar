@@ -8,7 +8,8 @@ import re
 
 from .. import countries as C
 from .. import taxonomy as T
-from ..db import get_db
+from ..db import get_db as real_db
+from .dbx import get_db
 from ..matcher import grading
 from ..matcher import review as R
 from ..opportunities import PLACEHOLDER_DOCUMENTS
@@ -82,10 +83,12 @@ def import_listing(user_id, listing_id):
     """(opportunity_id, created, error). Only published listings can be imported; the same listing is never imported twice for one user."""
     if not isinstance(listing_id, int) or isinstance(listing_id, bool):
         return None, False, "Choose a valid listing."
-    db = get_db()
-    row = db.execute("SELECT * FROM opportunities WHERE id = ? AND status = 'published'", (listing_id,)).fetchone()
+    row = real_db().execute("SELECT * FROM opportunities WHERE id = ? AND status = 'published'", (listing_id,)).fetchone()   # public data: always the site database
     if not row:
         return None, False, "That listing could not be found."
+    db = get_db()                                                                                                           # the user's own rows
+    from . import local
+    local.allow_source(db, listing_id)
     existing = db.execute("SELECT id FROM mgr_opportunities WHERE user_id = ? AND source_opportunity_id = ?", (user_id, listing_id)).fetchone()
     if existing:
         return existing["id"], False, ""

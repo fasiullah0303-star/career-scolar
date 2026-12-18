@@ -21,6 +21,7 @@ def app(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "t.db"))
     monkeypatch.setenv("SITE_URL", "https://example.org")
     monkeypatch.setenv("MANAGER_STORAGE_DIR", str(tmp_path / "files"))
+    monkeypatch.setenv("MANAGER_MODE", "accounts")   # these tests cover the account-based mode, which stays in the code for later
     app = create_app({"TESTING": True})
     return app
 

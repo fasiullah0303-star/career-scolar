@@ -6,10 +6,14 @@ code that is pure logic (grading, countries, the profile schema); neither needs 
 
 def register(app):
     """Attach Scholar Manager to the app: accounts, pages and the JSON API. Called once from create_app."""
+    import os
     from .api import bp as api_bp
     from .auth import bp as account_bp
     from .pages import bp as pages_bp
-    app.register_blueprint(account_bp)
+    # MANAGER_MODE=local (default): no accounts; each browser keeps its own workspace (local.py). MANAGER_MODE=accounts: the original server-side accounts.
+    app.config.setdefault("MANAGER_MODE", "accounts" if os.environ.get("MANAGER_MODE", "local").strip().lower() == "accounts" else "local")
+    if app.config["MANAGER_MODE"] == "accounts":
+        app.register_blueprint(account_bp)
     app.register_blueprint(pages_bp)
     app.register_blueprint(api_bp)
 

@@ -8,7 +8,9 @@ import json
 from flask import Blueprint, Response, current_app, jsonify, request, send_file, session
 from werkzeug.security import check_password_hash
 
-from ..db import get_db
+from ..db import get_db as real_db
+from .dbx import get_db, is_local
+from .local import LOCAL_MAX_BODY, handle as local_handle
 from ..utils import iso_utc
 from . import assistant as AS
 from . import config as K
@@ -29,6 +31,10 @@ UPLOAD_ENDPOINTS = ("manager_api.documents_create", "manager_api.documents_versi
 
 @bp.before_request
 def _guard():
+    if request.endpoint == "manager_api.local_call":
+        request.max_content_length = LOCAL_MAX_BODY       # the browser's workspace snapshot (and at most one file) travels in this one request
+    elif is_local():
+        return jsonify(error="Not found.", code="not_found"), 404   # local mode: the only way in is local_call; direct routes would touch the site database
     if not current_user():
         return jsonify(error="Please log in to continue.", code="login_required"), 401
     if request.endpoint in UPLOAD_ENDPOINTS:
@@ -57,6 +63,14 @@ def missing():
 
 def _opp(oid):
     return S.opp_row(uid(), oid)
+
+
+@bp.post("/local")
+def local_call():
+    """Local mode transport: one stateless call (see local.py). Not available when accounts are on."""
+    if not is_local():
+        return missing()
+    return local_handle()
 
 
 # ---------------------------------------------------------------- overview
@@ -138,7 +152,7 @@ def listings_search():
     if limited("mgr_listing_search", uid(), 60, 10):
         return bad("Too many searches. Please wait a moment.", status=429)
     like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-    rows = get_db().execute("SELECT id, kind, title, organization, country_code, deadline_date FROM opportunities WHERE status = 'published' "
+    rows = real_db().execute("SELECT id, kind, title, organization, country_code, deadline_date FROM opportunities WHERE status = 'published' "
                             "AND (title LIKE ? ESCAPE '\\' OR organization LIKE ? ESCAPE '\\') ORDER BY (deadline_date IS NULL), deadline_date LIMIT 10", (like, like)).fetchall()
     from .. import countries as C
     return jsonify(results=[{"id": r["id"], "kind": r["kind"], "title": r["title"], "organization": r["organization"], "country": C.name(r["country_code"]) or "",

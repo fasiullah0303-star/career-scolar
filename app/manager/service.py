@@ -3,7 +3,7 @@ else simply does not exist for the caller (the API answers 404, never 403, so id
 import json
 from datetime import date
 
-from ..db import get_db
+from .dbx import get_db
 from ..matcher.validators import validate_profile
 from ..utils import iso_utc
 from . import config as K

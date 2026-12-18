@@ -3,7 +3,7 @@
 Only reminders that are pending and due today or earlier, for users who turned on email reminders AND confirmed their address, are sent: one email per
 user listing them. The send is claimed first (email_sent_at set, only if still empty) and released if sending fails, so overlapping runs never send
 twice. Run `flask --app wsgi manager-send-reminders` daily from a cron job. Separate from the anonymous per-scholarship reminders in matcher/reminders.py."""
-from ..db import get_db
+from .dbx import get_db
 from ..utils import iso_utc
 from . import mail
 from .validators import today

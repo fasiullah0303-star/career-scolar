@@ -16,7 +16,7 @@ from pathlib import Path
 
 from flask import current_app
 
-from ..db import get_db
+from .dbx import get_db, is_local
 from ..utils import iso_utc
 from . import config as K
 from .validators import today
@@ -105,6 +105,8 @@ def safe_name(name, kind):
 
 def _write(user_id, data):
     key = secrets.token_hex(16)
+    if is_local():
+        return key              # local mode: the file stays in the visitor's browser (IndexedDB); the server keeps nothing
     path = _path(user_id, key)
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -118,6 +120,8 @@ def _write(user_id, data):
 
 
 def _remove_file(user_id, key):
+    if is_local():
+        return
     try:
         _path(user_id, key).unlink()
     except (OSError, ValueError):
