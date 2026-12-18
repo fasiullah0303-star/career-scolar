@@ -1,0 +1,30 @@
+{% if consent_analytics or consent_ads %}
+<div class="cookie-bar" data-cookie-bar hidden role="dialog" aria-modal="false" aria-labelledby="cb-title" aria-describedby="cb-text">
+  <h2 class="cb-title" id="cb-title" tabindex="-1">Cookies and your privacy</h2>
+  <p id="cb-text">The site needs a few things to work (forms, your saved list, your theme). With your permission we also use {% if consent_analytics %}Google Tag Manager and Google Analytics to count visits so we can improve the site{% endif %}{% if consent_analytics and consent_ads %} and {% endif %}{% if consent_ads %}Google AdSense to show adverts{% endif %}. Nothing from Google is loaded until you choose. Saying no does not change what you can read or use. <a href="{{ url_for('public.cookies') }}">Cookie Policy</a></p>
+  <div class="cb-panel" data-cb-panel hidden>
+    <div class="cb-opt">
+      <label><input type="checkbox" checked disabled> <strong>Necessary</strong></label>
+      <p>Always on. Keeps forms secure and administrators signed in, and remembers your saved opportunities, theme and this choice on your device.</p>
+    </div>
+    {% if consent_analytics %}
+    <div class="cb-opt">
+      <label><input type="checkbox" data-consent-category="analytics"> <strong>Analytics</strong></label>
+      <p>Google Tag Manager and Google Analytics count visits and the pages visited. They set the cookies <code>_ga</code> and <code>_ga_…</code>.</p>
+    </div>
+    {% endif %}
+    {% if consent_ads %}
+    <div class="cb-opt">
+      <label><input type="checkbox" data-consent-category="ads"> <strong>Advertising</strong></label>
+      <p>Google AdSense shows adverts and measures them.</p>
+    </div>
+    {% endif %}
+    <div class="cb-actions"><button class="btn btn-primary btn-sm" type="button" data-consent-save>Save my choices</button></div>
+  </div>
+  <div class="cb-actions" data-cb-actions>
+    <button class="btn btn-primary btn-sm" type="button" data-consent-reject>Reject all</button>
+    <button class="btn btn-primary btn-sm" type="button" data-consent-accept>Accept all</button>
+    <button class="btn btn-ghost btn-sm" type="button" data-consent-settings aria-expanded="false">Settings</button>
+  </div>
+</div>
+{% endif %}

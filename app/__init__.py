@@ -93,7 +93,13 @@ def create_app(test_config=None):
     Compress(app)
 
     if os.environ.get("TRUST_PROXY", "1") == "1":
-        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+        # PROXY_HOPS: how many proxies sit between the visitor and this app. 1 = the host's own proxy (default). 2 = Cloudflare in front of Railway,
+        # so per-IP rate limits see the visitor and not a proxy address. Protocol and host always come from the nearest proxy only.
+        try:
+            hops = min(3, max(1, int(os.environ.get("PROXY_HOPS", "1"))))
+        except ValueError:
+            hops = 1
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=hops, x_proto=1, x_host=1)
 
     logging.basicConfig(level=logging.INFO)
     handler = DBErrorHandler(app.config["DATABASE"])
@@ -266,26 +272,8 @@ def create_app(test_config=None):
     from .manager import register as register_manager
     register_manager(app)
 
-    @app.errorhandler(400)
-    def bad_request(e):
-        return render_template("error.html", code=400, title="Something went wrong with that request",
-                               message=getattr(e, "description", "")), 400
-
-    @app.errorhandler(404)
-    def not_found(_e):
-        return render_template("error.html", code=404, title="We couldn't find that page",
-                               message="The link may be old, or the listing may have been removed."), 404
-
-    @app.errorhandler(429)
-    def too_many(_e):
-        return render_template("error.html", code=429, title="Too many attempts",
-                               message="Please wait a few minutes and try again."), 429
-
-    @app.errorhandler(500)
-    def server_error(e):
-        app.logger.error("500 error: %s", e)
-        return render_template("error.html", code=500, title="Something went wrong on our side",
-                               message="The problem has been logged. Please try again shortly."), 500
+    from .errors import register as register_errors
+    register_errors(app)   # branded 4xx/5xx pages, maintenance mode and /healthz (app/errors.py)
 
     from .cli import register
     register(app)
