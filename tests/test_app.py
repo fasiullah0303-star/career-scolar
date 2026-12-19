@@ -90,7 +90,7 @@ def test_titles_are_unique(client):
 
 def test_home_uses_database_counts(client):
     html = client.get("/").get_data(as_text=True)
-    assert 'Scholar <span class="grad">Career</span>' in html and "Explore Opportunities" in html
+    assert 'Scholar <span class="grad">Career</span>' in html and "Find My Scholarship" in html
     assert 'lang="ur"' not in html and "Nastaliq" not in html
     assert "Fasiullah Ayaz" in html
     def total(url):

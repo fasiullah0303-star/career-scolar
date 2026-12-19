@@ -175,7 +175,12 @@ const T = async (name, fn) => { if (process.env.ONLY && !name.includes(process.e
     /* touch: a drag moves it, a tap opens Scholar AI */
     const m = await br.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
     const mp = await m.newPage(); await mp.goto(B + '/scholarship-matcher/discover');
-    await mp.waitForSelector('.sb-char');
+    /* a first visit on a phone starts with only the small round button, so the Buddy never floats over filters and forms until the visitor asks for it */
+    await mp.waitForSelector('[data-sb-restore]:not([hidden])');
+    check('a first visit on a phone starts with just the restore button', (await mp.locator('.sb').isHidden()) && (await mp.locator('[data-sb-restore]').isVisible()));
+    await mp.evaluate(() => { localStorage.setItem('cs_consent_v2', JSON.stringify({ v: 2, t: Date.now(), analytics: false, ads: false })); }); await mp.reload(); await mp.waitForSelector('[data-sb-restore]:not([hidden])');
+    await mp.tap('[data-sb-restore]'); await mp.waitForSelector('.sb-char');
+    check('tapping the round button brings the Buddy out and remembers the choice', (await mp.evaluate(() => JSON.parse(localStorage.getItem('cs_buddy')).hidden)) === false);
     const cb = await mp.locator('[data-cookie-bar]').boundingBox(), cbuddy = await mp.locator('.sb').boundingBox();
     check('the cookie banner is never covered by the buddy', !cb || cbuddy.y + cbuddy.height <= cb.y + 1, JSON.stringify([cb, cbuddy]));
     await mp.evaluate(() => { localStorage.setItem('cs_consent_v2', JSON.stringify({ v: 2, t: Date.now(), analytics: false, ads: false })); }); await mp.reload(); await mp.waitForSelector('.sb-char');
@@ -192,7 +197,7 @@ const T = async (name, fn) => { if (process.env.ONLY && !name.includes(process.e
     check('page did not scroll while dragging', (await mp.evaluate(() => window.scrollY)) === 0);
     await m.close();
     const t = await br.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
-    const tp = await t.newPage(); await tp.addInitScript(() => localStorage.setItem('cs_consent_v2', JSON.stringify({ v: 2, t: Date.now(), analytics: false, ads: false })));
+    const tp = await t.newPage(); await tp.addInitScript(() => { localStorage.setItem('cs_consent_v2', JSON.stringify({ v: 2, t: Date.now(), analytics: false, ads: false })); localStorage.setItem('cs_buddy', JSON.stringify({ hidden: false })); });
     await tp.goto(B + '/scholarship-matcher/discover'); await tp.waitForSelector('.sb-char');
     await tp.tap('.sb-char'); await tp.waitForURL('**/scholarship-matcher/assistant', { timeout: 8000 });
     check('a tap opens Scholar AI on a phone', true);

@@ -8,7 +8,12 @@
       <h1 id="hero-title">Scholar <span class="grad">Career</span></h1>
       <p class="hc-sub">Scholarships. Jobs. Your Next Opportunity.</p>
       <p class="hc-desc">Discover verified scholarships, university jobs and research internships from trusted sources around the world.</p>
-      <a class="btn btn-primary hc-cta" href="#opportunities">Explore Opportunities{{ icon('arrow', 'icon-sm') }}</a>
+      <a class="btn btn-primary hc-cta" href="{{ url_for('matcher.discover_page') }}">Find My Scholarship{{ icon('arrow', 'icon-sm') }}</a>
+      <p class="hc-quick" aria-label="Quick starts"><span>Or start here:</span>
+        <a href="{{ url_for('public.scholarships') }}?funding=fully_funded">Fully funded</a>
+        <a href="{{ url_for('public.scholarships') }}?lv=g_masters">Master's</a>
+        <a href="{{ url_for('public.scholarships') }}?lv=g_phd">PhD</a>
+        <a href="#opportunities">Jobs and internships</a></p>
     </div>
     <img class="hc-art" src="{{ url_for('static', filename='img/hero-scholar.svg') }}" alt="" width="560" height="360" fetchpriority="high">
   </section>

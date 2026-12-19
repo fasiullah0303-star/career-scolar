@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import icon, state_badge, save_button, card, domain, flag, days_text, ad_slot, share_bar, community_links, opportunity_summary, source_list, faq_block with context %}
-{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/manager-add.css') }}"><script src="{{ url_for('static', filename='js/manager/local-store.js') }}" defer></script><script src="{{ url_for('static', filename='js/manager/manager-add.js') }}" defer></script>{% endblock %}
+{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/manager-add.css') }}"><script src="{{ url_for('static', filename='js/manager/local-store.js') }}" defer></script><script src="{{ url_for('static', filename='js/manager/manager-add.js') }}" defer></script><script src="{{ url_for('static', filename='js/detail-bar.js') }}" defer></script>{% endblock %}
 {% set nav_section = "internship" if opp.job_category == "internship" else opp.kind %}
 {% block content %}
 {% set is_s = opp.kind == 'scholarship' %}
@@ -10,6 +10,17 @@
 {% set can_apply = opp.application_url and opp.state != 'closed' %}
 {% set show_lang = is_s and (opp.language_req != 'unknown' or opp.language_details) %}
 {% set show_programs = is_s and (opp.field_of_study or opp.duration) %}
+{% if opp.apply_glance %}{% set glance_box %}
+<section class="can-apply" aria-label="Can I apply?">
+  <h2>Can I apply?</h2>
+  <p class="ca-intro">The main points, taken from the official page. Anything marked <em>not stated</em> is not in the information we hold, so check the official page before you decide.</p>
+  <dl class="ca-list">
+    {% for r in opp.apply_glance %}
+    <div class="ca-row{{ ' ca-missing' if r.missing }}"><dt>{{ r.label }}</dt><dd>{{ r.value }}{% if r.href and r.more %} <a href="{{ r.href }}">{{ r.more }}</a>{% endif %}</dd></div>
+    {% endfor %}
+  </dl>
+</section>
+{% endset %}{% endif %}
 <div class="detail-top">
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><ol>
@@ -36,6 +47,7 @@
         <li class="{{ 'urgent' if opp.state == 'closing' }}">{{ icon('calendar', 'icon-sm') }}{% if opp.deadline_date %}Deadline {{ opp.deadline_human }}{% elif opp.opens_date %}Opens {{ opp.opens_human }}{% elif opp.rolling %}Rolling deadline{% else %}Deadline not announced yet{% endif %}</li>
       </ul>
     </header>
+    {% if opp.apply_glance %}<div class="ca-slot ca-slot-top">{{ glance_box }}</div>{% endif %}
   </div>
 </div>
 
@@ -120,6 +132,7 @@
   <div class="doc-wrap">
     <article class="doc">
       <p class="quick-answer"><strong>Quick answer.</strong> {{ opp.quick_answer }}</p>
+      {% if opp.apply_glance %}<div class="ca-slot ca-slot-doc" id="can-apply">{{ glance_box }}</div>{% endif %}
       {{ opportunity_summary(opp) }}
 
       <section id="overview">
@@ -225,5 +238,12 @@
     <div class="chip-grid">{% for label, path in hubs %}<a class="chip-link" href="{{ path }}">{{ label }}</a>{% endfor %}</div>
   </div>
 </section>
+{% endif %}
+{% set bar_url = opp.application_url if can_apply else opp.official_source_url %}
+{% if bar_url %}
+<div class="apply-bar" data-apply-bar hidden>
+  <a class="btn btn-primary" href="{{ bar_url }}" rel="nofollow noopener" target="_blank">{{ 'Apply' if can_apply else 'Official page' }}{{ icon('external','icon-sm') }}<span class="sr-only"> on the official website (opens in a new tab)</span></a>
+  <button type="button" class="save-btn wide" data-save-id="{{ opp.id }}" aria-pressed="false" aria-label="Save {{ opp.title }}">{{ icon('bookmark') }}<span data-save-text data-off="Save">Save</span></button>
+</div>
 {% endif %}
 {% endblock %}
