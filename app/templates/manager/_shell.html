@@ -22,6 +22,7 @@
   <div class="sm-main">
     <header class="sm-top">
       <button class="sm-iconbtn sm-menu" type="button" data-sm-menu aria-controls="sm-side" aria-expanded="false" aria-label="Open menu">{{ icon('menu') }}</button>
+      <button class="sm-iconbtn sm-back" type="button" data-back data-back-fallback="{{ url_for('public.home') if section == 'overview' else url_for('manager.overview') }}" aria-label="Go back">{{ icon('arrow', 'icon-sm flip') }}<span>Back</span></button>
       <h1>{% block page_title %}{{ nav_title if nav_title is defined else '' }}{% for key, ep, label, ico in nav %}{% if key == section %}{{ label }}{% endif %}{% endfor %}{% endblock %}</h1>
       {% if local_mode %}<a class="sm-user" href="{{ url_for('manager.settings') }}" aria-label="Settings: this workspace is saved in this browser"><i aria-hidden="true">{{ icon('shield') }}</i><span>Saved in this browser</span></a>
       {% else %}<a class="sm-user" href="{{ url_for('manager.settings') }}" aria-label="Account settings"><i aria-hidden="true">{{ ((user.display_name or user.email)[:1])|upper }}</i><span>{{ user.display_name or user.email }}</span></a>{% endif %}
@@ -36,6 +37,7 @@
 <div class="sm-toasts" data-sm-toasts role="status" aria-live="polite"></div>
 <dialog class="sm-dialog" data-sm-dialog aria-labelledby="sm-dialog-title"><div class="sm-dialog-in" data-sm-dialog-body></div></dialog>
 {% if local_mode %}<script src="{{ url_for('static', filename='js/manager/local-store.js') }}"></script>{% endif %}
+<script src="{{ url_for('static', filename='js/back.js') }}"></script>
 <script src="{{ url_for('static', filename='js/manager/core.js') }}"></script>
 <script src="{{ url_for('static', filename='js/manager/notify.js') }}"></script>
 {% block scripts %}{% endblock %}
