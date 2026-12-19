@@ -394,7 +394,9 @@
     }, { passive: true });
   }
   if (saved.quiet) { delete saved.quiet; store(); }                         // the old Quiet Mode switch is gone: it only behaves on real events now
-  if (saved.hidden) { root.hidden = true; restore.hidden = false; }
+  /* A first-time visitor on a phone starts with just the small round button (tap it to bring the Buddy out); it no longer floats over the filters and forms. Their own choice is kept once they make one. */
+  var phone = window.matchMedia && window.matchMedia("(max-width: 720px)").matches;
+  if (saved.hidden || (saved.hidden === undefined && phone && !(typeof saved.fx === "number"))) { root.hidden = true; restore.hidden = false; }
   else {
     applySaved(); armTimers();
     window.setTimeout(function () { var hello = welcome(); window.setTimeout(pageReaction, hello ? 5600 : 600); }, 2400);

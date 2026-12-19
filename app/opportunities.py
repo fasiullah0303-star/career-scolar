@@ -69,7 +69,9 @@ def quick_answer(d):
         funding = next((known[c] for c in known if c in codes), d["funding"][0] if d["funding"] else "")
         who = ("all nationalities" if d["eligible_all"] else
                (", ".join(d["eligible_names"][:6]) + (f" and {len(d['eligible_names']) - 6} more" if len(d["eligible_names"]) > 6 else ""))
-               if d["eligible_names"] else "not specified")
+               if d["eligible_names"] else
+               "international students, as the official page states" if d.get("international_eligible") == "yes" else
+               "not open to international applicants, as the official page states" if d.get("international_eligible") == "no" else "not specified")
         return (f"{funding + ' scholarship' if funding else 'Scholarship'}{' from ' + org if org else ''}{where}. "
                 + ("" if funding else "Funding: not specified. ")
                 + f"Level: {', '.join(d['levels']) or 'not specified'}. Deadline: {deadline}. Status: {d['state_label']}. "
@@ -84,6 +86,52 @@ def quick_answer(d):
     head = "Research internship or student programme" if d["job_category"] == "internship" else f"{d['category_label']} post"
     return (f"{head}{' at ' + org if org else ''}{where}. Pay: {pay}. Deadline: {deadline}. Status: {d['state_label']}. "
             f"Last checked: {checked}.")
+
+
+NOT_STATED = "Not stated. Check the official page."
+
+
+def apply_glance(d):
+    """The "Can I apply?" box at the top of a listing: a few plain rows taken only from the listing's own structured fields.
+    A row the listing does not hold says it is not stated; nothing is guessed, inferred or filled in from similar listings.
+    Each row may link to the full section further down the page."""
+    def row(label, value, href="", more=""):
+        return {"label": label, "value": value or NOT_STATED, "missing": not value, "href": href, "more": more}
+
+    rows = []
+    if d["kind"] == "scholarship":
+        if d["eligible_all"]:
+            who = "All nationalities"
+        elif d["eligible_names"]:
+            names = d["eligible_names"]
+            who = "Students from " + ", ".join(names[:5]) + (f" and {len(names) - 5} more" if len(names) > 5 else "")
+        elif d.get("international_eligible") == "yes":
+            who = "International students can apply"
+        elif d.get("international_eligible") == "no":
+            who = "Not open to international applicants"
+        else:
+            who = ""
+        rows.append(row("Who can apply", who, "#eligibility", "Full eligibility" if who else ""))
+        rows.append(row("Degree level", ", ".join(d["levels"])))
+        rows.append(row("Grades needed", plain_text(d.get("min_marks") or "", 120)))
+        qual = plain_text(d.get("min_qualification") or "", 140)
+        if qual:
+            rows.append(row("Other requirements", qual, "#eligibility", "Read all"))
+        lang = d["language_label"] if d.get("language_req") not in (None, "", "unknown") else ""
+        rows.append(row("English or language test", lang, "#language" if d.get("language_details") else "", "Details" if d.get("language_details") else ""))
+        rows.append(row("What it pays for", ", ".join(d["funding"]), "#funding", "What is covered" if d.get("funding_coverage") else ""))
+    else:
+        qual = d["qualification_label"] if d.get("qualification") and d["qualification"] != "other" else ""
+        exp = d["experience_label"] if d.get("experience_level") and d["experience_level"] != "unknown" else ""
+        who = "All nationalities" if d["eligible_all"] else (("Students from " + ", ".join(d["eligible_names"][:5])) if d["eligible_names"] else "")
+        rows.append(row("Who can apply", who, "#eligibility"))
+        rows.append(row("Education needed", qual))
+        rows.append(row("Experience needed", exp))
+        pay = plain_text(d.get("salary_text") or "", 120) if d.get("salary_verified") else ""
+        rows.append(row("Pay", pay, "#funding"))
+    if d.get("required_documents") and not d.get("docs_unconfirmed"):
+        rows.append(row("Documents", "A document list is given", "#documents", "See the list"))
+    return rows
 
 
 def _deadline_value(d):
@@ -331,6 +379,7 @@ def enrich(row, light=False):
     if not light:
         d["quick_answer"] = quick_answer(d)
         d["summary_rows"] = summary_rows(d)
+        d["apply_glance"] = apply_glance(d)
         d["faq_all"] = all_faqs(d)
     return d
 

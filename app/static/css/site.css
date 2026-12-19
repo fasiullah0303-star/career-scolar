@@ -701,6 +701,22 @@ html[data-theme="dark"] .cv-form legend .n { background: var(--emerald); color: 
 .cb-opt { padding: 8px 0; border-top: 1px solid var(--line); }
 .cb-opt label { display: flex; align-items: center; gap: 8px; font-size: .9375rem; }
 .cb-opt p { margin: 4px 0 0 26px; color: var(--ink-2); }
+/* Compact cookie bar: same wording and the same three choices, but it takes far less of the screen so the page behind stays usable */
+@media (min-width: 721px) {
+  .cookie-bar { max-width: 980px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; row-gap: 6px; align-items: center; padding: 12px 18px; }
+  .cookie-bar .cb-title { grid-column: 1; }
+  .cookie-bar #cb-text { grid-column: 1; font-size: .8125rem; line-height: 1.4; }
+  .cookie-bar [data-cb-actions] { grid-column: 2; grid-row: 1 / span 2; flex-wrap: nowrap; }
+  .cookie-bar [data-cb-actions] .btn { min-height: 44px; }
+  .cookie-bar .cb-panel { grid-column: 1 / -1; grid-row: 3; }
+}
+@media (max-width: 720px) {
+  .cookie-bar { left: 8px; right: 8px; bottom: 8px; gap: 6px; padding: 10px 12px; max-height: 60vh; }
+  .cookie-bar .cb-title { font-size: .9375rem; }
+  .cookie-bar #cb-text { font-size: .75rem; line-height: 1.35; }
+  .cookie-bar [data-cb-actions] { flex-wrap: nowrap; gap: 6px; }
+  .cookie-bar [data-cb-actions] .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 6px; font-size: .8125rem; }
+}
 .linklike { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 .linklike:hover { color: var(--emerald); }
 .ad-slot { margin: 24px 0; padding: 12px; border: 1px dashed var(--line-2); border-radius: var(--r-md); text-align: center; }
@@ -1457,6 +1473,9 @@ html[data-theme="dark"] .brand-mark { color: #2F7BFF; }
 .hc-sub { margin: 0 0 12px; color: #fff; font-size: clamp(1.125rem, 1.9vw, 1.5rem); font-weight: 650; letter-spacing: -.01em; }
 .hc-desc { margin: 0 0 24px; max-width: 50ch; color: #CBD5E1; font-size: 1.0313rem; line-height: 1.6; }
 .hc-cta { border-radius: 999px; min-height: 48px; padding: 0 24px; }
+.hc-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 16px 0 0; color: #CBD5E1; font-size: .9375rem; }
+.hc-quick a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px; color: #fff; font-weight: 650; text-decoration: none; background: rgba(255, 255, 255, .06); }
+.hc-quick a:hover, .hc-quick a:focus-visible { border-color: #fff; background: rgba(255, 255, 255, .14); }
 .hc-art { position: absolute; z-index: 0; right: -8px; bottom: -10px; height: calc(100% + 16px); width: auto; max-width: 56%; pointer-events: none; }
 @media (max-width: 900px) { .hero-card { padding: 32px 28px; } .hc-art { max-width: 48%; opacity: .9; } .hc-copy { max-width: 62%; } }
 @media (max-width: 640px) {
@@ -1708,6 +1727,28 @@ h2 { font-size: clamp(1.25rem, 2.4vw, 2rem); }
 .quick-answer strong { color: var(--ink); }
 
 /* ---------------------------------------------------------------- opportunity summary, sources */
+/* "Can I apply?" box: a few plain rows above the full summary; a value the listing does not hold is shown as not stated */
+.can-apply { margin: 0 0 24px; padding: 16px 18px; border: 1px solid var(--line); border-left: 3px solid var(--emerald); border-radius: var(--r-md); background: var(--surface); }
+.can-apply h2 { margin: 0 0 4px; font-size: 1.125rem; }
+.ca-intro { margin: 0 0 10px; color: var(--ink-2); font-size: .875rem; line-height: 1.5; }
+.ca-list { margin: 0; display: grid; gap: 0; }
+.ca-row { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr); gap: 4px 14px; padding: 9px 0; border-top: 1px solid var(--line); }
+.ca-row dt { font-weight: 700; color: var(--ink); }
+.ca-row dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.ca-row dd a { margin-left: 6px; font-weight: 600; white-space: nowrap; }
+.ca-row.ca-missing dd { color: var(--muted); font-style: italic; }
+/* below 1200px the page is one column and the Apply panel comes first, so the box is also shown right under the title; wide screens show it in the article */
+.ca-slot-top { display: none; margin-top: 18px; }
+@media (max-width: 1199px) { .ca-slot-top { display: block; } .ca-slot-doc { display: none; } .ca-slot-top .can-apply { margin-bottom: 0; } }
+@media (max-width: 560px) { .ca-row { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+/* phone-only bar that keeps Apply and Save in reach once the main button has scrolled away */
+.apply-bar { display: none; }
+@media (max-width: 720px) {
+  .apply-bar:not([hidden]) { position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; display: flex; gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(8, 15, 36, .18); }
+  .apply-bar .btn { flex: 1 1 auto; min-height: 48px; justify-content: center; }
+  .apply-bar .save-btn.wide { flex: 0 0 auto; min-height: 48px; min-width: 96px; width: auto; justify-content: center; }
+  html.has-apply-bar .site-footer { padding-bottom: 72px; }
+}
 .opp-summary { margin: 0 0 28px; }
 .opp-summary h2 { margin-top: 0; }
 .opp-summary-grid { margin: 0 0 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
