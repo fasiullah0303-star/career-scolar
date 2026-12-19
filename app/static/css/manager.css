@@ -323,7 +323,7 @@ html[data-theme="dark"] .sm a.btn-ghost { color: #9CC2FF; }
 .sm-user i .icon { width: 16px; height: 16px; }
 
 /* ---- Your next step, getting started guide (UX improvements) ---- */
-.sm-next { display: flex; gap: 18px; align-items: flex-start; border-left: 5px solid var(--sm-primary, #0F4BC4); background: linear-gradient(135deg, #F3F8FF, #fff); }
+.sm-next { display: flex; gap: 18px; align-items: flex-start; border-left: 5px solid #1265FF; background: linear-gradient(135deg, var(--sm-sky), var(--sm-card) 70%); color: var(--text, inherit); }
 .sm-next-ico { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: #0F4BC4; color: #fff; font-size: 1.5rem; }
 .sm-next-eyebrow { margin: 0 0 2px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #0F4BC4; }
 .sm-next h2 { margin: 0 0 6px; font-size: clamp(1.15rem, 2.4vw, 1.5rem); }
@@ -350,3 +350,15 @@ html[data-theme="dark"] .sm a.btn-ghost { color: #9CC2FF; }
 .sm-req-dl { margin: 6px 0; }
 .sm-msg-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
 .sm-msg-links a { font-size: .85rem; padding: 4px 10px; border-radius: 999px; background: #E8F0FF; color: #0F4BC4; text-decoration: none; }
+
+/* dark theme for the pieces above: no fixed light colours, so text is always readable */
+.sm-next h2, .sm-next p { color: inherit; }
+.sm-next-eyebrow { color: #1265FF; }
+html[data-theme="dark"] .sm-next-eyebrow { color: #7FB0FF; }
+html[data-theme="dark"] .sm-next { background: linear-gradient(135deg, rgba(60, 130, 255, .18), var(--sm-card) 70%); color: #E8EEFC; }
+html[data-theme="dark"] .sm-onb-n { background: rgba(120, 160, 255, .18); color: #E8EEFC; }
+html[data-theme="dark"] .sm-onb-steps .done b { color: #9fb3d9; }
+html[data-theme="dark"] .sm-quote { background: rgba(255, 255, 255, .05); border-left-color: rgba(120, 160, 255, .4); color: #B9C8E6; }
+html[data-theme="dark"] .sm-msg-links a { background: rgba(60, 130, 255, .2); color: #9CC2FF; }
+html[data-theme="dark"] .sm-link { color: #7FB0FF; }
+html[data-theme="dark"] .sm-defs dd, html[data-theme="dark"] .sm-onb-steps small { color: #9fb3d9; }
