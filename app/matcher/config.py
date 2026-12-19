@@ -4,9 +4,9 @@ Nothing in this file is data about a scholarship."""
 # Preference score. Each factor is worth its weight only when it APPLIES to this student and this scholarship:
 # the student gave a preference AND the scholarship record states the matching fact. Factors that do not apply are
 # left out and the remaining weights are rescaled to 100, so unknown facts never earn free points.
-WEIGHTS = {"country": 20, "education": 15, "academic": 20, "field": 20, "funding": 15, "language": 10}
+WEIGHTS = {"country": 20, "education": 15, "academic": 20, "field": 20, "funding": 15, "language": 10, "university": 5}
 FACTOR_LABELS = {"country": "Country", "education": "Education level", "academic": "Academic result", "field": "Field of study",
-                 "funding": "Funding", "language": "Language"}
+                 "funding": "Funding", "language": "Language", "university": "Preferred university"}
 
 # Preference labels. They describe how well a scholarship fits what the student asked for. They are NOT a probability
 # of winning and say nothing about eligibility. With a single applicable factor the label is capped at "Partial".

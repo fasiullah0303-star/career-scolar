@@ -15,7 +15,7 @@ Nothing here invents a requirement: every note is built from the stored record o
 from .. import taxonomy as T
 from .. import verification as V
 from . import config as K
-from . import engine
+from . import engine, scoring
 from .validators import DEGREE_OPTIONS
 
 PAGE_SIZE = 12
@@ -180,7 +180,7 @@ def discover(profile, filters=None, page=1, per_page=PAGE_SIZE, sort="best"):
     shown = []
     for opp in engine.load_scholarships():
         result = engine.evaluate(opp, profile)
-        if visible(opp, result):
+        if visible(opp, result) and not (profile and scoring.hard_excluded(opp, profile)):
             shown.append((opp, result))
     countries = sorted({(r["country_code"], r["country"]) for _o, r in shown if r["country_code"] and r["country"]}, key=lambda x: x[1])
     rows = [(o, r) for o, r in shown if engine._passes(r, f)]
@@ -220,7 +220,7 @@ def similar(opp_id, profile, limit=4):
         if opp["id"] == opp_id:
             continue
         result = engine.evaluate(opp, profile)
-        if not visible(opp, result) or result["state"] == "closed":
+        if not visible(opp, result) or result["state"] == "closed" or (profile and scoring.hard_excluded(opp, profile)):
             continue
         pts = (2 if base["country_code"] and opp["country_code"] == base["country_code"] else 0) \
             + len(b_levels & set(T.split_multi(opp["education_levels"]))) + len(b_fund & set(T.split_multi(opp["funding_types"]))) \
