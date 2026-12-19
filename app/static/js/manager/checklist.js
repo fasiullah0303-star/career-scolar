@@ -12,7 +12,7 @@
       return '<section class="sm-card"><div class="sm-card-head"><h3><a href="' + B + "/opportunities/" + id + '#checklist">' + SM.esc(g[0].opportunity_title) + "</a></h3><span class=\"sm-muted\">" + done + " of " + g.length + "</span></div>" + SM.bar(done, g.length) +
         '<ul class="sm-list">' + g.map(function (t) {
           var auto = t.auto && !t.manual;
-          return '<li class="sm-task" data-tid="' + t.id + '"><label class="sm-check"><input type="checkbox" ' + (t.status === "done" ? "checked" : "") + (auto ? " disabled" : "") + '> <span class="' + (t.status === "done" ? "sm-done" : "") + '">' + SM.esc(t.title) + "</span></label><small>" + (auto ? "Updates by itself" : "") + (t.due_date ? (auto ? " · " : "") + "Due " + SM.date(t.due_date) : "") + (t.overdue ? " · Overdue" : "") + "</small></li>";
+          return '<li class="sm-task" data-tid="' + t.id + '"><label class="sm-check"><input type="checkbox" ' + (auto ? 'title="This step ticks itself when the matching document, requirement or submission is in place." ' : "") + (t.status === "done" ? "checked" : "") + (auto ? " disabled" : "") + '> <span class="' + (t.status === "done" ? "sm-done" : "") + '">' + SM.esc(t.title) + "</span></label><small>" + (auto ? "Ticks itself when the document or record is in place" : "") + (t.due_date ? (auto ? " · " : "") + "Due " + SM.date(t.due_date) : "") + (t.overdue ? " · Overdue" : "") + "</small></li>";
         }).join("") + "</ul></section>";
     }).join(""));
   }

@@ -348,6 +348,9 @@ def documents_create():
     if limited("mgr_upload", uid(), 30, 60):
         return bad("You have uploaded many files in the last hour. Please try again later.", status=429)
     meta, errors = _form_meta()
+    problem = D.file_problem(request.files.get("file"))
+    if problem:
+        errors = {**(errors or {}), "file": problem}          # every wrong field is reported at once, not one per attempt
     if errors:
         return bad("Please fix the highlighted fields.", errors)
     try:

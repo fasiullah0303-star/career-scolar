@@ -6,10 +6,26 @@
     SM.render(root, '<div class="sm-grid2"><section class="sm-card"><h2>Where your data is</h2><p>This testing version has no accounts. Your profile, opportunities, documents, reminders and checklist are saved <b>in this browser on this device</b> and stay after you refresh or restart the browser. The server does not store them.</p>' +
       '<p class="sm-small sm-muted">If you clear this site\'s browser data, use private browsing, or switch device or browser, your workspace will not be there. There is no recovery in this version.</p><p class="sm-small" data-persist>Checking browser storage...</p></section>' +
       '<section class="sm-card"><h2>Reminder preferences</h2><form class="sm-form" data-pref novalidate><label for="pf-lead">Warn me about deadlines this many days ahead</label><input id="pf-lead" name="deadline_lead" type="number" min="1" max="60" value="' + p.deadline_lead + '"><button class="btn btn-primary" type="submit">Save preferences</button></form></section>' +
-      '<section class="sm-card"><h2>Your data</h2><p>Download a copy of your records (documents are not included) to report a problem, or erase everything this tool keeps in this browser.</p><div class="sm-actions"><button class="btn btn-ghost" type="button" data-export>Download my records</button><button class="btn btn-ghost sm-danger" type="button" data-delete>Erase data on this device</button></div></section></div>');
+      '<section class="sm-card"><h2>Your data</h2><p>Download a copy of your records (documents are not included) to report a problem, or erase everything this tool keeps in this browser.</p><div class="sm-actions"><button class="btn btn-primary" type="button" data-backup>Download full backup (records and documents)</button><button class="btn btn-ghost" type="button" data-restore-open>Restore from a backup</button><input type="file" accept=".json,application/json" data-restore-file hidden aria-label="Choose a backup file"><button class="btn btn-ghost" type="button" data-export>Download records only</button><button class="btn btn-ghost sm-danger" type="button" data-delete>Erase data on this device</button></div></section></div>');
     SM.submit(root.querySelector("[data-pref]"), function (d) { return SM.put("preferences", { deadline_lead: +d.deadline_lead, email_reminders: false }); }, function () { SM.toast("Preferences saved.", "success"); });
     Promise.all([SMStore.persisted(), SMStore.isMemoryOnly()]).then(function (r) {
       root.querySelector("[data-persist]").textContent = r[1] ? "Your browser is blocking local storage, so this workspace will be lost when you close the tab." : r[0] ? "Browser storage: protected (the browser will not clear it automatically)." : "Browser storage: standard (the browser may clear it if the device runs low on space).";
+    });
+    var rf = root.querySelector("[data-restore-file]");
+    root.querySelector("[data-backup]").addEventListener("click", function (e) {
+      var b = e.currentTarget; b.disabled = true;
+      SMBackup.build().then(function (o) { SMBackup.download(o); SM.toast("Backup downloaded. Keep the file somewhere safe (for example your email or cloud drive).", "success"); }).catch(SM.fail).then(function () { b.disabled = false; });
+    });
+    root.querySelector("[data-restore-open]").addEventListener("click", function () { rf.value = ""; rf.click(); });
+    rf.addEventListener("change", function () {
+      SMBackup.readFile(rf.files[0]).then(function (obj) {
+        var c = SMBackup.check(obj);
+        if (!c.ok) throw new Error(c.error);
+        return SM.confirm({ title: "Replace this workspace with the backup?", text: "Everything now in this browser (records, documents, profile and saved list) is replaced by the backup's " + (obj.tables.mgr_opportunities || []).length + " opportunities and " + c.files.length + " documents. This cannot be undone.", ok: "Restore backup", danger: true }).then(function (ok) {
+          if (ok === false) return;
+          return SMBackup.restore(c).then(function () { SM.toast("Backup restored.", "success"); window.location = "/scholar-manager"; });
+        });
+      }).catch(function (e) { SM.toast(e.message || "That backup could not be restored.", "error"); });
     });
     root.querySelector("[data-export]").addEventListener("click", function () {
       SMStore.workspace().then(function (ws) {

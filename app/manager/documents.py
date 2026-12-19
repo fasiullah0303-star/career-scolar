@@ -97,6 +97,20 @@ def validate_upload(storage):
     return data, kind
 
 
+def file_problem(storage):
+    """The plain-language problem with an uploaded file, or "" when it is acceptable. Leaves the stream ready to be read again."""
+    try:
+        validate_upload(storage)
+    except UploadError as e:
+        return str(e)
+    finally:
+        try:
+            storage.stream.seek(0)
+        except Exception:
+            pass
+    return ""
+
+
 def safe_name(name, kind):
     """A display name made of safe characters only, ending with the true extension."""
     base = os.path.splitext(os.path.basename((name or "").replace("\\", "/")))[0]

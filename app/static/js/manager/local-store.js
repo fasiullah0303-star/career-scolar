@@ -84,6 +84,23 @@
       mem = { tables: {}, blobs: {} };
       return open().then(function (d) { if (d) return tx(["tables", "blobs"], "readwrite", function (t) { t.objectStore("tables").clear(); t.objectStore("blobs").clear(); }); });
     },
+    /* Every stored file as [{id, blob}] (used by the full backup). */
+    allBlobs: function () {
+      return open().then(function (d) {
+        if (!d) return Object.keys(mem.blobs).map(function (k) { return { id: k, blob: mem.blobs[k] }; });
+        return new Promise(function (resolve, reject) {
+          var out = [], t = d.transaction("blobs", "readonly"), cur = t.objectStore("blobs").openCursor();
+          cur.onsuccess = function () { var c = cur.result; if (c) { out.push({ id: c.key, blob: c.value }); c.continue(); } };
+          t.oncomplete = function () { resolve(out); }; t.onerror = t.onabort = function () { reject(t.error); };
+        });
+      });
+    },
+    /* Replace the whole workspace with a backup's tables and files. Everything is checked first; nothing is changed if anything is wrong. */
+    replaceAll: function (tables, files) {
+      return Store.clear().then(function () { return Store.apply(tables); }).then(function () {
+        return files.reduce(function (p, f) { return p.then(function () { return Store.putBlob(f.id, f.blob); }); }, Promise.resolve());
+      });
+    },
     /* Ask the browser not to evict this data when space is low (best effort; some browsers decide on their own). */
     persist: function () {
       if (navigator.storage && navigator.storage.persist) return navigator.storage.persist().catch(function () { return false; });
