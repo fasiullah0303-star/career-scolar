@@ -180,7 +180,8 @@ def register(app):
 
     @app.cli.command("data-audit")
     @click.option("--report-only", is_flag=True, help="Print the problems but always exit 0.")
-    def data_audit(report_only):
+    @click.option("--verbose", is_flag=True, help="Also list every listing with missing information.")
+    def data_audit(report_only, verbose):
         """Find listings whose text contradicts their stored data (closing time, funding label). Changes nothing."""
         from . import dataaudit
         results = dataaudit.run()
@@ -190,8 +191,33 @@ def register(app):
             for it in items:
                 click.echo(f"  #{it['id']} {it['title'][:70]} | {it.get('line') or it.get('problem')}")
             total += len(items)
-        click.echo(f"\n{total} problem(s) to review by hand.")
+        click.echo(f"\n{total} contradiction(s) to review by hand.")
+        gaps = dataaudit.missing_items()
+        click.echo("\nMissing information (gaps to fill; these do not fail the run):")
+        for name, items in gaps.items():
+            click.echo(f"  {name}: {len(items)}")
+            if verbose:
+                for it in items:
+                    click.echo(f"    #{it['id']} {it['title'][:70]} | {it['problem']}")
         if total and not report_only:
+            raise click.exceptions.Exit(1)
+
+    @app.cli.command("link-check")
+    @click.option("--open-only", is_flag=True, help="Only listings that have not closed.")
+    @click.option("--limit", type=int, default=0, help="Check only the first N addresses (0 = all).")
+    @click.option("--output", type=click.Path(), default="", help="Also write the report to this file.")
+    @click.option("--fail-on-broken", is_flag=True, help="Exit 1 when any address is broken.")
+    def link_check(open_only, limit, output, fail_on_broken):
+        """Check every official link and report the broken ones. Changes nothing."""
+        from . import linkcheck
+        usage = linkcheck.links(open_only)
+        urls = list(usage)[:limit] if limit else list(usage)
+        text, counts = linkcheck.report(linkcheck.check(urls), usage)
+        click.echo(text)
+        if output:
+            from pathlib import Path
+            Path(output).write_text(text + "\n", encoding="utf-8")
+        if fail_on_broken and counts["broken"]:
             raise click.exceptions.Exit(1)
 
     @app.cli.command("funding-review")

@@ -45,6 +45,68 @@ def funding_contradictions():
     return funding.contradictions()
 
 
+def _rows():
+    return query("SELECT o.*, f.opportunity_id AS has_funding FROM opportunities o LEFT JOIN opportunity_funding f ON f.opportunity_id = o.id "
+                 "WHERE o.status = 'published' ORDER BY o.id")
+
+
+def _item(r, problem):
+    return {"id": r["id"], "slug": r["slug"], "title": r["title"], "problem": problem}
+
+
+def missing_items():
+    """Facts a published listing should have and does not. These are gaps to fill, not contradictions: they never fail a run.
+
+    official-url, last-checked, deadline (a date, or rolling, or a note saying why not), funding fields (scholarships),
+    subject scope, eligible nationalities (scholarships), study country."""
+    from .matcher.scoring import subject_scope
+    out = {"official-url": [], "last-checked": [], "deadline": [], "funding-fields": [], "subject-scope": [], "eligible-nationalities": [], "study-country": []}
+    for r in _rows():
+        if not ((r["official_source_url"] or "").strip() or (r["application_url"] or "").strip()):
+            out["official-url"].append(_item(r, "no official or application URL"))
+        if not (r["last_verified_at"] or "").strip():
+            out["last-checked"].append(_item(r, "no last-checked date"))
+        if not r["deadline_date"] and not r["rolling"] and not (r["deadline_note"] or "").strip():
+            out["deadline"].append(_item(r, "no deadline date, not rolling and no note about the deadline"))
+        if r["kind"] == "scholarship" and not r["has_funding"]:
+            out["funding-fields"].append(_item(r, "no structured funding fields"))
+        if subject_scope(dict(r))[0] == "unknown":
+            out["subject-scope"].append(_item(r, "no subject information"))
+        if r["kind"] == "scholarship" and (r["international_eligible"] or "unknown") == "unknown" and not (r["eligible_countries"] or "").strip():
+            out["eligible-nationalities"].append(_item(r, "nationalities not stated (international eligibility unknown and no country list)"))
+        if not (r["country_code"] or "").strip() and not r["is_worldwide"] and not r["is_remote"]:
+            out["study-country"].append(_item(r, "no study country"))
+    return out
+
+
+def deadline_contradictions():
+    """A time without a zone, a stored UTC moment without a date, or a closing date before the opening date."""
+    out = []
+    for r in _rows():
+        if (r["deadline_time"] or "").strip() and not (r["deadline_tz"] or "").strip():
+            out.append(_item(r, f"deadline time {r['deadline_time']} has no time zone"))
+        if r["deadline_utc"] and not r["deadline_date"]:
+            out.append(_item(r, "a deadline moment is stored but the deadline date is empty"))
+        if r["deadline_date"] and r["opens_date"] and r["deadline_date"] < r["opens_date"]:
+            out.append(_item(r, f"closes {r['deadline_date']} before it opens {r['opens_date']}"))
+    return out
+
+
+def link_contradictions():
+    """Official links that are not http(s) addresses, and last-checked dates in the future."""
+    from .utils import iso_utc
+    now, out = iso_utc(), []
+    for r in _rows():
+        for f in ("official_source_url", "application_url"):
+            u = (r[f] or "").strip()
+            if u and not re.match(r"^https?://[^\s/]+\.[^\s/]+", u):
+                out.append(_item(r, f"{f} is not a web address: {u[:60]}"))
+        if (r["last_verified_at"] or "") > now:
+            out.append(_item(r, f"last-checked date {r['last_verified_at']} is in the future"))
+    return out
+
+
 def run():
-    """All checks as {name: [problems]}."""
-    return {"deadline-time": deadline_time_gaps(), "funding-label": funding_contradictions()}
+    """Contradictions, as {name: [problems]}. A run with any of these fails."""
+    return {"deadline-time": deadline_time_gaps(), "funding-label": funding_contradictions(),
+            "deadline-fields": deadline_contradictions(), "links-and-dates": link_contradictions()}
