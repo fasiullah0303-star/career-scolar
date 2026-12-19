@@ -5,7 +5,7 @@
 {% macro ring(cls='') %}<svg class="dc-ring {{ cls }}" viewBox="0 0 100 100" aria-hidden="true"><circle class="dc-ring-bg" cx="50" cy="50" r="45"/><circle class="dc-ring-fg" cx="50" cy="50" r="45" stroke-dasharray="0 282.7" transform="rotate(-90 50 50)"/></svg>{% endmacro %}
 {% macro flag3d(code, size='') %}{% set f = flag_url(code) if code else '' %}{% if f %}<span class="dc-flag {{ size }}"><img src="{{ f }}" alt="" width="56" height="40" loading="lazy"></span>{% endif %}{% endmacro %}
 {% block content %}
-<div class="wrap page-body dc" data-dc-page="{% block dc_key %}{{ page }}{% endblock %}" data-csrf="{{ csrf_token() }}" {% block dc_attrs %}{% endblock %}>
+<div class="wrap page-body dc" data-dc-page="{% block dc_key %}{{ page }}{% endblock %}" data-csrf="{{ csrf_token() }}" data-email-reminders="{{ '1' if config.EMAIL_REMINDERS_ENABLED else '0' }}" {% block dc_attrs %}{% endblock %}>
   <svg class="dc-defs" aria-hidden="true" focusable="false"><defs><linearGradient id="dc-match-grad" x1="0" y1="0" x2="1" y2="0"><stop class="dc-stop-a" offset="0"/><stop class="dc-stop-b" offset="1"/></linearGradient></defs></svg>
   <div class="dc-content">
     {% block dc_body %}{% endblock %}

@@ -269,6 +269,26 @@
     var theme = store.get(THEME_KEY, defaultTheme);
     if (!THEMES[theme]) theme = defaultTheme;
     var data = store.get(DRAFT_KEY, {});
+    /* One profile for the whole site: an empty CV starts from what the student already told Discover (cs_profile). Nothing is invented: only name-free facts. */
+    (function prefill() {
+      if (Object.keys(data).some(function (k) { return data[k] && (typeof data[k] === "string" ? data[k] : data[k].length); })) return;   /* never overwrite a draft */
+      var p = store.get("cs_profile", null);
+      if (!p || typeof p !== "object") return;
+      var LV = { bachelors: "Bachelor's degree", masters: "Master's degree", phd: "PhD", intermediate: "Intermediate", school: "School" };
+      var edu = {};
+      if (p.institution) edu.b = p.institution;
+      if (p.completed && LV[p.completed]) edu.a = LV[p.completed] + ((p.subjects && p.subjects[0]) ? ", " + p.subjects[0] : "");
+      if (p.graduation_year) edu.c = String(p.graduation_year);
+      var res = [];
+      if (p.grade != null && p.grade !== "" && p.grading_scale) res.push("Result: " + p.grade + " (" + String(p.grading_scale).toUpperCase() + ")");
+      if (res.length) edu.d = res.join(". ");
+      if (Object.keys(edu).length) data.education = [edu];
+      var skills = [].concat(p.subjects || [], p.research_interests || []).filter(Boolean);
+      if (skills.length) data.skills = skills.join("\n");
+      if (p.ielts_status === "have" && p.ielts_score) data.langs = "English (IELTS " + p.ielts_score + ")";
+      else if (p.toefl_status === "have" && p.toefl_score) data.langs = "English (TOEFL " + p.toefl_score + ")";
+      data.__prefilled = true;
+    })();
     var photo = typeof data.photo === "string" ? data.photo : "";
 
     form.addEventListener("submit", function (e) { e.preventDefault(); });

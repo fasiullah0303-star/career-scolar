@@ -38,6 +38,18 @@
 
   function later(ms) { clearTimeout(timer); timer = setTimeout(run, ms); }
 
+  /* One profile for the whole site: the nationality filter starts from the saved profile and, when a profile exists, a change is saved back to it. */
+  var nat = form.querySelector("select[name=nat]");
+  function prof() { try { var v = JSON.parse(localStorage.getItem("cs_profile")); return v && typeof v === "object" ? v : null; } catch (e) { return null; } }
+  if (nat && !new URLSearchParams(location.search).has("nat")) {
+    var pr = prof();
+    if (pr && pr.nationality && Array.prototype.some.call(nat.options, function (o) { return o.value === pr.nationality; })) { nat.value = pr.nationality; later(50); }
+  }
+  if (nat) nat.addEventListener("change", function () {
+    var pr = prof();
+    if (pr && nat.value) { pr.nationality = nat.value; try { localStorage.setItem("cs_profile", JSON.stringify(pr)); } catch (e) { /* storage unavailable */ } }
+  });
+
   form.addEventListener("change", function () { later(150); });
   form.addEventListener("input", function (e) {
     var t = e.target;

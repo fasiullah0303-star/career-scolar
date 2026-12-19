@@ -10,7 +10,17 @@
     links.forEach(function (l) { var a = document.createElement("a"); a.href = l.href; a.textContent = l.label; p.appendChild(a); });
     el.appendChild(p);
   }
-  function add(role, text, note) { var d = document.createElement("div"); d.className = "sm-msg " + (role === "user" ? "user" : "bot"); d.textContent = text; if (note) { var s = document.createElement("small"); s.textContent = note; d.appendChild(s); } box.appendChild(d); box.scrollTop = box.scrollHeight; return d; }
+  function inline(parent, text) { text.split(/(\*\*[^*]+\*\*)/).forEach(function (part) { if (!part) return; if (/^\*\*[^*]+\*\*$/.test(part)) { var b = document.createElement("strong"); b.textContent = part.slice(2, -2); parent.appendChild(b); } else parent.appendChild(document.createTextNode(part)); }); }
+  function mdInto(d, text) {   /* safe, minimal: **bold**, "- " lists and paragraphs; everything is plain text nodes */
+    var list = null;
+    String(text).split("\n").forEach(function (line) {
+      var m = /^\s*(?:[-*]|\d+[.)])\s+(.*)/.exec(line);
+      if (m) { if (!list) { list = document.createElement("ul"); d.appendChild(list); } var li = document.createElement("li"); inline(li, m[1]); list.appendChild(li); return; }
+      list = null; if (!line.trim()) return;
+      var p = document.createElement("p"); inline(p, line.replace(/^#{1,4}\s+/, "")); d.appendChild(p);
+    });
+  }
+  function add(role, text, note) { var d = document.createElement("div"); d.className = "sm-msg " + (role === "user" ? "user" : "bot"); if (role === "user") d.textContent = text; else mdInto(d, text); if (note) { var s = document.createElement("small"); s.textContent = note; d.appendChild(s); } box.appendChild(d); box.scrollTop = box.scrollHeight; return d; }
   SM.get("assistant/insights").then(function (r) {
     var acts = r.next_actions.length ? '<ul class="sm-list">' + r.next_actions.map(function (a) { return '<li class="sm-row"><div>' + SM.esc(a.text) + "</div>" + (a.opportunity_id ? '<a class="btn btn-ghost btn-sm" href="/scholar-manager/opportunities/' + a.opportunity_id + '">Open</a>' : "") + "</li>"; }).join("") + "</ul>" : '<p class="sm-muted">Nothing needs attention right now.</p>';
     SM.render(ins, '<section class="sm-card"><div class="sm-card-head"><h2>' + SM.icon("bulb") + " Suggested next steps</h2></div>" + acts + "</section>");

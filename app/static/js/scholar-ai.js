@@ -19,6 +19,14 @@
   function uid() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
 
   var chats = get(KEY, []), activeId = get(ACTIVE, null), busy = null, scholarship = null;
+  /* One profile for the whole site: when a profile is saved on this device the chat uses it by default (the student can switch it off, and the choice is remembered). */
+  (function () {
+    var box = $("[data-use-profile]"), p = get("cs_profile", null), pref = get("cs_ai_use_profile", null);
+    if (!box) return;
+    var has = !!(p && typeof p === "object" && (p.nationality || p.desired_degree));
+    box.checked = has && pref !== false;
+    box.addEventListener("change", function () { put("cs_ai_use_profile", box.checked); });
+  })();
   /* Housekeeping that cannot surprise anyone: the open conversation and anything used in the last 30 days are never removed.
      Older conversations go only when the site's retention period (data-retention-days, 0 = never) has passed, or when there are
      more than HARD_MAX of them (oldest first). If the list is still too long because everything is recent, nothing is deleted. */

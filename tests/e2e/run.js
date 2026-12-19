@@ -46,11 +46,11 @@ const T = async (name, fn) => { if (process.env.ONLY && !name.includes(process.e
     check('saving the profile opens the Discover matches', true);
     check('results show real match percentages', (await pg.locator('.dc-card [data-dc-pct], .dc-card .dc-ring-wrap').count()) > 0);
     const first = await pg.locator('.dc-card h3 a').first().getAttribute('href');
-    await pg.goto(B + first); await pg.waitForSelector('[data-dc-elig]:not([hidden])', { timeout: 15000 });
-    const cat = await pg.innerText('[data-dc-elig-cat]');
+    await pg.goto(B + first); await pg.waitForSelector('[data-fit]:not([hidden])', { timeout: 15000 });
+    const cat = (await pg.innerText('[data-fit-elig] .fit-head')).split(':')[0];
     check('detail shows the eligibility check with its own label', LABELS.includes(cat), cat);
-    check('every check is listed', (await pg.locator('[data-dc-elig-checks] li').count()) >= 4);
-    await pg.click('[data-dc-save]');
+    check('every check is listed', (await pg.locator('[data-fit-elig] li').count()) >= 5);
+    await pg.click('[data-save-id]');
     await pg.goto(B + '/scholarship-matcher/discover/saved'); await pg.waitForSelector('.dc-card');
     await pg.selectOption('.dc-track-select', 'Preparing');
     check('application tracker keeps the status', (await pg.evaluate(() => Object.values(JSON.parse(localStorage.getItem('cs_apps') || '{}')))).includes('Preparing') && /Preparing/.test(await pg.innerText('[data-dc-board]')));

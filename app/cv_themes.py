@@ -4,7 +4,7 @@ The layout of each theme lives in static/js/cv.js (keyed by `id`) and its look i
 (every rule is scoped under `.cvt-<id>`). Keep the three in step when adding a theme.
 """
 
-DEFAULT_THEME = "corporate"
+DEFAULT_THEME = "academic"   # the site is about scholarships and academic jobs
 
 THEMES = [
     {"id": "corporate", "name": "Corporate Pro",

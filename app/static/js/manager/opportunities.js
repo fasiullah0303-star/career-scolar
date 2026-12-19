@@ -106,6 +106,7 @@
   function add() { SM.oppDialog(null, function (r) { window.location = B + "/opportunities/" + r.id; }, countriesTpl.innerHTML); }
   document.addEventListener("click", function (e) {
     if (e.target.closest("[data-add]")) return add();
+    if (e.target.closest("[data-import-saved]")) return importSaved(e.target.closest("[data-import-saved]"));
     if (e.target.closest("[data-import]")) return importDialog();
     if (e.target.closest("[data-status-help]")) return SM.statusHelp();
     var art = e.target.closest(".sm-opp"); if (!art) return;
@@ -118,6 +119,22 @@
     var o = all.filter(function (x) { return x.id === +sel.closest(".sm-opp").getAttribute("data-id"); })[0];
     SM.post("opportunities/" + o.id + "/status", { status: sel.value }).then(function () { SM.toast("Status updated to " + sel.options[sel.selectedIndex].text + ".", "success"); load(); }).catch(function (err) { SM.fail(err); load(); });
   });
+
+  /* ---------- one save list: what the student saved on the public site can be copied in one step (listings already added are skipped by the server) */
+  function savedIds() { try { var v = JSON.parse(localStorage.getItem("cs_saved")); return Array.isArray(v) ? v.filter(function (x) { return typeof x === "number"; }) : []; } catch (e) { return []; } }
+  (function showSaved() { var b = document.querySelector("[data-import-saved]"), n = savedIds().length; if (b && n) { b.hidden = false; b.querySelector("[data-saved-n]").textContent = String(n); } })();
+  function importSaved(btn) {
+    var ids = savedIds(), made = 0, had = 0, failed = 0;
+    if (!ids.length) return;
+    btn.disabled = true;
+    ids.reduce(function (chain, id) {
+      return chain.then(function () { return SM.post("opportunities/import", { listing_id: id }).then(function (r) { if (r.created) made++; else had++; }, function () { failed++; }); });
+    }, Promise.resolve()).then(function () {
+      btn.disabled = false;
+      SM.toast("Imported " + made + (had ? ", " + had + " already in your workspace" : "") + (failed ? ", " + failed + " could not be imported (closed or removed)" : "") + ".");
+      load();
+    });
+  }
 
   /* ---------- optional import from the public Scholar Career listings */
   function importDialog() {

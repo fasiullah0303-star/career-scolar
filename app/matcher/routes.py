@@ -93,7 +93,7 @@ def _scholarship_or_404(opp_id):
 @bp.route("/scholarship/<int:opp_id>")
 def detail(opp_id):
     """The old eligibility page. The eligibility check now lives on the Discover detail page."""
-    return redirect(url_for("matcher.discover_detail", opp_id=opp_id), 301)
+    return redirect(_scholarship_or_404(opp_id)["path"], 301)
 
 
 # ---------------------------------------------------------------- Discover (the student-first experience; see discover.py)
@@ -151,12 +151,9 @@ def _ai_ready():
 
 @bp.route("/discover/<int:opp_id>")
 def discover_detail(opp_id):
+    """One page per scholarship: the main listing page also shows how it fits the student (see detail-fit.js), so this address redirects."""
     opp = _scholarship_or_404(opp_id)
-    apply_url = opp["application_url"] or opp["official_source_url"] or ""
-    checked = opp["verified_human"] if opp["verification_status"] in ("verified", "partially_verified") else ""
-    return _dc_page("matcher/discover_detail.html", opp["title"], f"Funding, who can apply, deadline and how to apply for {opp['title']}.",
-                    f"/scholarship-matcher/discover/{opp_id}", o=opp, apply_url=apply_url, checked=checked,
-                    can_remind=bool(opp["deadline_utc"]) and opp["state"] != "closed", reminder_days=RM.DAYS)
+    return redirect(opp["path"], 301)
 
 
 # ---------------------------------------------------------------- JSON

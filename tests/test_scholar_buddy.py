@@ -131,8 +131,9 @@ def test_no_clock_based_nudges():
 
 def test_discover_reports_events_without_touching_the_buddy():
     d = (ROOT / "app/static/js/discover.js").read_text(encoding="utf-8")
-    for ev in ("save", "compare", "appstatus", "elig", "matches", "search", "profile", "remind", "error"):
+    for ev in ("save", "compare", "appstatus", "matches", "search", "profile", "remind", "error"):
         assert f'ev: "{ev}"' in d, ev
+    assert 'ev: "elig"' in (ROOT / "app/static/js/detail-fit.js").read_text(encoding="utf-8")      # the eligibility reaction now comes from the one listing page
     assert "scholar-buddy" not in d and "CSBuddyFX" not in d
 
 
