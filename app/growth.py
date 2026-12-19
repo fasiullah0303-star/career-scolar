@@ -123,16 +123,22 @@ def search(q, limit=24):
 
 # ---------------------------------------------------------------- deadline calendar
 
-def deadlines_by_month():
-    rows = query("SELECT * FROM opportunities WHERE status = 'published' AND deadline_utc IS NOT NULL AND deadline_utc >= ? "
-                 "ORDER BY deadline_utc ASC", (iso_utc(),))
+def _kind_sql(kind):
+    """Extra SQL for the deadlines tabs: scholarships, jobs (university jobs, not internships) or internships."""
+    return {"scholarship": " AND kind = 'scholarship'", "job": " AND kind = 'job' AND COALESCE(job_category, '') != 'internship'",
+            "internship": " AND kind = 'job' AND job_category = 'internship'"}.get(kind, "")
+
+
+def deadlines_by_month(kind=""):
+    rows = query("SELECT * FROM opportunities WHERE status = 'published' AND deadline_utc IS NOT NULL AND deadline_utc >= ?" + _kind_sql(kind)
+                 + " ORDER BY deadline_utc ASC", (iso_utc(),))
     months = {}
     for r in rows:
         o = O.enrich(r, light=True)   # the calendar rows show title, place and days left only
         d = parse_date(o["deadline_date"])
         key = d.strftime("%Y-%m")
         months.setdefault(key, {"label": d.strftime("%B %Y"), "items": []})["items"].append(o)
-    undated = query("SELECT * FROM opportunities WHERE status = 'published' AND deadline_utc IS NULL ORDER BY published_date DESC")
+    undated = query("SELECT * FROM opportunities WHERE status = 'published' AND deadline_utc IS NULL" + _kind_sql(kind) + " ORDER BY published_date DESC")
     return list(months.values()), [O.enrich(r, light=True) for r in undated]
 
 
@@ -465,24 +471,31 @@ def landing_min(spec):
     return spec.get("min_open", MIN_INDEXABLE)
 
 
+# "Open now" for country pages and counts: a closing date still ahead, or a rolling programme. A listing with no date at all (for
+# example a cycle that has not opened yet) and a programme page with no current vacancy are NOT counted as open.
+OPEN_NOW = ("((deadline_utc >= ?) OR (deadline_utc IS NULL AND rolling = 1)) "
+            "AND id NOT IN (SELECT opportunity_id FROM opportunity_flags WHERE no_vacancy = 1)")
+
+
 def _open_country_counts():
     """{country code: counts} for every country that has a page. A listing counts for its own country and for
     each "other country" it names, exactly like country_items() and the sitemap do, so a country that has a page
     can never be missing from the lists that link to it."""
-    rows = query("SELECT country_code, other_countries, kind FROM opportunities WHERE status = 'published' "
-                 "AND (deadline_utc IS NULL OR deadline_utc >= ?)", (iso_utc(),))
+    rows = query("SELECT country_code, other_countries, kind, job_category FROM opportunities WHERE status = 'published' "
+                 f"AND {OPEN_NOW}", (iso_utc(),))
     by = {}
     for r in rows:
         for code in {r["country_code"], *T.split_multi(r["other_countries"])}:
             if code and C.valid(code) and country_from_slug(country_slug(code)) == code:
-                c = by.setdefault(code, {"code": code, "name": C.name(code), "slug": country_slug(code), "scholarship": 0, "job": 0})
-                c[r["kind"]] += 1
+                c = by.setdefault(code, {"code": code, "name": C.name(code), "slug": country_slug(code), "scholarship": 0, "job": 0, "internship": 0})
+                # internships are counted on their own, so "jobs" really means jobs
+                c["internship" if (r["kind"] == "job" and r["job_category"] == "internship") else r["kind"]] += 1
     return by
 
 
 def country_breakdown():
     """Countries with open listings, with separate scholarship and job counts."""
-    return sorted(_open_country_counts().values(), key=lambda c: (-(c["scholarship"] + c["job"]), c["name"]))
+    return sorted(_open_country_counts().values(), key=lambda c: (-(c["scholarship"] + c["job"] + c["internship"]), c["name"]))
 
 
 # Countries counted as "Europe" for the Europe page (geographic Europe, including the UK and Switzerland).
@@ -539,11 +552,22 @@ def landing_count(spec, limit=60):
 
 
 def country_items(code, limit=60):
-    return _open_rows("(country_code = ? OR other_countries LIKE ?)", [code, f"%,{code},%"], SOONEST, limit)
+    """Open listings that are STUDIED or WORKED in this country (its own country or a named other location)."""
+    rows = query(f"SELECT * FROM opportunities WHERE status = 'published' AND {OPEN_NOW} AND (country_code = ? OR other_countries LIKE ?) "
+                 f"ORDER BY {SOONEST} LIMIT ?", [iso_utc(), code, f"%,{code},%", limit])
+    return [O.enrich(r) for r in rows]
+
+
+def open_to_students_from(code, limit=30):
+    """Open scholarships that name this country among the nationalities they accept (listings open to everyone are not repeated here)."""
+    rows = query(f"SELECT * FROM opportunities WHERE status = 'published' AND kind = 'scholarship' AND {OPEN_NOW} "
+                 f"AND eligible_countries LIKE ? AND eligible_countries NOT LIKE '%,ALL,%' ORDER BY {SOONEST} LIMIT ?",
+                 [iso_utc(), f"%,{code},%", limit])
+    return [O.enrich(r) for r in rows]
 
 
 def countries_with_listings():
-    return [{"code": c["code"], "name": c["name"], "slug": c["slug"], "n": c["scholarship"] + c["job"]} for c in country_breakdown()]
+    return [{"code": c["code"], "name": c["name"], "slug": c["slug"], "n": c["scholarship"] + c["job"] + c["internship"]} for c in country_breakdown()]
 
 
 MIN_INDEXABLE = 3  # pages with fewer open listings are shown to visitors but kept out of search engines
@@ -558,7 +582,7 @@ def hubs_for(opp, limit=8):
     counts = _open_country_counts()
     for code in codes[:2]:
         c = counts.get(code)
-        if c and c["scholarship"] + c["job"] >= MIN_INDEXABLE:
+        if c and c["scholarship"] + c["job"] + c["internship"] >= MIN_INDEXABLE:
             out.append((f"Opportunities in {c['name']}", f"/opportunities-in/{c['slug']}"))
     wanted = []
     if opp["kind"] == "scholarship":

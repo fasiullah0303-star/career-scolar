@@ -1,6 +1,7 @@
 """Data access for Scholar Manager. Every function takes the owner's user id and puts it in the WHERE clause, so a row that belongs to someone
 else simply does not exist for the caller (the API answers 404, never 403, so ids cannot be probed)."""
 import json
+import math
 from datetime import date
 
 from .dbx import get_db
@@ -558,9 +559,17 @@ def last_assessment(user_id, opp_id):
 # ---------------------------------------------------------------- deadlines
 
 def days_left(row):
+    """Same rule as the public pages (a date-only deadline runs to the end of that day anywhere on Earth); negative when overdue."""
     if not row["deadline_date"]:
         return None
-    return (date.fromisoformat(row["deadline_date"]) - date.today()).days
+    from ..utils import deadline_to_utc, days_until
+    try:
+        left = days_until(deadline_to_utc(row["deadline_date"], row["deadline_time"] or "", row["deadline_tz"] or ""))
+    except Exception:
+        return (date.fromisoformat(row["deadline_date"]) - date.today()).days
+    if left is None:
+        return None
+    return int(left) if left >= 0 else math.floor(left)
 
 
 def deadline_human(row):

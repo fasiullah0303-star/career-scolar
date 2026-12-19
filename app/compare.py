@@ -55,7 +55,7 @@ COMPARISONS = {
         "intro": "One row per open research internship or student research programme. Pay is shown only where the official page states it.",
         "rule": ["The listing is a research internship or student programme, not a job vacancy.", "It is published and its deadline has not passed."],
         "groups": [("Open now", lambda: ("job_category = ?", ["internship"]))],
-        "related": [("All research internships", "/research-internships"), ("Summer research programmes", "/summer-research-programs")], "guides": ["research-internships-for-students-how-to-find-and-apply",
+        "related": [("All research internships", "/internships"), ("Summer research programmes", "/summer-research-programs")], "guides": ["research-internships-for-students-how-to-find-and-apply",
                                                          "summer-research-internships-abroad-timeline-for-international-students"],
         "left_out": "Pay is not stated for many programmes, and the table says so instead of estimating it.",
     },

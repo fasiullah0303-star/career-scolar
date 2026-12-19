@@ -34,11 +34,11 @@ def first_listing(app, kind):
 
 
 def listing_paths(app):
-    return [f"/scholarships/{RELIC}", f"/jobs/{AALTO}", first_listing(app, "scholarship"), first_listing(app, "job")]
+    return [f"/scholarships/{RELIC}", f"/internships/{AALTO}", first_listing(app, "scholarship"), first_listing(app, "job")]
 
 
 def static_paths():
-    return ["/", "/scholarships", "/jobs", "/research-internships", "/guides", "/countries", "/compare", "/cv-builder",
+    return ["/", "/scholarships", "/jobs", "/internships", "/guides", "/countries", "/compare", "/cv-builder",
             "/deadlines", "/blog", "/career-guides", "/contact", "/photo-credits"] + [f"/{n}" for n in STATIC_PAGES]
 
 

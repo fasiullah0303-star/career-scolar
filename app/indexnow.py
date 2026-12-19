@@ -91,7 +91,8 @@ def listing_public(row):
 
 
 def _path(row):
-    return f"/{'scholarships' if row['kind'] == 'scholarship' else 'jobs'}/{row['slug']}"
+    from .utils import listing_path
+    return listing_path(row["kind"], row["job_category"] if "job_category" in row.keys() else "", row["slug"])
 
 
 def fingerprint(updated_at, public):
@@ -103,7 +104,7 @@ def after_listing_saved(opp_id):
     """Called when a listing was saved: queue its address when the page is public, or was public and just stopped."""
     if not enabled():
         return
-    row = query("SELECT kind, slug, status, deadline_utc, recurring, source_type, verification_status, updated_at FROM opportunities WHERE id = ?",
+    row = query("SELECT kind, slug, job_category, status, deadline_utc, recurring, source_type, verification_status, updated_at FROM opportunities WHERE id = ?",
                 (opp_id,), one=True)
     if not row:
         return
@@ -131,7 +132,7 @@ def _state_of(path):
     """(fingerprint, public) of a path as it is now, or ("gone", False) when it no longer exists."""
     m = re.match(r"^/(scholarships|jobs)/([^/]+)$", path)
     if m:
-        row = query("SELECT kind, slug, status, deadline_utc, recurring, source_type, verification_status, updated_at FROM opportunities WHERE slug = ?",
+        row = query("SELECT kind, slug, job_category, status, deadline_utc, recurring, source_type, verification_status, updated_at FROM opportunities WHERE slug = ?",
                     (m.group(2),), one=True)
         if not row:
             return "gone", False
@@ -150,7 +151,7 @@ def pending_urls(limit=5000):
     """Public pages whose state differs from what was last sent, plus sent pages that are no longer public. For
     `flask indexnow-submit`: a catch-up for changes that were queued but not sent (for example a restart)."""
     paths = [_path(r) for r in query(
-        "SELECT kind, slug FROM opportunities WHERE status = 'published'")] + [f"/guides/{r['slug']}" for r in query("SELECT slug FROM guides WHERE status = 'published'")]
+        "SELECT kind, slug, job_category FROM opportunities WHERE status = 'published'")] + [f"/guides/{r['slug']}" for r in query("SELECT slug FROM guides WHERE status = 'published'")]
     paths += [r["url"] for r in query("SELECT url FROM indexnow_sent")]
     out = []
     for p in dict.fromkeys(paths):

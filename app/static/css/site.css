@@ -1810,3 +1810,7 @@ th[aria-sort="descending"] .sort-ind::after { content: "\2193"; opacity: 1; }
 .mx-home-feats li { padding: 4px 12px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); font-size: .875rem; font-weight: 600; }
 .mx-home .mx-eyebrow { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; color: var(--brand-ink); margin: 0 0 8px; }
 .mx-home .mx-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.ap-utc, .ap-local { display: block; font-size: .8125rem; color: var(--ink-2); }
+.ap-local[hidden] { display: none; }
+.nat-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line-2); font-size: .75rem; font-weight: 700; color: var(--ink-2); }
+.nat-badge.ok { border-color: var(--emerald); color: var(--emerald); }

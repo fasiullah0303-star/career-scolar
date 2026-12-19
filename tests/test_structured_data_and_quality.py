@@ -90,7 +90,7 @@ def test_a_closed_listing_never_carries_a_job_posting(app, client):
 
 def test_guides_hubs_tools_and_policy_pages_describe_themselves(client):
     expect = {"/scholarships": ["CollectionPage", "BreadcrumbList", "ItemList"], "/jobs": ["CollectionPage", "BreadcrumbList", "ItemList"],
-              "/research-internships": ["CollectionPage", "BreadcrumbList", "ItemList"], "/guides": ["CollectionPage", "BreadcrumbList", "ItemList"],
+              "/internships": ["CollectionPage", "BreadcrumbList", "ItemList"], "/guides": ["CollectionPage", "BreadcrumbList", "ItemList"],
               "/countries": ["CollectionPage", "BreadcrumbList", "ItemList"], "/cv-builder": ["WebPage", "BreadcrumbList", "WebApplication"],
               "/about": ["AboutPage", "BreadcrumbList"], "/contact": ["ContactPage", "BreadcrumbList"], "/privacy": ["WebPage", "BreadcrumbList"],
               "/fully-funded-scholarships": ["CollectionPage", "ItemList", "BreadcrumbList"]}

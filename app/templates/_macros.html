@@ -68,6 +68,9 @@
     <div class="opp-top">
       <span class="kind-badge {{ 'k-fellow' if is_f else ('k-schol' if is_s else ('k-intern' if is_i else 'k-job')) }}">{{ icon('award' if is_f else ('cap' if is_s else ('laptop' if is_i else 'briefcase')), 'icon-sm') }}{{ 'Fellowship' if is_f else ('Scholarship' if is_s else ('Internship' if is_i else 'Job')) }}</span>
       {% if fund %}<span class="fund-badge{{ ' full' if fund == 'Fully Funded' }}">{{ fund }}</span>{% endif %}
+      {% if o.no_vacancy %}<span class="nat-badge">No current vacancy</span>{% endif %}
+      {% if o.all_subjects %}<span class="nat-badge ok">All subjects</span>{% endif %}
+      {% if nat_sel and is_s %}{% if o.eligible_all or nat_sel in o.eligible_codes %}<span class="nat-badge ok">Eligible</span>{% else %}<span class="nat-badge">Check eligibility</span>{% endif %}{% endif %}
       {{ save_button(o) }}
     </div>
     <h3><a href="{{ o.path }}">{{ o.title }}</a></h3>
@@ -125,12 +128,12 @@
 {% if errors.get(key) %}<p class="error-text" id="err-{{ key }}">{{ icon('alert','icon-sm') }}{{ errors[key] }}</p>{% endif %}
 {%- endmacro %}
 
-{% macro country_select(name, value, id, include_ww=True, label_text="Country", sf=False) -%}
+{% macro country_select(name, value, id, include_ww=True, label_text="Country", sf=False, any_text="Any country") -%}
 <div class="field combo{{ ' sf' if sf }}" data-combo>
   {% if sf %}<span class="sf-ico">{{ icon('pin') }}</span>{% endif %}
   <label for="{{ id }}">{{ label_text }}</label>
   <select class="input" id="{{ id }}" name="{{ name }}">
-    <option value="">Any country</option>
+    <option value="">{{ any_text }}</option>
     {% if include_ww %}<option value="WW" {{ 'selected' if value == 'WW' }}>Worldwide only</option>{% endif %}
     {% for code, nm in C.ordered() %}<option value="{{ code }}" {{ 'selected' if value == code }}>{{ nm }}</option>{% endfor %}
   </select>

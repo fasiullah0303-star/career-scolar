@@ -32,9 +32,9 @@ IDS = re.compile(r"\b(GTM-[A-Z0-9]{4,12}|G-[A-Z0-9]{6,12}|UA-\d+-\d+|ca-pub-\d+)
 GOOGLE_WORDS = ("google", "gstatic", "doubleclick", "adtrafficquality")
 
 # One page of every kind that carries the shared layout.
-PAGES = ["/", "/scholarships", "/jobs", "/research-internships", "/guides", "/deadlines", "/countries",
+PAGES = ["/", "/scholarships", "/jobs", "/internships", "/guides", "/deadlines", "/countries",
          "/fully-funded-scholarships", "/opportunities-in/germany", "/about", "/cookies",
-         "/scholarships/gates-cambridge-scholarship-2027-28", "/jobs/hzdr-summer-student-program-2027",
+         "/scholarships/gates-cambridge-scholarship-2027-28", "/internships/hzdr-summer-student-program-2027",
          "/guides/scholarship-document-checklist", "/saved"]
 
 

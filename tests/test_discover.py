@@ -448,7 +448,7 @@ def test_palette_js_has_the_keyboard_contract():
 
 # ---------------------------------------------------------------- site-wide palette and island (every visitor, every page)
 
-SITE_PAGES = ("/", "/scholarships", "/jobs", "/research-internships", "/guides", "/deadlines", "/countries", "/cv-builder", "/about", "/faq", "/contact", "/saved",
+SITE_PAGES = ("/", "/scholarships", "/jobs", "/internships", "/guides", "/deadlines", "/countries", "/cv-builder", "/about", "/faq", "/contact", "/saved",
               "/compare", "/scholarship-matcher", "/scholarship-matcher/discover")
 
 

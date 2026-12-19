@@ -48,7 +48,7 @@ def compute(opp, assessment, req_docs, tasks):
         if not (t["auto_key"] or "").startswith("doc:") and t["auto_key"] != "eligibility":
             add("requirements", f"Task not done: {t['title']}" + (" (overdue)" if t["overdue"] else ""), t["overdue"])
     if "eligibility" in [t["auto_key"] for t in open_tasks]:
-        add("requirements", "Eligibility has not been checked yet. Run the eligibility assessment.")
+        add("requirements", "Your eligibility result is not saved yet. Open Eligibility Check and run it for this opportunity.")
 
     # documents
     for d in req_docs:

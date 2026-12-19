@@ -96,7 +96,7 @@ def test_home_uses_database_counts(client):
     def total(url):
         return int(re.search(r"<strong>(\d+) ", client.get(url).get_data(as_text=True)).group(1))
     shown = int(re.search(r"of <b>(\d+)</b> open", html).group(1))
-    assert shown == total("/scholarships") + total("/jobs") + total("/research-internships")
+    assert shown == total("/scholarships") + total("/jobs") + total("/internships")
 
 
 def test_security_headers(client):
@@ -151,7 +151,7 @@ def test_language_filter_never_claims_ielts_free(client):
 def test_job_filters(client):
     assert count(client, "/jobs?category=internship") >= 2
     assert count(client, "/jobs?salary=1") >= 2  # university jobs only; internships have their own page
-    assert count(client, "/research-internships?salary=1") >= 2
+    assert count(client, "/internships?salary=1") >= 2
     assert count(client, "/jobs?country=IN") == 1
 
 
@@ -197,14 +197,14 @@ def test_closed_detail_is_labelled_and_noindexed(app, client):
 def test_jobposting_markup_only_with_verified_dates(client):
     vacancy = client.get("/jobs/assistant-professor-finance-tenure-track").get_data(as_text=True)
     assert '"JobPosting"' in vacancy                    # a genuine, verified vacancy with a verified posting date
-    eth = client.get("/jobs/eth-zurich-student-summer-research-fellowship-2027").get_data(as_text=True)
+    eth = client.get("/internships/eth-zurich-student-summer-research-fellowship-2027").get_data(as_text=True)
     assert '"JobPosting"' not in eth                    # a student programme is not a job
     iitb = client.get("/jobs/iit-bombay-faculty-positions-rolling-l-10-25-26").get_data(as_text=True)
     assert '"JobPosting"' not in iitb  # no verified publication date, so no structured data
 
 
 def test_view_counter(app, client):
-    client.get("/jobs/cern-summer-student-programme-2027")
+    client.get("/internships/cern-summer-student-programme-2027")
     conn = connect(app.config["DATABASE"])
     n = conn.execute("SELECT view_count FROM opportunities WHERE slug='cern-summer-student-programme-2027'").fetchone()[0]
     assert n == 1
@@ -263,7 +263,7 @@ def test_alerts_need_consent(client, app):
 
 
 def test_report_listing(client, app):
-    page = client.get("/jobs/cern-summer-student-programme-2027").get_data(as_text=True)
+    page = client.get("/internships/cern-summer-student-programme-2027").get_data(as_text=True)
     token = csrf_from(page)
     opp_id = re.search(r'action="/report/(\d+)"', page).group(1)
     r = client.post(f"/report/{opp_id}", data={"_csrf": token, "reason": "deadline", "details": "Date changed"})
@@ -457,13 +457,13 @@ def test_compressed_static_files(client):
 
 
 def test_research_internships_page(client):
-    html = client.get("/research-internships").get_data(as_text=True)
+    html = client.get("/internships").get_data(as_text=True)
     assert "Research internships" in html
     # The list is paged (newest first), so newly added internships push older ones to a later page: look at every page that exists.
-    pages = [html] + [client.get(f"/research-internships?page={n}").get_data(as_text=True) for n in range(2, 16)]
+    pages = [html] + [client.get(f"/internships?page={n}").get_data(as_text=True) for n in range(2, 16)]
     assert any("CERN Summer Student" in p or "ETH Zurich" in p for p in pages)
     assert all("Postdoctoral Research Associate" not in p for p in pages)  # other job categories are left out
-    assert "/research-internships" in client.get("/sitemap.xml").get_data(as_text=True)
+    assert "/internships" in client.get("/sitemap.xml").get_data(as_text=True)
 
 
 def test_home_sections_use_real_data(client):
@@ -481,8 +481,8 @@ def test_home_sections_use_real_data(client):
 def test_alert_signup_returns_to_same_page(client):
     token = csrf_from(client.get("/contact").get_data(as_text=True))
     r = client.post("/alerts", data={"_csrf": token, "email": "a@example.com", "consent": "yes", "interest": "job",
-                                     "back": "/jobs/cern-summer-student-programme-2027"})
-    assert r.status_code == 302 and r.headers["Location"].endswith("/jobs/cern-summer-student-programme-2027")
+                                     "back": "/internships/cern-summer-student-programme-2027"})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/internships/cern-summer-student-programme-2027")
     r = client.post("/alerts", data={"_csrf": token, "email": "a@example.com", "consent": "yes", "back": "//evil.example"})
     assert "evil.example" not in r.headers["Location"]
 

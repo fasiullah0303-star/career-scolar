@@ -99,6 +99,7 @@ def validate_profile(raw):
     p["subjects"] = _list(raw.get("subjects"))
     p["universities"] = _list(raw.get("universities"))
     p["research_interests"] = _list(raw.get("research_interests"))
+    p["include_partial"] = bool(raw.get("include_partial"))
     p["funding"] = [f for f in (raw.get("funding") or []) if f in FUNDING_PREFS] if isinstance(raw.get("funding"), list) else []
 
     for test in ("ielts", "toefl"):

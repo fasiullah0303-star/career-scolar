@@ -418,11 +418,12 @@ def opportunity_delete(opp_id):
     if request.form.get("confirm") != "delete":
         flash("Type delete to confirm.", "error")
         return redirect(url_for("admin.opportunity_edit", opp_id=opp_id))
-    gone = query("SELECT kind, slug FROM opportunities WHERE id = ?", (opp_id,), one=True)
+    gone = query("SELECT kind, slug, job_category FROM opportunities WHERE id = ?", (opp_id,), one=True)
     execute("DELETE FROM opportunities WHERE id = ?", (opp_id,))
     try:
         from . import indexnow
-        indexnow.after_removed(f"/{'scholarships' if gone['kind'] == 'scholarship' else 'jobs'}/{gone['slug']}")
+        from .utils import listing_path
+        indexnow.after_removed(listing_path(gone["kind"], gone["job_category"], gone["slug"]))
     except Exception:
         pass
     audit("delete", "opportunity", opp_id, row["title"])

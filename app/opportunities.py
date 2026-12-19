@@ -8,7 +8,7 @@ from . import sources as SRC
 from . import taxonomy as T
 from . import verification as V
 from .db import execute, query
-from .utils import (parse_iso, dedupe_key, deadline_to_utc, days_until, human_date, iso_utc, parse_date,
+from .utils import (parse_iso, dedupe_key, deadline_to_utc, days_until, whole_days_left, human_date, iso_utc, parse_date,
                     plain_text, slugify, utcnow)
 
 PAGE_SIZE = 12
@@ -48,6 +48,25 @@ PLACEHOLDER_DOCUMENTS = (
 )
 
 
+_FACT_TEXT = {"yes": "Covered", "partial": "Partly covered", "no": "Not covered", "not_stated": "Not stated", "lump_sum": "One-off sum"}
+
+
+def _funding_facts(d):
+    """The structured funding facts and the label computed from them (see funding.py). Scholarships only."""
+    d["funding_facts"], d["funding_label"], d["funding_rows"] = None, "", []
+    if d["kind"] != "scholarship":
+        return
+    from . import funding as F
+    f = F.for_listing(d["id"])
+    if not f:
+        return
+    d["funding_facts"] = f
+    d["funding_label"] = F.display(f)
+    living = _FACT_TEXT[f["covers_living"]] + (f" ({f['living_amount']}{' ' + f['living_period'] if f['living_period'] else ''})" if f["living_amount"] else "")
+    d["funding_rows"] = [("Tuition", _FACT_TEXT[f["covers_tuition"]]), ("Living allowance", living),
+                         ("Travel", _FACT_TEXT[f["covers_travel"]]), ("Insurance", _FACT_TEXT[f["covers_insurance"]])]
+
+
 def quick_answer(d):
     """One factual paragraph for the top of a listing page, built only from the listing's own fields.
     Anything the listing does not state is written as "not specified": nothing is guessed or implied."""
@@ -67,13 +86,15 @@ def quick_answer(d):
         codes = T.split_multi(d["funding_types"])
         known = {"fully_funded": "Fully funded", "partially_funded": "Partially funded", "tuition_waiver": "Tuition-fee-waiver"}
         funding = next((known[c] for c in known if c in codes), d["funding"][0] if d["funding"] else "")
+        if d.get("funding_label"):                      # the label computed from the structured facts wins over the stored tag
+            funding = d["funding_label"] if d["funding_label"] != "Funding details not stated" else ""
         who = ("all nationalities" if d["eligible_all"] else
                (", ".join(d["eligible_names"][:6]) + (f" and {len(d['eligible_names']) - 6} more" if len(d["eligible_names"]) > 6 else ""))
                if d["eligible_names"] else
                "international students, as the official page states" if d.get("international_eligible") == "yes" else
                "not open to international applicants, as the official page states" if d.get("international_eligible") == "no" else "not specified")
         return (f"{funding + ' scholarship' if funding else 'Scholarship'}{' from ' + org if org else ''}{where}. "
-                + ("" if funding else "Funding: not specified. ")
+                + ("" if funding else ("Funding details are not stated on the official page. " if d.get("funding_label") else "Funding: not specified. "))
                 + f"Level: {', '.join(d['levels']) or 'not specified'}. Deadline: {deadline}. Status: {d['state_label']}. "
                   f"Open to: {who}. Last checked: {checked}.")
     text = (d.get("salary_text") or "").strip() if d.get("salary_verified") else ""
@@ -119,7 +140,7 @@ def apply_glance(d):
             rows.append(row("Other requirements", qual, "#eligibility", "Read all"))
         lang = d["language_label"] if d.get("language_req") not in (None, "", "unknown") else ""
         rows.append(row("English or language test", lang, "#language" if d.get("language_details") else "", "Details" if d.get("language_details") else ""))
-        rows.append(row("What it pays for", ", ".join(d["funding"]), "#funding", "What is covered" if d.get("funding_coverage") else ""))
+        rows.append(row("What it pays for", d.get("funding_label") or ", ".join(d["funding"]), "#funding", "What is covered" if d.get("funding_coverage") else ""))
     else:
         qual = d["qualification_label"] if d.get("qualification") and d["qualification"] != "other" else ""
         exp = d["experience_label"] if d.get("experience_level") and d["experience_level"] != "unknown" else ""
@@ -176,7 +197,7 @@ def summary_rows(d):
             who.append("Minimum qualification: " + d["min_qualification"])
         if d["international_eligible"] in ("yes", "no"):
             who.append("International applicants: " + T.label(T.INTL_ELIGIBLE, d["international_eligible"]))
-        rows += [_row("Funding type", ", ".join(d["funding"])),
+        rows += [_row("Funding type", d.get("funding_label") or ", ".join(d["funding"])),
                  _row("Education level", ", ".join(d["levels"])),
                  _row("Eligibility", "; ".join(who))]
     else:
@@ -325,6 +346,19 @@ def all_faqs(d):
     return written + [(q, a) for topic, q, a in derived_faqs(d) if topic not in covered]
 
 
+def no_vacancy_ids():
+    """ids of programme pages that say no vacancy is open (see opportunity_flags), cached for the request."""
+    from flask import g, has_app_context
+    if not has_app_context():
+        return set()
+    if not hasattr(g, "_no_vacancy"):
+        try:
+            g._no_vacancy = {r["opportunity_id"] for r in query("SELECT opportunity_id FROM opportunity_flags WHERE no_vacancy = 1")}
+        except Exception:      # the table is created by a migration; an old database without it simply has no flags
+            g._no_vacancy = set()
+    return g._no_vacancy
+
+
 def enrich(row, light=False):
     """Turn a DB row into a dict with display-ready values. `light` skips the three most expensive parts (quick answer,
     summary box rows, FAQs), which only a listing's own page shows; list pages of 450 rows do not need them."""
@@ -332,11 +366,15 @@ def enrich(row, light=False):
     d["docs_unconfirmed"] = (d.get("required_documents") or "").strip() in PLACEHOLDER_DOCUMENTS
     d["state"] = open_state(row)
     d["state_label"] = STATE_LABELS[d["state"]]
+    d["no_vacancy"] = d["id"] in no_vacancy_ids() and d["state"] in ("open", "closing", "unknown")
+    if d["no_vacancy"]:
+        d["state_label"] = "Programme page: no current vacancy"
     d["country_name"] = C.name(d["country_code"]) if d["country_code"] else ""
     d["country_flag"] = C.flag(d["country_code"])
     d["other_country_names"] = [C.name(c) for c in T.split_multi(d["other_countries"]) if C.name(c)]
     eligible = T.split_multi(d.get("eligible_countries"))
     d["eligible_all"] = "ALL" in eligible
+    d["eligible_codes"] = [c for c in eligible if c != "ALL"]
     d["eligible_names"] = [C.name(c) for c in eligible if c != "ALL" and C.name(c)]
     d["levels"] = [T.label(T.EDU_LEVELS, c) for c in T.split_multi(d["education_levels"])]
     d["funding"] = [T.label(T.FUNDING_TYPES, c) for c in T.split_multi(d["funding_types"])]
@@ -356,14 +394,16 @@ def enrich(row, light=False):
     d["opens_human"] = human_date(d["opens_date"])
     d["verified_human"] = human_date((d["last_verified_at"] or "")[:10])
     d["tz_label"] = T.tz_display(d["deadline_tz"])
+    d["all_subjects"] = d["kind"] == "scholarship" and any(w in (d["field_of_study"] or "").lower() for w in ("all subject", "any subject", "all field", "any field", "all discipline"))
     left = days_until(d["deadline_utc"])
-    d["days_left"] = int(left) if left is not None and left >= 0 else None
+    d["days_left"] = whole_days_left(d["deadline_utc"])
     # When the deadline really ends. A date-only deadline runs to the end of that day anywhere on Earth (UTC-12), so a listing
     # can still be open on the morning after the printed date; say so instead of leaving a visitor to guess.
     end = parse_iso(d["deadline_utc"]) if d.get("deadline_utc") else None
     d["cutoff_human"] = f"{end.day} {end.strftime('%b %Y, %H:%M')} UTC" if end else ""
+    d["date_only"] = not d.get("deadline_time")          # "anywhere on Earth" applies only to a date-only deadline
     d["cutoff_note"] = ("" if not end or d.get("deadline_time") else "Date-only deadline: it ends at the close of that day anywhere on Earth")
-    d["path"] = f"/{'scholarships' if d['kind'] == 'scholarship' else 'jobs'}/{d['slug']}"
+    d["path"] = f"/{'scholarships' if d['kind'] == 'scholarship' else ('internships' if d['job_category'] == 'internship' else 'jobs')}/{d['slug']}"
     d["excerpt"] = d["summary"] or plain_text(d["overview"], 180)
     d["faqs"] = parse_faq(d.get("faq"))
     # "Page last updated" is a real content change (see migration 013), never the day the row was imported.
@@ -377,6 +417,7 @@ def enrich(row, light=False):
     d["official_deep"] = SRC.is_deep_link(d.get("official_source_url"))
     d["application_host"] = SRC.host(d.get("application_url"))
     if not light:
+        _funding_facts(d)
         d["quick_answer"] = quick_answer(d)
         d["summary_rows"] = summary_rows(d)
         d["apply_glance"] = apply_glance(d)
@@ -509,10 +550,22 @@ def build_filters(kind, args):
         where.append("international_eligible = 'yes'")
         active.append(("intl", None, "International applicants eligible"))
 
+    nat = (args.get("nat") or "").upper()
+    if nat and C.valid(nat) and kind in ("scholarship", None):
+        # A listing that names the nationalities it accepts is hidden when the student's is not among them. A listing that names
+        # none stays visible (the page then says "check eligibility"): not knowing is not the same as excluded.
+        where.append("(kind != 'scholarship' OR eligible_countries IS NULL OR eligible_countries = '' OR eligible_countries LIKE ? OR eligible_countries LIKE '%,ALL,%')")
+        params.append(f"%,{nat},%")
+        active.append(("nat", None, f"My nationality: {C.name(nat)}"))
+
     state = args.get("state", "open")
     if state == "open":
         where.append("(deadline_utc IS NULL OR deadline_utc >= ?)")
         params.append(now)
+        where.append("id NOT IN (SELECT opportunity_id FROM opportunity_flags WHERE no_vacancy = 1)")   # a programme page with no vacancy is not "open"
+    elif state == "novacancy":
+        where.append("id IN (SELECT opportunity_id FROM opportunity_flags WHERE no_vacancy = 1)")
+        active.append(("state", None, "Programme pages with no current vacancy"))
     elif state == "closed":
         where.append("deadline_utc IS NOT NULL AND deadline_utc < ?")
         params.append(now)
@@ -601,9 +654,15 @@ def build_filters(kind, args):
             where.append("qualification IN (%s)" % ",".join("?" * len(qual)))
             params += qual
             active += [("qualification", v, T.label(T.QUALIFICATIONS, v)) for v in qual]
+        mode = args.get("mode")
         if args.get("remote") == "1":
+            mode = "remote"                      # older links
+        if mode == "remote":
             where.append("is_remote = 1")
-            active.append(("remote", None, "Remote"))
+            active.append(("mode", "remote", "Work mode: remote"))
+        elif mode == "onsite":
+            where.append("COALESCE(is_remote, 0) = 0")
+            active.append(("mode", "onsite", "Work mode: on site"))
         if args.get("fresh") == "1":
             where.append("fresh_graduate = 1")
             active.append(("fresh", None, "Fresh graduates"))
@@ -611,6 +670,9 @@ def build_filters(kind, args):
             where.append("salary_verified = 1 AND salary_text != ''")
             active.append(("salary", None, "Salary stated"))
     return where, params, active, q
+
+
+EMPLOYER_CAP = 3
 
 
 def search(kind, args, page=1, extra=None, default_sort=None):
@@ -632,8 +694,19 @@ def search(kind, args, page=1, extra=None, default_sort=None):
     elif sort == "match" and q:
         rel, order_params = relevance(q)
         order = f"{rel} DESC, CASE WHEN deadline_utc IS NULL OR deadline_utc >= '{iso_utc()}' THEN 0 ELSE 1 END, published_date DESC"
+    elif sort == "mixed":
+        # Round robin across scholarships, jobs and internships, so the first page shows all three.
+        grp = "CASE WHEN kind = 'scholarship' THEN 0 WHEN job_category = 'internship' THEN 2 ELSE 1 END"
+        order = (f"ROW_NUMBER() OVER (PARTITION BY {grp} ORDER BY featured DESC, CASE WHEN published_date IS NULL THEN 1 ELSE 0 END, published_date DESC, id DESC), "
+                 f"{grp}, id DESC")
+        order_params = []
     else:
-        order = "CASE WHEN published_date IS NULL THEN 1 ELSE 0 END, published_date DESC, id DESC"
+        recent = "CASE WHEN published_date IS NULL THEN 1 ELSE 0 END, published_date DESC, id DESC"
+        if kind == "job":
+            # One employer must not fill a whole page: after EMPLOYER_CAP listings from the same employer, its others come later.
+            order = f"(ROW_NUMBER() OVER (PARTITION BY organization ORDER BY {recent})) > {EMPLOYER_CAP}, {recent}"
+        else:
+            order = recent
         order_params = []
     where_sql = " AND ".join(where)
     total = query(f"SELECT COUNT(*) AS n FROM opportunities WHERE {where_sql}", params, one=True)["n"]

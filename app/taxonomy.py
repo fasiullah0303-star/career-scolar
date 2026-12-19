@@ -45,6 +45,7 @@ LANGUAGE_REQS = [
 
 JOB_CATEGORIES = [
     ("faculty", "Faculty and teaching"),
+    ("phd", "Doctoral (PhD) positions"),
     ("postdoc", "Postdoctoral and research"),
     ("research_software", "Research software and data"),
     ("technical", "Technical and laboratory"),
@@ -96,6 +97,7 @@ LEVEL_GROUPS = [
     ("g_masters", "Master's / MS / MPhil", ["masters", "ms", "mphil"]),
     ("g_phd", "PhD", ["phd"]),
     ("g_postdoc", "Postdoc", ["postdoc"]),
+    ("g_other", "Other / not stated", ["other"]),
 ]
 
 STATUSES = [
@@ -119,6 +121,7 @@ TIMEZONES = [
     ("Asia/Kolkata", "India time (IST)"),
     ("Europe/London", "UK time"),
     ("Europe/Zurich", "Central European time (CET/CEST)"),
+    ("Europe/Lisbon", "Western European time (WET/WEST)"),
     ("Asia/Hong_Kong", "Hong Kong time (HKT)"),
     ("Asia/Riyadh", "Saudi Arabia time (AST)"),
     ("Asia/Dubai", "UAE time (GST)"),
@@ -144,7 +147,7 @@ TIMEZONES = [
 
 
 TZ_SHORT = {
-    "Asia/Karachi": "Pakistan time", "Asia/Kolkata": "India time", "Europe/London": "UK time", "Europe/Zurich": "Central European time",
+    "Asia/Karachi": "Pakistan time", "Asia/Kolkata": "India time", "Europe/London": "UK time", "Europe/Zurich": "Central European time", "Europe/Lisbon": "Western European time (WET)",
     "Asia/Hong_Kong": "Hong Kong time", "Asia/Riyadh": "Saudi time", "Asia/Dubai": "UAE time", "Asia/Shanghai": "China time",
     "Europe/Istanbul": "Türkiye time", "America/New_York": "US Eastern time", "America/Los_Angeles": "US Pacific time",
     "America/Toronto": "Canada Eastern time", "Australia/Sydney": "Sydney time", "UTC": "UTC",

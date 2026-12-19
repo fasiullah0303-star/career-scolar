@@ -1,0 +1,32 @@
+[
+ {
+  "slug": "emlds-erasmus-mundus-joint-master-linguistic-data-science-scholarship-2027-2029",
+  "field": "deadline_time",
+  "old": "",
+  "new": "23:59"
+ },
+ {
+  "slug": "emlds-erasmus-mundus-joint-master-linguistic-data-science-scholarship-2027-2029",
+  "field": "deadline_tz",
+  "old": "",
+  "new": "Europe/Lisbon"
+ },
+ {
+  "slug": "swedish-institute-scholarship-for-global-professionals-masters-sweden-2027-2028",
+  "field": "eligible_countries",
+  "old": "",
+  "new": ",AM,AZ,BD,BY,BO,BR,CO,EC,EG,ET,GE,GT,ID,IQ,JO,KE,LR,MY,MX,MD,MA,NG,PE,PH,RW,SN,ZA,TZ,TH,UG,UA,UZ,VN,ZM,"
+ },
+ {
+  "slug": "swedish-institute-pioneering-women-in-stem-scholarship-masters-sweden-2027-2028",
+  "field": "eligible_countries",
+  "old": "",
+  "new": ",BD,ID,KE,MY,NG,PH,RW,ZA,TH,VN,"
+ },
+ {
+  "slug": "aga-khan-foundation-international-scholarship-programme-2027-28",
+  "field": "other_countries",
+  "old": ",PK,IN,BD,AF,",
+  "new": ""
+ }
+]

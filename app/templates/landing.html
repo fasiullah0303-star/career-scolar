@@ -11,11 +11,19 @@
 <div class="wrap page-body landing">
   <div class="landing-intro prose">{% for p in spec.intro %}<p>{{ p }}</p>{% endfor %}</div>
   {% if items %}
-    <h2 class="sr-only">Open opportunities</h2>
+    <h2 class="{{ '' if extra.from_items else 'sr-only' }}">{% if extra.country %}Study or work in {{ extra.country_name }}{% else %}Open opportunities{% endif %}</h2>
     <div class="cards">{% for o in items %}{{ card(o, show_type=True) }}{% endfor %}</div>
   {% else %}
     <div class="empty"><div class="empty-ico">{{ icon('search', 'icon-lg') }}</div><h2>Nothing open here right now</h2><p>New opportunities are added regularly. Browse everything that's open, or check back soon.</p>
       <div class="form-actions center"><a class="btn btn-navy" href="{{ url_for(spec.hub[0] if spec.hub else 'public.scholarships') }}">{{ spec.hub[1] if spec.hub else 'All scholarships' }}</a><a class="btn btn-ghost" href="{{ url_for('public.deadlines') }}">Deadlines by month</a></div></div>
+  {% endif %}
+
+  {% if extra.from_items %}
+  <section class="section tight" aria-labelledby="lfrom-title">
+    <h2 id="lfrom-title">Open to students from {{ extra.country_name }}</h2>
+    <p class="muted">These scholarships are for citizens of {{ extra.country_name }}, whatever country you would study in. They are not scholarships to study in {{ extra.country_name }}.</p>
+    <div class="cards">{% for o in extra.from_items %}{{ card(o, show_type=True) }}{% endfor %}</div>
+  </section>
   {% endif %}
 
   {% if spec.faq %}{{ faq_block(spec.faq, 'Common questions', 'lf', css='section tight') }}{% endif %}

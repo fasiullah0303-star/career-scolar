@@ -1,0 +1,23 @@
+{
+ "bi-norwegian-business-school-master-international-scholarship-2027": {
+  "covers_tuition": "yes",
+  "covers_living": "no"
+ },
+ "vu-fellowship-programme-vufp-at-vu-amsterdam-2027": {
+  "covers_tuition": "yes",
+  "covers_living": "lump_sum",
+  "living_amount": "EUR 5,000"
+ },
+ "erasmus-mundus-joint-master-in-multilingualism-and-cultural-diversity": {
+  "covers_tuition": "yes",
+  "covers_living": "yes",
+  "living_amount": "EUR 1,400",
+  "living_period": "a month",
+  "covers_travel": "yes",
+  "covers_insurance": "yes"
+ },
+ "emlds-erasmus-mundus-joint-master-linguistic-data-science-scholarship-2027-2029": {
+  "covers_tuition": "yes",
+  "covers_living": "not_stated"
+ }
+}

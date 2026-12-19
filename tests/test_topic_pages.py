@@ -16,7 +16,7 @@ def sitemap(client):
 
 
 def listing_paths(page):
-    return re.findall(r'<h3><a href="(/jobs/[^"]+)"', page)
+    return re.findall(r'<h3><a href="(/(?:jobs|internships)/[^"]+)"', page)
 
 
 def robots(page):
@@ -59,7 +59,7 @@ def test_structured_data_of_a_topic_page_lists_only_job_pages(client):
     page = client.get("/lecturer-and-faculty-jobs").get_data(as_text=True)
     block = re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S).group(1)
     urls = re.findall(r'"url": "(https://example\.org/[^"]+)"', block)
-    assert any("/jobs/" in u for u in urls) and not any("/scholarships/" in u for u in urls)
+    assert any(("/jobs/" in u or "/internships/" in u) for u in urls) and not any("/scholarships/" in u for u in urls)
     assert '"@type": "FAQPage"' in block and '"@type": "CollectionPage"' in block and "JobPosting" not in block
 
 

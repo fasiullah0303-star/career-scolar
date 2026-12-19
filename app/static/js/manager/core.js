@@ -25,7 +25,7 @@
     if (days === 0) return "today";
     return "in " + days + (days === 1 ? " day" : " days");
   };
-  SM.size = function (b) { return b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; };
+  SM.size = function (b) { if (!b) return "0 KB"; return b > 1048576 ? (b / 1048576).toFixed(1).replace(/\.0$/, "") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; };
   SM.today = function () { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); };
 
   /* ---------- icons, badges, rings */

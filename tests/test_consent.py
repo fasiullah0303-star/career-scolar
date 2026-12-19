@@ -14,7 +14,7 @@ from app import create_app
 
 GTM = "GTM-PD6ZQF8P"
 GOOGLE_HOSTS = ("googletagmanager.com", "google-analytics.com", "googlesyndication.com", "doubleclick.net")
-PAGES = ["/", "/scholarships", "/jobs", "/research-internships", "/guides", "/deadlines", "/countries", "/about", "/privacy",
+PAGES = ["/", "/scholarships", "/jobs", "/internships", "/guides", "/deadlines", "/countries", "/about", "/privacy",
          "/cookies", "/contact", "/saved", "/faq", "/cv-builder", "/this-page-does-not-exist"]
 
 
