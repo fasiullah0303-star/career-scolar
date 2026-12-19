@@ -69,6 +69,7 @@
       <span class="kind-badge {{ 'k-fellow' if is_f else ('k-schol' if is_s else ('k-intern' if is_i else 'k-job')) }}">{{ icon('award' if is_f else ('cap' if is_s else ('laptop' if is_i else 'briefcase')), 'icon-sm') }}{{ 'Fellowship' if is_f else ('Scholarship' if is_s else ('Internship' if is_i else 'Job')) }}</span>
       {% if fund %}<span class="fund-badge{{ ' full' if fund == 'Fully Funded' }}">{{ fund }}</span>{% endif %}
       {% if o.no_vacancy %}<span class="nat-badge">No current vacancy</span>{% endif %}
+      {% if o.all_subjects %}<span class="nat-badge ok">All subjects</span>{% endif %}
       {% if nat_sel and is_s %}{% if o.eligible_all or nat_sel in o.eligible_codes %}<span class="nat-badge ok">Eligible</span>{% else %}<span class="nat-badge">Check eligibility</span>{% endif %}{% endif %}
       {{ save_button(o) }}
     </div>

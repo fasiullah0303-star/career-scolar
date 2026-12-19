@@ -110,7 +110,7 @@
             <div class="field"><label for="f-org">{{ 'University or funder' if is_s else 'University or employer' }}</label>
               <input class="input" id="f-org" name="org" value="{{ args.get('org', '') }}" placeholder="{{ 'e.g. Cambridge, DAAD' if is_s else 'e.g. Oxford, CERN' }}"></div>
             {% if is_s %}
-            <fieldset><legend>Exact level</legend>
+            <fieldset><legend>More specific level (optional)</legend>
               {% for c, l in T.EDU_LEVELS %}<label class="check"><input type="checkbox" name="level" value="{{ c }}" {{ 'checked' if c in sel('level') }}>{{ l }}</label>{% endfor %}
             </fieldset>
             {% endif %}

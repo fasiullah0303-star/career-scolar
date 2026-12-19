@@ -123,16 +123,21 @@ def search(q, limit=24):
 
 # ---------------------------------------------------------------- deadline calendar
 
-def deadlines_by_month():
-    rows = query("SELECT * FROM opportunities WHERE status = 'published' AND deadline_utc IS NOT NULL AND deadline_utc >= ? "
-                 "ORDER BY deadline_utc ASC", (iso_utc(),))
+def _kind_sql(kind):
+    """Extra SQL for the deadlines tabs: scholarships, jobs (university jobs, not internships) or internships."""
+    return {"scholarship": " AND kind = 'scholarship'", "job": " AND kind = 'job'", "internship": " AND kind = 'internship'"}.get(kind, "")
+
+
+def deadlines_by_month(kind=""):
+    rows = query("SELECT * FROM opportunities WHERE status = 'published' AND deadline_utc IS NOT NULL AND deadline_utc >= ?" + _kind_sql(kind)
+                 + " ORDER BY deadline_utc ASC", (iso_utc(),))
     months = {}
     for r in rows:
         o = O.enrich(r, light=True)   # the calendar rows show title, place and days left only
         d = parse_date(o["deadline_date"])
         key = d.strftime("%Y-%m")
         months.setdefault(key, {"label": d.strftime("%B %Y"), "items": []})["items"].append(o)
-    undated = query("SELECT * FROM opportunities WHERE status = 'published' AND deadline_utc IS NULL ORDER BY published_date DESC")
+    undated = query("SELECT * FROM opportunities WHERE status = 'published' AND deadline_utc IS NULL" + _kind_sql(kind) + " ORDER BY published_date DESC")
     return list(months.values()), [O.enrich(r, light=True) for r in undated]
 
 

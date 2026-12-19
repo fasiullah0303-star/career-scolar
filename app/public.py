@@ -604,12 +604,14 @@ def site_search():
 
 @bp.route("/deadlines")
 def deadlines():
-    months, undated = GR.deadlines_by_month()
+    kind = request.args.get("kind", "")
+    kind = kind if kind in ("scholarship", "job", "internship") else ""
+    months, undated = GR.deadlines_by_month(kind)
     total = sum(len(m["items"]) for m in months)
-    return render_template("deadlines.html", months=months, undated=undated, total=total,
+    return render_template("deadlines.html", months=months, undated=undated, total=total, kind=kind,
                            meta=page_meta("Scholarship and university job deadlines calendar | Scholar Career",
                                           "Every open scholarship, university job and research internship on Scholar Career, grouped by deadline month, "
-                                          "with days left and official links."))
+                                          "with days left and official links.", noindex=bool(kind)))
 
 
 @bp.route("/calendar/<int:opp_id>.ics")

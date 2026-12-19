@@ -394,6 +394,7 @@ def enrich(row, light=False):
     d["opens_human"] = human_date(d["opens_date"])
     d["verified_human"] = human_date((d["last_verified_at"] or "")[:10])
     d["tz_label"] = T.tz_display(d["deadline_tz"])
+    d["all_subjects"] = d["kind"] == "scholarship" and any(w in (d["field_of_study"] or "").lower() for w in ("all subject", "any subject", "all field", "any field", "all discipline"))
     left = days_until(d["deadline_utc"])
     d["days_left"] = whole_days_left(d["deadline_utc"])
     # When the deadline really ends. A date-only deadline runs to the end of that day anywhere on Earth (UTC-12), so a listing
