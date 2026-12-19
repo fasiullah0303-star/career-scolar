@@ -362,3 +362,8 @@ html[data-theme="dark"] .sm-quote { background: rgba(255, 255, 255, .05); border
 html[data-theme="dark"] .sm-msg-links a { background: rgba(60, 130, 255, .2); color: #9CC2FF; }
 html[data-theme="dark"] .sm-link { color: #7FB0FF; }
 html[data-theme="dark"] .sm-defs dd, html[data-theme="dark"] .sm-onb-steps small { color: #9fb3d9; }
+
+/* Back button in the Scholar Manager top bar (every page) */
+.sm-iconbtn.sm-back { display: inline-flex; align-items: center; gap: 6px; width: auto; padding: 0 12px; height: 38px; border-radius: 999px; font-weight: 600; flex: none; }
+@media (max-width: 720px) { .sm-back span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .sm-iconbtn.sm-back { padding: 0; width: 38px; justify-content: center; } }
+.sm-back .icon { transform: rotate(180deg); }
