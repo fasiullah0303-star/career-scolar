@@ -12,12 +12,13 @@
     {% for c, l in T.GUIDE_CATEGORIES %}<a href="{{ url_for('public.guides', category=c) }}" {{ 'aria-current=page' if category == c }}>{{ l }}s</a>{% endfor %}
   </nav>
   {% if guides %}
-  <ul class="guide-index">
+  <div class="guide-search"><label for="guide-q">Search these guides</label><input class="input" id="guide-q" type="search" placeholder="Type a word, for example visa or IELTS" data-guide-search autocomplete="off"><p class="muted" data-guide-count role="status" aria-live="polite"></p></div>
+  <ul class="guide-index" data-guide-list>
     {% for g in guides %}
-    <li>
+    <li data-guide-item>
       <a href="{{ url_for('public.guide', slug=g.slug) }}">{{ g.title }}</a>
       <p>{{ g.summary }}</p>
-      <div class="meta">{{ T.label(T.GUIDE_CATEGORIES, g.category) }} · {{ ((g.body|length) / 1100)|round(0, 'ceil')|int }} min read</div>
+      <div class="meta">{{ T.label(T.GUIDE_CATEGORIES, g.category) }} · {{ ((g.body|length) / 1100)|round(0, 'ceil')|int }} min read{% set lu = (g.content_modified_at or g.published_at or '')[:10] %}{% if lu %} · Last updated {{ human_date(lu) }}{% endif %}</div>
     </li>
     {% endfor %}
   </ul>
@@ -26,3 +27,4 @@
   {% endif %}
 </div>
 {% endblock %}
+{% block head_scripts %}<script src="{{ url_for('static', filename='js/guides-search.js') }}" defer></script>{% endblock %}

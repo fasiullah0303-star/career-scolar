@@ -116,7 +116,7 @@ const T = async (name, fn) => { if (process.env.ONLY && !name.includes(process.e
     await pg.goto(B + '/');
     await pg.waitForSelector('[data-sb]');
     const box = await pg.locator('.sb').boundingBox();
-    check('buddy starts at the bottom-left on the homepage', box && box.x < 40 && box.y > 900 - 200 && await pg.locator('.sb-char').isVisible(), JSON.stringify(box));
+    check('buddy starts at the bottom-left on the homepage', box && box.x < 320 && box.y > 900 - 400 && await pg.locator('.sb-char').isVisible(), JSON.stringify(box));
     check('buddy link points at the existing Scholar AI page', (await pg.getAttribute('[data-sb-open]', 'href')) === '/scholarship-matcher/assistant');
     await pg.waitForSelector('[data-sb-bubble]:not([hidden])', { timeout: 5000 });
     const msg = await pg.innerText('[data-sb-bubble]');

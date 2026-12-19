@@ -987,9 +987,13 @@ a { color: var(--brand-ink); }
 .flash-success .icon { color: var(--success-ink); }
 .checklist li::before { background-color: var(--brand); }
 .input:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(37, 99, 235, .15); }
-.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 140; padding: 10px 16px; border-radius: var(--r-md); background: var(--navy); color: #fff; font-size: .875rem; box-shadow: var(--sh-md); max-width: calc(100% - 32px); }
+.cs-toasts { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 140; display: flex; flex-direction: column; gap: 10px; align-items: center; width: min(32rem, calc(100% - 32px)); pointer-events: none; }
+.cs-toasts > * { pointer-events: auto; }
+.toast { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: var(--r-md); background: var(--navy); color: #fff; font-size: .875rem; box-shadow: var(--sh-md); max-width: calc(100% - 32px); }
 html[data-theme="dark"] .toast { background: #E8EEF8; color: var(--navy); }
 .toast[hidden] { display: none; }
+.toast-x { background: transparent; border: 0; color: inherit; font-size: 1.25rem; line-height: 1; min-width: 32px; min-height: 32px; border-radius: 8px; cursor: pointer; opacity: .8; }
+.toast-x:hover, .toast-x:focus-visible { opacity: 1; background: rgba(128, 128, 128, .25); }
 .empty-row { padding: 20px 0; color: var(--muted); }
 .note-small { font-size: .875rem; margin-top: 18px; }
 
@@ -1831,3 +1835,6 @@ th[aria-sort="descending"] .sort-ind::after { content: "\2193"; opacity: 1; }
 /* Back button in the top bar (every page except the home page) */
 .tb-back { display: inline-flex; align-items: center; gap: 6px; width: auto; padding: 0 12px; height: 38px; border-radius: 999px; font-weight: 600; flex: none; }
 @media (max-width: 720px) { .tb-back span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .tb-back { padding: 0; width: 38px; justify-content: center; } }
+
+.guide-search { margin: 0 0 16px; max-width: 28rem; } .guide-search label { display: block; font-weight: 600; margin-bottom: 6px; } .guide-search p { margin: 6px 0 0; min-height: 1.2em; }
+[data-guide-item][hidden] { display: none; }

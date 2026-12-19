@@ -6,6 +6,7 @@
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li><a href="{{ url_for('public.compare_index') }}">Comparison tables</a></li><li aria-current="page">{{ spec.h1|truncate(50) }}</li></ol></nav>
     <h1>{{ spec.h1 }}</h1>
     <p class="intro"><strong>{{ page.n_rows }} open listing{{ '' if page.n_rows == 1 else 's' }}</strong> · compared on {{ page.today }} · each row links to the listing and its official source.</p>
+    <p class="intro" data-cmp-meta><strong>Last updated:</strong> {{ page.today }} · <strong>Data source:</strong> the listings on this site, each of which links to the official page it was taken from.</p>
   </div>
 </section>
 <div class="wrap page-body compare-page">

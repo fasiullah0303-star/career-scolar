@@ -34,7 +34,15 @@
     var row = document.createElement("div"); row.className = "sm-add-actions";
     if (oid) { var a = document.createElement("a"); a.className = "btn btn-primary"; a.href = B + "/opportunities/" + oid; a.textContent = "Open in Scholar Manager"; row.appendChild(a); }
     var c = document.createElement("button"); c.type = "button"; c.className = "btn btn-ghost"; c.textContent = "Close"; c.addEventListener("click", function () { p.remove(); }); row.appendChild(c);
-    p.appendChild(row); document.body.appendChild(p); if (oid) p.querySelector("a").focus({ preventScroll: true });
+    p.appendChild(row);
+    var st = document.querySelector("[data-cs-toasts]");        // the same stack the site's short messages use, so nothing overlaps
+    if (!st) { st = document.createElement("div"); st.className = "cs-toasts"; st.setAttribute("data-cs-toasts", ""); document.body.appendChild(st); }
+    st.appendChild(p);
+    var timer, arm = function () { clearTimeout(timer); timer = setTimeout(function () { p.remove(); }, tone ? 8000 : 4000); };
+    ["mouseenter", "focusin"].forEach(function (e) { p.addEventListener(e, function () { clearTimeout(timer); }); });
+    ["mouseleave", "focusout"].forEach(function (e) { p.addEventListener(e, arm); });
+    arm();
+    if (oid) p.querySelector("a").focus({ preventScroll: true });
   }
 
   function add(id) {
