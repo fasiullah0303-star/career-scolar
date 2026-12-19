@@ -115,7 +115,7 @@ def create_app(test_config=None):
         from .db import query as q
         if endpoint == "public.scholarship_detail":
             return bool(O.get_by_slug("scholarship", args["slug"]))
-        if endpoint == "public.job_detail":
+        if endpoint in ("public.job_detail", "public.internship_detail"):
             return bool(O.get_by_slug("job", args["slug"]))
         if endpoint == "public.guide":
             return bool(q("SELECT 1 FROM guides WHERE slug = ? AND status = 'published'", (args["slug"],), one=True))

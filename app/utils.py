@@ -77,6 +77,12 @@ def days_until(deadline_utc):
     return (dt - utcnow()).total_seconds() / 86400
 
 
+def listing_path(kind, job_category, slug):
+    """The one address of a listing: /scholarships/x, /internships/x (research internships) or /jobs/x."""
+    section = "scholarships" if kind == "scholarship" else ("internships" if job_category == "internship" else "jobs")
+    return f"/{section}/{slug}"
+
+
 def whole_days_left(deadline_utc):
     """The one "days left" number used on every page: whole days until the deadline, None when there is no deadline or it has passed."""
     left = days_until(deadline_utc)

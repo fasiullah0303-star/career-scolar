@@ -8,7 +8,7 @@ from app import create_app
 
 GTM = "GTM-PD6ZQF8P"
 
-STATIC_PAGES = ["/", "/scholarships", "/jobs", "/research-internships", "/guides", "/deadlines",
+STATIC_PAGES = ["/", "/scholarships", "/jobs", "/internships", "/guides", "/deadlines",
                 "/cv-builder", "/countries", "/saved", "/contact", "/about", "/faq", "/privacy",
                 "/terms", "/cookies", "/disclaimer", "/editorial-policy", "/copyright", "/photo-credits",
                 "/this-page-does-not-exist"]

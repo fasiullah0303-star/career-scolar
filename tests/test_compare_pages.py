@@ -94,7 +94,7 @@ def test_internship_table_shows_pay_only_where_the_listing_states_it(client):
     page = client.get(f"/compare/{INTERN}").get_data(as_text=True)
     (heads, rows), = tables(page)
     assert "Pay" in heads and "Opportunity" in heads and "Education level" not in heads
-    assert all('/jobs/' in r for r in rows)
+    assert all(('/jobs/' in r or '/internships/' in r) for r in rows)
 
 
 def test_a_table_with_too_few_rows_is_kept_out_of_search_and_the_sitemap(client, app):

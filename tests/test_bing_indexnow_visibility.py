@@ -147,7 +147,7 @@ def test_hourly_cap_limits_how_many_addresses_are_sent(app, monkeypatch, on):
 def test_pending_urls_lists_only_what_changed_and_the_catch_up_command_sends_it(app, on):
     with app.app_context():
         first = IN.pending_urls()
-        assert f"/scholarships/{GATES}" in first and all(p.startswith(("/scholarships/", "/jobs/", "/guides/")) for p in first)
+        assert f"/scholarships/{GATES}" in first and all(p.startswith(("/scholarships/", "/jobs/", "/internships/", "/guides/")) for p in first)
         assert IN.submit(first)["sent"] == len(first)
         assert IN.pending_urls() == []
 
@@ -155,8 +155,8 @@ def test_pending_urls_lists_only_what_changed_and_the_catch_up_command_sends_it(
 def test_the_sitemap_and_indexnow_agree_on_which_listings_are_public(app, client):
     sm = client.get("/sitemap.xml").get_data(as_text=True)
     with app.app_context():
-        for r in query("SELECT kind, slug, status, deadline_utc, recurring, source_type, verification_status FROM opportunities"):
-            path = f"/{'scholarships' if r['kind'] == 'scholarship' else 'jobs'}/{r['slug']}"
+        for r in query("SELECT kind, slug, job_category, status, deadline_utc, recurring, source_type, verification_status FROM opportunities"):
+            path = IN._path(r)
             assert IN.listing_public(r) == (f"{path}</loc>" in sm), path
 
 

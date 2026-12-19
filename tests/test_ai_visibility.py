@@ -9,7 +9,7 @@ from tests.test_app import app, client  # noqa: F401  (shared fixtures)
 SEARCH_BOTS = [n for n, _ in seo.AI_SEARCH_CRAWLERS]
 TRAINING_BOTS = [n for n, _ in seo.AI_TRAINING_CRAWLERS]
 PRIVATE = ["/admin", "/admin/login", "/api/suggest", "/saved", "/unsubscribe/abc", "/calendar/5.ics"]
-PUBLIC = ["/", "/scholarships", "/jobs", "/research-internships", "/guides", "/cv-builder", "/about", "/contact"]
+PUBLIC = ["/", "/scholarships", "/jobs", "/internships", "/guides", "/cv-builder", "/about", "/contact"]
 
 
 def parse(text):

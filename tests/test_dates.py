@@ -69,7 +69,7 @@ def test_published_date_in_the_page_and_in_json_ld_are_the_same_real_date(app):
     with app.app_context():
         rows = query("SELECT * FROM opportunities WHERE status = 'published' AND deadline_utc > ? ORDER BY id", (iso_utc(),))
     for r in rows[::7]:
-        section = "scholarships" if r["kind"] == "scholarship" else "jobs"
+        section = "scholarships" if r["kind"] == "scholarship" else ("internships" if r["job_category"] == "internship" else "jobs")
         html = c.get(f"/{section}/{r['slug']}").get_data(as_text=True)
         page = node(html, "WebPage")
         visible = re.search(r"<span>Published</span>([^<]+)</li>", html)

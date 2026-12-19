@@ -30,6 +30,7 @@ from datetime import datetime
 from flask import current_app
 from jinja2 import TemplateNotFound
 
+from .utils import listing_path
 from . import compare as CP
 from . import countries as C
 from . import growth as GR
@@ -104,7 +105,7 @@ def build_entries(static_pages, include_unchecked=False, redirected_guides=()):
         "FROM opportunities WHERE status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?)", (now,))
     # Closed programmes that repeat every cycle keep their page indexable (see public._detail).
     kept = query(
-        "SELECT kind, slug, source_type, verification_status, created_at, content_modified_at FROM opportunities "
+        "SELECT kind, slug, job_category, source_type, verification_status, created_at, content_modified_at FROM opportunities "
         "WHERE status = 'published' AND recurring = 1 AND deadline_utc IS NOT NULL AND deadline_utc < ?", (now,))
     guides = query("SELECT slug, published_at, content_modified_at FROM guides WHERE status = 'published'")
     guides = [g for g in guides if g["slug"] not in redirected_guides]
@@ -130,7 +131,7 @@ def build_entries(static_pages, include_unchecked=False, redirected_guides=()):
     add("/", latest([open_all, guides_mod]))
     add("/scholarships", latest(chg(r) for r in rows if r["kind"] == "scholarship"))
     add("/jobs", latest(chg(r) for r in is_job))
-    add("/research-internships", latest(chg(r) for r in is_intern))
+    add("/internships", latest(chg(r) for r in is_intern))
     add("/guides", guides_mod)
     add("/deadlines", open_all)
     add("/countries", latest(chg(r) for r in rows if r["country_code"]))
@@ -173,13 +174,12 @@ def build_entries(static_pages, include_unchecked=False, redirected_guides=()):
     for r in rows:
         if r["source_type"] == "import" and r["verification_status"] == "awaiting" and not include_unchecked:
             continue
-        section = "scholarships" if r["kind"] == "scholarship" else "jobs"
-        add(f"/{section}/{r['slug']}", mod(r))
+        add(listing_path(r["kind"], r["job_category"], r["slug"]), mod(r))
 
     for r in kept:
         if r["source_type"] == "import" and r["verification_status"] == "awaiting" and not include_unchecked:
             continue
-        add(f"/{'scholarships' if r['kind'] == 'scholarship' else 'jobs'}/{r['slug']}", mod(r))
+        add(listing_path(r["kind"], r["job_category"], r["slug"]), mod(r))
 
     for g in guides:
         add(f"/guides/{g['slug']}", guide_day(g))
@@ -332,7 +332,7 @@ def llms_txt(site, static_pages, settings, include_unchecked=False, redirected_g
     out += landing_jobs + [""]
 
     out += ["## Research internships", "",
-            link("/research-internships", "All research internships", "summer research programmes and research internships for students"), ""]
+            link("/internships", "All research internships", "summer research programmes and research internships for students"), ""]
 
     countries = [c for c in GR.country_breakdown() if c["scholarship"] + c["job"] + c["internship"] >= GR.MIN_INDEXABLE
                  and f"/opportunities-in/{c['slug']}" in have][:15]

@@ -19,7 +19,7 @@ from . import seo
 from . import taxonomy as T
 from .db import execute, query
 from .security import rate_limited
-from .utils import clean, encode_path, human_date, iso_utc, plain_text, valid_email
+from .utils import listing_path, clean, encode_path, human_date, iso_utc, plain_text, valid_email
 
 bp = Blueprint("public", __name__)
 
@@ -128,7 +128,7 @@ def _home_listing():
                       if k in ("country", "lv", "funding", "deadline_before", "org", "sort")])
     page = request.args.get("page", "1")
     page = int(page) if page.isdigit() else 1
-    items, total, active = O.search(kind, args, page, extra=extra, default_sort="featured")
+    items, total, active = O.search(kind, args, page, extra=extra, default_sort="mixed" if t == "all" else "featured")
     pages = max(1, -(-total // O.PAGE_SIZE))
     page = min(page, pages)
     country = (request.args.get("country") or "").upper()
@@ -190,7 +190,7 @@ def _discover(kind, variant=None):
         from . import load_settings
         site = current_app.config["SITE_URL"]
         hub_path, hub_name = {"scholarship": ("/scholarships", "Scholarships"), "job": ("/jobs", "University jobs"),
-                              "internship": ("/research-internships", "Research internships")}[variant or kind]
+                              "internship": ("/internships", "Research internships")}[variant or kind]
         hub_list = SC.item_list(site, hub_name, items)
         hub_list["numberOfItems"] = total
         ld = json_ld({"@context": "https://schema.org", "@graph": [
@@ -224,9 +224,23 @@ def jobs():
     return _discover("job")
 
 
-@bp.route("/research-internships")
+@bp.route("/internships")
 def research_internships():
     return _discover("job", variant="internship")
+
+
+@bp.route("/research-internships")
+def research_internships_old():
+    """The old address. Permanent redirect, keeping any filters."""
+    return redirect(url_for("public.research_internships", **request.args.to_dict(flat=False)), 301)
+
+
+@bp.route("/internships/<slug>")
+def internship_detail(slug):
+    opp = O.get_by_slug("job", slug)
+    if opp and opp["job_category"] != "internship":
+        return redirect(f"/jobs/{slug}", 301)
+    return _detail("job", slug)
 
 
 @bp.route("/archive")
@@ -335,7 +349,7 @@ def _detail(kind, slug):
     if kind == "scholarship":
         section, section_path = "Scholarships", "/scholarships"
     elif opp["job_category"] == "internship":
-        section, section_path = "Research internships", "/research-internships"
+        section, section_path = "Research internships", "/internships"
     else:
         section, section_path = "Jobs & Internships", "/jobs"
     from . import load_settings
@@ -385,6 +399,9 @@ def scholarship_detail(slug):
 
 @bp.route("/jobs/<slug>")
 def job_detail(slug):
+    opp = O.get_by_slug("job", slug)
+    if opp and opp["job_category"] == "internship":
+        return redirect(f"/internships/{slug}", 301)   # internships live under /internships
     return _detail("job", slug)
 
 
@@ -443,10 +460,10 @@ REPORT_REASONS = [
 
 @bp.post("/report/<int:opp_id>")
 def report(opp_id):
-    opp = query("SELECT id, kind, slug FROM opportunities WHERE id = ? AND status = 'published'", (opp_id,), one=True)
+    opp = query("SELECT id, kind, slug, job_category FROM opportunities WHERE id = ? AND status = 'published'", (opp_id,), one=True)
     if not opp:
         abort(404)
-    back = f"/{'scholarships' if opp['kind'] == 'scholarship' else 'jobs'}/{opp['slug']}"
+    back = listing_path(opp["kind"], opp["job_category"], opp["slug"])
     reason = request.form.get("reason", "")
     if reason not in {r for r, _ in REPORT_REASONS}:
         flash("Please choose what is wrong with this listing.", "error")

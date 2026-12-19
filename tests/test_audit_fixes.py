@@ -54,10 +54,10 @@ def test_data_fix_updates_only_untouched_fields(app):
 
 
 def test_internship_json_ld_breadcrumb_matches_the_visible_one(client):
-    page = client.get(f"/jobs/{TIGP}").get_data(as_text=True)
+    page = client.get(f"/internships/{TIGP}").get_data(as_text=True)
     crumbs = [n for n in ld_nodes(page) if n["@type"] == "BreadcrumbList"][0]["itemListElement"]
     assert [c["name"] for c in crumbs][1] == "Research internships"
-    assert crumbs[1]["item"].endswith("/research-internships")
+    assert crumbs[1]["item"].endswith("/internships")
     visible = re.search(r'<nav class="crumbs".*?</nav>', page, re.S).group(0)
     assert "Research internships" in visible
 
@@ -94,13 +94,13 @@ def test_time_zone_labels_are_readable_never_raw_codes():
 
 
 def test_no_listing_page_prints_a_raw_time_zone_code(client):
-    page = client.get(f"/jobs/{TIGP}").get_data(as_text=True)
+    page = client.get(f"/internships/{TIGP}").get_data(as_text=True)
     assert "Etc/GMT" not in page and "UTC+8" in page
     assert "GMT-8" not in page
 
 
 def test_tigp_page_has_real_documents_dates_and_distinct_links(client):
-    page = client.get(f"/jobs/{TIGP}").get_data(as_text=True)
+    page = client.get(f"/internships/{TIGP}").get_data(as_text=True)
     assert "Published or opened" not in page and "<span>Published</span>" not in page
     assert "Application opens: 15 December 2026" in page
     assert "The official page lists the documents to submit" not in page

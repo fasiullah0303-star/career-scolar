@@ -138,7 +138,7 @@ def test_placeholder_document_text_is_never_shown_as_a_checklist(client):
 
 
 def test_listing_with_a_real_document_list_still_shows_it(client):
-    page = client.get("/jobs/tigp-international-internship-program-tigp-iip-2027-academia-sinica").get_data(as_text=True)
+    page = client.get("/internships/tigp-international-internship-program-tigp-iip-2027-academia-sinica").get_data(as_text=True)
     assert "Statement of Purpose" in page and "We have not confirmed a document list" not in page
 
 

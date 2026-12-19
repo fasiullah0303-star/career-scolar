@@ -403,7 +403,7 @@ def enrich(row, light=False):
     d["cutoff_human"] = f"{end.day} {end.strftime('%b %Y, %H:%M')} UTC" if end else ""
     d["date_only"] = not d.get("deadline_time")          # "anywhere on Earth" applies only to a date-only deadline
     d["cutoff_note"] = ("" if not end or d.get("deadline_time") else "Date-only deadline: it ends at the close of that day anywhere on Earth")
-    d["path"] = f"/{'scholarships' if d['kind'] == 'scholarship' else 'jobs'}/{d['slug']}"
+    d["path"] = f"/{'scholarships' if d['kind'] == 'scholarship' else ('internships' if d['job_category'] == 'internship' else 'jobs')}/{d['slug']}"
     d["excerpt"] = d["summary"] or plain_text(d["overview"], 180)
     d["faqs"] = parse_faq(d.get("faq"))
     # "Page last updated" is a real content change (see migration 013), never the day the row was imported.
@@ -654,9 +654,15 @@ def build_filters(kind, args):
             where.append("qualification IN (%s)" % ",".join("?" * len(qual)))
             params += qual
             active += [("qualification", v, T.label(T.QUALIFICATIONS, v)) for v in qual]
+        mode = args.get("mode")
         if args.get("remote") == "1":
+            mode = "remote"                      # older links
+        if mode == "remote":
             where.append("is_remote = 1")
-            active.append(("remote", None, "Remote"))
+            active.append(("mode", "remote", "Work mode: remote"))
+        elif mode == "onsite":
+            where.append("COALESCE(is_remote, 0) = 0")
+            active.append(("mode", "onsite", "Work mode: on site"))
         if args.get("fresh") == "1":
             where.append("fresh_graduate = 1")
             active.append(("fresh", None, "Fresh graduates"))
@@ -664,6 +670,9 @@ def build_filters(kind, args):
             where.append("salary_verified = 1 AND salary_text != ''")
             active.append(("salary", None, "Salary stated"))
     return where, params, active, q
+
+
+EMPLOYER_CAP = 3
 
 
 def search(kind, args, page=1, extra=None, default_sort=None):
@@ -685,8 +694,19 @@ def search(kind, args, page=1, extra=None, default_sort=None):
     elif sort == "match" and q:
         rel, order_params = relevance(q)
         order = f"{rel} DESC, CASE WHEN deadline_utc IS NULL OR deadline_utc >= '{iso_utc()}' THEN 0 ELSE 1 END, published_date DESC"
+    elif sort == "mixed":
+        # Round robin across scholarships, jobs and internships, so the first page shows all three.
+        grp = "CASE WHEN kind = 'scholarship' THEN 0 WHEN job_category = 'internship' THEN 2 ELSE 1 END"
+        order = (f"ROW_NUMBER() OVER (PARTITION BY {grp} ORDER BY featured DESC, CASE WHEN published_date IS NULL THEN 1 ELSE 0 END, published_date DESC, id DESC), "
+                 f"{grp}, id DESC")
+        order_params = []
     else:
-        order = "CASE WHEN published_date IS NULL THEN 1 ELSE 0 END, published_date DESC, id DESC"
+        recent = "CASE WHEN published_date IS NULL THEN 1 ELSE 0 END, published_date DESC, id DESC"
+        if kind == "job":
+            # One employer must not fill a whole page: after EMPLOYER_CAP listings from the same employer, its others come later.
+            order = f"(ROW_NUMBER() OVER (PARTITION BY organization ORDER BY {recent})) > {EMPLOYER_CAP}, {recent}"
+        else:
+            order = recent
         order_params = []
     where_sql = " AND ".join(where)
     total = query(f"SELECT COUNT(*) AS n FROM opportunities WHERE {where_sql}", params, one=True)["n"]

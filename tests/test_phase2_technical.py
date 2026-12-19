@@ -167,11 +167,11 @@ def test_light_enrich_skips_only_the_expensive_parts_of_a_row(app):
 def test_deadlines_page_still_lists_every_open_listing_with_a_deadline_or_none(app, client):
     html = client.get("/deadlines").get_data(as_text=True)
     with app.app_context():
-        dated = query("SELECT slug, kind FROM opportunities WHERE status = 'published' AND deadline_utc IS NOT NULL AND deadline_utc >= ?", (iso_utc(),))
-        undated = query("SELECT slug, kind FROM opportunities WHERE status = 'published' AND deadline_utc IS NULL")
+        dated = query("SELECT slug, kind, job_category FROM opportunities WHERE status = 'published' AND deadline_utc IS NOT NULL AND deadline_utc >= ?", (iso_utc(),))
+        undated = query("SELECT slug, kind, job_category FROM opportunities WHERE status = 'published' AND deadline_utc IS NULL")
     assert len(dated) > 300
     for r in list(dated) + list(undated):
-        assert f'href="/{"scholarships" if r["kind"] == "scholarship" else "jobs"}/{r["slug"]}"' in html, r["slug"]
+        assert f'href="/{"scholarships" if r["kind"] == "scholarship" else ("internships" if r["job_category"] == "internship" else "jobs")}/{r["slug"]}"' in html, r["slug"]
     assert f"All {len(dated)} open" in re.sub(r"\s+", " ", html)
 
 

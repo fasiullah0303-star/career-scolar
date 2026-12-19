@@ -437,6 +437,12 @@
       $$("[data-saved-total]").forEach(function (c) { c.textContent = String(ids.length); });
     }
     document.addEventListener("cs:refresh", sync);
+    window.addEventListener("storage", function (e) {            // another tab changed the saved list: update this tab's counter and buttons
+      if (e.key !== KEY && e.key !== null) return;
+      ids = store.get(KEY, []);
+      sync();
+      if ($("[data-saved-list]")) renderSaved();
+    });
     document.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("[data-save-id]") : null;
       if (!b) return;
@@ -743,7 +749,7 @@
       "chatgpt.com": "chatgpt", "chat.openai.com": "chatgpt", "perplexity.ai": "perplexity", "www.perplexity.ai": "perplexity",
       "gemini.google.com": "gemini", "copilot.microsoft.com": "copilot", "claude.ai": "claude"
     };
-    function kindOf(path) { return path.indexOf("/scholarships/") === 0 ? "scholarship" : path.indexOf("/jobs/") === 0 ? "job" : "other"; }
+    function kindOf(path) { return path.indexOf("/scholarships/") === 0 ? "scholarship" : (path.indexOf("/jobs/") === 0 || path.indexOf("/internships/") === 0) ? "job" : "other"; }
 
     // A visit that arrives from an AI assistant (its referrer, or the utm_source it adds to links): once per tab session.
     var source = "", host = "";

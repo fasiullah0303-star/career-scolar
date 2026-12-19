@@ -45,6 +45,7 @@ LANGUAGE_REQS = [
 
 JOB_CATEGORIES = [
     ("faculty", "Faculty and teaching"),
+    ("phd", "Doctoral (PhD) positions"),
     ("postdoc", "Postdoctoral and research"),
     ("research_software", "Research software and data"),
     ("technical", "Technical and laboratory"),
@@ -96,6 +97,7 @@ LEVEL_GROUPS = [
     ("g_masters", "Master's / MS / MPhil", ["masters", "ms", "mphil"]),
     ("g_phd", "PhD", ["phd"]),
     ("g_postdoc", "Postdoc", ["postdoc"]),
+    ("g_other", "Other / not stated", ["other"]),
 ]
 
 STATUSES = [

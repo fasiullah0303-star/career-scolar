@@ -41,7 +41,7 @@ def test_relic_source_and_application_links_are_different_official_pages():
 
 
 def test_tigp_separates_application_dates_from_internship_dates(client):
-    page = text(client.get(f"/jobs/{TIGP}").get_data(as_text=True))
+    page = text(client.get(f"/internships/{TIGP}").get_data(as_text=True))
     assert "Application opens: 15 December 2026" in page and "Create Account button appears" in page
     assert "Internship (not the application): two months" in page and "1 May to 30 June" in page
     assert "NTD 30,000 per month" in page

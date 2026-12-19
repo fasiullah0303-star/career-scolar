@@ -144,7 +144,7 @@ def test_private_and_redirecting_pages_are_not_listed(client):
 
 def test_public_pages_guides_and_listings_are_all_there(client):
     paths = {urlsplit(u).path for u in sitemap(client)}
-    for p in ("/", "/scholarships", "/jobs", "/research-internships", "/guides", "/deadlines", "/countries",
+    for p in ("/", "/scholarships", "/jobs", "/internships", "/guides", "/deadlines", "/countries",
               "/contact", "/cv-builder", "/photo-credits", "/about", "/faq", "/privacy", "/terms"):
         assert p in paths, p
     assert any(p.startswith("/scholarships/") for p in paths)      # (no fixed listing: closed ones leave the sitemap with time)

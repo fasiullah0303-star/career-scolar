@@ -12,7 +12,7 @@ AALTO = "staff-scientist-aalto-university-rotor-laboratory"
 
 
 def quick(client, path):
-    page = client.get(path).get_data(as_text=True)
+    page = client.get(path, follow_redirects=True).get_data(as_text=True)
     m = re.search(r'<p class="quick-answer"><strong>Quick answer\.</strong> (.*?)</p>', page, re.S)
     assert m, path
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", m.group(1))).replace("&#39;", "'").replace("&amp;", "&")
@@ -26,13 +26,13 @@ def test_scholarship_quick_answer_states_funding_level_deadline_status_and_last_
 
 
 def test_job_quick_answer_keeps_the_time_zone_and_says_pay_is_not_specified(client):
-    text = quick(client, f"/jobs/{AALTO}")
+    text = quick(client, f"/internships/{AALTO}")
     assert "post at Aalto University" in text and "Pay: not specified." in text
     assert "applications close on 16 Dec 2026, 23:59 Helsinki time" in text
 
 
 def test_internship_is_described_as_an_internship_and_keeps_utc_plus_8(client):
-    text = quick(client, f"/jobs/{TIGP}")
+    text = quick(client, f"/internships/{TIGP}")
     assert text.startswith("Research internship or student programme at Academia Sinica")
     assert "23:59 UTC+8" in text and "Pay: stated by the source (see Salary and benefits)." in text
 

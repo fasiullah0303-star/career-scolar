@@ -86,9 +86,11 @@
           </fieldset>
           <fieldset><legend>Contract</legend>
             {% for c, l in T.EMPLOYMENT_TYPES %}<label class="check"><input type="checkbox" name="type" value="{{ c }}" {{ 'checked' if c in sel('type') }}>{{ l }}</label>{% endfor %}
-            <label class="check"><input type="checkbox" name="remote" value="1" {{ 'checked' if args.get('remote') == '1' }}>Remote</label>
             <label class="check"><input type="checkbox" name="fresh" value="1" {{ 'checked' if args.get('fresh') == '1' }}>Open to fresh graduates</label>
             <label class="check"><input type="checkbox" name="salary" value="1" {{ 'checked' if args.get('salary') == '1' }}>Salary given in the advert</label>
+          </fieldset>
+          <fieldset><legend>Work mode</legend>
+            {% for c, l in [('', 'Any'), ('onsite', 'On site'), ('remote', 'Remote')] %}<label class="check"><input type="radio" name="mode" value="{{ c }}" {{ 'checked' if (args.get('mode', '') == c) or (c == 'remote' and args.get('remote') == '1') or (c == '' and not args.get('mode') and args.get('remote') != '1') }}>{{ l }}</label>{% endfor %}
           </fieldset>
           <fieldset><legend>Experience</legend>
             {% for c, l in T.EXPERIENCE_LEVELS %}<label class="check"><input type="checkbox" name="experience" value="{{ c }}" {{ 'checked' if c in sel('experience') }}>{{ l }}</label>{% endfor %}
@@ -105,14 +107,11 @@
             <label class="check"><input type="checkbox" name="intl" value="yes" {{ 'checked' if args.get('intl') == 'yes' }}>Open to international applicants</label>
           </fieldset>
 
-          {% set more_on = args.get('org') or sel('level') or args.get('state', 'open') != 'open' or args.get('within') or args.get('pub_from') or args.get('pub_to') %}
+          {% set more_on = args.get('org') or args.get('state', 'open') != 'open' or args.get('within') or args.get('pub_from') or args.get('pub_to') %}
           <details class="more-filters" {{ 'open' if more_on }}><summary>More filters</summary>
             <div class="field"><label for="f-org">{{ 'University or funder' if is_s else 'University or employer' }}</label>
               <input class="input" id="f-org" name="org" value="{{ args.get('org', '') }}" placeholder="{{ 'e.g. Cambridge, DAAD' if is_s else 'e.g. Oxford, CERN' }}"></div>
-            {% if is_s %}
-            <fieldset><legend>More specific level (optional)</legend>
-              {% for c, l in T.EDU_LEVELS %}<label class="check"><input type="checkbox" name="level" value="{{ c }}" {{ 'checked' if c in sel('level') }}>{{ l }}</label>{% endfor %}
-            </fieldset>
+            {% if is_s %}{# one Degree level filter above: the old exact-level list is folded into it #}
             {% endif %}
             <fieldset><legend>Show</legend>
               {% for c, l in [('open', 'Open and opening soon'), ('closed', 'Closed (to plan for next year)'), ('all', 'All')] %}
@@ -181,4 +180,5 @@
     {% endif %}
   </div>
 </div>
+{% block head_scripts %}<script src="{{ url_for('static', filename='js/live-filters.js') }}" defer></script>{% endblock %}
 {% endblock %}

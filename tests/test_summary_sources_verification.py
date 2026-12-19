@@ -58,7 +58,7 @@ def test_missing_values_read_not_specified_and_are_never_filled_in(app, client):
 
 
 def test_job_summary_uses_job_fields_and_pay_only_when_verified(client):
-    rows, _ = summary(client, f"/jobs/{HZDR}")
+    rows, _ = summary(client, f"/internships/{HZDR}")
     assert "Pay" in rows and "Host country" not in rows and rows["Location"].startswith("Germany")
     assert rows["Type"] == "Internship or student programme"
 

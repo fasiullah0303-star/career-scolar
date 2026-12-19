@@ -125,7 +125,8 @@ def search(q, limit=24):
 
 def _kind_sql(kind):
     """Extra SQL for the deadlines tabs: scholarships, jobs (university jobs, not internships) or internships."""
-    return {"scholarship": " AND kind = 'scholarship'", "job": " AND kind = 'job'", "internship": " AND kind = 'internship'"}.get(kind, "")
+    return {"scholarship": " AND kind = 'scholarship'", "job": " AND kind = 'job' AND COALESCE(job_category, '') != 'internship'",
+            "internship": " AND kind = 'job' AND job_category = 'internship'"}.get(kind, "")
 
 
 def deadlines_by_month(kind=""):

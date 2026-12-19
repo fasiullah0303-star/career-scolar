@@ -250,7 +250,8 @@ def register(app):
         if not indexnow.enabled():
             raise click.ClickException("IndexNow is off. Set INDEXNOW_ENABLED=1 on the host (the site address must be a public https one).")
         if everything:
-            paths = [f"/{'scholarships' if r['kind'] == 'scholarship' else 'jobs'}/{r['slug']}" for r in query("SELECT kind, slug FROM opportunities WHERE status = 'published'")]
+            from .utils import listing_path
+            paths = [listing_path(r["kind"], r["job_category"], r["slug"]) for r in query("SELECT kind, slug, job_category FROM opportunities WHERE status = 'published'")]
             paths += [f"/guides/{r['slug']}" for r in query("SELECT slug FROM guides WHERE status = 'published'")]
         else:
             paths = indexnow.pending_urls()
