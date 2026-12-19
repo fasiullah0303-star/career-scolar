@@ -120,6 +120,16 @@
       html += '<div class="sm-grid-2">' + eligibility(d.focus) + applications(d.opportunities) + "</div>";
       html += '<div class="sm-grid-3">' + documents(d.documents) + checklist(d.tasks, s) + reminders(d.reminders) + "</div>";
       SM.render(root, html);
+      if (SM.local && window.SMBackup) {      // local mode: this browser is the only copy, so ask for a backup now and then, and ask the browser to protect the data
+        SMBackup.due(14).then(function (due) {
+          if (!due) return;
+          SMStore.persist();
+          var n = document.createElement("div"); n.className = "sm-note amber sm-backup"; n.setAttribute("role", "status");
+          n.innerHTML = "<b>Back up your workspace.</b> Everything is saved only in this browser, so clearing browser data would erase it. <button class=\"btn btn-primary btn-sm\" type=\"button\" data-backup-now>Download backup</button>";
+          root.insertBefore(n, root.firstChild);
+          n.querySelector("[data-backup-now]").addEventListener("click", function () { SMBackup.build().then(function (o) { SMBackup.download(o); n.remove(); SM.toast("Backup downloaded.", "success"); }).catch(SM.fail); });
+        });
+      }
       var skip = root.querySelector("[data-onb-skip]");
       if (skip) skip.addEventListener("click", function () { mem(KEY, "off"); var c = skip.closest(".sm-onb"); if (c) c.remove(); SM.toast("Guide hidden. You can still find everything in the menu."); });
     }).catch(function (e) { SM.render(root, SM.errorBox(e.message)); });

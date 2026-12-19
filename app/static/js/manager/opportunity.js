@@ -118,6 +118,7 @@
       var pick = r.suggestions.length ? '<select class="sm-select" data-attach aria-label="Attach a document for ' + SM.esc(r.label) + '"><option value="">Attach from vault…</option>' + r.suggestions.map(function (s) { return '<option value="' + s.id + '">' + SM.esc(s.title) + "</option>"; }).join("") + "</select>" : "";
       return '<li class="sm-row" data-rdid="' + r.id + '"><div><b>' + SM.esc(r.label || r.category_label) + "</b><small>" + SM.esc(r.category_label) + (r.required ? "" : " · optional") + " " + attach + "</small>" + sug + '</div><div class="sm-actions">' + SM.badge(r.status_label, cls) +
         (r.status === "uploaded" || r.status === "needs_review" ? '<button class="btn btn-ghost btn-sm" type="button" data-review="' + (r.review_state === "needs_review" ? "ok" : "needs_review") + '">' + (r.review_state === "needs_review" ? "Mark reviewed" : "Needs review") + "</button>" : "") +
+        ((r.status === "missing" || r.status === "available" || r.status === "expired") ? '<button class="btn btn-primary btn-sm" type="button" data-rdupload>Upload</button>' : "") +
         pick + (r.document_id ? '<button class="btn btn-ghost btn-sm" type="button" data-detach>Detach</button>' : "") +
         '<button class="sm-iconbtn danger" type="button" data-rddel aria-label="Remove from this opportunity">' + SM.icon("trash") + "</button></div></li>";
     }).join("") + "</ul>" : SM.empty("file", "No documents listed", "Add the documents this opportunity asks for. Matching files in your vault can be attached with one click.");
@@ -228,6 +229,19 @@
   }
   SM.reload = function () { load(); };
 
+  /* Upload straight from a missing-document row: the file goes into the vault under the right category and is attached to this requirement. */
+  function uploadFor(rid, label, category) {
+    SM.dialog('<h2 id="sm-dialog-title">Upload: ' + SM.esc(label) + '</h2><form class="sm-form" novalidate><label for="ru-file">File <span class="sm-opt">(PDF, PNG, JPG or Word .docx, up to 5 MB)</span></label><input id="ru-file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.docx" required>' +
+      '<label for="ru-title">Name</label><input id="ru-title" name="title" maxlength="120" required value="' + SM.esc(label) + '"><input type="hidden" name="category" value="' + SM.esc(category) + '">' +
+      '<label for="ru-exp">Expiry date <span class="sm-opt">(optional)</span></label><input id="ru-exp" name="expiry_date" type="date">' +
+      '<div class="sm-dialog-foot"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary" type="submit">Upload and attach</button></div></form>', function (b) {
+      var f = b.querySelector("form");
+      SM.submit(f, function () {
+        var fd = new FormData(); ["title", "category", "expiry_date"].forEach(function (k) { fd.append(k, f[k].value); }); if (f.file.files[0]) fd.append("file", f.file.files[0]);
+        return SM.api("POST", "documents", fd).then(function (r) { return SM.patch("required-documents/" + rid, { document_id: r.id }); });
+      }, function (r) { SM.closeDialog(); SM.toast("Uploaded and attached. Check that it is the right file.", "success"); load(r); loadExtra(); });
+    });
+  }
   function mut(p) { return p.then(function (r) { load(r); loadExtra(); return r; }).catch(SM.fail); }
 
   root.addEventListener("click", function (e) {
@@ -250,6 +264,7 @@
     if ((li = t.closest("[data-rdid]"))) {
       var id = li.getAttribute("data-rdid");
       if (t.hasAttribute("data-use")) return mut(SM.patch("required-documents/" + id, { document_id: +t.getAttribute("data-use") }).then(function (r) { SM.toast("Attached. Check that it is the right file.", "success"); return r; }));
+      if (t.hasAttribute("data-rdupload")) return uploadFor(id, li.querySelector("b").textContent, (data.required_documents.filter(function (x) { return String(x.id) === id; })[0] || {}).category || "other");
       if (t.hasAttribute("data-detach")) return mut(SM.patch("required-documents/" + id, { document_id: null }));
       if (t.hasAttribute("data-review")) return mut(SM.patch("required-documents/" + id, { review_state: t.getAttribute("data-review") }));
       if (t.hasAttribute("data-rddel")) return SM.confirm({ title: "Remove this document requirement?", text: "Your vault file is kept.", ok: "Remove", danger: true }).then(function (y) { if (y) mut(SM.del("required-documents/" + id)); });
