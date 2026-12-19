@@ -77,6 +77,12 @@ def days_until(deadline_utc):
     return (dt - utcnow()).total_seconds() / 86400
 
 
+def whole_days_left(deadline_utc):
+    """The one "days left" number used on every page: whole days until the deadline, None when there is no deadline or it has passed."""
+    left = days_until(deadline_utc)
+    return int(left) if left is not None and left >= 0 else None
+
+
 # ---------------------------------------------------------------- text
 
 def slugify(text, max_len=80):

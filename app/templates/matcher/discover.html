@@ -11,7 +11,7 @@
   <div class="dc-floatflags" aria-hidden="true">{% for code, name in destinations[:8] %}<span class="dc-fl-{{ loop.index }}">{{ flag3d(code, 'dc-flag-sm') }}</span>{% endfor %}</div>
   <aside class="dc-profile-card" aria-label="Profile completion">
     <div class="dc-ring-wrap">{{ ring() }}<b data-dc-pct>0%</b></div>
-    <div class="dc-pc-body"><strong>Profile complete</strong>
+    <div class="dc-pc-body"><strong data-dc-pc-title>Profile completeness</strong>
       <ul class="dc-pc-list" data-dc-pc-list></ul>
       <a class="btn btn-ghost btn-sm" href="{{ url_for('matcher.discover_profile') }}" data-dc-pc-link>Complete profile</a></div>
   </aside>

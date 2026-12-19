@@ -178,6 +178,35 @@ def register(app):
             if o["state"] in ("closed", "closing"):
                 click.echo(f"{o['state']:8} {o['deadline_date']}  {o['title']}")
 
+    @app.cli.command("data-audit")
+    @click.option("--report-only", is_flag=True, help="Print the problems but always exit 0.")
+    def data_audit(report_only):
+        """Find listings whose text contradicts their stored data (closing time, funding label). Changes nothing."""
+        from . import dataaudit
+        results = dataaudit.run()
+        total = 0
+        for name, items in results.items():
+            click.echo(f"\n== {name}: {len(items)}")
+            for it in items:
+                click.echo(f"  #{it['id']} {it['title'][:70]} | {it.get('line') or it.get('problem')}")
+            total += len(items)
+        click.echo(f"\n{total} problem(s) to review by hand.")
+        if total and not report_only:
+            raise click.exceptions.Exit(1)
+
+    @app.cli.command("funding-review")
+    def funding_review():
+        """List every scholarship whose funding label would change (dry run: nothing is written)."""
+        from . import funding
+        plans = funding.plan()
+        for p in plans:
+            if p["changed"]:
+                click.echo(f"#{p['id']} {p['title'][:70]} | {p['current'] or 'no label'} -> {p['effective']}"
+                           f"{' (' + p['amount'] + ')' if p['amount'] else ''}")
+        for p in plans:
+            if p["suggested_promotion"]:
+                click.echo(f"SUGGEST (needs your review, not applied) #{p['id']} {p['title'][:70]} | {p['current'] or 'no label'} -> Fully funded")
+
     @app.cli.command("quality-check")
     @click.option("--links", is_flag=True, help="Also test every official link (needs internet access; takes a few minutes).")
     @click.option("--no-pages", is_flag=True, help="Skip the rendered-page checks and only check the listing data.")

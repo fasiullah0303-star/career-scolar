@@ -385,3 +385,64 @@ def scrub_urls(text, allowed, site_host=""):
 
     text = _MD_LINK.sub(lambda m: m.group(0) if ok(m.group(2)) else m.group(1), text)
     return _BARE.sub(lambda m: m.group(0) if ok(m.group(0)) else "", text)
+
+
+# ---------------------------------------------------------------- named listings must exist
+
+_STOP = {"the", "and", "for", "from", "with", "scholarship", "scholarships", "programme", "program", "award", "awards", "fellowship",
+         "fund", "grant", "master", "masters", "msc", "phd", "international", "students", "student", "joint", "degree", "full", "tuition"}
+_NAMED = re.compile(r"scholarship|fellowship|programme|program|award|grant|bursary|stipend|chevening|fulbright|daad|erasmus|epos|studienkolleg", re.I)
+_HONEST = re.compile(r"not (?:currently )?(?:in|on|listed|part of)|isn't (?:in|listed)|is not listed|no (?:listing|record)|official (?:website|page|site)|check the", re.I)
+_PREP_COURSE = re.compile(r"studienkolleg|foundation year|preparatory (?:course|year)|pathway programme", re.I)
+_LISTED_CLAIM = re.compile(r"(?:currently )?listed (?:in|on) our (?:directory|database|site|website)", re.I)
+_ITEM = re.compile(r"^\s*(?:[-*\u2022]|\d+[.)])\s+(?P<body>.+)$")
+_BOLD = re.compile(r"\*\*([^*]{3,120})\*\*")
+
+
+def _sig(text):
+    return {w for w in re.findall(r"[a-z0-9]{3,}", (text or "").lower()) if w not in _STOP}
+
+
+def _titles():
+    from .. import opportunities  # noqa: F401  (kept lazy: this module is imported before the app is ready)
+    from ..db import query
+    return [(_sig(r["title"] + " " + (r["organization"] or "")), r["title"]) for r in
+            query("SELECT title, organization FROM opportunities WHERE status = 'published' AND kind = 'scholarship'")]
+
+
+def exists_in_directory(name, titles=None):
+    """True when a named award matches a real published scholarship: most of its distinctive words appear in one listing's title or organisation."""
+    want = _sig(name)
+    if not want:
+        return True                      # nothing distinctive to check
+    for have, _title in (titles if titles is not None else _titles()):
+        if len(want & have) / len(want) >= 0.6:
+            return True
+    return False
+
+
+def verify_named(text, extra_known=()):
+    """Remove list items that name an award or programme we do not list, and strip claims that something is "listed in our directory".
+    Returns (clean_text, removed_names). Lines that already say the item is not listed, or that point to an official site, are kept.
+    extra_known: names (for example the records given to the model) that are known to exist."""
+    titles = _titles()
+    titles += [(_sig(n), n) for n in extra_known]
+    out, removed = [], []
+    for line in text.split("\n"):
+        m = _ITEM.match(line)
+        if m and not _HONEST.search(line):
+            body = m.group("body")
+            bold = _BOLD.search(body)
+            name = (bold.group(1) if bold else re.split(r"[:\u2013\u2014]| - ", body, maxsplit=1)[0]).strip()
+            if _PREP_COURSE.search(name):
+                removed.append(name)
+                continue
+            if _NAMED.search(name) and not exists_in_directory(name, titles):
+                removed.append(name)
+                continue
+        out.append(_LISTED_CLAIM.sub("available", line) if _LISTED_CLAIM.search(line) and not _HONEST.search(line) else line)
+    clean = "\n".join(out)
+    if removed:
+        clean = clean.rstrip() + ("\n\nI left out " + str(len(removed)) + " suggestion" + ("s" if len(removed) > 1 else "") +
+                                  " that I could not match to a listing in our directory. Please check the funder's official website for those.")
+    return clean, removed

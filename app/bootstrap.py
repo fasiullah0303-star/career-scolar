@@ -159,7 +159,7 @@ def apply_seo_wording():
 # A field is changed only while it still holds the exact old value, so anything edited in the admin panel is kept.
 # 15 Jan 2027 (RELIC) and 15 Dec 2026 (TIGP) are the dates the official pages say applications OPEN; they had been
 # stored as publication dates, which put a "Published" date in the future, after the "last checked" date.
-DATA_FIX_PACK = "6"   # 6: EPFL fellowship dates and amount rechecked (seed/listing_corrections_r5.json); 5: FAQ answers and opportunity-specific questions (seed/listing_corrections_p2.json)
+DATA_FIX_PACK = "7"   # 7: EMLDS closing time and zone (seed/listing_corrections_s1.json); 6: EPFL fellowship dates and amount rechecked (seed/listing_corrections_r5.json); 5: FAQ answers and opportunity-specific questions (seed/listing_corrections_p2.json)
 DATA_FIXES = [
     ("relic-erasmus-mundus-joint-master-in-responsible-leadership-in-cultura", {
         "published_date": ("2027-01-15", None), "opens_date": (None, "2027-01-15")}),
@@ -204,7 +204,7 @@ def apply_data_fixes():
 CORRECTABLE = {"summary", "overview", "eligibility", "required_documents", "application_procedure", "organization_info",
                "important_dates", "funding_coverage", "funding_types", "language_req", "language_details", "min_qualification",
                "field_of_study", "salary_text", "salary_verified", "official_source_url", "verification_notes", "last_verified_at",
-               "application_url", "job_category", "faq", "deadline_note"}
+               "application_url", "job_category", "faq", "deadline_note", "deadline_time", "deadline_tz", "eligible_countries", "other_countries"}
 
 
 def apply_listing_corrections():
@@ -228,6 +228,31 @@ def apply_listing_corrections():
         if current == old or (old is None and current in (None, "", 0)):
             execute(f"UPDATE opportunities SET {col} = ? WHERE id = ?", (row["new"], rec["id"]))
             n += 1
+            if col in ("deadline_time", "deadline_tz"):
+                _recompute_deadline_utc(rec["id"])
+    return n
+
+
+def _recompute_deadline_utc(opp_id):
+    """After a correction changes a closing time or zone, the stored UTC moment must follow it."""
+    from .utils import deadline_to_utc
+    r = query("SELECT deadline_date, deadline_time, deadline_tz FROM opportunities WHERE id = ?", (opp_id,), one=True)
+    if r and r["deadline_date"]:
+        utc = deadline_to_utc(r["deadline_date"], r["deadline_time"] or "", r["deadline_tz"] or "")
+        if utc:
+            execute("UPDATE opportunities SET deadline_utc = ? WHERE id = ?", (utc, opp_id))
+
+
+def apply_no_vacancy():
+    """Flag programme pages whose own text says no vacancy is open (seed/no_vacancy.json: slug -> evidence). Returns how many were flagged."""
+    path = SEED_DIR / "no_vacancy.json"
+    n = 0
+    for slug, note in (json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}).items():
+        rec = query("SELECT id FROM opportunities WHERE slug = ?", (slug,), one=True)
+        if rec:
+            execute("INSERT INTO opportunity_flags (opportunity_id, no_vacancy, note) VALUES (?, 1, ?) "
+                    "ON CONFLICT(opportunity_id) DO UPDATE SET no_vacancy = 1, note = excluded.note", (rec["id"], note))
+            n += 1
     return n
 
 
@@ -235,11 +260,27 @@ def apply_data_fix_pack(logger):
     done = query("SELECT value FROM settings WHERE key = 'seed_data_fix_pack'", one=True)
     if done and done["value"] == DATA_FIX_PACK:
         return
-    n = apply_data_fixes()
+    n = apply_data_fixes() + apply_no_vacancy()
     execute("INSERT INTO settings (key, value) VALUES ('seed_data_fix_pack', ?) "
             "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (DATA_FIX_PACK,))
     if n:
         logger.warning("Corrected %s listing fields (dates, wording and FAQ answers; see seed/listing_corrections*.json).", n)
+
+
+FUNDING_PACK = "1"   # 1: structured funding facts (app/funding.py); labels follow the facts. Bump to re-run after reviewing seed/funding_overrides.json
+
+
+def apply_funding_pack(logger):
+    """Fill opportunity_funding and correct funding labels the facts do not support, once per FUNDING_PACK."""
+    from . import funding
+    done = query("SELECT value FROM settings WHERE key = 'seed_funding_pack'", one=True)
+    if done and done["value"] == FUNDING_PACK:
+        return
+    changed = funding.apply()
+    execute("INSERT INTO settings (key, value) VALUES ('seed_funding_pack', ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (FUNDING_PACK,))
+    if changed:
+        logger.warning("Funding labels corrected on %s scholarships (see docs/funding-label-review.md).", len(changed))
 
 
 def apply_seo_pack(logger):
@@ -356,4 +397,5 @@ def run(app, countries):
                 top_up_listings(app.logger)
                 apply_seo_pack(app.logger)
                 apply_data_fix_pack(app.logger)
+                apply_funding_pack(app.logger)
             bootstrap_admin(app.logger)

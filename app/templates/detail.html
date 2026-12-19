@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import icon, state_badge, save_button, card, domain, flag, days_text, ad_slot, share_bar, community_links, opportunity_summary, source_list, faq_block with context %}
-{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/manager-add.css') }}"><script src="{{ url_for('static', filename='js/manager/local-store.js') }}" defer></script><script src="{{ url_for('static', filename='js/manager/manager-add.js') }}" defer></script><script src="{{ url_for('static', filename='js/detail-bar.js') }}" defer></script>{% endblock %}
+{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/manager-add.css') }}"><script src="{{ url_for('static', filename='js/manager/local-store.js') }}" defer></script><script src="{{ url_for('static', filename='js/manager/manager-add.js') }}" defer></script><script src="{{ url_for('static', filename='js/detail-bar.js') }}" defer></script><script src="{{ url_for('static', filename='js/deadline-local.js') }}" defer></script>{% endblock %}
 {% set nav_section = "internship" if opp.job_category == "internship" else opp.kind %}
 {% block content %}
 {% set is_s = opp.kind == 'scholarship' %}
@@ -35,7 +35,7 @@
     <header class="detail-head">
       <div class="detail-kicker">
         <span class="opp-kind">{{ icon('cap' if is_s else ('flask' if is_i else 'briefcase'), 'icon-sm') }}{{ 'Scholarship' if is_s else ('Research internship' if is_i else 'University job') }}</span>
-        {% if opp.state != 'open' %}{{ state_badge(opp) }}{% endif %}
+        {% if opp.state != 'open' %}{{ state_badge(opp) }}{% elif opp.no_vacancy %}<span class="badge b-closed">{{ opp.state_label }}</span>{% endif %}
         <span class="checked{{ ' part' if opp.verification_status == 'partially_verified' }}{{ ' none' if opp.verification_status == 'awaiting' }}">{{ icon('shield' if opp.verification_status == 'verified' else 'info', 'icon-sm') }}{{ opp.verification_label }}</span>
       </div>
       <h1>{{ opp.title }}</h1>
@@ -59,13 +59,14 @@
           <dd>{% if opp.deadline_date %}<b>{{ opp.deadline_human }}{% if opp.deadline_time %}, {{ opp.deadline_time }}{% endif %}</b>
             {% if opp.deadline_time or (opp.days_left is not none and opp.state != 'closed') %}<span>{% if opp.deadline_time %}{{ opp.tz_label }}{% endif %}{% if opp.deadline_time and opp.days_left is not none and opp.state != 'closed' %} · {% endif %}{% if opp.days_left is not none and opp.state != 'closed' %}{{ days_text(opp) }}{% endif %}</span>{% endif %}
             {% if opp.state == 'closed' %}<span>Closed</span>{% endif %}
+            {% if opp.deadline_time and opp.cutoff_human and opp.state != 'closed' %}<span class="ap-utc">That is {{ opp.cutoff_human }}.</span><span class="ap-local" data-local-deadline="{{ opp.deadline_utc }}" hidden></span>{% endif %}
             {% if opp.cutoff_human and opp.state != 'closed' and not opp.deadline_time %}<span class="ap-cutoff">Closes {{ opp.cutoff_human }} ({{ opp.cutoff_note }})</span>{% endif %}
           {% elif opp.opens_date %}<b>Opens {{ opp.opens_human }}</b><span>Deadline to be announced</span>
           {% elif opp.rolling %}<b>Rolling applications</b>
           {% else %}<b>Not announced yet</b><span>Check the official page</span>{% endif %}</dd></div>
         {% if opp.opens_date and opp.deadline_date %}<div><dt>{{ icon('clock', 'icon-sm') }}Applications open</dt><dd>{{ opp.opens_human }}</dd></div>{% endif %}
         {% if is_s %}
-        <div><dt>{{ icon('award', 'icon-sm') }}Funding</dt><dd>{{ opp.funding|join(', ') or 'See funding details' }}</dd></div>
+        <div><dt>{{ icon('award', 'icon-sm') }}Funding</dt><dd>{{ opp.funding_label or opp.funding|join(', ') or 'See funding details' }}</dd></div>
         <div><dt>{{ icon('cap', 'icon-sm') }}Degree level</dt><dd>{{ opp.levels|join(', ') or 'See eligibility' }}</dd></div>
         {% else %}
         <div><dt>{{ icon('briefcase', 'icon-sm') }}Type</dt><dd>{{ opp.category_label }}{% if opp.employment %} · {{ opp.employment|join(', ') }}{% endif %}</dd></div>
@@ -164,7 +165,7 @@
       {% if show_lang %}<section id="language"><h2>Language requirements</h2><div class="prose">{% if opp.language_req != 'unknown' %}<p><strong>{{ opp.language_label }}.</strong></p>{% endif %}{{ opp.language_details|text }}</div></section>{% endif %}
 
       <section id="funding"><h2>{{ 'Funding coverage' if is_s else 'Salary and benefits' }}</h2><div class="prose">
-        {% if is_s %}{{ opp.funding_coverage|text or 'Funding details are not stated on the pages we checked.' }}
+        {% if is_s %}{% if opp.funding_rows %}<ul class="facts-list" id="funding-facts">{% for k, v in opp.funding_rows %}<li><span>{{ k }}</span>{{ v }}</li>{% endfor %}</ul>{% endif %}{{ opp.funding_coverage|text or 'Funding details are not stated on the pages we checked.' }}
         {% else %}<p>{{ opp.salary_text if opp.salary_verified and opp.salary_text else 'The salary is not stated on the pages we checked. See the official job description.' }}</p>{% endif %}
       </div></section>
 

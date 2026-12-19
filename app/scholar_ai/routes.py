@@ -308,7 +308,15 @@ def _guard(text, records, scholarship, site):
             if u:
                 allowed.add(retrieval.norm_url(u))
     host = retrieval.norm_url(site) if site else ""
-    return retrieval.scrub_urls(text, allowed, host)
+    text = retrieval.scrub_urls(text, allowed, host)
+    known = [o.get("title", "") for o in (records + ([scholarship] if scholarship else []))]
+    try:
+        text, removed = retrieval.verify_named(text, known)      # every named award must be a listing that exists
+        if removed:
+            current_app.logger.info("Scholar AI: %s named item(s) removed because they are not in the directory", len(removed))
+    except Exception as bad:   # a lookup problem must never block the answer
+        current_app.logger.error("Scholar AI named-listing check failed: %s", type(bad).__name__)
+    return text
 
 
 _INTRO = re.compile(r"^\s*(?:hello|hi|hey|dear|welcome)[^.!?\n]*[.!?]\s*(?:(?:i am|i'm|this is|my name is)[^.!?\n]*scholar ai[^.!?\n]*[.!?]\s*)?", re.I)

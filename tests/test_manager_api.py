@@ -131,7 +131,7 @@ def test_migration_is_additive_and_keeps_existing_data(tmp_path, monkeypatch):
     tables = ("admin_users", "opportunities", "subscribers", "deadline_reminders", "settings", "ai_usage_log")
     before = {t: conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in tables}
     monkeypatch.setattr(DB, "MIGRATIONS_DIR", real_dir)
-    assert DB.migrate(conn) == ["019_scholar_manager", "020_manager_ux"]
+    assert DB.migrate(conn) == ["019_scholar_manager", "020_manager_ux", "021_funding_fields"]
     assert before == {t: conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in tables}      # nothing existing was touched
     names = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     assert {"users", "mgr_opportunities", "mgr_requirements", "mgr_documents", "mgr_tasks", "mgr_reminders", "mgr_activity"} <= names

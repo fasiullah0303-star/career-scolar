@@ -163,9 +163,10 @@ def build_entries(static_pages, include_unchecked=False, redirected_guides=()):
                 n, last = per_country.get(code, (0, None))
                 per_country[code] = (n + 1, latest([last, chg(r)]))
     resolvable = {GR.country_slug(code): code for code, _name in C.COUNTRIES}
+    open_n = {c["code"]: c["scholarship"] + c["job"] + c["internship"] for c in GR.country_breakdown()}  # what the page itself lists
     for code, (n, last) in per_country.items():
         slug = GR.country_slug(code) if C.valid(code) else None
-        if slug and n >= GR.MIN_INDEXABLE and resolvable.get(slug) == code:  # must resolve, or the page is a 404
+        if slug and min(n, open_n.get(code, 0)) >= GR.MIN_INDEXABLE and resolvable.get(slug) == code:  # must resolve, or the page is a 404
             add(f"/opportunities-in/{slug}", last)
 
     # Scholarship and job pages (research internships are jobs in the internship category).
@@ -333,7 +334,7 @@ def llms_txt(site, static_pages, settings, include_unchecked=False, redirected_g
     out += ["## Research internships", "",
             link("/research-internships", "All research internships", "summer research programmes and research internships for students"), ""]
 
-    countries = [c for c in GR.country_breakdown() if c["scholarship"] + c["job"] >= GR.MIN_INDEXABLE
+    countries = [c for c in GR.country_breakdown() if c["scholarship"] + c["job"] + c["internship"] >= GR.MIN_INDEXABLE
                  and f"/opportunities-in/{c['slug']}" in have][:15]
     if countries:
         out += ["## Opportunities by country", "", link("/countries", "All countries", "countries with open listings")]

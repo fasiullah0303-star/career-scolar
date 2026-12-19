@@ -18,7 +18,7 @@
   <ul class="country-grid big">
     {% for c in rows %}
     <li><a href="{{ url_for('public.country_page', country_slug=c.slug) }}">{{ flag(c.code) }}<span class="cn">{{ c.name }}</span>
-      <span class="cc">{% if c.scholarship %}{{ c.scholarship }} scholarship{{ 's' if c.scholarship != 1 }}{% endif %}{% if c.scholarship and c.job %} · {% endif %}{% if c.job %}{{ c.job }} job{{ 's' if c.job != 1 }}{% endif %}</span></a></li>
+      <span class="cc">{% if c.scholarship %}{{ c.scholarship }} scholarship{{ 's' if c.scholarship != 1 }}{% endif %}{% if c.job %}{% if c.scholarship %} · {% endif %}{{ c.job }} job{{ 's' if c.job != 1 }}{% endif %}{% if c.internship %}{% if c.scholarship or c.job %} · {% endif %}{{ c.internship }} internship{{ 's' if c.internship != 1 }}{% endif %}</span></a></li>
     {% endfor %}
   </ul>
   <p class="muted note-small">Only countries with open listings are shown. Listings open to applicants from any country are under <a href="{{ url_for('public.scholarships', country='WW') }}">Worldwide</a>.</p>

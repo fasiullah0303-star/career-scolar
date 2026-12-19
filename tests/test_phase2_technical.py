@@ -160,7 +160,7 @@ def test_light_enrich_skips_only_the_expensive_parts_of_a_row(app):
     with app.app_context():
         row = query("SELECT * FROM opportunities WHERE status = 'published' ORDER BY id LIMIT 1", one=True)
         full, light = O.enrich(row), O.enrich(row, light=True)
-    assert set(full) - set(light) == {"quick_answer", "summary_rows", "apply_glance", "faq_all"}
+    assert set(full) - set(light) == {"quick_answer", "summary_rows", "apply_glance", "faq_all", "funding_facts", "funding_label", "funding_rows"}
     assert all(full[k] == light[k] for k in light)
 
 

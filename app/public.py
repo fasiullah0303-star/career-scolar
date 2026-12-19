@@ -208,6 +208,7 @@ def _discover(kind, variant=None):
         active=active,
         args=request.args,
         country_value=country if (C.valid(country) or country == "WW") else "",
+        nat_sel=(request.args.get("nat") or "").upper() if C.valid((request.args.get("nat") or "").upper()) else "",
         url_without=_url_without,
         meta=page_meta(copy[0], copy[1], noindex=noindex),
     )
@@ -736,7 +737,7 @@ def country_page(country_slug):
         "guides": ["choosing-a-country-and-university-for-masters", "budgeting-for-study-abroad", "first-month-abroad-checklist"],
         "kind": "any",
     }
-    return _landing(spec, items, f"/opportunities-in/{country_slug}", {"country": code})
+    return _landing(spec, items, f"/opportunities-in/{country_slug}", {"country": code, "country_name": name, "from_items": GR.open_to_students_from(code)})
 
 
 @bp.route("/countries")

@@ -101,6 +101,7 @@
 
           <div class="field"><label for="f-deadline">Application deadline on or before</label><input class="input" type="date" id="f-deadline" name="deadline_before" value="{{ args.get('deadline_before', '') }}"></div>
           <fieldset><legend>Eligibility</legend>
+            {% if is_s %}{{ country_select('nat', nat_sel, 'f-nat', include_ww=False, label_text='My nationality (hides scholarships that do not accept it)', any_text='Show all nationalities') }}{% endif %}
             <label class="check"><input type="checkbox" name="intl" value="yes" {{ 'checked' if args.get('intl') == 'yes' }}>Open to international applicants</label>
           </fieldset>
 

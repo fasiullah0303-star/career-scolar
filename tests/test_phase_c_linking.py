@@ -56,7 +56,7 @@ def test_a_country_named_only_as_another_location_is_counted(app, client):
 def test_country_counts_match_the_pages_they_link_to(app, client):
     with app.app_context():
         for c in GR.country_breakdown():
-            assert len(GR.country_items(c["code"], limit=500)) == c["scholarship"] + c["job"], c["code"]
+            assert len(GR.country_items(c["code"], limit=500)) == c["scholarship"] + c["job"] + c["internship"], c["code"]
 
 
 # ---------------------------------------------------------------- listings link to hubs
