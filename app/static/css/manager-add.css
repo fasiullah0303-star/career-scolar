@@ -2,8 +2,8 @@
 .sm-add-btn[hidden]{display:none}
 .sm-add-btn.sm-added{border-color:#16a34a;color:#15803d}
 .sm-add-btn.wide{display:flex;width:100%;justify-content:center;margin-top:.5rem}
-.sm-add-panel{position:fixed;z-index:90;left:50%;bottom:1.25rem;transform:translateX(-50%);width:min(30rem,calc(100% - 2rem));background:#fff;color:#0a1f4f;border:1px solid #cbd5e1;border-left:4px solid #16a34a;border-radius:.75rem;padding:1rem 1.1rem;box-shadow:0 12px 40px rgba(10,31,79,.28)}
+.sm-add-panel{position:relative;width:100%;box-sizing:border-box;background:#fff;color:#0a1f4f;border:1px solid #cbd5e1;border-left:4px solid #16a34a;border-radius:.75rem;padding:1rem 1.1rem;box-shadow:0 12px 40px rgba(10,31,79,.28)}
 .sm-add-panel.err{border-left-color:#dc2626}
 .sm-add-panel p{margin:.35rem 0 0;font-size:.92rem;line-height:1.45}
 .sm-add-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
-@media (prefers-reduced-motion:no-preference){.sm-add-panel{animation:sm-add-in .18s ease-out}@keyframes sm-add-in{from{opacity:0;transform:translate(-50%,8px)}}}
+@media (prefers-reduced-motion:no-preference){.sm-add-panel{animation:sm-add-in .18s ease-out}@keyframes sm-add-in{from{opacity:0;transform:translateY(8px)}}}

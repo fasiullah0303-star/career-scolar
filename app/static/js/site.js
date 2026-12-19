@@ -409,17 +409,22 @@
   }
 
   /* ---------- short status message at the bottom of the screen */
-  var toastTimer;
+  /* One stack for every message: they line up with a gap, close after 4 seconds (paused while hovered or focused) and have a close button. */
+  function toastStack() {
+    var st = $("[data-cs-toasts]");
+    if (!st) { st = document.createElement("div"); st.className = "cs-toasts"; st.setAttribute("data-cs-toasts", ""); document.body.appendChild(st); }
+    return st;
+  }
   function toast(msg) {
-    var t = $("[data-toast]");
-    if (!t) {
-      t = document.createElement("div"); t.className = "toast"; t.setAttribute("data-toast", "");
-      t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
-      document.body.appendChild(t);
-    }
-    t.textContent = msg; t.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.hidden = true; }, 3200);
+    var t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
+    var m = document.createElement("span"); m.textContent = msg; t.appendChild(m);
+    var x = document.createElement("button"); x.type = "button"; x.className = "toast-x"; x.setAttribute("aria-label", "Close message"); x.textContent = "\u00d7"; t.appendChild(x);
+    var timer, done = function () { clearTimeout(timer); t.remove(); }, arm = function () { clearTimeout(timer); timer = setTimeout(done, 4000); };
+    x.addEventListener("click", done);
+    ["mouseenter", "focusin"].forEach(function (e) { t.addEventListener(e, function () { clearTimeout(timer); }); });
+    ["mouseleave", "focusout"].forEach(function (e) { t.addEventListener(e, arm); });
+    var st = toastStack(); st.appendChild(t); while (st.children.length > 4) st.firstChild.remove();
+    arm();
   }
 
   /* ---------- saved opportunities (this device only) */

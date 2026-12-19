@@ -51,7 +51,7 @@
 {% set in_s = ep in ('public.scholarships', 'public.scholarship_detail') %}
 {% set in_j = ep == 'public.jobs' or (ep == 'public.job_detail' and nav_section != 'internship') %}
 {% set in_i = ep == 'public.research_internships' or nav_section == 'internship' %}
-{% set in_r = ep in ('public.guides', 'public.guide', 'public.cv_builder', 'public.deadlines') %}
+{% set in_r = ep in ('public.guides', 'public.guide', 'public.deadlines') %}
 <div class="app">
 <aside class="sidebar" id="sidebar" aria-label="Site navigation">
   <div class="sb-head">
@@ -67,6 +67,7 @@
     <a href="{{ url_for('public.jobs') }}" {{ 'aria-current=page' if in_j }}>{{ icon('briefcase') }}Jobs</a>
     <a href="{{ url_for('public.research_internships') }}" {{ 'aria-current=page' if in_i }}>{{ icon('laptop') }}Internships</a>
     <a href="{{ url_for('public.guides') }}" {{ 'aria-current=page' if in_r }}>{{ icon('book') }}Resources</a>
+    <a href="{{ url_for('public.cv_builder') }}" {{ 'aria-current=page' if ep == 'public.cv_builder' }}>{{ icon('cv') }}CV Builder</a>
     <a href="{{ url_for('matcher.discover_page') }}" title="Smart Scholarship Matcher" {{ 'aria-current=page' if ep.startswith(('matcher.', 'scholar_ai.')) }}>{{ icon('sliders') }}Matcher<span class="sb-new">New</span></a>
     <a href="{{ url_for('manager.overview') }}" title="Scholar Manager: track and manage your applications" {{ 'aria-current=page' if ep.startswith('manager.') }}>{{ icon('briefcase') }}Manager<span class="sb-new">New</span></a>
     <a href="{{ url_for('public.countries') }}" {{ 'aria-current=page' if ep in ('public.countries', 'public.country_page') }}>{{ icon('globe') }}Countries</a>

@@ -340,6 +340,9 @@ html[data-theme="light"] .dc .dc-profile-card a { color: #F4F7FF; }
 
 /* landing page (/scholarship-matcher): the indexable "how it works" page, in the Discover look */
 .dc-landhero { grid-template-columns: minmax(0, 1fr); }
+html[data-theme] .dc .dc-landhero a.btn-ghost { background: rgba(255, 255, 255, .12); color: #fff; border: 2px solid rgba(255, 255, 255, .85); }
+html[data-theme] .dc .dc-landhero a.btn-ghost:hover { background: #fff; color: #0A1F4F; border-color: #fff; }
+html[data-theme] .dc .dc-landhero a.btn-ghost:focus-visible { outline: 3px solid #FDE68A; outline-offset: 3px; }
 .dc-landhero .dc-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 10px; }
 .dc-land h2 { margin: 0 0 12px; font-size: 1.25rem; }
 .dc-steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
@@ -356,3 +359,7 @@ html[data-theme="light"] .dc .dc-profile-card a { color: #F4F7FF; }
 .dc-faq p { margin: 8px 0 0; color: var(--text-secondary); }
 .dc-final { text-align: center; }
 .dc-final h2 { margin: 0 0 12px; }
+
+.req { color: #B91C1C; font-weight: 700; margin-left: 2px; }
+html[data-theme="dark"] .req { color: #FCA5A5; }
+.dc-reqnote { margin: 0 0 10px; }

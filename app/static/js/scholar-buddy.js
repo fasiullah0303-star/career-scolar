@@ -250,14 +250,16 @@
   /* at the default spot the buddy rises above the cookie banner and the Discover bottom bar instead of covering them */
   var cookie = document.querySelector("[data-cookie-bar]");
   function lift() {
-    if (root.style.left) return;
-    var cur = parseFloat(root.style.getPropertyValue("--sb-lift")) || 0, r = root.getBoundingClientRect(), nb = r.bottom + cur, need = 0;
-    [cookie, document.querySelector(".dc-bottom")].forEach(function (n) {
-      if (!visible(n) || window.getComputedStyle(n).position !== "fixed") return;
-      var c = n.getBoundingClientRect();
-      if (c.left < r.right && c.right > r.left && c.top < nb) need = Math.max(need, nb - c.top + 12);
+    [root, restore].forEach(function (el) {                     /* the robot and its small restore button both step above the cookie notice */
+      if (!el || el.hidden || (el === root && root.style.left)) return;
+      var cur = parseFloat(el.style.getPropertyValue("--sb-lift")) || 0, r = el.getBoundingClientRect(), nb = r.bottom + cur, need = 0;
+      [cookie, document.querySelector(".dc-bottom")].forEach(function (n) {
+        if (!visible(n) || window.getComputedStyle(n).position !== "fixed") return;
+        var c = n.getBoundingClientRect();
+        if (c.left < r.right && c.right > r.left && c.top < nb) need = Math.max(need, nb - c.top + 12);
+      });
+      el.style.setProperty("--sb-lift", need + "px");
     });
-    root.style.setProperty("--sb-lift", need + "px");
   }
 
   /* ---------- dragging: pointer events (mouse, pen, touch); a move under 6px is a click ---------- */
@@ -310,7 +312,7 @@
 
   /* ---------- hide / restore ---------- */
   function setHidden(h) {
-    saved.hidden = !!h; store(); root.hidden = !!h; restore.hidden = !h;
+    saved.hidden = !!h; store(); root.hidden = !!h; restore.hidden = !h; if (h) lift();
     if (h) { hideBubble(); stopAll(); asleep = false; clearTimers(); restore.focus(); } else { applySaved(); activity(); armTimers(); link.focus(); }
   }
   minBtn.addEventListener("click", function () { setHidden(true); });
@@ -396,7 +398,7 @@
   if (saved.quiet) { delete saved.quiet; store(); }                         // the old Quiet Mode switch is gone: it only behaves on real events now
   /* A first-time visitor on a phone starts with just the small round button (tap it to bring the Buddy out); it no longer floats over the filters and forms. Their own choice is kept once they make one. */
   var phone = window.matchMedia && window.matchMedia("(max-width: 720px)").matches;
-  if (saved.hidden || (saved.hidden === undefined && phone && !(typeof saved.fx === "number"))) { root.hidden = true; restore.hidden = false; }
+  if (saved.hidden || (saved.hidden === undefined && phone && !(typeof saved.fx === "number"))) { root.hidden = true; restore.hidden = false; lift(); }
   else {
     applySaved(); armTimers();
     window.setTimeout(function () { var hello = welcome(); window.setTimeout(pageReaction, hello ? 5600 : 600); }, 2400);

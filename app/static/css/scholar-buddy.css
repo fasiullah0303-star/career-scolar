@@ -17,8 +17,10 @@
 .sb.sb-right .sb-bubble { left: auto; right: 0; border-radius: 14px 14px 4px 14px; }
 .sb.sb-top .sb-bubble { bottom: auto; top: calc(100% + 6px); }
 .sb-bubble[hidden] { display: none; }
-.sb-restore { position: fixed; z-index: 90; left: 18px; bottom: 18px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: linear-gradient(135deg, #22D3EE, #2563EB 55%, #8B5CF6); color: #F8FAFC; cursor: pointer; box-shadow: 0 6px 18px rgba(37, 99, 235, .45); }
+.sb-restore { transform: translateY(calc(-1 * var(--sb-lift, 0px))); position: fixed; z-index: 90; left: 18px; bottom: 18px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: linear-gradient(135deg, #22D3EE, #2563EB 55%, #8B5CF6); color: #F8FAFC; cursor: pointer; box-shadow: 0 6px 18px rgba(37, 99, 235, .45); }
 .sb-restore:focus-visible { outline: 3px solid #22D3EE; outline-offset: 2px; }
+/* With the sidebar visible (1024px and up) the left edge belongs to its menu and the day/night switch, so the robot stands just right of it. */
+@media (min-width: 1024px) { .sb, .sb-restore { left: 284px; } }
 @media (max-width: 720px) { .sb { width: 84px; height: 113px; left: 10px; bottom: 90px; } .sb-restore { left: 10px; bottom: 90px; } .sb-min { opacity: 1; } }
 
 /* Playground menu (opened only by the sparkle button, never by tapping the Buddy) */

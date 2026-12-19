@@ -480,11 +480,16 @@ def report(opp_id):
     return redirect(back + "#report")
 
 
+CONTACT_TOPICS = ("Problem with a listing", "Partnership", "Feedback", "Other")
+
+
 @bp.route("/contact", methods=["GET", "POST"])
 def contact():
     errors, form = {}, {}
     if request.method == "POST":
-        form = {k: clean(request.form.get(k), 4000 if k == "body" else 200) for k in ("name", "email", "subject", "body")}
+        form = {k: clean(request.form.get(k), 4000 if k == "body" else 200) for k in ("name", "email", "subject", "body", "topic")}
+        if form["topic"] not in CONTACT_TOPICS:
+            form["topic"] = "Other"
         if not form["name"]:
             errors["name"] = "Please tell us your name."
         if not valid_email(form["email"]):
@@ -497,7 +502,7 @@ def contact():
             if rate_limited("contact", 5, 60):
                 abort(429)
             execute("INSERT INTO messages (name, email, subject, body, created_at) VALUES (?, ?, ?, ?, ?)",
-                    (form["name"], form["email"], form["subject"], form["body"], iso_utc()))
+                    (form["name"], form["email"], "[" + form["topic"] + "] " + form["subject"], form["body"], iso_utc()))
             flash("Thanks, your message has been received. We usually reply within a few working days.", "success")
             return redirect(url_for("public.contact"))
     from . import load_settings

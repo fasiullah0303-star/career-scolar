@@ -145,9 +145,11 @@
     var box = document.querySelector("[data-sm-toasts]");
     var t = document.createElement("div");
     t.className = "sm-toast " + (type || "");
-    t.textContent = msg;
+    var m = document.createElement("span"); m.textContent = msg; t.appendChild(m);
+    var x = document.createElement("button"); x.type = "button"; x.className = "sm-toast-x"; x.setAttribute("aria-label", "Close message"); x.textContent = "\u00d7"; t.appendChild(x);
+    x.addEventListener("click", function () { t.remove(); });
     box.appendChild(t);
-    setTimeout(function () { t.remove(); }, type === "error" ? 7000 : 3800);
+    setTimeout(function () { t.remove(); }, type === "error" ? 7000 : 4000);
   };
   SM.fail = function (e) { SM.toast(e && e.message ? e.message : "Something went wrong.", "error"); };
 
