@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import icon, state_badge, save_button, card, domain, flag, days_text, ad_slot, share_bar, community_links, opportunity_summary, source_list, faq_block with context %}
-{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/manager-add.css') }}"><script src="{{ url_for('static', filename='js/manager/local-store.js') }}" defer></script><script src="{{ url_for('static', filename='js/manager/manager-add.js') }}" defer></script><script src="{{ url_for('static', filename='js/detail-bar.js') }}" defer></script><script src="{{ url_for('static', filename='js/deadline-local.js') }}" defer></script>{% endblock %}
+{% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/manager-add.css') }}"><script src="{{ url_for('static', filename='js/manager/local-store.js') }}" defer></script><script src="{{ url_for('static', filename='js/manager/manager-add.js') }}" defer></script><script src="{{ url_for('static', filename='js/detail-bar.js') }}" defer></script><script src="{{ url_for('static', filename='js/deadline-local.js') }}" defer></script><script src="{{ url_for('static', filename='js/detail-fit.js') }}" defer></script>{% endblock %}
 {% set nav_section = "internship" if opp.job_category == "internship" else opp.kind %}
 {% block content %}
 {% set is_s = opp.kind == 'scholarship' %}
@@ -134,6 +134,33 @@
     <article class="doc">
       <p class="quick-answer"><strong>Quick answer.</strong> {{ opp.quick_answer }}</p>
       {% if opp.apply_glance %}<div class="ca-slot ca-slot-doc" id="can-apply">{{ glance_box }}</div>{% endif %}
+      {% if is_s %}
+      <section class="fit" data-fit data-id="{{ opp.id }}" data-csrf="{{ csrf_token() }}" aria-labelledby="fit-h" hidden>
+        <h2 id="fit-h">How this fits you</h2>
+        <p class="fit-note" data-fit-note></p>
+        <div class="fit-score" data-fit-score hidden><b data-fit-pct></b><span data-fit-text></span></div>
+        <ul class="fit-list" data-fit-brk></ul>
+        <ul class="fit-list" data-fit-elig></ul>
+        <p class="fit-small">Based on the profile saved on this device. It is not eligibility and not a chance of winning. <a href="{{ url_for('matcher.discover_profile') }}">Edit profile</a></p>
+      </section>
+      <p class="fit-cta" data-fit-cta hidden><a class="btn btn-ghost btn-sm" href="{{ url_for('matcher.discover_profile') }}">Add your profile to see how this fits you</a></p>
+      {% endif %}
+      {% if is_s and opp.deadline_utc and opp.state != 'closed' %}
+      <section class="fit-remind" data-remind data-id="{{ opp.id }}" data-csrf="{{ csrf_token() }}" aria-labelledby="rm-h">
+        <h2 id="rm-h">Deadline reminder</h2>
+        <label>Remind me <select class="input" data-remind-days>{% for d in [1, 3, 7, 14, 30] %}<option value="{{ d }}" {{ 'selected' if d == 7 }}>{{ d }} day{{ '' if d == 1 else 's' }} before</option>{% endfor %}</select></label>
+        <button type="button" class="btn btn-ghost btn-sm" data-remind-local aria-pressed="false">Remind me on this device</button>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('public.calendar_file', opp_id=opp.id) }}">Add to calendar</a>
+        {% if config.EMAIL_REMINDERS_ENABLED %}
+        <form class="fit-email" data-remind-form novalidate>
+          <label>Or by email (one message) <input class="input" type="email" name="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></label>
+          <label class="check"><input type="checkbox" name="consent"> I agree to receive this one reminder email.</label>
+          <button class="btn btn-ghost btn-sm" type="submit">Email me a reminder</button>
+        </form>
+        {% endif %}
+        <p class="fit-small" data-remind-msg role="status"></p>
+      </section>
+      {% endif %}
       {{ opportunity_summary(opp) }}
 
       <section id="overview">

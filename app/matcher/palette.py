@@ -88,7 +88,7 @@ def search(q):
         items = [o for o in found if o["kind"] == "scholarship" and o["state"] != "closed"]
     for o in items[:LIMIT]:
         out["scholarships"].append({"id": o["id"], "title": o["title"], "organization": o["organization"], "country": o["country_name"] or "",
-                                    "url": "/scholarship-matcher/discover/%d" % o["id"]})
+                                    "url": o["path"]})
     if (code or fund) and _count(code, fund):
         label = " \u00b7 ".join(x for x in (C.name(code), flabel) if x)
         params = "&".join(p for p in (f"country={code}" if code else "", f"funding={fund}" if fund else "") if p)

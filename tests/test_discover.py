@@ -38,7 +38,7 @@ def api(client, body, tok=True):
 
 
 def test_pages_render_and_are_private(client):
-    for path in ("/scholarship-matcher/discover", "/scholarship-matcher/discover/1"):
+    for path in ("/scholarship-matcher/discover",):
         r = client.get(path)
         assert r.status_code == 200 and "noindex" in r.headers["X-Robots-Tag"], path
     assert "Disallow: /scholarship-matcher/discover" in client.get("/robots.txt").get_data(as_text=True)
@@ -127,8 +127,8 @@ def test_funding_filter_and_country_filter(client):
 def test_detail_has_apply_button_and_no_status_words(client):
     j = api(client, {"profile": PROFILE}).get_json()
     cid = j["results"][0]["id"]
-    html = client.get(f"/scholarship-matcher/discover/{cid}").get_data(as_text=True)
-    assert "Apply on the official website" in html
+    html = client.get(f"/scholarship-matcher/discover/{cid}", follow_redirects=True).get_data(as_text=True)
+    assert "Apply on Official Website" in html
     for word in ("Needs verification", "Likely match", "Insufficient", "Not verified"):
         assert word not in html
 
@@ -155,7 +155,7 @@ def test_frontend_rules():
     # the address bar is only ever READ, and only for the two palette shortcuts; the profile is never written into a URL
     assert js.count("location.search") == 1 and 'qs.get("country")' in js and 'qs.get("funding")' in js
     assert "history.pushState" not in js and "history.replaceState" not in js and "location.href =" not in js and "location.assign(" not in js
-    for tpl in ("discover.html", "discover_detail.html"):
+    for tpl in ("discover.html",):
         html = Path("app/templates/matcher") .joinpath(tpl).read_text()
         assert " style=" not in html and "<script>" not in html and "onclick" not in html
 
@@ -372,7 +372,7 @@ def test_palette_search_returns_only_real_published_scholarships(client, app):
         for r in j["scholarships"]:
             row = query("SELECT title, status, kind FROM opportunities WHERE id = ?", (r["id"],), one=True)
             assert row and row["status"] == "published" and row["kind"] == "scholarship" and row["title"] == r["title"]
-            assert r["url"] == "/scholarship-matcher/discover/%d" % r["id"]
+            assert r["url"].startswith("/scholarships/") and r["url"] != "/scholarships/"
     assert search(client, "zzqxjv").get_json() == {"scholarships": [], "filters": []}     # nothing invented for a nonsense query
     assert search(client, "e").get_json() == {"scholarships": [], "filters": []}
 
@@ -512,9 +512,9 @@ def test_discover_detail_returns_the_engine_eligibility_check(client):
 
 def test_discover_detail_without_a_profile_has_no_eligibility(client):
     oid = api(client, {"profile": PROFILE}).get_json()["results"][0]["id"]
-    html = client.get(f"/scholarship-matcher/discover/{oid}").get_data(as_text=True)
-    assert "data-dc-elig" in html and 'data-dc-elig hidden' in html           # section exists but stays hidden until a profile is stored
-    assert "Requirements at a glance" in html and "Full listing page" in html
+    html = client.get(f"/scholarship-matcher/discover/{oid}", follow_redirects=True).get_data(as_text=True)
+    assert "data-fit" in html and "data-fit-elig" in html           # the one listing page: the fit panel exists but stays hidden until a profile is stored
+    assert "Quick answer" in html
 
 
 # ---------------------------------------------------------------- steps 3-4: tracker on the Saved page, delete-my-data, old compare choice carried over
@@ -556,12 +556,15 @@ def test_old_matcher_urls_redirect_permanently(client):
         assert r.status_code == 301 and r.headers["Location"].endswith(new), old
     oid = api(client, {"profile": PROFILE}).get_json()["results"][0]["id"]
     r = client.get(f"/scholarship-matcher/scholarship/{oid}")
-    assert r.status_code == 301 and r.headers["Location"].endswith(f"/scholarship-matcher/discover/{oid}")
+    assert r.status_code == 301 and r.headers["Location"].startswith("/scholarships/")      # straight to the one listing page
 
 
 def test_no_redirect_loops_and_exactly_one_hop(client):
     oid = api(client, {"profile": PROFILE}).get_json()["results"][0]["id"]
-    targets = dict(MOVED, **{f"/scholarship-matcher/scholarship/{oid}": f"/scholarship-matcher/discover/{oid}"})
+    from app.db import query
+    with client.application.app_context():
+        slug = query("SELECT slug FROM opportunities WHERE id = ?", (oid,), one=True)["slug"]
+    targets = dict(MOVED, **{f"/scholarship-matcher/scholarship/{oid}": f"/scholarships/{slug}"})
     for old, new in targets.items():
         r = client.get(old, follow_redirects=True)
         assert r.status_code == 200 and len(r.history) == 1 and r.request.path == new, old

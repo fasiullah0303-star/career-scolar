@@ -405,57 +405,11 @@
           var msg = h("p", { class: "dc-muted", role: "status" });
           reminderForm(c.id, form, msg);
           li.appendChild(h("div", { class: "dc-alert-controls" }, days, lb, h("a", { class: "btn btn-ghost btn-sm", href: "/calendar/" + c.id + ".ics", text: "Add to calendar" })));
-          li.appendChild(form); li.appendChild(msg);
+          if (root.getAttribute("data-email-reminders") === "1") { li.appendChild(form); li.appendChild(msg); }   /* one reminder system: the e-mail box shows only when the site sends reminder e-mails */
         }
         ul.appendChild(li);
       });
     }).catch(function () { empty.hidden = false; });
-  };
-
-  PAGES.detail = function () {
-    var id = parseInt(root.getAttribute("data-id"), 10), btn = $("[data-dc-save]"), label = $("[data-dc-save-text]");
-    viewed(id);
-    function paint() { var on = isSaved(id); label.textContent = on ? "Saved" : "Save for later"; btn.setAttribute("aria-pressed", on ? "true" : "false"); }
-    btn.addEventListener("click", function () { toggleSaved(id); paint(); }); paint();
-    var p = profile();
-    if (p.nationality && p.desired_degree) {
-      discover({ profile: p, id: id }).then(function (j) {
-        var text = j.blocker ? "Based on your answers: " + j.blocker + " Check the official website before you apply." : j.note;
-        if (text) { $("[data-dc-check-text]").textContent = text; $("[data-dc-check]").hidden = false; }
-        var el = j.eligibility;
-        if (el) {
-          $("[data-dc-elig]").hidden = false;
-          var cat = $("[data-dc-elig-cat]"); cat.textContent = el.category; cat.className = "dc-elig-cat dc-st-" + el.status; buddy({ ev: "elig", status: el.status });
-          $("[data-dc-elig-label]").textContent = el.label;
-          $("[data-dc-elig-reason]").textContent = el.reason + " " + el.confirmed + " of " + el.total + " checks confirmed.";
-          var ec = $("[data-dc-elig-checks]"); clear(ec);
-          el.checks.forEach(function (c) { ec.appendChild(h("li", { class: "dc-ck-" + c.result }, h("b", { class: "dc-fit", text: c.result === "pass" ? "\u2713" : c.result === "fail" ? "\u2717" : "?" }), h("span", {}, h("strong", { text: c.label + ": " }), c.detail))); });
-        }
-        var m = j.match;
-        if (m && m.percent !== null) {
-          $("[data-dc-matchbox]").hidden = false;
-          var wrap = $(".dc-matchhead .dc-ring-wrap"); setRing(wrap.querySelector(".dc-ring"), m.percent); $("[data-dc-match-pct]").textContent = m.percent + "%";
-          $("[data-dc-match-text]").textContent = "Preference match: " + m.percent + "% (" + m.label + "), from " + m.factors + " factor" + (m.factors === 1 ? "" : "s") + " you answered that this listing also states.";
-          var brk = $("[data-dc-brk]"); clear(brk);
-          m.breakdown.forEach(function (b) { brk.appendChild(h("li", {}, h("b", { class: "dc-fit", text: mark(b.fit) }), h("span", {}, h("strong", { text: b.label + ": " }), b.text))); });
-          if (m.not_counted.length) brk.appendChild(h("li", { class: "dc-muted" }, h("span", { text: "Not counted: " + m.not_counted.join(", ") + "." })));
-          var ca = $("[data-dc-confirmed]"), cb = $("[data-dc-missing]"); clear(ca); clear(cb);
-          j.confirmed.forEach(function (x) { ca.appendChild(h("li", { text: x.label + ": " + x.text })); }); if (!j.confirmed.length) ca.appendChild(h("li", { text: "Nothing confirmed yet." }));
-          j.missing.forEach(function (x) { cb.appendChild(h("li", { text: x.label + ": " + x.text })); }); if (!j.missing.length) cb.appendChild(h("li", { text: "Nothing missing." }));
-          $("[data-dc-match-note]").textContent = m.note;
-        }
-      }).catch(function () {});
-    }
-    discover({ profile: p, similar_to: id }).then(function (j) { if (j.results.length) { fill($("[data-dc-similar-grid]"), j.results); $("[data-dc-similar]").hidden = false; } }).catch(function () {});
-    // reminders
-    var scope = $("[data-dc-remind-form]");
-    if (scope) {
-      var loc = $("[data-dc-remind-local]"), days = $("[data-dc-days]"), msg = $("[data-dc-remind-msg]"), on = !!localReminders()[id];
-      function lp() { loc.setAttribute("aria-pressed", on ? "true" : "false"); loc.textContent = on ? "On this device \u2713 (tap to turn off)" : "Remind me on this device"; }
-      lp();
-      loc.addEventListener("click", function () { on = !on; setLocalReminder(id, on ? parseInt(days.value, 10) : 0); if (on) buddy({ ev: "remind" }); lp(); msg.textContent = on ? "Saved. Discover will show a notice when the deadline is close." : ""; });
-      reminderForm(id, scope, msg);
-    }
   };
 
   /* ================= welcome and "your next step" (only real, existing actions) ================= */

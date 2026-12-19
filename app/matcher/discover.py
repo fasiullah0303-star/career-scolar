@@ -150,7 +150,7 @@ def card(opp, result, profile, has_profile=True):
             "soon": result["days_left"] is not None and 0 <= result["days_left"] <= SOON_DAYS, "closed": result["state"] == "closed",
             "note": note_for(opp, result, profile), "why": why_line(result, profile),
             "match": match_block(result, has_profile), "confirmed": confirmed, "missing": missing,
-            "url": "/scholarship-matcher/discover/%d" % result["id"], "official_url": result["official_url"]}
+            "url": result["path"], "official_url": result["official_url"]}
 
 
 def _rank(opp, result):
@@ -288,13 +288,13 @@ def status(profile, saved_ids, today=None):
         if opp["id"] in wanted:
             found += 1
             if result["state"] == "closed":
-                closed.append({"id": opp["id"], "title": result["title"], "url": "/scholarship-matcher/discover/%d" % opp["id"]})
+                closed.append({"id": opp["id"], "title": result["title"], "url": result["path"]})
             elif result["days_left"] is not None and 0 <= result["days_left"] <= DEADLINE_DAYS:
                 deadlines.append({"id": opp["id"], "title": result["title"], "days_left": result["days_left"], "deadline": result["deadline_human"],
-                                  "url": "/scholarship-matcher/discover/%d" % opp["id"]})
+                                  "url": result["path"]})
         if has and visible(opp, result) and result["state"] != "closed" and _added(opp) >= since:
             new.append((_rank(opp, result), {"id": opp["id"], "title": result["title"], "country": result["country"],
-                                              "percent": result["score"], "url": "/scholarship-matcher/discover/%d" % opp["id"]}))
+                                              "percent": result["score"], "url": result["path"]}))
     new.sort(key=lambda x: x[0])
     deadlines.sort(key=lambda d: (d["days_left"], d["id"]))
     return {"has_profile": has, "days": NEW_DAYS,

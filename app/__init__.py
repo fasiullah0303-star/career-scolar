@@ -68,6 +68,7 @@ def create_app(test_config=None):
         # "allow" (default) or "block": whether AI model-training crawlers (GPTBot, Google-Extended, ClaudeBot) may read
         # the public pages. AI search crawlers are always allowed. See seo.robots_txt.
         AI_TRAINING_CRAWLERS="block" if os.environ.get("AI_TRAINING_CRAWLERS", "").strip().lower() == "block" else "allow",
+        EMAIL_REMINDERS_ENABLED=os.environ.get("EMAIL_REMINDERS_ENABLED", "0") == "1",
         DATABASE=os.environ.get("DATABASE_PATH", str(BASE_DIR / "instance" / "career_scholar.db")),
         SITE_URL=site_url,
         # Google Tag Manager container. Set GTM_ID to another container, or to an empty value to switch GTM off.
