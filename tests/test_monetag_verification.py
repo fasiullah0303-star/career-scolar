@@ -36,3 +36,12 @@ def test_tag_is_not_on_admin_login_and_csp_allows_only_the_monetag_host():
     csp = c.get("/").headers["Content-Security-Policy"]
     assert "script-src 'self'" in csp and "https://5gvci.com" in csp
     assert "unsafe-eval" not in csp
+
+
+def test_monetag_csp_allows_one_exact_inline_script_and_never_unsafe_inline_scripts():
+    csp = create_app().test_client().get("/").headers["Content-Security-Policy"]
+    script = [d for d in csp.split("; ") if d.startswith("script-src")][0]
+    assert "'sha256-qZXLOaBiOd3D4Ypi84lO7EtsJFzqaGjAIHGiXgA/hDM='" in script
+    assert "'unsafe-inline'" not in script and "'unsafe-eval'" not in script and "https:" not in script.split()
+    connect = [d for d in csp.split("; ") if d.startswith("connect-src")][0]
+    assert "https://my.rtmark.net" in connect and "https://5gvci.com" in connect
