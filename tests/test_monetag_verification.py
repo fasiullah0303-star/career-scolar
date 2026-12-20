@@ -9,9 +9,9 @@ def test_monetag_file_is_public_and_byte_exact():
     r = app.test_client().get("/sw.js")
     assert r.status_code == 200
     assert r.data == open(src, "rb").read()
-    assert b"3nbf4.com" in r.data
+    assert b"5gvci.com" in r.data
     assert r.mimetype == "application/javascript"
-    assert "https://3nbf4.com" in r.headers["Content-Security-Policy"]
+    assert "https://5gvci.com" in r.headers["Content-Security-Policy"]
 
 
 TAG = 'src="https://5gvci.com/act/files/tag.min.js?z=12532599"'
@@ -19,7 +19,7 @@ TAG = 'src="https://5gvci.com/act/files/tag.min.js?z=12532599"'
 
 def test_zone_in_verification_file_matches_the_tag():
     app = create_app()
-    assert b'"zoneId": 12533358' in app.test_client().get("/sw.js").data
+    assert b'"zoneId": 12532599' in app.test_client().get("/sw.js").data
 
 
 def test_in_page_push_tag_is_first_in_head_and_present_once_on_public_pages():
@@ -47,13 +47,11 @@ def test_monetag_csp_allows_one_exact_inline_script_and_never_unsafe_inline_scri
     assert "https://my.rtmark.net" in connect and "https://5gvci.com" in connect
 
 
-def test_onclick_snippet_is_present_once_and_its_hash_matches():
-    import base64, hashlib, re
+def test_only_the_push_tag_is_installed_and_no_other_ad_host_is_allowed():
     c = create_app().test_client()
     html = c.get("/").get_data(as_text=True)
-    snippets = re.findall(r"<script>(\(function\(s\)\{s\.dataset\.zone='12533123'.*?)</script>", html)
-    assert len(snippets) == 1
-    h = "'sha256-" + base64.b64encode(hashlib.sha256(snippets[0].encode()).digest()).decode() + "'"
+    for gone in ("quge5.com", "al5sm.com", "dataset.zone", "12533123", "325929"):
+        assert gone not in html, gone
     csp = c.get("/").headers["Content-Security-Policy"]
-    assert h in csp and "https://al5sm.com" in csp and "https://255md.com" in csp
-    assert "'unsafe-inline'" not in [d for d in csp.split("; ") if d.startswith("script-src")][0]
+    for gone in ("quge5.com", "al5sm.com", "255md.com", "6opo.com", "auqot.com", "ekhay.com", "b3mny.com", "3nbf4.com"):
+        assert gone not in csp, gone
