@@ -52,6 +52,7 @@ def app(tmp_path_factory):
 # ------------------------------------------------------------------ part 1: what the server sends
 
 def external_script_srcs(html):
+    html = re.sub(r"<!--.*?-->", "", html, flags=re.S)       # text inside an HTML comment (the Monetag zone list in base.html) is never executed
     return re.findall(r'<script[^>]*\ssrc="(https?://[^"]+)"', html)
 
 

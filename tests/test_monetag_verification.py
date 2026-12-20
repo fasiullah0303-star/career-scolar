@@ -16,12 +16,18 @@ def test_sw_js_is_public_exact_and_has_its_own_csp():
     assert "https://5gvci.com" in r.headers["Content-Security-Policy"]
 
 
-def test_no_monetag_tag_is_in_any_page_html():
+def test_monetag_tags_are_only_text_in_a_comment_and_never_run_from_the_page():
     c = create_app().test_client()
     for path in ("/", "/scholarships", "/guides", "/about", "/cv-builder"):
         html = c.get(path).get_data(as_text=True)
+        comment = re.search(r"<!-- Monetag zones.*?-->", html, re.S).group(0)
+        for zone in ("12532599", "12533756", "12533595"):
+            assert zone in comment, (path, zone)
+        outside = html.replace(comment, "")
         for host in ("5gvci.com", "nap5k.com", "n6wxm.com", "al5sm.com", "quge5.com", "dataset.zone"):
-            assert host not in html, (path, host)
+            assert host not in outside, (path, host)
+        for gone in ("12533123", "12533355", "325929"):
+            assert gone not in html, (path, gone)
         assert html.count("/static/js/monetag.js") == 1
 
 
