@@ -99,7 +99,7 @@ def test_banner_has_accept_reject_and_settings_on_every_public_page(app):
             assert html.count(hook) == 1, (path, hook)
         assert "Reject all" in html and "Accept all" in html and ">Settings<" in html
         assert 'data-consent-category="analytics"' in html
-        assert 'data-consent-category="ads"' not in html          # no AdSense ID is set: no advertising category
+        assert 'data-consent-category="ads"' in html and "Monetag" in html   # the Monetag ad network always needs the advertising choice (even with no AdSense ID)
         assert "data-open-consent" in html, path                   # the footer link that reopens the choices
     # Reject and Accept are the same kind of button, side by side (equal weight)
     html = c.get("/").get_data(as_text=True)
@@ -139,14 +139,16 @@ def test_privacy_policy_matches_the_cookie_policy(app):
     assert "if we enable Google Analytics" not in text
 
 
-def test_without_any_google_service_there_is_no_banner_and_the_policy_says_so(tmp_path, monkeypatch):
+def test_without_any_google_service_the_banner_only_offers_advertising(tmp_path, monkeypatch):
+    # The Monetag ad network (static/js/monetag.js) is always present, so the banner is too: with no Google service it
+    # offers only the advertising choice (no analytics category, no Google cookie names in the policy).
     app = make_app(tmp_path, monkeypatch, gtm="")
     c = app.test_client()
     html = c.get("/").get_data(as_text=True)
-    assert "data-cookie-bar" not in html and "data-open-consent" not in html and 'data-gtm=""' in html
+    assert "data-cookie-bar" in html and 'data-gtm=""' in html
+    assert 'data-consent-category="ads"' in html and 'data-consent-category="analytics"' not in html
     text = re.sub(r"<[^>]+>", " ", c.get("/cookies").get_data(as_text=True))
-    assert "We do not currently use analytics or advertising cookies" in text
-    assert "_ga" not in text
+    assert "Monetag" in text and "_ga" not in text
 
 
 def test_direct_ga4_and_adsense_settings_are_also_gated(tmp_path, monkeypatch):

@@ -16,8 +16,8 @@
 <script src="/static/js/theme.js"></script>
 </head>
 {% set consent_analytics = consent_on and (gtm_id or settings.ga_measurement_id) %}
-{% set consent_ads = consent_on and settings.adsense_publisher_id %}
-<body class="er"{% if consent_on %} data-ga="{{ '' if gtm_id else settings.ga_measurement_id }}" data-gtm="{{ gtm_id }}" data-adsense="{{ settings.adsense_publisher_id }}"{% endif %}>
+{% set consent_ads = consent_on %}{# the Monetag ad network is covered by the advertising choice, as on every page #}
+<body class="er"{% if consent_on %} data-ga="{{ '' if gtm_id else settings.ga_measurement_id }}" data-gtm="{{ gtm_id }}" data-adsense="{{ settings.adsense_publisher_id }}" data-adnet="none"{% endif %}>
 <a class="er-skip" href="#er-main">Skip to the message</a>
 <header class="er-top">
   <a class="er-brand" href="/" aria-label="Scholar Career home"><img src="/static/img/favicon.svg" width="36" height="36" alt=""><span>Scholar <b>Career</b></span></a>
@@ -73,7 +73,7 @@
 </main>
 <footer class="er-foot">Be Ready. Apply Smart. Achieve More.{% if consent_analytics or consent_ads %} · <button class="er-linklike" type="button" data-open-consent>Cookie settings</button>{% endif %}</footer>
 <script src="/static/js/errors.js" defer></script>
-{% if consent_on %}<script src="/static/js/site.js" defer></script>{% include "errors/_cookie_bar.html" %}{% endif %}
+{% if consent_on %}<script src="/static/js/monetag.js" defer></script><script src="/static/js/site.js" defer></script>{% include "errors/_cookie_bar.html" %}{% endif %}
 {% if notfound %}{% include "_buddy.html" %}<script src="/static/js/scholar-buddy.js" defer></script>{% endif %}
 </body>
 </html>

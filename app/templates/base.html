@@ -1,10 +1,6 @@
 {% from "_macros.html" import icon with context %}<!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="https://quge5.com/88/tag.min.js" data-zone="325929" async data-cfasync="false"></script>
-<script>(function(s){s.dataset.zone='12533123',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-<script>(function(s){s.dataset.zone='12533595',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-<script>(function(s){s.dataset.zone='12533756',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ meta.title if meta else settings.site_name }}</title>
@@ -38,6 +34,7 @@
 {% block buddy_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/scholar-buddy.css') }}">{% endblock %}
 {% if theme_js %}<script>{{ theme_js|safe }}</script>{% else %}<script src="{{ url_for('static', filename='js/theme.js') }}"></script>{% endif %}
 {% if ld %}<script type="application/ld+json">{{ ld }}</script>{% endif %}
+<script src="{{ url_for('static', filename='js/monetag.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/back.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/palette.js') }}" defer></script>
@@ -46,9 +43,11 @@
 </head>
 {#- Google Tag Manager, Google Analytics and AdSense are NOT in this page. /static/js/site.js loads them only after the visitor allows them in the cookie banner (see consent()); the IDs below are only the switches it reads. -#}
 {% set consent_analytics = gtm_id or settings.ga_measurement_id %}
-{% set consent_ads = settings.adsense_publisher_id %}
+{% set consent_ads = true %}{# the Monetag ad network (static/js/monetag.js) needs the same advertising choice as AdSense #}
+{#- Which Monetag formats this page may get (monetag.js reads it, and only after advertising is allowed): full = guides and list pages, light = home and hubs, none = everything else (listing details with Apply buttons, search, tools, legal pages). -#}
+{% set adnet = 'full' if (request.endpoint or '') in ('public.scholarships', 'public.jobs', 'public.research_internships', 'public.guides', 'public.guide', 'public.country_page') or (request.endpoint or '').startswith('public.landing_') else ('light' if (request.endpoint or '') in ('public.home', 'public.countries', 'public.compare_index', 'public.compare_page', 'public.deadlines') else 'none') %}
 <body class="{% block body_class %}{% endblock %}"
-      data-ga="{{ '' if gtm_id else settings.ga_measurement_id }}" data-gtm="{{ gtm_id }}" data-adsense="{{ settings.adsense_publisher_id }}">
+      data-ga="{{ '' if gtm_id else settings.ga_measurement_id }}" data-gtm="{{ gtm_id }}" data-adsense="{{ settings.adsense_publisher_id }}" data-adnet="{{ adnet }}">
 {% include "_icons.html" %}
 <a class="skip" href="#main">Skip to content</a>
 {% set ep = request.endpoint or '' %}
@@ -197,7 +196,7 @@
 {% if consent_analytics or consent_ads %}
 <div class="cookie-bar" data-cookie-bar hidden role="dialog" aria-modal="false" aria-labelledby="cb-title" aria-describedby="cb-text">
   <h2 class="cb-title" id="cb-title" tabindex="-1">Cookies and your privacy</h2>
-  <p id="cb-text">The site needs a few things to work (forms, your saved list, your theme). With your permission we also use {% if consent_analytics %}Google Tag Manager and Google Analytics to count visits so we can improve the site{% endif %}{% if consent_analytics and consent_ads %} and {% endif %}{% if consent_ads %}Google AdSense to show adverts{% endif %}. Nothing from Google is loaded until you choose. Saying no does not change what you can read or use. <a href="{{ url_for('public.cookies') }}">Cookie Policy</a></p>
+  <p id="cb-text">The site needs a few things to work (forms, your saved list, your theme). With your permission we also use {% if consent_analytics %}Google Tag Manager and Google Analytics to count visits so we can improve the site{% endif %}{% if consent_analytics and consent_ads %} and {% endif %}{% if consent_ads %}{% if settings.adsense_publisher_id %}Google AdSense and {% endif %}the Monetag ad network to show adverts{% endif %}. Nothing from Google is loaded, and our ad partners do not run, until you choose. Saying no does not change what you can read or use. <a href="{{ url_for('public.cookies') }}">Cookie Policy</a></p>
   <div class="cb-panel" data-cb-panel hidden>
     <div class="cb-opt">
       <label><input type="checkbox" checked disabled> <strong>Necessary</strong></label>
@@ -212,7 +211,7 @@
     {% if consent_ads %}
     <div class="cb-opt">
       <label><input type="checkbox" data-consent-category="ads"> <strong>Advertising</strong></label>
-      <p>Google AdSense shows adverts and measures them.</p>
+      <p>{% if settings.adsense_publisher_id %}Google AdSense and {% endif %}the Monetag ad network show adverts and measure them. Adverts can be banners or a prompt asking whether to allow notifications, and these partners may set cookies or identifiers.</p>
     </div>
     {% endif %}
     <div class="cb-actions"><button class="btn btn-primary btn-sm" type="button" data-consent-save>Save my choices</button></div>
