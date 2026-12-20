@@ -9,9 +9,9 @@ def test_monetag_file_is_public_and_byte_exact():
     r = app.test_client().get("/sw.js")
     assert r.status_code == 200
     assert r.data == open(src, "rb").read()
-    assert b"5gvci.com" in r.data
+    assert b"3nbf4.com" in r.data
     assert r.mimetype == "application/javascript"
-    assert "https://5gvci.com" in r.headers["Content-Security-Policy"]
+    assert "https://3nbf4.com" in r.headers["Content-Security-Policy"]
 
 
 TAG = 'src="https://5gvci.com/act/files/tag.min.js?z=12532599"'
@@ -19,7 +19,7 @@ TAG = 'src="https://5gvci.com/act/files/tag.min.js?z=12532599"'
 
 def test_zone_in_verification_file_matches_the_tag():
     app = create_app()
-    assert b'"zoneId": 12532599' in app.test_client().get("/sw.js").data
+    assert b'"zoneId": 12533358' in app.test_client().get("/sw.js").data
 
 
 def test_in_page_push_tag_is_first_in_head_and_present_once_on_public_pages():
@@ -57,8 +57,6 @@ def test_onclick_snippet_is_present_once_and_its_hash_matches():
     csp = c.get("/").headers["Content-Security-Policy"]
     assert h in csp and "https://al5sm.com" in csp and "https://255md.com" in csp
     assert "'unsafe-inline'" not in [d for d in csp.split("; ") if d.startswith("script-src")][0]
-    for gone in ("quge5.com", "6opo.com", "auqot.com", "ekhay.com", "b3mny.com", "3nbf4.com"):
-        assert gone not in csp, gone
 
 
 def test_vignette_snippet_is_present_once_and_its_hash_matches():
@@ -71,3 +69,12 @@ def test_vignette_snippet_is_present_once_and_its_hash_matches():
     csp = c.get("/").headers["Content-Security-Policy"]
     assert h in csp and "https://n6wxm.com" in csp and "https://ldrws.com" in csp
     assert "'unsafe-inline'" not in [d for d in csp.split("; ") if d.startswith("script-src")][0]
+
+
+def test_multitag_is_present_once_and_the_csp_stays_free_of_unsafe_inline():
+    c = create_app().test_client()
+    html = c.get("/").get_data(as_text=True)
+    assert html.count("quge5.com/88/tag.min.js") == 1
+    csp = c.get("/").headers["Content-Security-Policy"]
+    script = [d for d in csp.split("; ") if d.startswith("script-src")][0]
+    assert "https://quge5.com" in script and "'unsafe-inline'" not in script and "'unsafe-eval'" not in script
