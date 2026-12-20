@@ -90,7 +90,5 @@ def test_gtm_can_be_switched_off_and_bad_ids_are_ignored(tmp_path, monkeypatch):
         c = make_app(tmp_path, monkeypatch, gtm=value).test_client()
         r = c.get("/")
         html = r.get_data(as_text=True)
-        assert "googletagmanager" not in html and 'data-gtm=""' in html
-        # the Monetag ad network always needs the advertising choice, so the banner is shown, but it offers no analytics category
-        assert 'data-consent-category="analytics"' not in html
+        assert "googletagmanager" not in html and 'data-gtm=""' in html and "data-cookie-bar" not in html
         assert "googletagmanager" not in r.headers["Content-Security-Policy"]

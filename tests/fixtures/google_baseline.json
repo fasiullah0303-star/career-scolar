@@ -6,10 +6,10 @@
  "_ads_txt_default": 404,
  "_static_hashes": {
   "_macros.html ad slot": "6853081162c32a7600aaafecafa7bfeb27a0d66f6c0562b33eaf2fb9ecb03b0c",
-  "base.html consent switches (no GTM loader in the page)": "c6eea812e234666d3023a676516a566bc8b72da734b33dfd6520d5341ac6c126",
-  "base.html cookie banner": "57e5cbdb65c30486ca65d0dcdaebaf9f584a1ef476a4fdd245946e4d78850290",
+  "base.html consent switches (no GTM loader in the page)": "4aaf28ff84171487f8e642de541502e5da760af3d98c6e26228b0c5c72646b41",
+  "base.html cookie banner": "93bd06a000c9fb76a865269c674743168fac6f3d124cd3884e7e933b0cfc23fc",
   "base.html verification+adsense meta": "db63654ddd0f6853c92dd0b802b3f1804175ebadee4d43ba1aff43be539bdeeb",
-  "site.js consent block": "a0de015bb3e4683c833a53256f7f07d889898bfee6814e26a46d023ee9f9c70a"
+  "site.js consent block": "fe07c189078f8c2614e4b024106f22c330dcff51a72789728e3431643ba50d68"
  },
  "all_on": {
   "/": [
