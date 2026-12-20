@@ -137,6 +137,9 @@ MONETAG_VIGNETTE_SNIPPET_HASH = "'sha256-lv/0/4s/WFkzI+T0veRngjVUAIyEHKJweA9q+IU
 MONETAG_VIGNETTE_API_HOST = "https://ldrws.com"           # where the Vignette tag asks which ad to show (seen in the browser console)
 MONETAG_MULTITAG_SCRIPT_HOSTS = ["https://quge5.com", "https://auqot.com", "https://ekhay.com", "https://b3mny.com"]   # Multitag (zone 325929) and the format scripts it loads
 MONETAG_MULTITAG_CONNECT_HOSTS = ["https://quge5.com", "https://6opo.com", "https://auqot.com", "https://jmosl.com", "https://094kk.com"]   # seen in the browser console
+MONETAG_INPAGE_HOST = "https://nap5k.com"                 # Monetag In-Page Push tag (zone 12533756, base.html)
+MONETAG_INPAGE_SNIPPET_HASH = "'sha256-4XDQ/dkjmbYMxaoTAIfUFfctTeVG4Et16XCQndLzKHk='"               # the inline snippet in base.html that adds the In-Page Push tag
+MONETAG_INPAGE_API_HOST = "https://jhnwr.com"             # where the In-Page Push tag asks which ad to show (seen in the browser console)
 MONETAG_PIXEL_HOST = "https://my.rtmark.net"            # Monetag's visitor-id request (gid.js), made by its tag with fetch()
 # The Monetag tag writes its whole engine into the page as ONE inline script. Instead of allowing 'unsafe-inline' (which
 # would let any injected script run), only that exact script is allowed, by its SHA-256 hash. The hash belongs to Monetag's
@@ -152,8 +155,8 @@ def content_security_policy(settings, gtm_id=""):
     img = ["'self'", "data:"]
     frame = ["'none'"]
     style = ["'self'", "https://fonts.googleapis.com"]
-    script += MONETAG_MULTITAG_SCRIPT_HOSTS + [MONETAG_INLINE_HASH, MONETAG_ONCLICK_HOST, MONETAG_ONCLICK_SNIPPET_HASH, MONETAG_VIGNETTE_HOST, MONETAG_VIGNETTE_SNIPPET_HASH]               # Monetag tags (base.html)
-    connect += MONETAG_MULTITAG_CONNECT_HOSTS + [MONETAG_PIXEL_HOST, MONETAG_ONCLICK_API_HOST, MONETAG_VIGNETTE_API_HOST]
+    script += MONETAG_MULTITAG_SCRIPT_HOSTS + [MONETAG_INLINE_HASH, MONETAG_ONCLICK_HOST, MONETAG_ONCLICK_SNIPPET_HASH, MONETAG_VIGNETTE_HOST, MONETAG_VIGNETTE_SNIPPET_HASH, MONETAG_INPAGE_HOST, MONETAG_INPAGE_SNIPPET_HASH]               # Monetag tags (base.html)
+    connect += MONETAG_MULTITAG_CONNECT_HOSTS + [MONETAG_PIXEL_HOST, MONETAG_ONCLICK_API_HOST, MONETAG_VIGNETTE_API_HOST, MONETAG_INPAGE_API_HOST]
     if gtm_id or settings.get("ga_measurement_id"):
         script += ["https://www.googletagmanager.com"]
         connect += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"]
