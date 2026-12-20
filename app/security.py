@@ -127,22 +127,14 @@ def _load_theme_snippet():
 THEME_JS, THEME_JS_HASH = _load_theme_snippet()
 
 
-MONETAG_HOST = "https://5gvci.com"                      # Monetag Push tag (zone 12532599, base.html)
-MONETAG_ONCLICK_HOST = "https://al5sm.com"                # Monetag OnClick tag (zone 12533123, base.html)
-# SHA-256 of the small inline snippet in base.html that adds the OnClick tag (the exact text between <script> and </script>).
-MONETAG_ONCLICK_SNIPPET_HASH = "'sha256-R3ojXjTyka7I5n3ioe9MaV4Hc0r/ooYHI2EHKyp33VQ='"
-MONETAG_ONCLICK_API_HOST = "https://255md.com"            # where the OnClick tag asks which ad to open (seen in the browser console)
-MONETAG_VIGNETTE_HOST = "https://n6wxm.com"               # Monetag Vignette tag (zone 12533595, base.html)
-MONETAG_VIGNETTE_SNIPPET_HASH = "'sha256-lv/0/4s/WFkzI+T0veRngjVUAIyEHKJweA9q+IUV7DQ='"             # the inline snippet in base.html that adds the Vignette tag
-MONETAG_VIGNETTE_API_HOST = "https://ldrws.com"           # where the Vignette tag asks which ad to show (seen in the browser console)
-MONETAG_MULTITAG_SCRIPT_HOSTS = ["https://quge5.com", "https://auqot.com", "https://ekhay.com", "https://b3mny.com"]   # Multitag (zone 325929) and the format scripts it loads
-MONETAG_MULTITAG_CONNECT_HOSTS = ["https://quge5.com", "https://6opo.com", "https://auqot.com", "https://jmosl.com", "https://094kk.com"]   # seen in the browser console
-MONETAG_INPAGE_HOST = "https://nap5k.com"                 # Monetag In-Page Push tag (zone 12533756, base.html)
-MONETAG_INPAGE_SNIPPET_HASH = "'sha256-4XDQ/dkjmbYMxaoTAIfUFfctTeVG4Et16XCQndLzKHk='"               # the inline snippet in base.html that adds the In-Page Push tag
-MONETAG_INPAGE_API_HOST = "https://jhnwr.com"             # where the In-Page Push tag asks which ad to show (seen in the browser console)
-MONETAG_PIXEL_HOST = "https://my.rtmark.net"            # Monetag's visitor-id request (gid.js), made by its tag with fetch()
-# The Monetag tag writes its whole engine into the page as ONE inline script. Instead of allowing 'unsafe-inline' (which
-# would let any injected script run), only that exact script is allowed, by its SHA-256 hash. The hash belongs to Monetag's
+# Monetag ad formats (loaded by /static/js/monetag.js, only after the visitor allows advertising). Each host below was
+# seen in the browser console for its format; a new one shows up there as a CSP error if Monetag changes a host.
+#   Push (zone 12532599): 5gvci.com   In-Page Push (12533756): nap5k.com, jhnwr.com
+#   Vignette (12533595): n6wxm.com, ldrws.com   visitor id: my.rtmark.net   (OnClick, zone 12533123, is switched off)
+MONETAG_SCRIPT_HOSTS = ["https://5gvci.com", "https://nap5k.com", "https://n6wxm.com"]
+MONETAG_CONNECT_HOSTS = ["https://5gvci.com", "https://my.rtmark.net", "https://jhnwr.com", "https://ldrws.com"]
+# The Push tag writes its engine into the page as ONE inline script. Instead of allowing 'unsafe-inline' (which would let
+# any injected script run), only that exact script is allowed, by its SHA-256 hash. The hash belongs to Monetag's
 # universal.min.js v3.1.647: if Monetag ships a new version the browser console shows a new hash to put here.
 MONETAG_INLINE_HASH = "'sha256-qZXLOaBiOd3D4Ypi84lO7EtsJFzqaGjAIHGiXgA/hDM='"
 
@@ -155,8 +147,8 @@ def content_security_policy(settings, gtm_id=""):
     img = ["'self'", "data:"]
     frame = ["'none'"]
     style = ["'self'", "https://fonts.googleapis.com"]
-    script += MONETAG_MULTITAG_SCRIPT_HOSTS + [MONETAG_INLINE_HASH, MONETAG_ONCLICK_HOST, MONETAG_ONCLICK_SNIPPET_HASH, MONETAG_VIGNETTE_HOST, MONETAG_VIGNETTE_SNIPPET_HASH, MONETAG_INPAGE_HOST, MONETAG_INPAGE_SNIPPET_HASH]               # Monetag tags (base.html)
-    connect += MONETAG_MULTITAG_CONNECT_HOSTS + [MONETAG_PIXEL_HOST, MONETAG_ONCLICK_API_HOST, MONETAG_VIGNETTE_API_HOST, MONETAG_INPAGE_API_HOST]
+    script += MONETAG_SCRIPT_HOSTS + [MONETAG_INLINE_HASH]
+    connect += MONETAG_CONNECT_HOSTS
     if gtm_id or settings.get("ga_measurement_id"):
         script += ["https://www.googletagmanager.com"]
         connect += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"]

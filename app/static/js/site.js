@@ -632,8 +632,8 @@
     var gtm = body.getAttribute("data-gtm"), ga = body.getAttribute("data-ga"), ads = body.getAttribute("data-adsense");
     var bar = $("[data-cookie-bar]");
     var KEY = "cs_consent_v2", VERSION = 2, MAX_AGE = 180 * 86400000;   // a choice is remembered on this device for 180 days, then we ask again
-    var wantsAnalytics = !!(gtm || ga), wantsAds = !!ads;
-    var loaded = { analytics: false, ads: false };
+    var wantsAnalytics = !!(gtm || ga), wantsAds = !!ads || !!window.csMonetag;   // the Monetag ad network (monetag.js) is covered by the same "advertising" choice
+    var loaded = { analytics: false, ads: false, adsense: false };
     var opener = null;
     store.del("cs_consent");                                            // the old yes/no key of the previous banner
     if (!wantsAnalytics && !wantsAds) return;
@@ -680,8 +680,9 @@
       analyticsEvents();
     }
     function loadAds() {
-      if (loaded.ads || !ads || !$$("ins.adsbygoogle").length) return;
-      loaded.ads = true;
+      if (window.csMonetag) { loaded.ads = true; window.csMonetag.load(); }   // Monetag formats; monetag.js decides which ones this page gets
+      if (loaded.adsense || !ads || !$$("ins.adsbygoogle").length) return;
+      loaded.ads = loaded.adsense = true;
       inject("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(ads), "anonymous");
       $$("ins.adsbygoogle").forEach(function () { (window.adsbygoogle = window.adsbygoogle || []).push({}); });
     }

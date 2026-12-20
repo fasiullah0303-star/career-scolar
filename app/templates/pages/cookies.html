@@ -2,9 +2,9 @@
 {% block lede %}<p>Last updated: 14 December 2026. This page lists what {{ settings.site_name }} stores on your device, why, and what you can choose.</p>{% endblock %}
 {% block body %}
 {% set has_analytics = gtm_id or settings.ga_measurement_id %}
-{% set has_ads = settings.adsense_publisher_id %}
+{% set has_ads = true %}{# the Monetag ad network is always covered by the advertising choice #}
 {% if has_analytics or has_ads %}
-<p>Nothing from Google is loaded, and no analytics or advertising cookie is set, until you press <strong>Accept all</strong> or switch a category on under <strong>Settings</strong> in the cookie banner. If you press <strong>Reject all</strong>, the site works the same. Your choice is remembered on this device for 180 days, then we ask again.</p>
+<p>Nothing from Google is loaded, our advertising partners do not run, and no analytics or advertising cookie is set, until you press <strong>Accept all</strong> or switch a category on under <strong>Settings</strong> in the cookie banner. If you press <strong>Reject all</strong>, the site works the same. Your choice is remembered on this device for 180 days, then we ask again.</p>
 {% endif %}
 <h2>Essential (always on)</h2>
 <ul>
@@ -29,7 +29,9 @@
 {% endif %}
 {% if has_ads %}
 <h2>Advertising (only after you allow it)</h2>
-<p>Google AdSense shows adverts and measures them. Google's use of data is described in its own policies.</p>
+{% if settings.adsense_publisher_id %}<p>Google AdSense shows adverts and measures them. Google's use of data is described in its own policies.</p>{% endif %}
+<p>The Monetag ad network (monetag.com) shows adverts and measures them. When you allow advertising, your browser loads scripts from Monetag's servers, which receive your IP address and browser details and may set cookies or identifiers. Depending on the page, the adverts can be a banner that appears over the page, a full-width banner (started at most once every 6 hours on this device), or a prompt asking whether you want notifications. We do not use pop-up tabs. They never appear on the pages of individual scholarships and jobs, in search, in the tools, or on the legal and contact pages. If you allow notifications, a service worker (<strong>/sw.js</strong>) is installed in your browser; you can turn notifications off in your browser settings at any time. Monetag's use of data is described in its <a href="https://monetag.com/privacy/" rel="noopener">privacy policy</a>.</p>
+<p>Your browser also remembers when the full-width banner was last started (<strong>cs_ad_vignette</strong>), so it is not repeated too soon.</p>
 {% endif %}
 {% if has_analytics or has_ads %}
 <h2>Change your choice</h2>
