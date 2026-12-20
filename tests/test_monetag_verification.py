@@ -45,3 +45,15 @@ def test_monetag_csp_allows_one_exact_inline_script_and_never_unsafe_inline_scri
     assert "'unsafe-inline'" not in script and "'unsafe-eval'" not in script and "https:" not in script.split()
     connect = [d for d in csp.split("; ") if d.startswith("connect-src")][0]
     assert "https://my.rtmark.net" in connect and "https://5gvci.com" in connect
+
+
+def test_onclick_snippet_is_present_once_and_its_hash_matches():
+    import base64, hashlib, re
+    c = create_app().test_client()
+    html = c.get("/").get_data(as_text=True)
+    snippets = re.findall(r"<script>(\(function\(s\)\{s\.dataset\.zone='12533123'.*?)</script>", html)
+    assert len(snippets) == 1
+    h = "'sha256-" + base64.b64encode(hashlib.sha256(snippets[0].encode()).digest()).decode() + "'"
+    csp = c.get("/").headers["Content-Security-Policy"]
+    assert h in csp and "https://al5sm.com" in csp and "https://255md.com" in csp
+    assert "'unsafe-inline'" not in [d for d in csp.split("; ") if d.startswith("script-src")][0]
