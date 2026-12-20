@@ -59,3 +59,15 @@ def test_onclick_snippet_is_present_once_and_its_hash_matches():
     assert "'unsafe-inline'" not in [d for d in csp.split("; ") if d.startswith("script-src")][0]
     for gone in ("quge5.com", "6opo.com", "auqot.com", "ekhay.com", "b3mny.com", "3nbf4.com"):
         assert gone not in csp, gone
+
+
+def test_vignette_snippet_is_present_once_and_its_hash_matches():
+    import base64, hashlib, re
+    c = create_app().test_client()
+    html = c.get("/").get_data(as_text=True)
+    snippets = re.findall(r"<script>(\(function\(s\)\{s\.dataset\.zone='12533595'.*?)</script>", html)
+    assert len(snippets) == 1
+    h = "'sha256-" + base64.b64encode(hashlib.sha256(snippets[0].encode()).digest()).decode() + "'"
+    csp = c.get("/").headers["Content-Security-Policy"]
+    assert h in csp and "https://n6wxm.com" in csp and "https://ldrws.com" in csp
+    assert "'unsafe-inline'" not in [d for d in csp.split("; ") if d.startswith("script-src")][0]
