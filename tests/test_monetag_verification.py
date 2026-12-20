@@ -9,9 +9,9 @@ def test_monetag_file_is_public_and_byte_exact():
     r = app.test_client().get("/sw.js")
     assert r.status_code == 200
     assert r.data == open(src, "rb").read()
-    assert b"5gvci.com" in r.data
+    assert b"3nbf4.com" in r.data
     assert r.mimetype == "application/javascript"
-    assert "https://5gvci.com" in r.headers["Content-Security-Policy"]
+    assert "https://3nbf4.com" in r.headers["Content-Security-Policy"]
 
 
 TAG = 'src="https://5gvci.com/act/files/tag.min.js?z=12532599"'
