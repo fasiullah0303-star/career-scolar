@@ -1,4 +1,4 @@
-"""Monetag: the verification file at /sw.js, and the consent-gated, page-limited loader (static/js/monetag.js)."""
+"""Monetag: the verification file at /sw.js and the three tags (Push, In-Page Push, Vignette) in <head>, page-limited."""
 import os
 import re
 
@@ -16,29 +16,31 @@ def test_sw_js_is_public_exact_and_has_its_own_csp():
     assert "https://5gvci.com" in r.headers["Content-Security-Policy"]
 
 
-def test_monetag_tags_are_only_text_in_a_comment_and_never_run_from_the_page():
+def _head(html):
+    return html.split("</head>")[0]
+
+
+def test_head_has_the_three_monetag_tags_as_real_scripts_and_no_onclick_or_multitag():
     c = create_app().test_client()
+    full = _head(c.get("/scholarships").get_data(as_text=True))
+    assert '<script src="https://5gvci.com/act/files/tag.min.js?z=12532599" data-cfasync="false" async></script>' in full
+    assert "s.dataset.zone='12533756',s.src='https://nap5k.com/tag.min.js'" in full
+    assert "s.dataset.zone='12533595',s.src='https://n6wxm.com/vignette.min.js'" in full
+    assert full.index("<script") < full.index("<meta charset")          # directly after <head>, as Monetag asks
+    light = _head(c.get("/").get_data(as_text=True))
+    assert "12532599" in light and "12533756" in light and "12533595" not in light
     for path in ("/", "/scholarships", "/guides", "/about", "/cv-builder"):
         html = c.get(path).get_data(as_text=True)
-        comment = re.search(r"<!-- Monetag zones.*?-->", html, re.S).group(0)
-        for zone in ("12532599", "12533756", "12533595"):
-            assert zone in comment, (path, zone)
-        outside = html.replace(comment, "")
-        for host in ("5gvci.com", "nap5k.com", "n6wxm.com", "al5sm.com", "quge5.com", "dataset.zone"):
-            assert host not in outside, (path, host)
-        for gone in ("12533123", "12533355", "325929"):
+        for gone in ("12533123", "12533355", "12533356", "12533357", "12533358", "325929", "al5sm.com", "quge5.com"):
             assert gone not in html, (path, gone)
-        assert html.count("/static/js/monetag.js") == 1
 
 
-def test_pages_say_which_formats_they_may_get():
+def test_no_monetag_tag_on_pages_with_apply_buttons_search_tools_and_legal_pages():
     c = create_app().test_client()
-    level = lambda p: re.search(r'data-adnet="(\w+)"', c.get(p).get_data(as_text=True)).group(1)
-    for p in ("/scholarships", "/jobs", "/internships", "/guides", "/opportunities-in/japan", "/scholarships-for-pakistani-students"):
-        assert level(p) == "full", p
-    assert level("/") == "light"
-    for p in ("/about", "/contact", "/privacy", "/terms", "/cv-builder", "/scholarship-matcher", "/saved", "/search?q=x"):
-        assert level(p) == "none", p
+    for path in ("/about", "/contact", "/privacy", "/terms", "/cv-builder", "/scholarship-matcher", "/saved", "/search?q=x", "/no-such-page"):
+        html = c.get(path).get_data(as_text=True)
+        for host in ("5gvci.com", "nap5k.com", "n6wxm.com"):
+            assert host not in html, (path, host)
 
 
 def test_listing_and_job_detail_pages_never_get_ads():
@@ -48,18 +50,8 @@ def test_listing_and_job_detail_pages_never_get_ads():
         link = re.search(r'href="(/(?:scholarships|jobs|internships)/[a-z0-9-]+)"', html)
         assert link, path
         detail = c.get(link.group(1)).get_data(as_text=True)
-        assert 'data-adnet="none"' in detail, link.group(1)
-
-
-def test_loader_has_the_expected_zones_and_limits():
-    js = open(os.path.join(create_app().root_path, "static", "js", "monetag.js")).read()
-    for needle in ("12532599", "12533756", "12533595", "everyHours: 6"):
-        assert needle in js, needle
-    # OnClick (pop-under) is switched off, and so is the Multitag
-    code = re.sub(r"/\*.*?\*/", "", js, flags=re.S)            # ignore the explanatory comment at the top
-    for gone in ("al5sm.com", "ZONES.onclick", 'due("onclick"', "325929", "12533358", "12533355", "12533356", "12533357"):
-        assert gone not in code, gone
-    assert "return false; }" in js.split("function due")[1].split("function add")[0]   # storage failure: do not start the format
+        for host in ("5gvci.com", "nap5k.com", "n6wxm.com"):
+            assert host not in detail, (link.group(1), host)
 
 
 def test_csp_has_only_the_monetag_hosts_in_use_and_no_unsafe_inline():
@@ -73,8 +65,22 @@ def test_csp_has_only_the_monetag_hosts_in_use_and_no_unsafe_inline():
     for gone in ("al5sm.com", "255md.com", "quge5.com", "6opo.com", "auqot.com", "ekhay.com", "b3mny.com", "3nbf4.com", "jmosl.com", "094kk.com"):
         assert gone not in csp, gone
     assert "'unsafe-inline'" not in script and "'unsafe-eval'" not in script
+    for h in ("4XDQ/dkjmbYMxaoTAIfUFfctTeVG4Et16XCQndLzKHk=", "lv/0/4s/WFkzI+T0veRngjVUAIyEHKJweA9q+IUV7DQ="):
+        assert "'sha256-" + h + "'" in script, h
 
 
-def test_the_cookie_banner_offers_advertising_and_names_monetag():
-    html = create_app().test_client().get("/").get_data(as_text=True)
-    assert 'data-consent-category="ads"' in html and "Monetag" in html
+def test_snippet_hashes_match_the_snippets_in_the_page():
+    import base64, hashlib
+    html = create_app().test_client().get("/scholarships").get_data(as_text=True)
+    csp = create_app().test_client().get("/scholarships").headers["Content-Security-Policy"]
+    inline = [m for m in re.findall(r"<script>(.*?)</script>", _head(html), re.S) if "dataset.zone" in m]
+    assert len(inline) == 2
+    for code in inline:
+        assert "'sha256-" + base64.b64encode(hashlib.sha256(code.encode()).digest()).decode() + "'" in csp
+
+
+def test_cookie_and_privacy_pages_say_monetag_is_not_controlled_by_the_banner():
+    c = create_app().test_client()
+    for path in ("/cookies", "/privacy"):
+        text = c.get(path).get_data(as_text=True)
+        assert "Monetag" in text and "monetag.com/opt-out" in text, path
