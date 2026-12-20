@@ -152,8 +152,8 @@ def content_security_policy(settings, gtm_id=""):
     img = ["'self'", "data:"]
     frame = ["'none'"]
     style = ["'self'", "https://fonts.googleapis.com"]
-    script += MONETAG_MULTITAG_SCRIPT_HOSTS + [MONETAG_HOST, MONETAG_INLINE_HASH, MONETAG_ONCLICK_HOST, MONETAG_ONCLICK_SNIPPET_HASH, MONETAG_VIGNETTE_HOST, MONETAG_VIGNETTE_SNIPPET_HASH]               # Monetag Push tag (base.html)
-    connect += MONETAG_MULTITAG_CONNECT_HOSTS + [MONETAG_HOST, MONETAG_PIXEL_HOST, MONETAG_ONCLICK_API_HOST, MONETAG_VIGNETTE_API_HOST]
+    script += MONETAG_MULTITAG_SCRIPT_HOSTS + [MONETAG_INLINE_HASH, MONETAG_ONCLICK_HOST, MONETAG_ONCLICK_SNIPPET_HASH, MONETAG_VIGNETTE_HOST, MONETAG_VIGNETTE_SNIPPET_HASH]               # Monetag tags (base.html)
+    connect += MONETAG_MULTITAG_CONNECT_HOSTS + [MONETAG_PIXEL_HOST, MONETAG_ONCLICK_API_HOST, MONETAG_VIGNETTE_API_HOST]
     if gtm_id or settings.get("ga_measurement_id"):
         script += ["https://www.googletagmanager.com"]
         connect += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"]
