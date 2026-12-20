@@ -988,8 +988,8 @@ def monetag_service_worker():
     every other page keeps the normal policy."""
     resp = send_from_directory(os.path.join(current_app.root_path, "verification"), "sw.js",
                                mimetype="application/javascript", max_age=3600)
-    resp.headers["Content-Security-Policy"] = ("default-src 'none'; script-src 'self' https://3nbf4.com https://5gvci.com; "
-                                               "connect-src https://3nbf4.com https://5gvci.com")
+    resp.headers["Content-Security-Policy"] = ("default-src 'none'; script-src 'self' https://5gvci.com; "
+                                               "connect-src https://5gvci.com")
     return resp
 
 
