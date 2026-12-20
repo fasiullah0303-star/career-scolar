@@ -127,6 +127,9 @@ def _load_theme_snippet():
 THEME_JS, THEME_JS_HASH = _load_theme_snippet()
 
 
+MONETAG_HOST = "https://5gvci.com"
+
+
 def content_security_policy(settings, gtm_id=""):
     """The Content-Security-Policy header. Google Tag Manager is loaded by /static/js/site.js only after the visitor
     allows analytics, so no inline script and no frame is needed for it: only the hosts the loaded tags talk to."""
@@ -135,6 +138,8 @@ def content_security_policy(settings, gtm_id=""):
     img = ["'self'", "data:"]
     frame = ["'none'"]
     style = ["'self'", "https://fonts.googleapis.com"]
+    script += [MONETAG_HOST]                                   # Monetag In-Page Push tag (base.html)
+    connect += [MONETAG_HOST]
     if gtm_id or settings.get("ga_measurement_id"):
         script += ["https://www.googletagmanager.com"]
         connect += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"]
