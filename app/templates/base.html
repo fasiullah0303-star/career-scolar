@@ -1,7 +1,7 @@
 {% from "_macros.html" import icon with context %}<!DOCTYPE html>
-{#- Monetag ad formats. full = guides and list pages (Push + In-Page Push + Vignette), light = home and hubs (Push + In-Page Push), none = everything else: listing details with Apply buttons, search, tools, legal pages, errors, admin. OnClick (popunder) and Multitag are NOT used. -#}
+{#- Monetag ad formats. full = home, guides and list pages (Push + In-Page Push + Vignette), light = hubs (Push + In-Page Push), none = everything else: listing details with Apply buttons, search, tools, legal pages, errors, admin. OnClick (popunder) and Multitag are NOT used. -#}
 {% set _ep = request.endpoint or '' %}
-{% set adnet = 'full' if _ep in ('public.scholarships', 'public.jobs', 'public.research_internships', 'public.guides', 'public.guide', 'public.country_page') or _ep.startswith('public.landing_') else ('light' if _ep in ('public.home', 'public.countries', 'public.compare_index', 'public.compare_page', 'public.deadlines') else 'none') %}
+{% set adnet = 'full' if _ep in ('public.scholarships', 'public.jobs', 'public.research_internships', 'public.guides', 'public.guide', 'public.country_page', 'public.home') or _ep.startswith('public.landing_') else ('light' if _ep in ('public.countries', 'public.compare_index', 'public.compare_page', 'public.deadlines') else 'none') %}
 <html lang="en">
 <head>
 {% if adnet != 'none' %}

@@ -27,7 +27,8 @@ def test_head_has_the_three_monetag_tags_as_real_scripts_and_no_onclick_or_multi
     assert "s.dataset.zone='12533756',s.src='https://nap5k.com/tag.min.js'" in full
     assert "s.dataset.zone='12533595',s.src='https://n6wxm.com/vignette.min.js'" in full
     assert full.index("<script") < full.index("<meta charset")          # directly after <head>, as Monetag asks
-    light = _head(c.get("/").get_data(as_text=True))
+    light = _head(c.get("/countries").get_data(as_text=True))
+    assert "12533595" in _head(c.get("/").get_data(as_text=True))      # home carries all three: Monetag's installation check reads it
     assert "12532599" in light and "12533756" in light and "12533595" not in light
     for path in ("/", "/scholarships", "/guides", "/about", "/cv-builder"):
         html = c.get(path).get_data(as_text=True)
