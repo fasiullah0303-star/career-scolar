@@ -132,6 +132,9 @@ MONETAG_ONCLICK_HOST = "https://al5sm.com"                # Monetag OnClick tag 
 # SHA-256 of the small inline snippet in base.html that adds the OnClick tag (the exact text between <script> and </script>).
 MONETAG_ONCLICK_SNIPPET_HASH = "'sha256-R3ojXjTyka7I5n3ioe9MaV4Hc0r/ooYHI2EHKyp33VQ='"
 MONETAG_ONCLICK_API_HOST = "https://255md.com"            # where the OnClick tag asks which ad to open (seen in the browser console)
+MONETAG_MULTITAG_HOST = "https://quge5.com"              # Monetag Multitag (zone 325929, base.html)
+MONETAG_MULTITAG_CONFIG_HOST = "https://6opo.com"         # where the Multitag asks which formats to run (seen in the browser console)
+MONETAG_MULTITAG_FORMAT_HOSTS = ["https://auqot.com", "https://ekhay.com", "https://b3mny.com"]   # format scripts the Multitag loads (push, vignette, one more)
 MONETAG_PIXEL_HOST = "https://my.rtmark.net"            # Monetag's visitor-id request (gid.js), made by its tag with fetch()
 # The Monetag tag writes its whole engine into the page as ONE inline script. Instead of allowing 'unsafe-inline' (which
 # would let any injected script run), only that exact script is allowed, by its SHA-256 hash. The hash belongs to Monetag's
@@ -147,8 +150,8 @@ def content_security_policy(settings, gtm_id=""):
     img = ["'self'", "data:"]
     frame = ["'none'"]
     style = ["'self'", "https://fonts.googleapis.com"]
-    script += [MONETAG_HOST, MONETAG_INLINE_HASH, MONETAG_ONCLICK_HOST, MONETAG_ONCLICK_SNIPPET_HASH]                                   # Monetag In-Page Push tag (base.html)
-    connect += [MONETAG_HOST, MONETAG_PIXEL_HOST, MONETAG_ONCLICK_API_HOST]
+    script += MONETAG_MULTITAG_FORMAT_HOSTS + [MONETAG_MULTITAG_HOST, MONETAG_HOST, MONETAG_INLINE_HASH, MONETAG_ONCLICK_HOST, MONETAG_ONCLICK_SNIPPET_HASH]                                   # Monetag In-Page Push tag (base.html)
+    connect += [MONETAG_MULTITAG_HOST, MONETAG_MULTITAG_CONFIG_HOST, MONETAG_HOST, MONETAG_PIXEL_HOST, MONETAG_ONCLICK_API_HOST]
     if gtm_id or settings.get("ga_measurement_id"):
         script += ["https://www.googletagmanager.com"]
         connect += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"]
