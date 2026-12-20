@@ -128,6 +128,11 @@ THEME_JS, THEME_JS_HASH = _load_theme_snippet()
 
 
 MONETAG_HOST = "https://5gvci.com"
+MONETAG_PIXEL_HOST = "https://my.rtmark.net"            # Monetag's visitor-id request (gid.js), made by its tag with fetch()
+# The Monetag tag writes its whole engine into the page as ONE inline script. Instead of allowing 'unsafe-inline' (which
+# would let any injected script run), only that exact script is allowed, by its SHA-256 hash. The hash belongs to Monetag's
+# universal.min.js v3.1.647: if Monetag ships a new version the browser console shows a new hash to put here.
+MONETAG_INLINE_HASH = "'sha256-qZXLOaBiOd3D4Ypi84lO7EtsJFzqaGjAIHGiXgA/hDM='"
 
 
 def content_security_policy(settings, gtm_id=""):
@@ -138,8 +143,8 @@ def content_security_policy(settings, gtm_id=""):
     img = ["'self'", "data:"]
     frame = ["'none'"]
     style = ["'self'", "https://fonts.googleapis.com"]
-    script += [MONETAG_HOST]                                   # Monetag In-Page Push tag (base.html)
-    connect += [MONETAG_HOST]
+    script += [MONETAG_HOST, MONETAG_INLINE_HASH]                                   # Monetag In-Page Push tag (base.html)
+    connect += [MONETAG_HOST, MONETAG_PIXEL_HOST]
     if gtm_id or settings.get("ga_measurement_id"):
         script += ["https://www.googletagmanager.com"]
         connect += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"]
