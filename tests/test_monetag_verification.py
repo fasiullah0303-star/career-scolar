@@ -85,3 +85,15 @@ def test_the_standalone_push_tag_is_gone_and_5gvci_is_not_allowed_anywhere():
     assert "5gvci.com" not in c.get("/").get_data(as_text=True)
     assert "5gvci.com" not in c.get("/").headers["Content-Security-Policy"]
     assert "5gvci.com" not in c.get("/sw.js").headers["Content-Security-Policy"]
+
+
+def test_inpage_push_snippet_is_present_once_and_its_hash_matches():
+    import base64, hashlib, re
+    c = create_app().test_client()
+    html = c.get("/").get_data(as_text=True)
+    snippets = re.findall(r"<script>(\(function\(s\)\{s\.dataset\.zone='12533756'.*?)</script>", html)
+    assert len(snippets) == 1
+    h = "'sha256-" + base64.b64encode(hashlib.sha256(snippets[0].encode()).digest()).decode() + "'"
+    csp = c.get("/").headers["Content-Security-Policy"]
+    assert h in csp and "https://nap5k.com" in csp and "https://jhnwr.com" in csp
+    assert "'unsafe-inline'" not in [d for d in csp.split("; ") if d.startswith("script-src")][0]
