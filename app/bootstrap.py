@@ -159,7 +159,7 @@ def apply_seo_wording():
 # A field is changed only while it still holds the exact old value, so anything edited in the admin panel is kept.
 # 15 Jan 2027 (RELIC) and 15 Dec 2026 (TIGP) are the dates the official pages say applications OPEN; they had been
 # stored as publication dates, which put a "Published" date in the future, after the "last checked" date.
-DATA_FIX_PACK = "8"   # 8: PhD positions move to the new Doctoral category (seed/listing_corrections_s2.json); 7: EMLDS closing time and zone (seed/listing_corrections_s1.json); 6: EPFL fellowship dates and amount rechecked (seed/listing_corrections_r5.json); 5: FAQ answers and opportunity-specific questions (seed/listing_corrections_p2.json)
+DATA_FIX_PACK = "9"   # 9: content rewrite of 13 sample listings from their official pages (seed/listing_corrections_u1.json); 8: PhD positions move to the new Doctoral category (seed/listing_corrections_s2.json); 7: EMLDS closing time and zone (seed/listing_corrections_s1.json); 6: EPFL fellowship dates and amount rechecked (seed/listing_corrections_r5.json); 5: FAQ answers and opportunity-specific questions (seed/listing_corrections_p2.json)
 DATA_FIXES = [
     ("relic-erasmus-mundus-joint-master-in-responsible-leadership-in-cultura", {
         "published_date": ("2027-01-15", None), "opens_date": (None, "2027-01-15")}),
@@ -204,7 +204,8 @@ def apply_data_fixes():
 CORRECTABLE = {"summary", "overview", "eligibility", "required_documents", "application_procedure", "organization_info",
                "important_dates", "funding_coverage", "funding_types", "language_req", "language_details", "min_qualification",
                "field_of_study", "salary_text", "salary_verified", "official_source_url", "verification_notes", "last_verified_at",
-               "application_url", "job_category", "faq", "deadline_note", "deadline_time", "deadline_tz", "eligible_countries", "other_countries"}
+               "application_url", "job_category", "faq", "deadline_note", "deadline_time", "deadline_tz", "eligible_countries", "other_countries",
+               "applicant_notes", "meta_title", "meta_description", "deadline_date", "duration", "verification_status", "title", "published_date", "international_eligible"}
 
 
 def apply_listing_corrections():
@@ -267,7 +268,7 @@ def apply_data_fix_pack(logger):
         logger.warning("Corrected %s listing fields (dates, wording and FAQ answers; see seed/listing_corrections*.json).", n)
 
 
-FUNDING_PACK = "1"   # 1: structured funding facts (app/funding.py); labels follow the facts. Bump to re-run after reviewing seed/funding_overrides.json
+FUNDING_PACK = "2"   # 2: reviewed funding facts for 5 sample scholarships (seed/funding_overrides.json); 1: structured funding facts (app/funding.py); labels follow the facts. Bump to re-run after reviewing seed/funding_overrides.json
 
 
 def apply_funding_pack(logger):

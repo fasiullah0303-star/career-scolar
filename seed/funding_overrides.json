@@ -19,5 +19,35 @@
  "emlds-erasmus-mundus-joint-master-linguistic-data-science-scholarship-2027-2029": {
   "covers_tuition": "yes",
   "covers_living": "not_stated"
+ },
+ "france-excellence-eiffel-scholarship-program-of-excellence-2027-campai": {
+  "covers_tuition": "no",
+  "covers_living": "yes",
+  "living_amount": "EUR 1,200 to 2,000",
+  "living_period": "a month",
+  "covers_travel": "yes",
+  "covers_insurance": "yes"
+ },
+ "kth-scholarship": {
+  "covers_tuition": "yes",
+  "covers_living": "no"
+ },
+ "stipendium-hungaricum-2027-28": {
+  "covers_tuition": "yes",
+  "covers_living": "yes",
+  "living_amount": "HUF 43,700 to 180,000",
+  "living_period": "a month",
+  "covers_insurance": "yes"
+ },
+ "think-big-scholarships-at-the-university-of-bristol-september-2027-ent": {
+  "covers_tuition": "partial",
+  "covers_living": "no"
+ },
+ "erasmus-mundus-joint-master-in-interdisciplinary-mathematics-intermath": {
+  "covers_tuition": "yes",
+  "covers_living": "yes",
+  "living_amount": "EUR 1,400",
+  "living_period": "a month",
+  "covers_insurance": "yes"
  }
 }

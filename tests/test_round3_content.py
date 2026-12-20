@@ -62,9 +62,12 @@ def test_rewritten_summaries_only_use_words_already_in_the_listing():
     old_by_slug = {}
     for r in ROWS:
         old_by_slug.setdefault(r["slug"], {})[r["field"]] = r["old"]
+    # a later correction file may rewrite a summary on purpose, from the official page, for a whole listing
+    later = {r["slug"] for p in sorted(bootstrap.SEED_DIR.glob("listing_corrections_*.json")) if p.name > "listing_corrections_s2.json"
+             for r in json.loads(p.read_text(encoding="utf-8")) if r["field"] == "summary"}
     for x in SEED:
         old = old_by_slug.get(x["slug"], {})
-        if x["slug"] in (RELIC, TIGP) or "summary" not in old:
+        if x["slug"] in (RELIC, TIGP) or "summary" not in old or x["slug"] in later:
             continue
         role = re.search(r"The role: ([^\n]+)", old["overview"]).group(1).rstrip(".")
         assert role in x["summary"], x["slug"]

@@ -25,12 +25,19 @@
     <h2>Other ways to reach us</h2>
     {% if settings.contact_email %}<p>{{ icon('mail') }} <a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a></p>{% endif %}
     {% if settings.postal_address %}<p>{{ icon('pin') }} {{ settings.postal_address }}</p>{% endif %}
+    {% if settings.owner_name %}<p>{{ settings.site_name }} is run by {{ settings.owner_name }}. Read how listings are checked on the <a href="{{ url_for('public.editorial') }}">editorial page</a>.</p>{% endif %}
+    <h3>What helps us fix a problem quickly</h3>
+    <ul class="principles">
+      <li>{{ icon('link') }}<span>The address of the listing or guide that has the problem.</span></li>
+      <li>{{ icon('flag') }}<span>What is wrong: a date, an amount, a requirement or a broken link.</span></li>
+      <li>{{ icon('info') }}<span>The official page that shows the correct information. We correct a listing only from an official source.</span></li>
+    </ul>
     <h3 id="partnerships">Partnerships</h3>
     <p>For a partnership or collaboration, choose "Partnership" as the topic and tell us who you are, what you propose and the official website of your organisation. We read every message and reply as soon as we can.</p>
     <ul class="principles">
       <li>{{ icon('clock') }}<span>We usually reply within a few working days.</span></li>
       <li>{{ icon('flag') }}<span>To correct a listing, use "Report a problem" on that listing.</span></li>
-      <li>{{ icon('info') }}<span>We can't help with individual applications to a university or employer. Please contact them through their official website.</span></li>
+      <li>{{ icon('info') }}<span>We can't help with individual applications to a university or employer. Please contact them through their official website. We also cannot advise on your chances, visas or immigration.</span></li>
     </ul>
   </div>
 </div>
