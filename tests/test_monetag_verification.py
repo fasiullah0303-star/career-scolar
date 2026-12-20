@@ -28,31 +28,32 @@ def test_head_has_the_three_monetag_tags_as_real_scripts_and_no_onclick_or_multi
     assert "s.dataset.zone='12533595',s.src='https://n6wxm.com/vignette.min.js'" in full
     assert full.index("<script") < full.index("<meta charset")          # directly after <head>, as Monetag asks
     light = _head(c.get("/countries").get_data(as_text=True))
-    assert "12533595" in _head(c.get("/").get_data(as_text=True))      # home carries all three: Monetag's installation check reads it
-    assert "12532599" in light and "12533756" in light and "12533595" not in light
+    assert "12532599" in light and "12533756" in light and "12533595" in light
     for path in ("/", "/scholarships", "/guides", "/about", "/cv-builder"):
         html = c.get(path).get_data(as_text=True)
         for gone in ("12533123", "12533355", "12533356", "12533357", "12533358", "325929", "al5sm.com", "quge5.com"):
             assert gone not in html, (path, gone)
 
 
-def test_no_monetag_tag_on_pages_with_apply_buttons_search_tools_and_legal_pages():
+def test_every_public_page_has_the_three_tags_and_admin_has_none():
     c = create_app().test_client()
-    for path in ("/about", "/contact", "/privacy", "/terms", "/cv-builder", "/scholarship-matcher", "/saved", "/search?q=x", "/no-such-page"):
-        html = c.get(path).get_data(as_text=True)
+    for path in ("/", "/about", "/contact", "/privacy", "/cv-builder", "/scholarship-matcher", "/saved", "/search?q=x", "/countries", "/deadlines"):
+        head = _head(c.get(path).get_data(as_text=True))
+        for zone in ("12532599", "12533756", "12533595"):
+            assert zone in head, (path, zone)
+    for path in ("/admin", "/admin/login"):
+        r = c.get(path, follow_redirects=True)
         for host in ("5gvci.com", "nap5k.com", "n6wxm.com"):
-            assert host not in html, (path, host)
+            assert host not in r.get_data(as_text=True), (path, host)
 
 
-def test_listing_and_job_detail_pages_never_get_ads():
+def test_listing_and_job_detail_pages_carry_the_tags():
     c = create_app().test_client()
     for path in ("/scholarships", "/jobs"):
         html = c.get(path).get_data(as_text=True)
         link = re.search(r'href="(/(?:scholarships|jobs|internships)/[a-z0-9-]+)"', html)
         assert link, path
-        detail = c.get(link.group(1)).get_data(as_text=True)
-        for host in ("5gvci.com", "nap5k.com", "n6wxm.com"):
-            assert host not in detail, (link.group(1), host)
+        assert "12533595" in _head(c.get(link.group(1)).get_data(as_text=True)), link.group(1)
 
 
 def test_csp_has_only_the_monetag_hosts_in_use_and_no_unsafe_inline():
