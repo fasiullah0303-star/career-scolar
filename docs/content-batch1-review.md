@@ -14,7 +14,7 @@ Rules followed: only facts stated on the official pages are used, written in our
 | 79 | Lecturer in History of Art (Asia and/or Middle East) (R&T Track) | 151 | 805 |
 | 149 | Summer Incubator Program 2027 | 153 | 945 |
 | 35 | Rockefeller University Summer Undergraduate Research Fellowship (SURF) 2027 | 156 | 705 |
-| 143 | Assistant Professor - Urban Environmental Remote Sensing | 157 | 819 |
+| 143 | Assistant Professor - Urban Environmental Remote Sensing | 157 | 813 |
 | 85 | Postdoctoral position in Theoretical Nuclear and Particle Astrophysics | 159 | 670 |
 
 ---
@@ -28,7 +28,7 @@ Rules followed: only facts stated on the official pages are used, written in our
 - SEO title before: `Erasmus Mundus NucPhys: Nuclear Physics 2027–2029`
 - SEO title after: `NucPhys Erasmus Mundus Master: Fees, Deadline 2027`
 - Meta description before: `Erasmus Mundus joint master in nuclear physics across Sevilla, Barcelona, Caen, Madrid, Padova and Catania, 2027–2029. Apply by 15 Jan 2027.`
-- Meta description after: `Two-year joint master's in nuclear physics at six European universities. 18,000 EUR total fees unless you win a scholarship. Site gives 15 Jan 2027 deadline.`
+- Meta description after: `Two-year joint master's in nuclear physics at six European universities. Fees are 18,000 EUR unless you win a scholarship. Apply by 15 Jan 2027.`
 
 ### summary
 
@@ -176,7 +176,7 @@ Rules followed: only facts stated on the official pages are used, written in our
 - SEO title before: `Amgen Scholars 2027 | National University of Singapore`
 - SEO title after: `Amgen Scholars at NUS Singapore: Summer 2027 Research`
 - Meta description before: `Amgen Scholars summer 2027 research programme at the National University of Singapore. Apply by 1 Feb 2027.`
-- Meta description after: `Eight-week paid-stipend lab placement at NUS for undergraduates at Asian universities, 31 May to 5 Aug 2027. Apply by 1 Feb 2027; no research experience needed.`
+- Meta description after: `Amgen Scholars summer 2027 at NUS Singapore: 8-week lab placement for undergraduates at Asian universities. Apply by 1 Feb 2027; no experience needed.`
 
 ### summary
 
@@ -318,7 +318,7 @@ Rules followed: only facts stated on the official pages are used, written in our
 - SEO title before: `Politecnico di Torino PhD Scholarships, 42nd Cycle`
 - SEO title after: `Politecnico di Torino PhD 2027: 42nd Cycle, 3rd Session`
 - Meta description before: `PhD scholarships, 42nd cycle, third session, at Politecnico di Torino, Italy. Call for applications closes 15 Feb 2027.`
-- Meta description after: `Third session of Politecnico di Torino's 42nd-cycle PhD call: opens 14 Jan 2027, closes 15 Feb 2027, 2 pm CET. At least 110 scholarships across the cycle.`
+- Meta description after: `Politecnico di Torino PhD, 42nd cycle, third session: at least 110 scholarships across the cycle. Applications 14 Jan to 15 Feb 2027, 2 pm CET.`
 
 ### summary
 
@@ -453,7 +453,7 @@ Rules followed: only facts stated on the official pages are used, written in our
 - SEO title before: `SP Group-NTU Presidential Postdoctoral Fellowship 2027`
 - SEO title after: `SP Group-NTU Postdoc Fellowship 2027: SGD 80,000 a Year`
 - Meta description before: `SP Group-NTU Presidential Postdoctoral Fellowship, 2027 call, at Nanyang Technological University, Singapore. Apply by 31 Jan 2027.`
-- Meta description after: `Two-year postdoctoral fellowship in energy and power systems at NTU Singapore: SGD 80k salary, up to SGD 100k research funds a year. Closes 31 Jan 2027.`
+- Meta description after: `Two-year postdoc in energy and power systems at NTU Singapore: SGD 80,000 salary and up to SGD 100,000 research funds a year. Closes 31 Jan 2027.`
 
 ### summary
 
@@ -741,7 +741,7 @@ Rules followed: only facts stated on the official pages are used, written in our
 - SEO title before: `Lecturer in History of Art (Asia/Middle East) | Glasgow`
 - SEO title after: `Lecturer in History of Art (Asia/Middle East), Glasgow`
 - Meta description before: `Lecturer in history of art with a focus on Asia and/or the Middle East, research and teaching track, University of Glasgow. Apply by 13 Jan 2027.`
-- Meta description after: `Permanent lecturer post in History of Art at the University of Glasgow, focus on Asia and/or the Middle East. £41,885-£46,970. Closes 13 Jan 2027, 23:45.`
+- Meta description after: `Permanent lecturer post in History of Art at the University of Glasgow, focused on Asia and/or the Middle East. £41,885-£46,970. Closes 13 Jan 2027.`
 
 ### summary
 
@@ -877,7 +877,7 @@ Rules followed: only facts stated on the official pages are used, written in our
 - SEO title before: `MPIDR Summer Incubator Program 2027 | Rostock`
 - SEO title after: `MPIDR Summer Incubator 2027: Rostock, Funded Visit`
 - Meta description before: `Summer Incubator Program 2027 at the Max Planck Institute for Demographic Research (MPIDR), Rostock, Germany. Apply by 4 Jan 2027.`
-- Meta description after: `Three-month research visit for master's and PhD students at the Max Planck Institute for Demographic Research, 1 Jun-20 Aug 2027. Apply by 4 Jan 2027.`
+- Meta description after: `Three-month research visit for master's and PhD students at the Max Planck Institute for Demographic Research in Rostock. Apply by 4 Jan 2027.`
 
 ### summary
 
@@ -1018,7 +1018,7 @@ Rules followed: only facts stated on the official pages are used, written in our
 - SEO title before: `Rockefeller University Summer Research Fellowship 2027`
 - SEO title after: `Rockefeller SURF 2027: $6,500 Stipend, New York Lab`
 - Meta description before: `Chemers Neustein Summer Undergraduate Research Fellowship (SURF) at The Rockefeller University, New York, USA. Apply by 1 Feb 2027.`
-- Meta description after: `10-week undergraduate lab fellowship at Rockefeller University, 7 Jun-13 Aug 2027. $6,500 stipend, free housing if needed, international students may apply.`
+- Meta description after: `10-week undergraduate lab fellowship at Rockefeller University, 7 Jun to 13 Aug 2027. $6,500 stipend; international students may apply by 1 Feb 2027.`
 
 ### summary
 
@@ -1153,7 +1153,7 @@ Rules followed: only facts stated on the official pages are used, written in our
 - SEO title before: `Assistant Professor, Urban Remote Sensing | U of Toronto`
 - SEO title after: `Assistant Professor, Urban Remote Sensing, U of Toronto`
 - Meta description before: `Assistant professor in urban environmental remote sensing at the Department of Geography & Planning, University of Toronto. Apply by 11 Jan 2027.`
-- Meta description after: `Tenure-stream Assistant Professor in urban environmental remote sensing at the University of Toronto, 125,000-170,000 CAD. Closes 11 Jan 2027; start 1 July 2027.`
+- Meta description after: `Tenure-stream Assistant Professor in urban environmental remote sensing at the University of Toronto, 125,000-170,000 CAD. Closes 11 Jan 2027.`
 
 ### summary
 
@@ -1163,7 +1163,7 @@ Rules followed: only facts stated on the official pages are used, written in our
 
 **After**
 
-> The University of Toronto's Department of Geography and Planning is hiring a tenure-stream Assistant Professor in urban environmental remote sensing, starting 1 July 2027. The expected salary is 125,000 to 170,000 CAD a year; applications and reference letters must arrive by 11 January 2027, 11:59 pm Eastern.
+> The University of Toronto's Department of Geography and Planning is hiring a tenure-stream Assistant Professor in urban environmental remote sensing, starting 1 July 2027. Expected salary 125,000 to 170,000 CAD; all materials, including reference letters, are due by 11 January 2027.
 
 ### overview
 
@@ -1288,7 +1288,7 @@ Rules followed: only facts stated on the official pages are used, written in our
 - SEO title before: `Postdoc in Nuclear & Particle Astrophysics | Academia Sinica`
 - SEO title after: `Postdoc in Nuclear and Particle Astrophysics, Taipei`
 - Meta description before: `Postdoctoral position in theoretical nuclear and particle astrophysics at the Institute of Physics, Academia Sinica, Taipei. Apply by 31 Dec 2026.`
-- Meta description after: `Two-year postdoc in theoretical nuclear and particle astrophysics at Academia Sinica, Taipei. Posted deadline 31 Dec 2026; late applications may be considered.`
+- Meta description after: `Two-year postdoc in theoretical nuclear and particle astrophysics at Academia Sinica, Taipei. Deadline 31 Dec 2026; late applications may be considered.`
 
 ### summary
 
