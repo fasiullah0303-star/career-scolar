@@ -9,7 +9,7 @@ Rules followed: only facts stated on the official pages are used, written in our
 | 96 | Erasmus Mundus Joint Master in Nuclear Physics (NucPhys), 2027–2029 | 124 | 1219 |
 | 146 | Amgen Scholars Program, National University of Singapore (2027) | 134 | 935 |
 | 48 | PhD scholarships, 42nd cycle, third session (call for applications) | 139 | 834 |
-| 108 | SP Group-NTU Presidential Postdoctoral Fellowship (2027 call) | 141 | 752 |
+| 108 | SP Group-NTU Presidential Postdoctoral Fellowship (2027 call) | 141 | 786 |
 | 62 | Aalto University Science Institute (AScI) International Summer Research Programme | 147 | 1072 |
 | 79 | Lecturer in History of Art (Asia and/or Middle East) (R&T Track) | 151 | 805 |
 | 149 | Summer Incubator Program 2027 | 153 | 945 |
@@ -477,7 +477,7 @@ Rules followed: only facts stated on the official pages are used, written in our
 
 > The SP Group-NTU Presidential Postdoctoral Fellowship is paid for by SP Group, Singapore's national grid operator. It gives one early-career researcher the chance to carry out independent research in energy and power systems at Nanyang Technological University. Fellows join an established research group and contribute to the SP Group-NTU Joint Lab and other joint projects between NTU and SP Group.
 > 
-> The fellowship lasts two years. The money comes in four parts, all figures from the NTU page: a salary of SGD 80,000 per year, a research grant of up to SGD 100,000 per year, a housing grant of SGD 18,000 per year (with access to subsidised apartments, subject to availability), and a relocation allowance of up to SGD 4,000. NTU also points to mentoring, personal development opportunities and the chance to teach and mentor graduate and undergraduate students.
+> The fellowship lasts two years. The money comes in four parts, all figures from the NTU page: yearly pay of SGD 80,000, research money of up to SGD 100,000 a year, SGD 18,000 a year towards housing (plus a chance at a subsidised apartment, when one is free), and up to SGD 4,000 to cover the move. NTU also points to mentoring, personal development opportunities and the chance to teach and mentor graduate and undergraduate students.
 > 
 > NTU runs this fellowship alongside its general Presidential Postdoctoral Fellowship and a separate Wallenberg-NTU fellowship in artificial intelligence, whose call closed on 31 December 2026. The page lists all three, and it still shows text from an older call (2023) further down, so make sure you read the section titled SP Group - NTU for the 2027 call. The general fellowship is meant as a route to an assistant-professor post or another international postdoc.
 
@@ -495,14 +495,14 @@ Rules followed: only facts stated on the official pages are used, written in our
 
 **After**
 
-> From the SP Group-NTU section of the page:
-> - You received your PhD or an equivalent degree no more than 5 years before you apply.
-> - Clear intellectual excellence, and the maturity and ability to start an independent research career in energy and power systems.
-> - The wish and potential to become a future academic leader.
-> - A well-thought-out, realistic research proposal.
-> - You can start no later than 30 June 2027.
+> Taken from the SP Group-NTU section of the page:
+> - Your PhD, or an equivalent degree, was awarded no more than 5 years before you apply.
+> - You can show real intellectual strength, and the maturity to start an independent research career in energy and power systems.
+> - You have the wish and potential to grow into an academic leader.
+> - You submit a thoughtful, realistic research proposal.
+> - You can take up the post by 30 June 2027 at the latest.
 > 
-> The page does not mention any nationality restriction; the wider Presidential Postdoctoral Fellowship is described as open to early-career researchers from Singapore and around the world. It does not state a minimum English level or say who may apply without a finished PhD.
+> No nationality limit is mentioned for this fellowship, and the wider Presidential Postdoctoral Fellowship is described as open to early-career researchers from Singapore and around the world. The page sets no English test and says nothing about applicants who have not yet finished their PhD.
 
 ### required_documents
 
@@ -512,13 +512,13 @@ Rules followed: only facts stated on the official pages are used, written in our
 
 **After**
 
-> Everything below is attached to the online application. Late or incomplete applications will not be considered:
-> - Cover letter
-> - Comprehensive CV with your full publication list
-> - Official transcript or degree certificate for your PhD, in English
-> - Research proposal of no more than 2 pages (NTU provides a template to download)
-> - Contact details of two referees, one of whom must be your PhD supervisor
-> - Your top three publications as PDFs, and any other supporting documents (scans)
+> The application is a single online submission, and these six items go with it. NTU warns that late or incomplete applications are not considered:
+> - A cover letter
+> - A full CV that includes every publication
+> - Proof of your PhD: the official transcript or the degree certificate, in English
+> - A research proposal of two pages at most, written on NTU's own template
+> - Names and contact details of two referees, with your PhD supervisor as one of them
+> - Your three strongest publications as PDFs, plus any other supporting scans you want to add
 
 ### application_procedure
 
@@ -533,7 +533,7 @@ Rules followed: only facts stated on the official pages are used, written in our
 > 2. Prepare the six documents listed above and use NTU's research-proposal template.
 > 3. Submit the application in the NTU Online Application Portal by 31 January 2027, 23:59 Singapore time.
 > 4. NTU contacts your referees after you submit, and they send their reports to the university directly. The page gives 7 January 2027 as the referees' reporting date for the Wallenberg call; it gives no separate date for this one, so ask your referees to be early.
-> 5. Questions go to the programme's address, ntuppf@ntu.edu.sg.
+> 5. Questions go to the fellowship office, whose contact details are at the foot of the NTU page.
 
 ### important_dates
 
@@ -571,7 +571,7 @@ Rules followed: only facts stated on the official pages are used, written in our
 > A: The fellowship lasts two years, according to the NTU page.
 > 
 > Q: How much does it pay?
-> A: A salary of SGD 80,000 per year, a research grant of up to SGD 100,000 per year, a housing grant of SGD 18,000 per year and a relocation allowance of up to SGD 4,000.
+> A: Pay is SGD 80,000 a year. On top of that come up to SGD 100,000 a year for research, SGD 18,000 a year for housing and up to SGD 4,000 for relocation.
 > 
 > Q: Who can apply?
 > A: Researchers within 5 years of their PhD (or equivalent) who can show they are ready to start an independent research career in energy and power systems and can start by 30 June 2027.
