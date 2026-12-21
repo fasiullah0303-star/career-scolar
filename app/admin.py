@@ -10,6 +10,7 @@ from flask import (Blueprint, Response, abort, flash, redirect, render_template,
                    url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from . import content_export as CE
 from . import countries as C
 from . import opportunities as O
 from . import sources as SRC
@@ -71,6 +72,16 @@ def logout():
     audit("logout", "admin", current_admin()["id"])
     session.clear()
     return redirect(url_for("admin.login"))
+
+
+@bp.get("/export-content")
+@login_required
+def export_content():
+    """Download the public content (listings, guides, funding notes) as one JSON file. Read-only."""
+    data = CE.build()
+    audit("export_content", "content", None, ", ".join(f"{t}={len(r)}" for t, r in data["tables"].items()))
+    return Response(CE.to_json(data), mimetype="application/json",
+                    headers={"Content-Disposition": "attachment; filename=content-export.json", "Cache-Control": "no-store"})
 
 
 @bp.route("/account", methods=["GET", "POST"])
