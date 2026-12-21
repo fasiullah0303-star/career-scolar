@@ -159,7 +159,7 @@ def apply_seo_wording():
 # A field is changed only while it still holds the exact old value, so anything edited in the admin panel is kept.
 # 15 Jan 2027 (RELIC) and 15 Dec 2026 (TIGP) are the dates the official pages say applications OPEN; they had been
 # stored as publication dates, which put a "Published" date in the future, after the "last checked" date.
-DATA_FIX_PACK = "9"   # 9: content rewrite of 13 sample listings from their official pages (seed/listing_corrections_u1.json); 8: PhD positions move to the new Doctoral category (seed/listing_corrections_s2.json); 7: EMLDS closing time and zone (seed/listing_corrections_s1.json); 6: EPFL fellowship dates and amount rechecked (seed/listing_corrections_r5.json); 5: FAQ answers and opportunity-specific questions (seed/listing_corrections_p2.json)
+DATA_FIX_PACK = "10"   # 10: content rewrite of the 10 thinnest live listings, batch 1 (seed/listing_corrections_u2.json); 9: content rewrite of 13 sample listings from their official pages (seed/listing_corrections_u1.json); 8: PhD positions move to the new Doctoral category (seed/listing_corrections_s2.json); 7: EMLDS closing time and zone (seed/listing_corrections_s1.json); 6: EPFL fellowship dates and amount rechecked (seed/listing_corrections_r5.json); 5: FAQ answers and opportunity-specific questions (seed/listing_corrections_p2.json)
 DATA_FIXES = [
     ("relic-erasmus-mundus-joint-master-in-responsible-leadership-in-cultura", {
         "published_date": ("2027-01-15", None), "opens_date": (None, "2027-01-15")}),
