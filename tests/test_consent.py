@@ -51,11 +51,8 @@ def app(tmp_path_factory):
 
 # ------------------------------------------------------------------ part 1: what the server sends
 
-MONETAG_HOSTS = ("5gvci.com", "nap5k.com", "n6wxm.com")   # Monetag tags sit in <head> and are not gated by this banner
-
-
 def external_script_srcs(html):
-    return [u for u in re.findall(r'<script[^>]*\ssrc="(https?://[^"]+)"', html) if not any(h in u for h in MONETAG_HOSTS)]
+    return re.findall(r'<script[^>]*\ssrc="(https?://[^"]+)"', html)
 
 
 def test_no_page_carries_google_code_before_consent(app):

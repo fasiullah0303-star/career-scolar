@@ -127,19 +127,6 @@ def _load_theme_snippet():
 THEME_JS, THEME_JS_HASH = _load_theme_snippet()
 
 
-# Monetag ad formats (Push, In-Page Push, Vignette; tags sit directly in <head> of base.html on guide, list and home pages). Each host below was
-# seen in the browser console for its format; a new one shows up there as a CSP error if Monetag changes a host.
-#   Push (zone 12532599): 5gvci.com   In-Page Push (12533756): nap5k.com, jhnwr.com
-#   Vignette (12533595): n6wxm.com, ldrws.com   visitor id: my.rtmark.net   (OnClick, zone 12533123, is switched off)
-MONETAG_SCRIPT_HOSTS = ["https://5gvci.com", "https://nap5k.com", "https://n6wxm.com"]
-MONETAG_CONNECT_HOSTS = ["https://5gvci.com", "https://my.rtmark.net", "https://jhnwr.com", "https://ldrws.com"]
-# The Push tag writes its engine into the page as ONE inline script. Instead of allowing 'unsafe-inline' (which would let
-# any injected script run), only that exact script is allowed, by its SHA-256 hash. The hash belongs to Monetag's
-# universal.min.js v3.1.647: if Monetag ships a new version the browser console shows a new hash to put here.
-MONETAG_INLINE_HASH = "'sha256-qZXLOaBiOd3D4Ypi84lO7EtsJFzqaGjAIHGiXgA/hDM='"
-# The two short loader snippets in base.html's <head> (In-Page Push zone 12533756, Vignette zone 12533595), by exact hash.
-MONETAG_SNIPPET_HASHES = ["'sha256-4XDQ/dkjmbYMxaoTAIfUFfctTeVG4Et16XCQndLzKHk='", "'sha256-lv/0/4s/WFkzI+T0veRngjVUAIyEHKJweA9q+IUV7DQ='"]
-
 
 def content_security_policy(settings, gtm_id=""):
     """The Content-Security-Policy header. Google Tag Manager is loaded by /static/js/site.js only after the visitor
@@ -149,8 +136,6 @@ def content_security_policy(settings, gtm_id=""):
     img = ["'self'", "data:"]
     frame = ["'none'"]
     style = ["'self'", "https://fonts.googleapis.com"]
-    script += MONETAG_SCRIPT_HOSTS + [MONETAG_INLINE_HASH] + MONETAG_SNIPPET_HASHES
-    connect += MONETAG_CONNECT_HOSTS
     if gtm_id or settings.get("ga_measurement_id"):
         script += ["https://www.googletagmanager.com"]
         connect += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"]

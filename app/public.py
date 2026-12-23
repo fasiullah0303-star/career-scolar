@@ -981,18 +981,6 @@ def llms():
     return resp
 
 
-@bp.route("/sw.js")
-def monetag_service_worker():
-    """Monetag site-verification file, served from the site root exactly as Monetag supplied it (app/verification/sw.js).
-    It pulls its code from 5gvci.com with importScripts, so this one response carries its own CSP that allows that host;
-    every other page keeps the normal policy."""
-    resp = send_from_directory(os.path.join(current_app.root_path, "verification"), "sw.js",
-                               mimetype="application/javascript", max_age=3600)
-    resp.headers["Content-Security-Policy"] = ("default-src 'none'; script-src 'self' https://5gvci.com; "
-                                               "connect-src https://5gvci.com")
-    return resp
-
-
 @bp.route("/ads.txt")
 def ads_txt():
     pub = query("SELECT value FROM settings WHERE key = 'adsense_publisher_id'", one=True)
