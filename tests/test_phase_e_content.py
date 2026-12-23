@@ -46,13 +46,19 @@ def test_dates_in_the_summer_guide_are_the_listing_deadlines():
     checked = 0
     for line in body.splitlines():
         m = re.search(r": (\d{1,2}) (%s) (\d{4})\." % "|".join(MONTHS), line)
-        slugs = re.findall(r"\]\(/jobs/([^)]+)\)", line)
+        slugs = re.findall(r"\]\(/(?:jobs|internships)/([^)]+)\)", line)
         if m and slugs:
             iso = f"{m.group(3)}-{MONTHS.index(m.group(2)) + 1:02d}-{int(m.group(1)):02d}"
             for slug in slugs:                      # a line may name several programmes that share one date
                 assert SEED[slug]["deadline_date"] == iso, (slug, line)
                 checked += 1
-    assert checked == 14
+    # Purdue and ETH are no longer linked (their listings have closed and the site hides closed pages), so the
+    # guide states their dates in plain text; those dates must still be the listings' deadlines.
+    for slug, spoken in (("purdue-summer-undergraduate-research-fellowship-surf-2027", "Purdue Summer Undergraduate Research Fellowship: 15 December 2026"),
+                         ("eth-zurich-student-summer-research-fellowship-2027", "ETH Zurich Student Summer Research Fellowship: 16 December 2026")):
+        assert spoken in body and f"/jobs/{slug}" not in body and f"/internships/{slug}" not in body
+        assert SEED[slug]["deadline_date"] == {"purdue": "2026-12-15", "eth-zurich": "2026-12-16"}[slug.split("-summer")[0].split("-student")[0]]
+    assert checked == 12
 
 
 def test_the_examples_in_the_other_guides_match_the_listings():
