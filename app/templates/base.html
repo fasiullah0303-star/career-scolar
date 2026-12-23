@@ -1,14 +1,6 @@
 {% from "_macros.html" import icon with context %}<!DOCTYPE html>
-{#- Monetag ad formats (Push + In-Page Push + Vignette) on every public page that uses this layout. The admin area has its own layout (admin/base.html) and never gets them. OnClick (popunder) and Multitag are NOT used. -#}
-{% set _ep = request.endpoint or '' %}
-{% set adnet = 'full' %}
 <html lang="en">
 <head>
-{% if adnet != 'none' %}
-<script src="https://5gvci.com/act/files/tag.min.js?z=12532599" data-cfasync="false" async></script>
-<script>(function(s){s.dataset.zone='12533756',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-{% if adnet == 'full' %}<script>(function(s){s.dataset.zone='12533595',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>{% endif %}
-{% endif %}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ meta.title if meta else settings.site_name }}</title>
