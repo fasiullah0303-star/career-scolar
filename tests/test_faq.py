@@ -1,6 +1,7 @@
 """Priority 4: FAQs answer from each listing's own facts, say the same in the page and its JSON-LD, and are never one-word."""
 import html as htmllib
 import json
+from pathlib import Path
 import re
 
 import pytest
@@ -132,8 +133,13 @@ def test_corrections_apply_to_a_database_seeded_before_them_and_never_overwrite_
         changed = bootstrap.apply_listing_corrections()
         assert changed >= len(CORR) - 1
         assert query("SELECT faq FROM opportunities WHERE slug = ?", (edited,), one=True)["faq"].endswith("in the admin panel.")   # kept
+        final = {}   # a later round may rewrite the same FAQ again (seed/listing_corrections_u*.json): the last value wins
+        for path in sorted((Path(__file__).resolve().parent.parent / "seed").glob("listing_corrections*.json")):
+            for row in json.loads(path.read_text(encoding="utf-8")):
+                if row["field"] == "faq":
+                    final[row["slug"]] = row["new"]
         for r in CORR[1:]:
-            assert query("SELECT faq FROM opportunities WHERE slug = ?", (r["slug"],), one=True)["faq"] == r["new"]
+            assert query("SELECT faq FROM opportunities WHERE slug = ?", (r["slug"],), one=True)["faq"] == final[r["slug"]]
         assert bootstrap.apply_listing_corrections() == 0                                                                       # idempotent
 
 
