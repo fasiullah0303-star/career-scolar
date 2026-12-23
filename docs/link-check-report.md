@@ -1,0 +1,34 @@
+# Link check, 23 December 2026
+
+Read-only check of the live site (https://scholarcareer.com). Nothing in the database was touched.
+
+## What was checked
+
+| Group | Count | How |
+|---|---|---|
+| Pages in the sitemap | 525 | fetched, every `<a href>` collected |
+| Internal links found on those pages | 954 | each requested, redirects followed |
+| External links (listing official/application URLs plus links inside guides) | 582 | each requested with a normal browser user agent, one retry |
+| Share and calendar buttons (WhatsApp, Facebook, X, Telegram, LinkedIn, Google Calendar) | 5 patterns | one sample of each opened; all reach their service |
+
+## Internal links
+
+* 950 of 954 open (200).
+* 16 of them redirect (301) because two guides used the wrong section in the address (for example `/jobs/…` for an internship) and one linked to `/research-internships`. Fixed in this branch (`seed/guides.json`, `GUIDE_PACK` 8, new test `tests/test_guide_links.py`).
+* 3 links were dead (404): two guide links to closed Purdue and ETH Zurich programmes (the site hides closed listings) and one to the closed HEC Balochistan listing. They are now plain text with the closing date.
+* `/calendar/39.ics` returned 404 once: the listing closed on 22 December and a cached page still showed the button. A fresh page no longer has it.
+
+## External links
+
+* 552 of 582 open (200 to 399).
+* 6 are gone (404/410). Five belong to listings whose deadline has already passed and which the site already hides, so no visitor reaches them: HKU Society of Fellows, KIT postdoc, two Cambridge jobs, Cardiff technician.
+* **1 affects a live listing:** `max-planck-institute-behavioral-economics-bonn-student-internship-summer-2027` (deadline 31 December 2026). Its source page returns 404, and the institute's vacancies page now says "Currently we do not accept any applications for internships!". The listing is still "verified" and open on the site.
+* 14 return 403 to automated requests (bot protection). They need a manual look in a browser: MIT Admissions, UNCTAD, UNRIC (2), UN Women, PSI (2), CERN SmartRecruiters, Oxford (2, Clarendon), Aalto (2), RADMEP, eCandidat Bourgogne.
+* 8 could not be reached from the test environment (connection closed before a reply). Three of them (KU Leuven, GLOCAL, EGEI) answered 200 on a second attempt. HEC BF-III (closed listing), Technion, St Andrews St Leonard's and DESY did not; they should be opened by hand.
+* Others: SCK CEN answers 409 (bot protection), WTO Workday answered 429 once and 200 on retry.
+
+## Information required from owner
+
+1. Decide what to do with the MPI Behavioral Economics Bonn internship listing (unpublish, mark closed, or keep if you know the programme is open).
+2. Open the 403 and unreachable links above once in a normal browser.
+3. Inria listings 264, 265, 337, 338 (pages "not found" on 23 December) are covered in `docs/content-dedupe-review.md`.
