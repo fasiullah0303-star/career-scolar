@@ -83,7 +83,12 @@ def test_corrections_apply_once_and_never_overwrite_an_admin_edit(app):
         execute("UPDATE opportunities SET summary = 'Typed by the owner' WHERE slug = ?", (edited["slug"],))
         n = bootstrap.apply_listing_corrections()
         assert n >= 1
-        assert query("SELECT summary FROM opportunities WHERE slug = ?", (victim["slug"],), one=True)[0] == old["new"]
+        final = old["new"]   # a later round may rewrite the same summary again (seed/listing_corrections_u*.json): the last value wins
+        for path in sorted(bootstrap.SEED_DIR.glob("listing_corrections*.json")):
+            for row in json.loads(path.read_text(encoding="utf-8")):
+                if row["slug"] == victim["slug"] and row["field"] == "summary":
+                    final = row["new"]
+        assert query("SELECT summary FROM opportunities WHERE slug = ?", (victim["slug"],), one=True)[0] == final
         assert query("SELECT summary FROM opportunities WHERE slug = ?", (edited["slug"],), one=True)[0] == "Typed by the owner"
         assert bootstrap.apply_listing_corrections() == 0
 
