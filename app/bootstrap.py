@@ -159,7 +159,7 @@ def apply_seo_wording():
 # A field is changed only while it still holds the exact old value, so anything edited in the admin panel is kept.
 # 15 Jan 2027 (RELIC) and 15 Dec 2026 (TIGP) are the dates the official pages say applications OPEN; they had been
 # stored as publication dates, which put a "Published" date in the future, after the "last checked" date.
-DATA_FIX_PACK = "13"   # 13: repeated boilerplate removed from the remaining listings and 57 template-heavy listings rewritten (seed/listing_corrections_u5.json); 12: content rewrite of the last 80 thin/duplicated listings, batch 3 (seed/listing_corrections_u4.json); 11: content rewrite of 76 more listings, batch 2 (seed/listing_corrections_u3.json); 10: content rewrite of the 10 thinnest live listings, batch 1 (seed/listing_corrections_u2.json); 9: content rewrite of 13 sample listings from their official pages (seed/listing_corrections_u1.json); 8: PhD positions move to the new Doctoral category (seed/listing_corrections_s2.json); 7: EMLDS closing time and zone (seed/listing_corrections_s1.json); 6: EPFL fellowship dates and amount rechecked (seed/listing_corrections_r5.json); 5: FAQ answers and opportunity-specific questions (seed/listing_corrections_p2.json)
+DATA_FIX_PACK = "14"   # 14: minimum grade added to 41 scholarships whose official page states one (seed/listing_corrections_u6.json); 13: repeated boilerplate removed from the remaining listings and 57 template-heavy listings rewritten (seed/listing_corrections_u5.json); 12: content rewrite of the last 80 thin/duplicated listings, batch 3 (seed/listing_corrections_u4.json); 11: content rewrite of 76 more listings, batch 2 (seed/listing_corrections_u3.json); 10: content rewrite of the 10 thinnest live listings, batch 1 (seed/listing_corrections_u2.json); 9: content rewrite of 13 sample listings from their official pages (seed/listing_corrections_u1.json); 8: PhD positions move to the new Doctoral category (seed/listing_corrections_s2.json); 7: EMLDS closing time and zone (seed/listing_corrections_s1.json); 6: EPFL fellowship dates and amount rechecked (seed/listing_corrections_r5.json); 5: FAQ answers and opportunity-specific questions (seed/listing_corrections_p2.json)
 DATA_FIXES = [
     ("relic-erasmus-mundus-joint-master-in-responsible-leadership-in-cultura", {
         "published_date": ("2027-01-15", None), "opens_date": (None, "2027-01-15")}),
@@ -205,7 +205,8 @@ CORRECTABLE = {"summary", "overview", "eligibility", "required_documents", "appl
                "important_dates", "funding_coverage", "funding_types", "language_req", "language_details", "min_qualification",
                "field_of_study", "salary_text", "salary_verified", "official_source_url", "verification_notes", "last_verified_at",
                "application_url", "job_category", "faq", "deadline_note", "deadline_time", "deadline_tz", "eligible_countries", "other_countries",
-               "applicant_notes", "meta_title", "meta_description", "deadline_date", "duration", "verification_status", "title", "published_date", "international_eligible"}
+               "applicant_notes", "meta_title", "meta_description", "deadline_date", "duration", "verification_status", "title", "published_date", "international_eligible",
+               "min_marks"}
 
 
 def apply_listing_corrections():

@@ -111,6 +111,7 @@
     "language_req": "unknown",
     "field_of_study": "Science, engineering and computing programmes offered by KAUST",
     "min_qualification": "Bachelor's degree (MS and MS/PhD) or Master's degree (PhD), as set by each programme",
+    "min_marks": "Lowest permitted GPA is 3.0 (four-point scale) or equivalent; most admitted students score higher",
     "funding_coverage": "Admitted students are considered for the KAUST Fellowship. The package is confirmed in the admission offer; check KAUST's admissions pages for the current terms.",
     "international_eligible": "unknown",
     "summary": "Admitted MS, MS/PhD and PhD students receive the KAUST Fellowship automatically: tuition, stipend, housing and health cover worth USD 70,000 to 80,000 a year. The Fall 2027 round closes on 3 January 2027.",
@@ -1525,7 +1526,8 @@
     "meta_title": "NL Scholarship, University of Twente 2027-28",
     "recurring": 1,
     "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates.",
-    "faq": "Q: How much is the NL Scholarship and what does it pay for?\nA: EUR 5,000, for the first year only. It is meant as a contribution to study-related costs, you choose how to spend it, and nothing is paid to the university for your tuition.\n\nQ: Who can apply?\nA: Excellent students from non-EU/EEA countries on the page's list who start a Twente master's in 2027/2028, have not completed a degree in the Netherlands and do not qualify for a Dutch study grant.\n\nQ: What grades do I need?\nA: The page asks for a CGPA of 7.5 out of 10, which it describes as the top 5 to 10 percent of your class at your home university.\n\nQ: Do I have to be admitted before I apply?\nA: You must apply for the master's first and use your student number on the scholarship form, and you need at least provisional admission. The admission result can take up to 8 weeks.\n\nQ: When is the deadline and when are results announced?\nA: The form closes on 1 April 2027 at 16:00 CET. Results are announced in the first week of May 2027."
+    "faq": "Q: How much is the NL Scholarship and what does it pay for?\nA: EUR 5,000, for the first year only. It is meant as a contribution to study-related costs, you choose how to spend it, and nothing is paid to the university for your tuition.\n\nQ: Who can apply?\nA: Excellent students from non-EU/EEA countries on the page's list who start a Twente master's in 2027/2028, have not completed a degree in the Netherlands and do not qualify for a Dutch study grant.\n\nQ: What grades do I need?\nA: The page asks for a CGPA of 7.5 out of 10, which it describes as the top 5 to 10 percent of your class at your home university.\n\nQ: Do I have to be admitted before I apply?\nA: You must apply for the master's first and use your student number on the scholarship form, and you need at least provisional admission. The admission result can take up to 8 weeks.\n\nQ: When is the deadline and when are results announced?\nA: The form closes on 1 April 2027 at 16:00 CET. Results are announced in the first week of May 2027.",
+    "min_marks": "Excellent student; the page gives a CGPA of 7.5 (10-point scale) as the guide"
   },
   {
     "kind": "scholarship",
@@ -1649,7 +1651,8 @@
     "recurring": 1,
     "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates.",
     "eligible_countries": ",IN,JP,MX,ZA,VN,",
-    "faq": "Q: How much is the NL Scholarship at Wageningen?\nA: One award is EUR 5,000. The selection committee can give one student up to three NL Scholarships, which makes EUR 10,000 or EUR 15,000 in total.\n\nQ: Does it pay my tuition?\nA: No. It is not a full scholarship, and WUR will not accept it as a way to meet its payment requirement. You must pay the invoice or show another accepted grant letter before 1 July 2027 (September start) or 1 December 2027 (February start).\n\nQ: Can I apply without an invitation?\nA: No. Admitted students who meet the conditions are invited automatically, with invitations sent weekly from 1 February 2027. If invited, you must apply before 1 May 2027.\n\nQ: Which students are eligible?\nA: You need a GPA of 80% or higher, a nationality from the listed countries, an offer for an on-campus MSc at WUR and no earlier Dutch degree programme. Online and Double Degree programmes are excluded.\n\nQ: When would I get the money?\nA: After you arrive, enrol and provide a Dutch IBAN. WUR expects to pay in October 2027 for September starters and in March 2028 for February starters."
+    "faq": "Q: How much is the NL Scholarship at Wageningen?\nA: One award is EUR 5,000. The selection committee can give one student up to three NL Scholarships, which makes EUR 10,000 or EUR 15,000 in total.\n\nQ: Does it pay my tuition?\nA: No. It is not a full scholarship, and WUR will not accept it as a way to meet its payment requirement. You must pay the invoice or show another accepted grant letter before 1 July 2027 (September start) or 1 December 2027 (February start).\n\nQ: Can I apply without an invitation?\nA: No. Admitted students who meet the conditions are invited automatically, with invitations sent weekly from 1 February 2027. If invited, you must apply before 1 May 2027.\n\nQ: Which students are eligible?\nA: You need a GPA of 80% or higher, a nationality from the listed countries, an offer for an on-campus MSc at WUR and no earlier Dutch degree programme. Online and Double Degree programmes are excluded.\n\nQ: When would I get the money?\nA: After you arrive, enrol and provide a Dutch IBAN. WUR expects to pay in October 2027 for September starters and in March 2028 for February starters.",
+    "min_marks": "GPA of 80 per cent or higher, with a first-class honours bachelor's degree or equivalent"
   },
   {
     "kind": "scholarship",
@@ -1690,7 +1693,8 @@
     "meta_title": "VU Fellowship Programme 2027: Tuition Waiver",
     "recurring": 1,
     "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates.",
-    "faq": "Q: What does the VU Fellowship Programme pay for?\nA: It covers tuition fees only. There is no allowance for rent, food or insurance. If you also win the NL Scholarship, you get 5,000 EUR once, for the first year only.\n\nQ: Do I need a second application for the NL Scholarship?\nA: No. Applying for the VUFP counts as applying for the NL Scholarship too. The selection is separate, though, and only a few VUFP winners also receive it.\n\nQ: What grades do I need?\nA: A bachelor's GPA equal to a Dutch 8. The committee converts your grades, so you just upload your transcript and an explanation of your grading scale. Reaching the minimum does not guarantee an award.\n\nQ: Can I apply before I am admitted to the master's?\nA: No. You must already be conditionally or unconditionally admitted to a full-time, English-taught master's starting in September 2027. VU advises applying for admission by 1 December 2026.\n\nQ: Is the scholarship renewed for a second year?\nA: For a two-year master's, yes, but only if you earned 100% of the ECTS credits in the first year. The NL Scholarship is paid for the first year only.\n\nQ: When will I know the result?\nA: The page expects results in mid-March 2027. Selected candidates must reply in their dashboard within two weeks or the offer is withdrawn."
+    "faq": "Q: What does the VU Fellowship Programme pay for?\nA: It covers tuition fees only. There is no allowance for rent, food or insurance. If you also win the NL Scholarship, you get 5,000 EUR once, for the first year only.\n\nQ: Do I need a second application for the NL Scholarship?\nA: No. Applying for the VUFP counts as applying for the NL Scholarship too. The selection is separate, though, and only a few VUFP winners also receive it.\n\nQ: What grades do I need?\nA: A bachelor's GPA equal to a Dutch 8. The committee converts your grades, so you just upload your transcript and an explanation of your grading scale. Reaching the minimum does not guarantee an award.\n\nQ: Can I apply before I am admitted to the master's?\nA: No. You must already be conditionally or unconditionally admitted to a full-time, English-taught master's starting in September 2027. VU advises applying for admission by 1 December 2026.\n\nQ: Is the scholarship renewed for a second year?\nA: For a two-year master's, yes, but only if you earned 100% of the ECTS credits in the first year. The NL Scholarship is paid for the first year only.\n\nQ: When will I know the result?\nA: The page expects results in mid-March 2027. Selected candidates must reply in their dashboard within two weeks or the offer is withdrawn.",
+    "min_marks": "GPA equivalent to a Dutch 8 (Dutch scale 1 to 10), shown with a grading-scale explanation"
   },
   {
     "kind": "scholarship",
@@ -2460,7 +2464,8 @@
     "meta_description": "MultiDiverse Erasmus Mundus joint master, 2027-2029: about 12 scholarships at EUR 1,400 a month. Apply by 15 January 2027.",
     "meta_title": "MultiDiverse Erasmus Mundus Master 2027-2029 Scholarship",
     "eligible_countries": ",ALL,",
-    "faq": "Q: How much does the MultiDiverse scholarship pay?\nA: Scholarship holders get EUR 1,400 a month for 24 months for travel, visa, settling in and living costs. Participation costs are waived and an insurance package is included.\n\nQ: Who can apply?\nA: Students of any nationality holding a bachelor's in linguistics, education, psychology, sociology, speech and language therapy or a related field, a grade of at least 3.0 on the German scale and C1 English. There is no age limit.\n\nQ: Can I apply if I have not graduated yet?\nA: Yes, if you have met all degree requirements. Send a letter from your university and a transcript with all grades; the degree certificate may follow after the deadline, but must arrive by enrolment.\n\nQ: How is the scholarship decided?\nA: Eligible candidates are scored out of 100 on grades, fit of earlier studies, relevant experience, the application letter and references. Then no more than 10 percent of scholarships can go to one nationality.\n\nQ: What if I want a self-paying place as a fallback?\nA: Submit a separate application for the place without scholarship. Fees are EUR 7,000 for EU or associated-country passports and EUR 11,520 for others, and they are refunded if you later win a scholarship from the waiting list."
+    "faq": "Q: How much does the MultiDiverse scholarship pay?\nA: Scholarship holders get EUR 1,400 a month for 24 months for travel, visa, settling in and living costs. Participation costs are waived and an insurance package is included.\n\nQ: Who can apply?\nA: Students of any nationality holding a bachelor's in linguistics, education, psychology, sociology, speech and language therapy or a related field, a grade of at least 3.0 on the German scale and C1 English. There is no age limit.\n\nQ: Can I apply if I have not graduated yet?\nA: Yes, if you have met all degree requirements. Send a letter from your university and a transcript with all grades; the degree certificate may follow after the deadline, but must arrive by enrolment.\n\nQ: How is the scholarship decided?\nA: Eligible candidates are scored out of 100 on grades, fit of earlier studies, relevant experience, the application letter and references. Then no more than 10 percent of scholarships can go to one nationality.\n\nQ: What if I want a self-paying place as a fallback?\nA: Submit a separate application for the place without scholarship. Fees are EUR 7,000 for EU or associated-country passports and EUR 11,520 for others, and they are refunded if you later win a scholarship from the waiting list.",
+    "min_marks": "Bachelor's average at least equal to German grade 3.0 (satisfactory)"
   },
   {
     "kind": "scholarship",
@@ -2545,6 +2550,7 @@
     "meta_title": "Erasmus Mundus RELIC: Cultural and Religious Heritage",
     "opens_date": "2027-01-15",
     "min_qualification": "Bachelor's degree (EQF level 6) in a relevant field",
+    "min_marks": "Final grade equivalent to a UK 2:1, or an average of at least 75 per cent (or equivalent)",
     "field_of_study": "Cultural and religious heritage, religious studies, heritage law and governance, ecology and sustainability, digital heritage"
   },
   {
@@ -3357,7 +3363,8 @@
     "meta_description": "WAVES Erasmus Mundus master's in water engineering and Earth observation: EUR 1,400 monthly scholarship, 18 places. Apply by 15 Jan 2027.",
     "meta_title": "MSc WAVES Erasmus Mundus 2027: Water Master's",
     "eligible_countries": ",ALL,",
-    "faq": "Q: How much does the WAVES scholarship pay?\nA: Tuition and participation costs for all 24 months, insurance arranged by the consortium, a field work contribution and EUR 1,400 a month for living costs. The site lists 18 scholarships for 2027.\n\nQ: What does it cost without a scholarship?\nA: Tuition is EUR 3,000 a year for EU/EEA nationals and EUR 12,000 a year for others. The site advises budgeting about EUR 30,000 (EU/EEA) or EUR 48,000 (non-EU) for two years, plus EUR 1,500 to 2,500 in one-off costs.\n\nQ: Can I apply for the scholarship and a paid place together?\nA: Yes. One application and one deadline cover both, and missing out on a scholarship does not rule you out of a self-funded place.\n\nQ: Do I need an engineering or water science degree?\nA: Not strictly. The committee compares your transcript with seven foundation subject areas worth 58 ECTS, and all must be met by the deadline. Degrees in geography, environmental science or agriculture can qualify if the courses match.\n\nQ: Is there an application fee or an age limit?\nA: There is no fee and no age limit or cap on years since graduation. Your ability to pay plays no part in the academic assessment."
+    "faq": "Q: How much does the WAVES scholarship pay?\nA: Tuition and participation costs for all 24 months, insurance arranged by the consortium, a field work contribution and EUR 1,400 a month for living costs. The site lists 18 scholarships for 2027.\n\nQ: What does it cost without a scholarship?\nA: Tuition is EUR 3,000 a year for EU/EEA nationals and EUR 12,000 a year for others. The site advises budgeting about EUR 30,000 (EU/EEA) or EUR 48,000 (non-EU) for two years, plus EUR 1,500 to 2,500 in one-off costs.\n\nQ: Can I apply for the scholarship and a paid place together?\nA: Yes. One application and one deadline cover both, and missing out on a scholarship does not rule you out of a self-funded place.\n\nQ: Do I need an engineering or water science degree?\nA: Not strictly. The committee compares your transcript with seven foundation subject areas worth 58 ECTS, and all must be met by the deadline. Degrees in geography, environmental science or agriculture can qualify if the courses match.\n\nQ: Is there an application fee or an age limit?\nA: There is no fee and no age limit or cap on years since graduation. Your ability to pay plays no part in the academic assessment.",
+    "min_marks": "CGPA equivalent to first-class or upper second-class division; country-specific rules apply"
   },
   {
     "kind": "scholarship",
@@ -3396,7 +3403,8 @@
     "meta_description": "EMILDAI joint master's in law, data and AI at Dublin City University and five partners. Scholarship round closes 17 January 2027.",
     "meta_title": "EMILDAI Master 2027-29: Scholarships, Deadline 17 Jan",
     "eligible_countries": ",ALL,",
-    "faq": "Q: How much does the full Erasmus Mundus scholarship pay?\nA: It covers all tuition and a living stipend of 1,400 EUR a month for 24 months. Insurance is included for every student. The programme offers up to 12 full scholarships for 2027-29.\n\nQ: What happens if I do not get a scholarship?\nA: You may receive a full or partial fee waiver or a self-funded place. Self-funded fees are 10,424 EUR a year for EU students and 20,919 EUR a year for non-EU students, and a deposit secures the place.\n\nQ: Do I need French or Spanish?\nA: Only for Tracks A (French) and B (Spanish). Tracks C and D in Rotterdam and Rio are taught in English, so English is enough, but you still need to upload a note saying you want one of them.\n\nQ: Can I apply before I have graduated?\nA: No. All entry requirements, including a finished bachelor's degree, must be met at the time of application. Master's students who already hold a bachelor's degree can apply.\n\nQ: How is the ranking decided?\nA: Academic merit counts 70 percent, other relevant experience 20 percent and the personal statement 10 percent. A committee with one academic from each partner decides, and a short remote interview is possible."
+    "faq": "Q: How much does the full Erasmus Mundus scholarship pay?\nA: It covers all tuition and a living stipend of 1,400 EUR a month for 24 months. Insurance is included for every student. The programme offers up to 12 full scholarships for 2027-29.\n\nQ: What happens if I do not get a scholarship?\nA: You may receive a full or partial fee waiver or a self-funded place. Self-funded fees are 10,424 EUR a year for EU students and 20,919 EUR a year for non-EU students, and a deposit secures the place.\n\nQ: Do I need French or Spanish?\nA: Only for Tracks A (French) and B (Spanish). Tracks C and D in Rotterdam and Rio are taught in English, so English is enough, but you still need to upload a note saying you want one of them.\n\nQ: Can I apply before I have graduated?\nA: No. All entry requirements, including a finished bachelor's degree, must be met at the time of application. Master's students who already hold a bachelor's degree can apply.\n\nQ: How is the ranking decided?\nA: Academic merit counts 70 percent, other relevant experience 20 percent and the personal statement 10 percent. A committee with one academic from each partner decides, and a short remote interview is possible.",
+    "min_marks": "Computing stream: 2:2 honours degree or equivalent; law stream: normally 2:1 honours or equivalent"
   },
   {
     "kind": "scholarship",
@@ -4425,7 +4433,8 @@
     "meta_title": "InterMaths Erasmus Mundus Master 2027: Apply by 17 Feb",
     "deadline_note": "The page gives 13:00 CET (Italy time). Submit the signed receipt before this time; an application that is not signed and uploaded is not complete.",
     "applicant_notes": "- Count the steps. Registration, form, documents, a signed PDF receipt and two referee invitations all take time, so plan for several days rather than an evening.\n- Ask your referees now. They receive an email from the system and must submit through it. Letters can arrive until 3 March, but invite them before you submit.\n- Prepare the course description from the template early. It needs your university's course details and is easy to underestimate.\n- Check the language proof. A certificate older than four years is not accepted, and if you need an Italian visa the embassy wants a B2 certificate covering all four skills.\n- The EUR 1,400 does not cover rent, travel or personal costs, so work out a monthly budget for L'Aquila, Hamburg or Vienna before you accept.",
-    "faq": "Q: Do I need to apply separately for the scholarship?\nA: No. The page states that every application submitted by the deadline is automatically considered for all the scholarships, including EMJM, and fee waivers.\n\nQ: How much does the EMJM scholarship pay?\nA: EUR 1,400 per month, with tuition, registration and mandatory costs waived and insurance included. You pay for accommodation, living and travel costs yourself.\n\nQ: Can students from any country apply?\nA: Yes. The page says applications are open to students of any nationality. For the 2027 intake, at least 3 of the 18 EMJM scholarships are reserved for applicants from targeted regions, which the page lists.\n\nQ: Which English certificates does InterMaths accept?\nA: IELTS, TOEFL, PTE, Cambridge or an equivalent certificate not older than four years, a medium-of-instruction certificate, or a self-declaration for native speakers. For an Italian study visa the embassy requires an official certificate at B2 or higher covering all four skills."
+    "faq": "Q: Do I need to apply separately for the scholarship?\nA: No. The page states that every application submitted by the deadline is automatically considered for all the scholarships, including EMJM, and fee waivers.\n\nQ: How much does the EMJM scholarship pay?\nA: EUR 1,400 per month, with tuition, registration and mandatory costs waived and insurance included. You pay for accommodation, living and travel costs yourself.\n\nQ: Can students from any country apply?\nA: Yes. The page says applications are open to students of any nationality. For the 2027 intake, at least 3 of the 18 EMJM scholarships are reserved for applicants from targeted regions, which the page lists.\n\nQ: Which English certificates does InterMaths accept?\nA: IELTS, TOEFL, PTE, Cambridge or an equivalent certificate not older than four years, a medium-of-instruction certificate, or a self-declaration for native speakers. For an Italian study visa the embassy requires an official certificate at B2 or higher covering all four skills.",
+    "min_marks": "No fixed minimum grade; the whole academic record is assessed"
   },
   {
     "kind": "scholarship",
@@ -5611,7 +5620,8 @@
     "status": "published",
     "meta_description": "Khalifa University PhD programmes in Abu Dhabi, Fall 2027: scholarship considered at admission. Apply by 1 Feb 2027, AED 200 fee.",
     "meta_title": "Khalifa University PhD Fall 2027: Funding at Admission",
-    "faq": "Q: Do I need to apply separately for a Khalifa University PhD scholarship?\nA: No. You indicate interest in scholarship consideration on the admission application, and awards are confirmed at the end of the admission process, subject to availability.\n\nQ: How much is the stipend?\nA: The scholarship pages list a monthly stipend for PhD scholars but give no amount. The only figure shown is AED 9,200 a month for the separate China Scholarship Council joint scheme.\n\nQ: What is the deadline for Fall 2027?\nA: Applications are accepted until 1 February 2027, and the PhD is the only level open for that intake. The CSC joint scheme page mentions 10 February with no year, so follow the admissions page date.\n\nQ: What English score and GRE do I need?\nA: TOEFL iBT 91 or IELTS 6.5, taken at a test centre. The GRE with a quantitative score of at least 150 is required only for direct PhD applicants who lack a master's degree.\n\nQ: Do I have to find a supervisor before applying?\nA: No. Applicants need not contact a supervisor first, and the university assigns supervisors after the application stage, based on its research priorities."
+    "faq": "Q: Do I need to apply separately for a Khalifa University PhD scholarship?\nA: No. You indicate interest in scholarship consideration on the admission application, and awards are confirmed at the end of the admission process, subject to availability.\n\nQ: How much is the stipend?\nA: The scholarship pages list a monthly stipend for PhD scholars but give no amount. The only figure shown is AED 9,200 a month for the separate China Scholarship Council joint scheme.\n\nQ: What is the deadline for Fall 2027?\nA: Applications are accepted until 1 February 2027, and the PhD is the only level open for that intake. The CSC joint scheme page mentions 10 February with no year, so follow the admissions page date.\n\nQ: What English score and GRE do I need?\nA: TOEFL iBT 91 or IELTS 6.5, taken at a test centre. The GRE with a quantitative score of at least 150 is required only for direct PhD applicants who lack a master's degree.\n\nQ: Do I have to find a supervisor before applying?\nA: No. Applicants need not contact a supervisor first, and the university assigns supervisors after the application stage, based on its research priorities.",
+    "min_marks": "Master's: bachelor's CGPA 3.0; regular PhD: also master's CGPA 3.25; direct PhD: bachelor's CGPA 3.5 (4-point scale)"
   },
   {
     "kind": "scholarship",
@@ -5888,7 +5898,8 @@
     "status": "published",
     "meta_description": "Wuhan University Chinese Government Scholarship Type B for master's and PhD: tuition waived, housing, allowance. Apply by 25 February 2027.",
     "meta_title": "Wuhan University CSC Type B Scholarship 2027",
-    "faq": "Q: What does the scholarship cover?\nA: It covers tuition and application fee, free housing, a living allowance and medical insurance. Flights to China are your own cost. The page gives no amount for the allowance.\n\nQ: Is there an application fee?\nA: No. The university says there is no application fee for this scholarship and warns that it does not use individuals or agents to recruit students.\n\nQ: What age and grade limits apply?\nA: Master's applicants must be under 35 and doctoral applicants under 40. You need a GPA of at least 3.0 out of 4.0, 3.75 out of 5.0 or 75 percent, or an equivalent.\n\nQ: Which language scores do I need?\nA: HSK 5 or higher for Chinese-taught programmes. For English-taught programmes, TOEFL 80 or IELTS 6.0, or proof of English-medium study followed by a Wuhan University test. Clinical medicine also needs HSK 4.\n\nQ: Do I need an acceptance letter from a professor?\nA: No. It is optional, and the page says you can leave it out if you cannot obtain one.\n\nQ: When will I know whether I am selected?\nA: Wuhan University sends pre-admission letters by mid-March 2027. CSC then decides the final winners, and admission notices go out by July 2027."
+    "faq": "Q: What does the scholarship cover?\nA: It covers tuition and application fee, free housing, a living allowance and medical insurance. Flights to China are your own cost. The page gives no amount for the allowance.\n\nQ: Is there an application fee?\nA: No. The university says there is no application fee for this scholarship and warns that it does not use individuals or agents to recruit students.\n\nQ: What age and grade limits apply?\nA: Master's applicants must be under 35 and doctoral applicants under 40. You need a GPA of at least 3.0 out of 4.0, 3.75 out of 5.0 or 75 percent, or an equivalent.\n\nQ: Which language scores do I need?\nA: HSK 5 or higher for Chinese-taught programmes. For English-taught programmes, TOEFL 80 or IELTS 6.0, or proof of English-medium study followed by a Wuhan University test. Clinical medicine also needs HSK 4.\n\nQ: Do I need an acceptance letter from a professor?\nA: No. It is optional, and the page says you can leave it out if you cannot obtain one.\n\nQ: When will I know whether I am selected?\nA: Wuhan University sends pre-admission letters by mid-March 2027. CSC then decides the final winners, and admission notices go out by July 2027.",
+    "min_marks": "Overall GPA of 3.0 (4-point scale), 3.75 (5-point scale) or 75 per cent and above; equivalents accepted"
   },
   {
     "kind": "scholarship",
@@ -7256,6 +7267,7 @@
     "language_req": "unknown",
     "field_of_study": "Postgraduate taught programmes in the School of Law",
     "min_qualification": "A First Class Honours degree (Grade 1) or its equivalent",
+    "min_marks": "First-class honours (Grade 1) or equivalent in a Level 8 primary degree",
     "duration": "Not specified by the official source",
     "funding_coverage": "Up to 50% of the programme tuition fee. The page lists no living allowance, accommodation or travel funding.",
     "summary": "International non-EU students who accept a place on a School of Law postgraduate taught programme at University of Galway are automatically considered for up to 50% off tuition. The closing date is 31 March 2027, and a First Class Honours degree is expected.",
@@ -7403,6 +7415,7 @@
     "language_req": "unknown",
     "field_of_study": "Eligible full-time taught Masters courses at the University of Leeds (MBA and fully online courses are excluded)",
     "min_qualification": "A Bachelor's degree with a 2:1 (Hons) or equivalent, achieved or predicted, plus an offer for an eligible full-time taught Masters",
+    "min_marks": "Bachelor's degree at 2:1 (Hons) level or equivalent, achieved or predicted",
     "duration": "First year of study only",
     "funding_coverage": "A tuition fee discount of £3,000, £6,000 or £16,000 for the first year. The page says it can only be used as a fee reduction and cannot be used for maintenance or accommodation.",
     "summary": "Self-funded or partly funded international students with a Leeds offer for a full-time taught Masters starting September 2027 can apply for a £3,000, £6,000 or £16,000 fee discount. Round one closes on 28 February 2027.",
@@ -7501,6 +7514,7 @@
     "language_req": "unknown",
     "field_of_study": "Master's programmes at Copenhagen Business School",
     "min_qualification": "Admission to a CBS master's programme; the scholarship is aimed at highly qualified students and assessed on academic record, English proficiency and a Statement of Purpose",
+    "min_marks": "No minimum grade point average; applicants are compared on the programme's selection criteria",
     "duration": "Up to 22 months",
     "funding_coverage": "A tuition fee waiver and a monthly stipend of DKK 8,000 to help with living costs in Denmark, for a maximum of 22 months. The page notes the grant is taxable in Denmark.",
     "summary": "CBS receives a limited number of government scholarships for highly qualified non-EU/EEA master's students. Each includes a tuition fee waiver and DKK 8,000 a month for up to 22 months. Group 2 applicants apply by 15 January.",
@@ -7909,6 +7923,7 @@
     "language_req": "unknown",
     "field_of_study": "Master's programmes in Applied Physics, Electrical Engineering, Mechanical Engineering and Mathematics & Computer Science (twelve listed programmes)",
     "min_qualification": "A non-Dutch high school diploma or bachelor's degree, no completed higher education in the Netherlands, and a latest grade transcript with a GPA of at least 7.5 out of 10",
+    "min_marks": "GPA of at least 7.5 (10-point scale) on your latest transcript",
     "duration": "Two years, if you stay enrolled and meet the study progress rules (at least 45 ECTS in the first year)",
     "funding_coverage": "EUR 7,500 per academic year for two years, paid monthly to a Dutch or SEPA bank account. The page says it is not a full scholarship and you must expect to pay much of your tuition and living costs yourself.",
     "summary": "TU/e offers about 35 master's scholarships of EUR 7,500 a year for two years, funded by the Dutch government's Beethoven Programme, to international students starting in September 2027. Complete your application by 1 January 2027.",
@@ -8508,6 +8523,7 @@
     "language_req": "unknown",
     "field_of_study": "Master Accounting, Auditing and Control; Master Econometrics and Management Science; Master Economics and Business",
     "min_qualification": "A bachelor's degree with an average grade of at least 8.0 on a 1-10 scale, a selection offer for one of the three master's programmes, and non-EEA nationality",
+    "min_marks": "Bachelor's average grade of at least 8.0 on the Dutch 1 to 10 scale",
     "duration": "First year of the master's programme",
     "funding_coverage": "A partial tuition fee waiver of EUR 12,000 for the first year of the master's programme. You do not receive a sum of money; it reduces the tuition fee you pay as part of the immigration procedure.",
     "summary": "Four Philip Hans Franses Scholarships of EUR 12,000 off first-year tuition go to non-EEA master's students at Erasmus School of Economics in 2027-2028. Applications run from 1 December 2026 to 1 February 2027.",
@@ -8701,6 +8717,7 @@
     "language_req": "unknown",
     "field_of_study": "Undergraduate programmes at Dalhousie University (fall term entry)",
     "min_qualification": "Admission to, or an application to, a Dalhousie undergraduate programme; domestic and international students can apply",
+    "min_marks": "Typically an 80 per cent average, or 26 predicted or anticipated IB points",
     "duration": "Awards may be one-time or renewable for up to 4 years",
     "funding_coverage": "The page says more than 2,000 entrance awards are available each year, with an approximate range of $1,000 to $80,000 yearly and over four years. Individual award values are not listed on this page.",
     "summary": "Dalhousie's General Entrance Award application considers domestic and international fall 2027 undergraduates for hundreds of scholarships, bursaries and hybrid awards worth roughly $1,000 to $80,000. The deadline is 15 February 2027.",
@@ -9516,6 +9533,7 @@
     "language_req": "unknown",
     "field_of_study": "PhD programmes in 17 listed departments, including Brain Sciences, the Business School, Chemical Engineering, Civil and Environmental Engineering, Life Sciences, Mechanical Engineering and the School of Public Health",
     "min_qualification": "A first-class undergraduate or integrated master's degree, or a distinction in a standalone master's degree (held or expected), and a new PhD application at Imperial",
+    "min_marks": "First-class undergraduate or integrated master's degree, or a distinction in a standalone master's (held or expected)",
     "duration": "3.5 years of funding",
     "funding_coverage": "Full tuition fees, an annual stipend of GBP 27,036 (2027-28 rate), and GBP 2,000 per year towards research consumables for the first three years.",
     "summary": "Imperial College London funds 50 President's PhD Scholarships a year with full tuition, a GBP 27,036 stipend and research costs for 3.5 years. There are no nationality restrictions. The next rounds close on 11 January and 1 March 2027.",
@@ -9949,6 +9967,7 @@
     "language_req": "unknown",
     "field_of_study": "Campus-based taught master's degrees in the listed departments, including Computer Science, Mathematics and Statistics, Physics and Astronomy, Finance and Accounting, Law, Education and Social and Political Sciences",
     "min_qualification": "The equivalent of a UK upper second class degree (2:1), International fee status and an offer for an eligible taught master's starting in September 2027",
+    "min_marks": "Equivalent of a UK upper second-class degree (2:1), achieved or expected",
     "duration": "One year",
     "funding_coverage": "A GBP 15,000 reduction in first-year International tuition fees. It does not recur in later years.",
     "summary": "Exeter offers 150 Excellence Scholarships of GBP 15,000 off first-year fees to international master's offer holders starting in September 2027. Round 1 closes on 28 January 2027.",
@@ -10043,6 +10062,7 @@
     "language_req": "unknown",
     "field_of_study": "MSc Computational Science (joint degree), Faculty of Science",
     "min_qualification": "Non-EU/EEA and non-Swiss nationality, top 10% of graduates of your class, and a complete application to the master's programme",
+    "min_marks": "Top 10 per cent of graduates; usually a GPA of 3.5 (US 4-point), UK first class, or Dutch 8 or above",
     "duration": "One year, with a second year possible for two-year programmes",
     "funding_coverage": "A grant of EUR 26,125, paid in monthly instalments. It is not a tuition fee waiver: the recipient still pays the full tuition fee, with the option of monthly instalments.",
     "summary": "The University of Amsterdam awards one Amsterdam Merit Scholarship of EUR 26,125 for the September 2027 start of the MSc Computational Science. Non-EU/EEA students apply by 15 January 2027.",
@@ -10137,6 +10157,7 @@
     "language_req": "unknown",
     "field_of_study": "Undergraduate programmes at Western's main campus (the page lists no field restriction)",
     "min_qualification": "Outstanding academic performance, a nomination from your school, an application to Western's main campus and full-time registration",
+    "min_marks": "Overall average of at least 90 per cent on all Grade 12U/M courses, or equivalent",
     "duration": "Four years",
     "funding_coverage": "Three International President's Entrance Scholarships of $100,000 each, plus the Neen Hodgins President's International Entrance Scholarship of up to $100,000, paid at $25,000 per academic year for four years.",
     "summary": "Western University in Canada offers entrance awards of up to $100,000 for international undergraduates through its National Scholarship Program. Your school must nominate you, and the deadline is 14 February 2027.",
@@ -10871,6 +10892,7 @@
     "language_req": "unknown",
     "field_of_study": "One-year full-time, in-person taught Master's programmes in any discipline at Glasgow (diplomas and certificates excluded)",
     "min_qualification": "Grades equivalent to UK first class honours and an offer for a full-time one-year Master's starting in September 2027",
+    "min_marks": "Grades equivalent to UK first-class honours",
     "duration": "One year only",
     "funding_coverage": "GBP 10,000 tuition fee waiver for one year.",
     "summary": "Glasgow has 350 Global Leadership Scholarships, each a GBP 10,000 tuition fee waiver, for high-achieving international students starting a one-year Master's in September 2027. Pakistan is on the eligible list.",
@@ -11109,6 +11131,7 @@
     "language_req": "unknown",
     "field_of_study": "Full-time postgraduate taught and MRes courses at Brunel (PhD, MPhil, PG Cert and PG Dip excluded)",
     "min_qualification": "A minimum UK 2:1 or equivalent undergraduate degree, an offer for a full-time PGT or MRes course starting September 2027 or January 2028, overseas fee status and self-funding",
+    "min_marks": "UK 2:1 or above, or an equivalent undergraduate degree",
     "duration": "One year, or two years for a two-year full-time course",
     "funding_coverage": "GBP 6,000 tuition fee reduction for each year, for up to two years on a two-year full-time course.",
     "summary": "Brunel gives self-funded international Master's students with a UK 2:1 or equivalent a GBP 6,000 fee reduction, with no application form. The advisory deadline is 1 September 2027.",
@@ -13275,6 +13298,7 @@
     "language_req": "unknown",
     "field_of_study": "Full-time, fully on-campus taught postgraduate programmes (MA, MArch, MSc, MBA, LLM and EMBA) at Lancaster's Bailrigg campus",
     "min_qualification": "A first or 2:1 level average (or equivalent) in your undergraduate studies and a conditional or unconditional offer for 2027 entry",
+    "min_marks": "Average at first-class or 2:1 level in undergraduate studies (or equivalent), achieved or in progress",
     "duration": "Taught master's programme, as a tuition fee reduction",
     "funding_coverage": "A tuition fee reduction of GBP 10,000.",
     "summary": "Lancaster gives international students from Pakistan and 11 other countries a GBP 10,000 tuition fee reduction on full-time taught master's courses starting in 2027. It is awarded automatically to those with a first or 2:1 level average.",
@@ -13417,6 +13441,7 @@
     "language_req": "unknown",
     "field_of_study": "Taught postgraduate courses in the Faculty of Engineering: aeronautical, architecture, biomedical, chemical, civil and environmental, design manufacture and engineering management, electronic and electrical, marine, mechanical and aerospace, naval architecture, ocean engineering, product design, prosthetics and orthotics, and renewable energy",
     "min_qualification": "Academic excellence, usually a UK first class undergraduate degree or international equivalent; self-funded international (non-EU) fee-paying offer-holder for September 2027",
+    "min_marks": "Usually a UK first-class undergraduate degree or an international equivalent",
     "duration": "One year; additional GBP 6,000 for the second year of listed two-year courses",
     "funding_coverage": "GBP 9,000 to GBP 12,000 towards tuition fees.",
     "summary": "Strathclyde's Dean's International Excellence Awards give a limited number of exceptional international engineering master's offer-holders GBP 9,000 to 12,000 off tuition for September 2027. No application; successful holders are contacted before 30 July 2027.",
@@ -15787,6 +15812,7 @@
     "language_req": "unknown",
     "field_of_study": "Courses in the RMIT College of Design and Social Context (excluding Master by Research and PhD)",
     "min_qualification": "Australian-equivalent GPA of 2.0, 60% average or ATAR 60 in the qualifying qualification at the time of application",
+    "min_marks": "Australian-equivalent GPA 2.0, or a 60 per cent average, or ATAR 60 in the qualifying qualification",
     "duration": "One-off payment towards future tuition fees",
     "funding_coverage": "AUD 5,000 one-off payment towards future tuition fees, paid after the first census date into the student's university account.",
     "summary": "RMIT offers a one-off AUD 5,000 tuition bursary to commencing international students in College of Design and Social Context courses in Semester 1 or 2 2027. Submit the expression of interest by 19 February 2027 for Semester 1; availability is first come, first served.",
@@ -15887,6 +15913,7 @@
     "language_req": "unknown",
     "field_of_study": "International master's programmes at the University of Vaasa for the autumn 2027 intake",
     "min_qualification": "GPA of at least 4/5 (ECTS scale or equivalent) and payment of the remaining tuition within 60 days of the acceptance offer",
+    "min_marks": "GPA of at least 4 on the five-point ECTS scale, or equivalent",
     "duration": "First year of master's study; a second-year Academic Achievement Scholarship of EUR 4,000 is available on conditions",
     "funding_coverage": "EUR 4,000 off the first-year tuition fee of EUR 14,000, so the first year costs EUR 10,000.",
     "summary": "The University of Vaasa gives master's applicants with a GPA of at least 4/5 a EUR 4,000 reduction on the EUR 14,000 first-year tuition fee for autumn 2027. Choose the scholarship option in your programme application; rolling admission closes on 31 March 2027.",
@@ -16106,6 +16133,7 @@
     "language_req": "unknown",
     "field_of_study": "Undergraduate and postgraduate coursework degrees at Adelaide University (some programs excluded)",
     "min_qualification": "Undergraduate: ATAR 99 or international equivalent; undergraduate and postgraduate: overall GPA of at least 6.7 on a 7.0 scale or a comparable score",
+    "min_marks": "Overall GPA of at least 6.7 (7.0 scale) or comparable; undergraduates may instead qualify with an ATAR of 99",
     "duration": "Standard full-time duration of the coursework program",
     "funding_coverage": "A 50% tuition fee reduction for the standard full-time duration of the coursework program.",
     "summary": "Adelaide University offers a limited number of 50% tuition scholarships to international students with outstanding academic results, assessed by a panel. An application form is required; applications opened on 24 August 2026 and are reviewed on a rolling basis.",
@@ -16208,6 +16236,7 @@
     "language_req": "unknown",
     "field_of_study": "Undergraduate and postgraduate coursework degrees at Adelaide University (some programs excluded)",
     "min_qualification": "Credit-level results: ATAR 75 (SSCE or equivalent) or overall GPA of 5.0 on a 7.0 scale or comparable",
+    "min_marks": "Overall GPA of 4.5 or 5.0 (7.0 scale) or comparable; the figure depends on the qualification used",
     "duration": "Standard full-time duration of the coursework program",
     "funding_coverage": "A 15% tuition fee reduction for the standard full-time duration of the coursework program.",
     "summary": "Adelaide University automatically gives international students with a credit average a 15% tuition fee reduction on a coursework degree. No scholarship application is needed; it is awarded at the time of offer.",
@@ -16312,6 +16341,7 @@
     "language_req": "unknown",
     "field_of_study": "Eligible UniSQ award degrees commencing in the 2027 teaching year, across all fields of study",
     "min_qualification": "Minimum 90% academic average in prior studies and IELTS overall 7.0 with no sub-score below 6.5 for scholarship assessment, or ATAR 90 for Australian qualifications",
+    "min_marks": "Academic average of at least 90 per cent in prior studies, or ATAR 90 for Australian secondary qualifications",
     "duration": "Duration of the degree as outlined in the offer letter",
     "funding_coverage": "A 15% reduction on tuition fees, applied directly to tuition for the duration of the degree.",
     "summary": "UniSQ automatically awards a 15% tuition fee reduction to high-achieving new international students for 2027, with a 90% academic average and IELTS 7.0 overall for scholarship assessment. There is no application; recipients can join the International Student Ambassador Program.",
@@ -16873,6 +16903,7 @@
     "language_req": "unknown",
     "field_of_study": "Environmental sciences, policy and management (two-year Erasmus Mundus Joint Master, 120 ECTS)",
     "min_qualification": "A good first degree (3.5 GPA or above, Bachelor or equivalent) in a subject related to environmental sciences, policy or management; other degrees considered with demonstrated commitment to environmental challenges",
+    "min_marks": "GPA of 3.5 or above in a relevant bachelor's degree (the page does not name the scale)",
     "duration": "24 months (120 ECTS)",
     "funding_coverage": "Partial tuition fee waivers and living stipends for outstanding students through CEU and MESPOM Consortium financial aid; the page does not give amounts. The participation fee for non-EU/EEA students is EUR 18,000 per academic year (subject to change).",
     "summary": "The MESPOM consortium offers financial aid, including partial tuition waivers and living stipends, to applicants to its 2027-2029 Erasmus Mundus Joint Master in environmental sciences, policy and management who apply by 7 January 2027.",
@@ -16969,6 +17000,7 @@
     "language_req": "unknown",
     "field_of_study": "Flood risk management (two-year Erasmus Mundus Joint Master; civil or environmental engineering, geosciences, physical geography or similar)",
     "min_qualification": "A first degree equivalent to a BSc (180 ECTS) with a GPA of at least B/B+ or UK 2:1 in civil or environmental engineering, geosciences, physical geography or a similar subject with mathematics and water-related subjects",
+    "min_marks": "Minimum GPA depends on the country where the degree was earned, as set by IHE Delft",
     "duration": "Up to 24 months",
     "funding_coverage": "Participation costs (tuition, library and laboratory costs, full insurance cover and other mandatory costs) plus EUR 1,400 per month for subsistence, accommodation, travel and installation for up to 24 months. A limited number of reduced-fee scholarships charge EUR 3,000 instead of EUR 18,000 tuition.",
     "summary": "Erasmus Mundus scholarships for the Flood Risk Management joint master cover participation costs and pay EUR 1,400 a month for up to 24 months. Applicants from partner countries, which includes Pakistan, apply by 3 January 2027.",
@@ -17017,6 +17049,7 @@
     "language_req": "unknown",
     "field_of_study": "Groundwater and global change: impacts and adaptation (two-year Erasmus Mundus Joint Master; geology, hydraulic, civil, environmental or agricultural engineering, geosciences and similar)",
     "min_qualification": "A first degree equivalent to a BSc (180 ECTS) with a CGPA of at least B/B+ (US) or UK upper second class in a related subject, with sufficient mathematics",
+    "min_marks": "Minimum GPA depends on the country where the degree was earned, as set by IHE Delft",
     "duration": "2 years",
     "funding_coverage": "Participation costs (tuition, library and laboratory costs, full insurance cover and other mandatory costs) plus EUR 1,400 per month for subsistence, student travel and installation for the entire two years.",
     "summary": "About 15 Erasmus Mundus scholarships a year for the Groundwater and Global Change joint master cover participation costs and pay EUR 1,400 a month for two years. Partner-country applicants, which includes Pakistan, apply by 3 January 2027.",
@@ -17065,6 +17098,7 @@
     "language_req": "unknown",
     "field_of_study": "Building Information Modelling (BIM) for integrated design, construction and operation; one-year European master, rotating between partner universities, taught in English",
     "min_qualification": "Admission to the BIM A+ master through the online application; the programme's admission requirements page could not be read for this listing",
+    "min_marks": "No minimum grade; grades count in the ranking",
     "duration": "1 academic year (study starts October 2027)",
     "funding_coverage": "Up to 2 consortium scholarships of EUR 14,000 (EUR 9,000 tuition covered plus a EUR 5,000 allowance) and up to 12 partial scholarships of EUR 5,000 (the student pays EUR 4,000 tuition), for mobility tracks 1 and 2. EU citizens residing in Europe can also be considered for up to 4 EU scholarships of EUR 6,500.",
     "summary": "The BIM A+ consortium funds up to 2 scholarships of EUR 14,000 and up to 12 of EUR 5,000 for its 2027/28 master, open to every nationality. The first call closes on 31 January 2027, 23:59 UTC.",
@@ -17209,6 +17243,7 @@
     "language_req": "unknown",
     "field_of_study": "Economics: economic policies, globalisation, development and sustainable development (two-year Erasmus Mundus Joint Master with majors and minors across several countries)",
     "min_qualification": "A Bachelor's or equivalent degree (180 ECTS), in economics or another field with at least 24 ECTS in economics and 6 ECTS in statistics or econometrics; Bachelor's GPA of at least 70 percent of the maximum scale is used in selection",
+    "min_marks": "Bachelor's GPA of at least 70 per cent of the maximum on the grading scale",
     "duration": "2 years",
     "funding_coverage": "The Erasmus Mundus scholarship covers tuition fees, including the health and accident insurance scheme, and a monthly allowance of EUR 1,400 during both academic years. Additional top-up scholarships exist for targeted regions, including Asia, which lists Pakistan; the page does not give those amounts.",
     "summary": "EPOG's Erasmus Mundus scholarship covers tuition and insurance and pays EUR 1,400 a month for both years. Applications for the 2027-2029 cohort close on 27 January 2027 at 13:00 Paris time.",
@@ -17449,6 +17484,7 @@
     "language_req": "unknown",
     "field_of_study": "Multiphase systems and sustainable processes (two-year Erasmus Mundus MSc in chemical, aerospace, mechanical, civil, physics and materials-related engineering)",
     "min_qualification": "A Bachelor of Science or Bachelor of Engineering or equivalent from an accredited university, with a CGPA of at least 65 percent of the maximum scale and a diploma not older than 31 January 2024; Bachelor of Technology degrees are not accepted",
+    "min_marks": "CGPA equal to or better than 65 per cent of the grading scale maximum",
     "duration": "24 months (two years)",
     "funding_coverage": "The EMJM scholarship is EUR 1,400 per month with free health and accident insurance and a waiver of the participation fees; the consortium scholarship cuts a self-funded student's fees from EUR 9,000 to EUR 2,000 for two years. About 22 EMJM scholarships are awarded on average per edition.",
     "summary": "MULTIPHASE awards on average 22 EMJM scholarships per edition at EUR 1,400 a month with a fee waiver. Applications for the 2027 campaign close on 31 January 2027 at 23:59 Paris time.",
@@ -17883,6 +17919,7 @@
     "language_req": "unknown",
     "field_of_study": "International Master's programmes at Linköping University",
     "min_qualification": "A GPA of 3.5 or higher on a 4.0 scale, a first or high second class degree, or an equivalent average, plus an admission to a LiU international Master's programme ranked first priority",
+    "min_marks": "GPA of at least 3.5 (four-point scale), a first or high second-class degree, or an equivalent average",
     "duration": "Applied to the tuition fees of the Master's programme",
     "funding_coverage": "Tuition fees for a scholarship holder are normally reduced by 50 percent; a limited number are offered, and the university decides each year how many and what percentage.",
     "summary": "Linköping University offers a limited number of International Scholarships that normally cut Master's tuition by 50 percent. The 2027 application window runs from 1 to 5 April 2027, 23:59 CET, for already-admitted fee-paying students.",
@@ -18219,6 +18256,7 @@
     "language_req": "unknown",
     "field_of_study": "Undergraduate degree programmes at Carleton University (fall 2027 entry)",
     "min_qualification": "Entering Carleton directly from high school or CEGEP with no previous post-secondary attendance, an admission average of 90 percent or better and leadership in extracurricular activities",
+    "min_marks": "Admission average of 90 per cent or higher by the application deadline of 1 March",
     "duration": "Four years, renewable with an annual GPA of 10.0",
     "funding_coverage": "Chancellor's Scholarships CAD 32,000 (8,000 x four years), Richard Lewar CAD 21,500, Scholarships of Excellence, SHAD and Jay Woo and CAA CAD 20,000 each (5,000 x four years), and one Riordon Scholarship of full tuition capped at the Canadian domestic tuition amount.",
     "summary": "Carleton's Prestige Scholarships are its highest entrance awards, from CAD 20,000 over four years to one full-tuition award. The international costs page lists them for international applicants. Applications are due by email on 1 March 2027.",
@@ -18555,6 +18593,7 @@
     "language_req": "unknown",
     "field_of_study": "Full-time on-campus postgraduate taught (master's) programmes at SOAS, starting in the 2027/28 academic year",
     "min_qualification": "An offer for a full-time on-campus Postgraduate Taught programme, overseas fee status and at least a UK upper second-class (2:1) degree or international equivalent",
+    "min_marks": "UK upper second-class (2:1) or international equivalent, as a minimum",
     "duration": "First year of tuition fees only for two-year programmes",
     "funding_coverage": "A tuition fee waiver of GBP 8,000; SOAS offers over 150 of these scholarships. For a two-year programme the waiver applies to the first year of tuition fees only.",
     "summary": "SOAS offers over 150 GBP 8,000 tuition fee waivers to overseas fee-paying students who start a full-time on-campus master's in 2027/28. The page gives 9 April 2027 as the deadline in two places and 30 April and 11 June 2027 as award rounds elsewhere.",
@@ -18604,6 +18643,7 @@
     "language_req": "unknown",
     "field_of_study": "Full-time master's programmes at BI campuses Oslo, Bergen and Trondheim",
     "min_qualification": "International citizenship, not resident in Norway, a strong academic record (minimum overall GPA of 4.0 on the ECTS scale) and admission to the first year of a full-time master's programme as a first graduate degree",
+    "min_marks": "Overall GPA of at least 4.0 on the ECTS scale (BI converts foreign grades)",
     "duration": "Up to two years of tuition, if progression requirements are met",
     "funding_coverage": "Full tuition fees for up to two years if you meet the academic progression requirements; some candidates receive one year of tuition only.",
     "summary": "BI Norwegian Business School's Master International Scholarship covers full tuition for up to two years for international applicants with strong academic records. Apply with your admission application by 1 March; the pages give no year.",
@@ -18651,6 +18691,7 @@
     "language_req": "unknown",
     "field_of_study": "Undergraduate study at Grinnell College (fall 2027 entry)",
     "min_qualification": "International applicant (not a US citizen, permanent resident or approved refugee or asylee) applying for admission to Grinnell and completing the financial aid forms by the admission deadline",
+    "min_marks": "No minimum GPA or test score; the whole application is read",
     "duration": "Aid is renewed automatically each year for international students, according to the page",
     "funding_coverage": "Need-based grants and student employment. Grinnell says it is committed to meeting 100 percent of the institutionally determined need of admitted international students who complete the aid application by their deadline. The amount is individual and not stated.",
     "summary": "Grinnell College says it will meet 100 percent of demonstrated need for admitted international students who submit aid forms by their admission deadline (Regular Decision: 15 January 2027). Admission is need-aware for international applicants.",
