@@ -26,6 +26,16 @@
   </section>
   {% endif %}
 
+  {% if spec.sections %}
+  <section class="section tight prose country-guide" aria-labelledby="cg-title">
+    <h2 id="cg-title">Studying and working in {{ extra.country_name }}: what to know before you apply</h2>
+    {% for s in spec.sections %}<h3>{{ s.heading }}</h3>{% for p in s.paragraphs %}<p>{{ p }}</p>{% endfor %}{% endfor %}
+    {% if spec.links %}<h3>Official sources</h3>
+    <ul class="official-links">{% for l in spec.links %}<li><a href="{{ l.url }}" rel="noopener" target="_blank">{{ l.label }}</a></li>{% endfor %}</ul>
+    <p class="muted">These links open the official websites in a new tab. This guide was written from those official pages in December 2026. Rules, fees and dates change, so check the current page before you rely on anything here.</p>{% endif %}
+  </section>
+  {% endif %}
+
   {% if spec.faq %}{{ faq_block(spec.faq, 'Common questions', 'lf', css='section tight') }}{% endif %}
 
   {% if guides %}

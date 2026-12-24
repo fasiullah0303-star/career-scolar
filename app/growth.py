@@ -4,7 +4,9 @@ calendar, calendar files, landing pages for common searches, and the most viewed
 Everything here reads real data. Landing-page text is original editorial copy; it describes how to
 use a kind of opportunity and never states facts about a specific listing that the listing doesn't hold.
 """
+import json
 from datetime import datetime, timedelta
+from pathlib import Path
 
 from . import countries as C
 from . import opportunities as O
@@ -524,6 +526,22 @@ COUNTRY_NOTES = {
     "IN": "Scholarships in India are offered by central and state governments, universities and private foundations. Many require domicile or category certificates; check what each call asks for.",
     "CA": "Canadian universities fund many research master's and PhD students through university awards and supervisor funding. Coursework master's degrees are more often self-funded.",
 }
+
+
+_COUNTRY_GUIDES = None
+
+
+def country_guide(slug):
+    """The original text for a country page (seed/country_guides.json): three sections, three questions and a few
+    official links, all written from the country's official pages. Returns {} for a country without one."""
+    global _COUNTRY_GUIDES
+    if _COUNTRY_GUIDES is None:
+        path = Path(__file__).resolve().parent.parent / "seed" / "country_guides.json"
+        try:
+            _COUNTRY_GUIDES = {g["slug"]: g for g in json.loads(path.read_text(encoding="utf-8"))}
+        except (OSError, ValueError, KeyError):
+            _COUNTRY_GUIDES = {}
+    return _COUNTRY_GUIDES.get(slug, {})
 
 
 def country_slug(code):
