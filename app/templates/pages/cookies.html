@@ -1,5 +1,5 @@
 {% extends "pages/_page.html" %}
-{% block lede %}<p>Last updated: 14 December 2026. This page lists what {{ settings.site_name }} stores on your device, why, and what you can choose.</p>{% endblock %}
+{% block lede %}<p>Last updated: 24 December 2026. This page lists what {{ settings.site_name }} stores on your device, why, and what you can choose.</p>{% endblock %}
 {% block body %}
 {% set has_analytics = gtm_id or settings.ga_measurement_id %}
 {% set has_ads = settings.adsense_publisher_id %}
@@ -39,5 +39,5 @@
 <p>We do not currently use analytics or advertising cookies. If we add them, they will run only after you allow them in a cookie banner.</p>
 {% endif %}
 <h2>Fonts</h2>
-<p>The CV builder page loads its font choices from Google Fonts. Your browser makes that request to Google's servers, which see your IP address and browser details. The rest of the site uses fonts hosted on this site.</p>
+<p>Every public page, including the CV builder, uses fonts hosted on this site. No page asks Google's servers for fonts, so opening a page sends no font request to a third party.</p>
 {% endblock %}

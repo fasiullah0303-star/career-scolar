@@ -125,11 +125,12 @@ def test_cookie_policy_describes_what_the_site_really_does(app):
                    "Google Tag Manager", "Google Analytics", "Fonts", "data-open-consent"):
         assert needle in html or needle in text, needle
     assert "We do not currently use analytics" not in text           # that sentence was the audit's mismatch
-    assert "Last updated: 14 December 2026" in text
-    # the CV builder is the only page that really loads Google Fonts; the policy says so
-    assert "fonts.googleapis.com" not in app.test_client().get("/").get_data(as_text=True)
-    assert "fonts.googleapis.com" in app.test_client().get("/cv-builder").get_data(as_text=True)
-    assert "CV builder page loads" in text
+    assert "Last updated: 24 December 2026" in text
+    # the CV builder used to load Google Fonts; its fonts are now hosted here, and the policy says no page asks Google for fonts
+    for page in ("/", "/cv-builder"):
+        body = app.test_client().get(page).get_data(as_text=True)
+        assert "fonts.googleapis.com" not in body and "fonts.gstatic.com" not in body, page
+    assert "No page asks Google's servers for fonts" in text
 
 
 def test_privacy_policy_matches_the_cookie_policy(app):

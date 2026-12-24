@@ -1,0 +1,11 @@
+Fonts used by the CV builder themes (latin subset, served from this site).
+
+DM Sans            designed by Colophon Foundry and Indian Type Foundry
+Inter              designed by Rasmus Andersson
+JetBrains Mono     designed by JetBrains
+Lora               designed by Cyreal
+Playfair Display   designed by Claus Eggers Sorensen
+
+All five are published under the SIL Open Font License, Version 1.1, which allows use, copying and redistribution
+with the fonts. The licence text is at https://openfontlicense.org/open-font-license-official-text/
+The files were taken unchanged from the Google Fonts distribution of these open-licence families.
