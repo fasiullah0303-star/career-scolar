@@ -761,6 +761,11 @@ def country_page(country_slug):
         "guides": ["choosing-a-country-and-university-for-masters", "budgeting-for-study-abroad", "first-month-abroad-checklist"],
         "kind": "any",
     }
+    guide = GR.country_guide(country_slug)
+    if guide:
+        spec["sections"] = guide["sections"]
+        spec["links"] = guide["links"]
+        spec["faq"] = [(f["q"], f["a"]) for f in guide["faq"]]
     return _landing(spec, items, f"/opportunities-in/{country_slug}", {"country": code, "country_name": name, "from_items": GR.open_to_students_from(code)})
 
 
