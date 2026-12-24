@@ -83,7 +83,7 @@
   html[data-cv-theme="classic"] { background: #fbf6ea !important; }
   html[data-cv-theme="sidebar"] { background: linear-gradient(90deg, #0e4c5b 0 68mm, #fff 68mm) !important; }
   .sidebar, .sb-scrim, .topbar, .site-footer, .page-head, .cv-toolbar, .cv-form, .cv-stage-head, .theme-dialog,
-  .flashes, .cookie-bar, .toast, noscript { display: none !important; }
+  .cv-about, .flashes, .cookie-bar, .toast, noscript { display: none !important; }
   .app { display: block !important; min-height: 0 !important; }
   .app-main { display: block !important; }
   .page-body, .wrap { padding: 0 !important; margin: 0 !important; max-width: none !important; }

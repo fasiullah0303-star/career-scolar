@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon with context %}
+{% from "_macros.html" import icon, faq_block with context %}
 {% block head_scripts %}
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@300&family=JetBrains+Mono:wght@400;600&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@600;700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cv-fonts.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cv-themes.css') }}">
 <script src="{{ url_for('static', filename='js/cv.js') }}" defer></script>
 {% endblock %}
@@ -98,6 +98,34 @@
       </div>
     </div>
   </div>
+
+  <section class="section tight prose cv-about" aria-labelledby="cv-about-title">
+    <h2 id="cv-about-title">About this CV builder</h2>
+    <h3>How it works</h3>
+    <ol>
+      <li>Fill in the six sections above: personal details, education, work and research experience, projects, skills with certifications and languages, and publications, awards and referees. Leave out anything that does not apply.</li>
+      <li>Open <strong>Select Theme</strong> to choose one of the {{ themes|length - 1 }} layouts or the original academic one. Your text stays when you change theme.</li>
+      <li>Watch the A4 preview. The line above it tells you whether the CV fits on one page.</li>
+      <li>Choose <strong>Save as PDF</strong>. Your browser's print window opens; pick "Save as PDF" as the printer and save the file. Only the CV is printed, not this page.</li>
+    </ol>
+    <h3>Which theme to choose</h3>
+    <p>Most scholarship panels and academic search committees read a CV for content, so a plain layout is the safer choice for them. <strong>Academic Classic</strong> is the original template of this site. <strong>ATS Professional</strong> is a single column with standard headings and no graphics, made for application portals that read a CV automatically; no theme can promise that every system will read it correctly. <strong>European Pro</strong> adds structured personal details and an optional photo. <strong>Tech Modern</strong> groups technical skills under headings, and the other themes are mainly about looks. If a call tells you to use its own CV or form, use that instead.</p>
+    <h3>What to put in a CV for a scholarship or research application</h3>
+    <p>Start with education, because that is what most selection committees check first: degree, institution, years, and the result or thesis title. Under experience, write what you did and what came of it, with numbers where you have them. Add projects, publications, awards and the languages you work in. List referees only when the call asks for them, and ask each person before you name them. Check the official call for a page limit or a required format before you finalise the file. The guides below go through these points in more detail.</p>
+    <ul>
+      <li><a href="{{ url_for('public.guide', slug='building-an-academic-cv-that-is-easy-to-scan') }}">Building an academic CV that is easy to scan</a></li>
+      <li><a href="{{ url_for('public.guide', slug='how-to-write-a-cv-for-a-job-application') }}">How to write a clear CV for jobs and internships</a></li>
+      <li><a href="{{ url_for('public.guide', slug='scholarship-document-checklist') }}">A document checklist for scholarship applications</a></li>
+      <li><a href="{{ url_for('public.guide', slug='choosing-referees-and-reference-letters') }}">Choosing referees and getting strong reference letters</a></li>
+    </ul>
+    <h3>Your data stays on your device</h3>
+    <p>What you type, the theme and a resized copy of your photo are kept in your browser's own storage on this device. The page sends none of it to Scholar Career. This also means that clearing your browser data removes the CV, and that on a shared computer you should press <strong>Clear everything</strong> when you finish. The <a href="{{ url_for('public.privacy') }}">privacy policy</a> describes this and the other tools.</p>
+    {{ faq_block([
+      ('Do I need an account, and does it cost anything?', 'No. The CV builder is free and has no sign-up. It works in the browser without logging in.'),
+      ('Where is my CV saved?', 'In your browser, on the device you are using. Opening the page on another device or in another browser starts with an empty CV, so save the PDF when you are happy with it.'),
+      ('Can I use it on a phone?', 'The form and the preview work on a small screen, and a View preview link takes you to the preview. Saving a PDF uses your browser\'s print window, so what you see there depends on the browser.')
+    ], 'Common questions', 'cv-faq', open_first=False, css='section tight') }}
+  </section>
 </div>
 
 <dialog class="theme-dialog" data-theme-dialog aria-labelledby="theme-title">
