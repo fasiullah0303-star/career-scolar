@@ -75,3 +75,11 @@ The remaining pages either state no grade at all (many scholarships are awarded 
 - Twente's NL Scholarship gives a CGPA figure as a guide to what "an excellent student" means; it is worded that way.
 - Pages that changed after 24 December 2026 are not reflected; the sources above are the pages read on that day.
 
+
+## Scholarships with no stated grade (25 December 2026)
+
+Most official pages give no minimum grade (no figure, several awards with different figures, or an unreadable page). For those
+scholarships the "Can I apply?" box no longer prints a "Grades needed: Not stated" row; the row appears only when a value is held.
+Nothing else changes: the other rows keep their "Not stated" wording, and the full Eligibility list further down the page still reads
+"Minimum marks or GPA: Not specified", so a reader can still see that no grade is known. Tests: `tests/test_min_marks.py`
+(`test_the_grades_row_is_hidden_when_no_grade_is_stated_and_shown_when_one_is`, `test_glance_function_leaves_the_grades_row_out_only_when_empty`).

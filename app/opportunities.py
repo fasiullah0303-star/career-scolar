@@ -134,7 +134,9 @@ def apply_glance(d):
             who = ""
         rows.append(row("Who can apply", who, "#eligibility", "Full eligibility" if who else ""))
         rows.append(row("Degree level", ", ".join(d["levels"])))
-        rows.append(row("Grades needed", plain_text(d.get("min_marks") or "", 120)))
+        grades = plain_text(d.get("min_marks") or "", 120)
+        if grades:                                      # most official pages state no grade, so an empty row would only repeat "Not stated"
+            rows.append(row("Grades needed", grades))
         qual = plain_text(d.get("min_qualification") or "", 140)
         if qual:
             rows.append(row("Other requirements", qual, "#eligibility", "Read all"))
