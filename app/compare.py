@@ -198,6 +198,31 @@ def build(slug):
     return out
 
 
+# The landing pages a visitor arrives on, and the comparison tables that answer the same question. Before this, each
+# table had a single link, from the /compare index; now it is also linked from the pages that cover the same ground.
+RELATED_TO_LANDING = {
+    "scholarships-for-international-students": ["european-university-scholarships", "ielts-required-vs-not-required-scholarships"],
+    "fully-funded-scholarships": ["fully-funded-scholarships-for-pakistani-students", "european-university-scholarships"],
+    "undergraduate-scholarships": ["undergraduate-vs-masters-scholarships"],
+    "masters-scholarships": ["undergraduate-vs-masters-scholarships"],
+    "scholarships-in-europe": ["european-university-scholarships"],
+    "scholarships-for-pakistani-students": ["fully-funded-scholarships-for-pakistani-students", "ielts-required-vs-not-required-scholarships"],
+    "scholarships-for-indian-students": ["ielts-required-vs-not-required-scholarships"],
+    "scholarships-without-ielts": ["ielts-required-vs-not-required-scholarships"],
+    "summer-research-programs": ["international-research-internship-comparison"],
+}
+
+
+def related_for_landing(landing_slug):
+    """[(path, title)] of the comparison tables that belong beside a landing page; only tables that are indexable today."""
+    out = []
+    for slug in RELATED_TO_LANDING.get(landing_slug, []):
+        page = build(slug)
+        if page and indexable(page):
+            out.append(("/compare/" + slug, page["spec"]["h1"]))
+    return out
+
+
 def indexable(page):
     """A comparison is indexed only when its table has enough real rows."""
     return page["n_rows"] >= MIN_ROWS
