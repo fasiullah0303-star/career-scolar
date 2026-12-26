@@ -6,20 +6,47 @@ live site or database was changed. Search Console and Bing data were **not** ava
 
 ## 1. The short answer
 
-**The site is not blocked, broken or hidden. It is 23 days old.**
+**Correction, 26 December, evening.** The first version of this report said the site had "zero impressions" and that
+this is normal for a new domain. Search Console screenshots sent by the owner show that was wrong: the site **was**
+indexed and **was** shown. The corrected summary follows.
 
-* The domain `scholarcareer.com` was registered on **3 December 2026** (public RDAP record, Verisign). The listings
-  went live on 14 December. Zero impressions after three weeks is what a new domain with no links to it normally looks
-  like; it is not, by itself, a sign of a technical fault.
-* Every technical check that can be made from outside is clean (section 2). More technical work will not by itself
-  create impressions. What changes them is: Google fetching and indexing the pages, other sites linking to this one, and
-  pages that answer specific questions better than what already ranks.
-* Searching for the name finds nothing yet, and "Scholar Career" is a very generic name. Other sites already use it
-  (for example the "Scholar Career Network" community on Skool). Until Google indexes the site, people should search
-  `scholarcareer.com`, not the two words.
-* Nobody can promise a ranking or a date. A realistic window for a new, link-less domain to start appearing for its own
-  name and for long, specific queries is a few weeks; for competitive phrases such as "fully funded scholarships for
-  Pakistani students 2027" it is months, if ever (those results are held by aggregators that are years old).
+**What Search Console shows (screenshots of the Performance report, domain property `scholarcareer.com`):**
+
+| Period | Clicks | Impressions | Average position |
+|---|---|---|---|
+| 3 December to 24 December (3-month view, Web) | 31 | 2.69K | 26.1 |
+| Last 24 hours on 26 December | 0 | 5 | 63.4 |
+
+In the daily chart, impressions start on about 5 December, rise to roughly 400 a day around 10 December, peak again
+around 15 December (the best day for clicks: 6), then fall during 17 to 19 December to a few a day, and stay there.
+
+What follows from that, and what does not:
+
+* **Google has indexed pages from this site and shown them.** The site is not blocked and not removed. Five impressions
+  at position 63 in the last 24 hours means at least some pages are still in the index; they are ranking far lower
+  than before (position 26 on average over the period, 63 now), not gone.
+* **The domain was registered on 3 December 2026** (public RDAP record), so the whole history is 23 days. An early
+  burst of impressions followed by a fall to a low, steady level is a common pattern for a new site: Google shows new
+  pages, then settles them according to what it learns about the site. That is one explanation. The data does not prove it.
+* **Another explanation cannot be ruled out: something that changed on the site between 14 and 18 December.** In those
+  five days the live database was rebuilt (14 Dec), the Matcher and Scholar AI were added (14 Dec), the site-wide
+  redesign, command palette and floating Scholar Buddy went live and the old Matcher URLs were redirected (17 Dec),
+  and Scholar Manager was added (18 Dec). The fall in impressions begins right after those changes. Timing is a
+  reason to check, not proof of cause.
+* **What an outside check found today:** the site answers Googlebot normally (25 of 25 requests returned 200, median
+  0.17 s), there is no `noindex` and no `X-Robots-Tag` on public pages, and Googlebot receives the same HTML as a browser.
+  So the site is serving correctly today. It says nothing about 14 to 19 December.
+* The Performance totals alone cannot tell the two explanations apart. The Pages tab (which URLs got impressions) and
+  the Crawl stats report (whether Google met errors on 14 to 19 December) can; see section 6.
+
+Other facts:
+
+* Every technical check that can be made from outside is clean (section 2).
+* "Scholar Career" is a very generic name, and other sites already use it (for example the "Scholar Career Network"
+  community on Skool). People should search `scholarcareer.com`, not the two words.
+* Nobody can promise a ranking or a date. For competitive phrases such as "fully funded scholarships for Pakistani
+  students 2027" the results are held by aggregators that are years old; for a young domain that is a matter of months
+  and links, not of markup.
 
 ## 2. What was measured
 
@@ -84,17 +111,21 @@ Nothing else needed changing in code. Rewriting titles or descriptions for the s
 
 ## 6. Data I need from you (please send, or paste as text; screenshots are fine)
 
-1. Search Console → **Settings → Ownership verification**: which method, and the property type (Domain or URL prefix).
-2. **Sitemaps** report: is `sitemap.xml` listed, its status, and "Discovered URLs".
-3. **Indexing → Pages**: the numbers for Indexed and Not indexed, and the list of reasons with counts (use Export).
-4. **URL Inspection** for the home page, one `/scholarships/…`, one `/jobs/…`, one `/guides/…`: the verdict
-   ("URL is on Google" or not), "Crawled/Discovered", last crawl date and the Google-selected canonical.
-5. **Performance** (since the start): impressions, clicks, and any queries or pages.
-6. **Security & Manual actions**: whether both say "No issues".
-7. **Links** report: the number of external links (it will probably be 0 or very small).
-8. Whether Bing Webmaster Tools is set up, and whether `INDEXNOW_ENABLED` is set in Railway.
+Already received: the Performance totals above (thank you). Still needed, most useful first:
 
-With those I can say which pages Google has and has not taken, and why, instead of guessing.
+1. **Performance → Pages tab**, date range 8 to 17 December: the top 10 URLs by impressions. Then the same for 20 to 26 December.
+   I will check whether each of those URLs still returns 200, is indexable and is in the sitemap.
+2. **Performance → Queries tab**, same two ranges: the top 10 queries. This shows what Google was showing the site for.
+3. **Settings → Crawl stats** (open report): the "Total crawl requests", "By response" and "Host status" charts for 1 to 26 December.
+   A spike in 5xx errors or "server connectivity" problems on 14 to 19 December would explain a fall.
+4. **Indexing → Pages**: the numbers for Indexed and Not indexed, with the list of reasons and their counts.
+5. **Sitemaps**: is `sitemap.xml` listed, its status and "Discovered URLs".
+6. **URL Inspection** for the home page, one `/scholarships/…`, one `/jobs/…` and one `/guides/…`: the verdict, the last crawl date and the Google-selected canonical.
+7. **Security & Manual actions**: both should say "No issues".
+8. **Links** report: the number of external links.
+9. Whether Bing Webmaster Tools is set up, and whether `INDEXNOW_ENABLED` is set in Railway.
+
+With 1 to 3 I can say whether the fall was a normal settling or something on the site, instead of guessing.
 
 ## 7. How to monitor (once a week, 10 minutes)
 
