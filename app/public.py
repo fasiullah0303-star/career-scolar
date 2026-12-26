@@ -665,6 +665,7 @@ def _landing(spec, items, path, extra=None):
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in spec["faq"]]})
     guides = GR._guides_by_slugs(spec.get("guides", []), 3)
     return render_template("landing.html", spec=spec, items=items, guides=guides, extra=extra or {},
+                           compare_links=CP.related_for_landing(path.strip("/")),
                            countries=GR.countries_with_listings(), links=[l for l in GR.landing_links() if l[1] != path],
                            ld=json_ld({"@context": "https://schema.org", "@graph": graph}),
                            meta=page_meta(f"{spec['title']} | Scholar Career", spec["meta"], path, noindex=not indexable))

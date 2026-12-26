@@ -45,6 +45,14 @@
   </section>
   {% endif %}
 
+  {% if compare_links %}
+  <section class="section tight" aria-labelledby="lc-title">
+    <h2 id="lc-title">Comparison tables</h2>
+    <p class="muted">The same facts lined up side by side, ordered by deadline. They are not rankings.</p>
+    <ul class="guide-index">{% for cpath, ctitle in compare_links %}<li><a href="{{ cpath }}">{{ ctitle }}</a></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
   <section class="section tight" aria-labelledby="lx-title">
     <h2 id="lx-title">Explore more</h2>
     <div class="chip-grid">
