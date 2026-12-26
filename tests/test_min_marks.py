@@ -91,3 +91,31 @@ def test_applies_once_shows_on_the_page_and_never_over_an_admin_edit(app):
     flat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
     assert "Grades needed" in flat and first["new"] in flat
     assert "Grades needed Not stated" not in flat
+
+
+def test_the_grades_row_is_hidden_when_no_grade_is_stated_and_shown_when_one_is(app):
+    """About 174 scholarship pages state no grade. The "Can I apply?" box leaves the row out for them instead of
+    printing "Grades needed: Not stated"; the other rows, and the full eligibility list further down, are unchanged."""
+    slug = "grades-row-check-listing"
+    with app.app_context():
+        _save_blank(slug)
+    c = app.test_client()
+    flat = lambda: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", htmllib.unescape(c.get(f"/scholarships/{slug}").get_data(as_text=True))))
+    page = flat()
+    assert "Can I apply?" in page and "Who can apply" in page and "Degree level" in page
+    assert "Grades needed" not in page
+    assert "Minimum marks or GPA Not specified" in page, "the full eligibility list still says what is not specified"
+    with app.app_context():
+        execute("UPDATE opportunities SET min_marks = ? WHERE slug = ?", ("GPA 3.0 or equivalent", slug))
+    page = flat()
+    assert "Grades needed GPA 3.0 or equivalent" in page
+
+
+def test_glance_function_leaves_the_grades_row_out_only_when_empty():
+    base = {"kind": "scholarship", "eligible_all": False, "eligible_names": [], "international_eligible": "unknown", "levels": [],
+            "min_qualification": "", "language_req": "unknown", "language_details": "", "funding": [], "funding_coverage": "",
+            "required_documents": "", "docs_unconfirmed": False, "language_label": "Not stated"}
+    labels = lambda marks: [r["label"] for r in O.apply_glance(dict(base, min_marks=marks))]
+    assert "Grades needed" not in labels("") and "Grades needed" not in labels("   ")
+    assert "Grades needed" in labels("GPA 3.0")
+    assert labels("")[:2] == ["Who can apply", "Degree level"] and "What it pays for" in labels("")
