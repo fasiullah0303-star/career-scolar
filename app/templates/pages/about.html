@@ -1,31 +1,62 @@
 {% extends "pages/_page.html" %}
-{% block lede %}<p>Who runs this site, how listings are checked, and what the site does not do.</p>{% endblock %}
+{% block lede %}<p>Last updated: 26 December 2026. Who runs this site, what you can find on it, how its tools help, and what it will not do.</p>{% endblock %}
 {% block body %}
 {% set owner = settings.owner_name or 'the editor' %}
 <h2>Who runs it</h2>
 {% if editor_photo %}<img class="about-photo" src="{{ url_for('static', filename='img/editor.jpg') }}" alt="{{ owner }}" width="120" height="120">{% endif %}
-<p>My name is {{ owner }}, and I run Scholar Career. I started it to put scholarships, university jobs and research internships from around the world in one place, with the real deadline and a link to the official website, so you don't have to search twenty sites to find them.</p>
+<p>My name is {{ owner }}, and I run Scholar Career. Scholarships, university jobs and research internships are published on hundreds of separate official websites, and each of them hides the deadline in a different place. I started this site so that you can see the deadline, who may apply and the link to the official page in one view, without opening twenty tabs.</p>
 {% if settings.editor_bio %}<p>{{ settings.editor_bio }}</p>{% endif %}
-<p>Scholar Career is an independent information site, free to use. It isn't a university, an agent or a consultant, it isn't affiliated with the universities, governments, foundations or employers it lists, and it doesn't give scholarships or jobs itself. Decisions are made only by the organisation that offers each opportunity (see the <a href="{{ url_for('public.disclaimer') }}">Disclaimer</a>).</p>
+<p>Scholar Career is an independent information site, free to use. It isn't a university, an agent or a consultant, it isn't affiliated with the universities, governments, foundations or employers it lists, and it doesn't give scholarships or jobs itself. The organisation that offers an opportunity makes every decision about it (see the <a href="{{ url_for('public.disclaimer') }}">Disclaimer</a>).</p>
 
-<h2>How I check a listing</h2>
+<h2>What you can find here</h2>
+<p>Three kinds of opportunity, each taken from the official pages of the organisation that offers it, in more than thirty countries:</p>
 <ul>
-  <li>I read the official page of the university, government, foundation or employer that offers it, and the listing links to that page.</li>
-  <li>I write down the deadline (with the time zone), who can apply, the documents and the official application link.</li>
-  <li>Each listing shows one of three plain labels: <strong>Checked on the official website</strong>, <strong>Some details not published yet</strong> (for example, next year's dates) or <strong>Not checked yet</strong>. It also shows when it was last checked.</li>
-  <li>If the official page doesn't say something, the listing leaves it out instead of guessing. An English test is only marked "not required" when the official page says so.</li>
-  <li>When a deadline passes, the listing is marked closed.</li>
+  <li><strong>Scholarships</strong> for every stage, from Matric and Intermediate to bachelor's, master's, PhD and postdoctoral study.</li>
+  <li><strong>University jobs</strong>: lecturer and faculty posts, PhD and postdoc positions, research software, technical, laboratory and administrative roles.</li>
+  <li><strong>Research internships</strong> and summer research programmes for students.</li>
+</ul>
+<p>Around the listings there are <a href="{{ url_for('public.guides') }}">guides</a> on applications, language tests, CVs, interviews and fake offers; pages for individual <a href="{{ url_for('public.countries') }}">countries</a>; pages for students from <a href="/scholarships-for-pakistani-students">Pakistan</a> and <a href="/scholarships-for-indian-students">India</a>; <a href="{{ url_for('public.compare_index') }}">comparison tables</a>; and a <a href="{{ url_for('public.deadlines') }}">deadlines calendar</a>.</p>
+
+<h2>How a listing is made</h2>
+<p>A listing is written from the official page of the organisation that offers the opportunity, and it links straight back to that page. It records the deadline (with the time zone when the page gives one), who can apply, the documents and the application link.</p>
+<ul>
+  <li>One of three labels says how far the listing has been checked: <strong>Checked on the official website</strong>, <strong>Some details not published yet</strong> (next year's dates, for example) or <strong>Not checked yet</strong>. The date of the last check is printed beside it.</li>
+  <li>When the official page says nothing about a point, the listing says "not stated" or leaves it out. A minimum grade, a stipend or a language score is never filled in from a guess, and an English test is called "not required" only when the page itself says so.</li>
+  <li>When a deadline passes, the listing is marked as closed.</li>
+</ul>
+<p>I use AI tools to help research and draft listings and guides. The facts in a listing come from the official page, and the label on the listing shows how far they have been checked against it. The <a href="{{ url_for('public.editorial') }}">editorial page</a> has the full rules, including how funding labels are worked out and a log of corrections.</p>
+
+<h2>How the tools help</h2>
+<h3>If you are looking for a scholarship</h3>
+<p>The <a href="{{ url_for('matcher.index') }}">Scholarship Matcher</a> asks for your degree level, nationality, subject, grades, English test and the countries you would like to study in, then compares that with every open scholarship. For each one it shows every requirement as met, not met or needs checking. If a listing doesn't state a requirement, the Matcher says it is unknown and does not count it in your favour, so a high match is never built on guesses. A match is not a prediction that you will win, and your profile stays in your browser.</p>
+<p>Once you have picked a few scholarships, <a href="{{ url_for('manager.overview') }}">Scholar Manager</a> keeps each application in one place: its requirements, your documents, a checklist, the deadline and reminders. It needs no account. Your records stay in your browser, and you can download a backup file to move them to another device.</p>
+<p>The rest is small but useful. Every listing has an "add to calendar" button, so the deadline lands in your own calendar. Your saved list stays on your device. The comparison tables line up level, funding, who may apply and the deadline for similar listings; they are ordered by deadline and are not rankings. Scholar AI is a chat assistant that answers questions about scholarships, jobs and applications. It is an AI model and it can be wrong, so check anything important on the official page.</p>
+
+<h3>If you are looking for a job or an internship</h3>
+<p>The <a href="{{ url_for('public.jobs') }}">university jobs</a> and <a href="{{ url_for('public.research_internships') }}">research internships</a> pages can be filtered by country, type of post and deadline. Each listing gives the closing date with its time zone, the documents the employer asks for, and the link to apply on the employer's own site. Pay is shown only when the official page states it; otherwise the listing says it isn't specified.</p>
+<p>The <a href="{{ url_for('public.cv_builder') }}">CV Builder</a> makes a clean one-page CV in one of eleven layouts, including an ATS-friendly one and an academic one. It is free, needs no sign-up, and what you type stays in your browser until you save the PDF with your browser's print option. The career guides cover academic CVs, cover letters for lecturer and postdoc posts, interviews, finding research internships and spotting fake offers. Scholar Manager can also hold the jobs and internships you decide to apply for, with the same checklist and reminders.</p>
+
+<h2>What is different about this site</h2>
+<p>I can't speak for other sites, so here is only what this one does. You can check each point yourself.</p>
+<ul>
+  <li>Every listing links to the official page it was written from, so you can compare the two in a minute.</li>
+  <li>The checking label and the date of the last check are printed on the listing. A listing last checked more than 45 days ago says it needs re-verification.</li>
+  <li>Missing information is shown as missing. In the "Can I apply?" box, the "Grades needed" row appears only when the official page states a grade.</li>
+  <li>Nobody can pay to be listed, ranked or promoted, and an opportunity that asks applicants to pay a third party is not published.</li>
+  <li>The tools run in your browser, with no account. Where a tool has to send something to our server to give an answer (Scholar AI, and the eligibility check in Scholar Manager), the <a href="{{ url_for('public.privacy') }}">Privacy Policy</a> says exactly what is sent and what is kept.</li>
+  <li>There are no pop-up, redirect or push-notification adverts on the site.</li>
 </ul>
 
 <h2>What this site doesn't do</h2>
 <ul>
   <li>It doesn't charge you anything, and it never asks for money to "secure" a scholarship or a job. If anyone does, it's a scam.</li>
   <li>It doesn't take payment to list or promote an opportunity.</li>
+  <li>It doesn't submit applications for you, and it doesn't promise that you will be accepted.</li>
   <li>It doesn't publish made-up reviews, numbers or partnerships.</li>
 </ul>
 
 <h2>Contact</h2>
-<p>If something on the site is wrong or out of date, please tell me. Use the <a href="{{ url_for('public.contact') }}">contact form</a>{% if settings.contact_email %}, email {{ settings.contact_email }}{% endif %}{% if settings.contact_whatsapp %}, or message on WhatsApp at {{ settings.contact_whatsapp }}{% endif %}.{% if settings.postal_address %} Postal address: {{ settings.postal_address }}.{% endif %}</p>
+<p>If something on the site is wrong or out of date, please tell me. Use the <a href="{{ url_for('public.contact') }}">contact form</a>{% if settings.contact_email %}, email {{ settings.contact_email }}{% endif %}{% if settings.contact_whatsapp %}, or message on WhatsApp at {{ settings.contact_whatsapp }}{% endif %}.{% if settings.postal_address %} Postal address: {{ settings.postal_address }}.{% endif %} A correction is made only from an official page, so it helps if you send the link that shows the right information.</p>
 
 <h2>Advertising</h2>
 <p>The site may show adverts, clearly marked as adverts. They are kept away from the apply buttons and don't change which opportunities are listed or what is written about them.</p>
