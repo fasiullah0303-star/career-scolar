@@ -868,6 +868,28 @@ def related(opp, limit=3):
     return [enrich(r) for _s, _d, r in scored[:limit]]
 
 
+_LISTING_LINK = re.compile(r"\[([^\]]+)\]\(/(scholarships|jobs|internships)/([A-Za-z0-9_\-]+)(?:#[^)\s]*)?\)")
+
+
+def link_only_live_listings(body):
+    """Guide text names listings with links such as [Name](/internships/some-slug). Once a call has closed and its listing has
+    left the site, that path answers 404, so the link is shown as plain text instead. A listing that is still on the site
+    (open, or closed but kept for reference) keeps its link. Nothing in the stored guide changes: a listing that comes back
+    gets its link back the next time the page is built."""
+    found = {m.group(3) for m in _LISTING_LINK.finditer(body or "")}
+    if not found:
+        return body
+    slugs = sorted(found)
+    rows = query("SELECT slug, kind FROM opportunities WHERE status = 'published' AND slug IN (%s)" % ",".join("?" * len(slugs)), slugs)
+    kinds = {r["slug"]: r["kind"] for r in rows}
+
+    def keep_or_unlink(m):
+        want = "scholarship" if m.group(2) == "scholarships" else "job"
+        return m.group(0) if kinds.get(m.group(3)) == want else m.group(1)
+
+    return _LISTING_LINK.sub(keep_or_unlink, body)
+
+
 def by_ids(ids):
     ids = [int(i) for i in ids if str(i).isdigit()][:50]
     if not ids:

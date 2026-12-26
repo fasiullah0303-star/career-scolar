@@ -598,7 +598,7 @@ def guide(slug):
         {"@type": "ListItem", "position": 2, "name": "Guides", "item": site + "/guides"},
         {"@type": "ListItem", "position": 3, "name": row["title"], "item": site + f"/guides/{row['slug']}"}]}
     ld = json_ld({"@context": "https://schema.org", "@graph": [article, crumbs]})
-    return render_template("guide.html", guide=row, others=others, ld=ld, listings_for=GR.related_listings(row),
+    return render_template("guide.html", guide=row, body=O.link_only_live_listings(row["body"]), others=others, ld=ld, listings_for=GR.related_listings(row),
                            share_url=site + f"/guides/{row['slug']}", og_image=url_for("public.og_image", kind="guide", slug=row["slug"]),
                            meta=page_meta(f"{row['title']} | Scholar Career", row["meta_description"] or row["summary"], og_type="article"))
 

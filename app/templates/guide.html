@@ -21,7 +21,7 @@
 <div class="wrap article-layout">
   <article>
     {% if guide.editor_note %}<aside class="editor-note"><strong>{{ (settings.editor_name or 'Editor').split(' ')[0] }}'s note</strong><p>{{ guide.editor_note }}</p></aside>{% endif %}
-    <div class="prose" data-article>{{ guide.body|text }}</div>
+    <div class="prose" data-article>{{ body|text }}</div>
     {{ share_bar(share_url, guide.title, 'Share this guide') }}
     {% if settings.editor_name %}
     <div class="editor-box"><div><strong>Published by {{ settings.editor_name }}</strong>{% if settings.editor_bio %}<p>{{ settings.editor_bio }}</p>{% endif %}<a href="{{ url_for('public.contact') }}">Found a mistake? Tell me</a></div></div>
