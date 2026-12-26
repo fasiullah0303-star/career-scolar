@@ -1,6 +1,14 @@
 {% extends "pages/_page.html" %}
 {% block lede %}<p>Short answers to the questions people ask most.</p>{% endblock %}
 {% block body %}
+<h2>Who is Scholar Career for?</h2>
+<p>Students who are looking for a scholarship, from Matric and Intermediate up to a PhD or postdoc, and people who are looking for a university job or a research internship. There are dedicated pages for students from <a href="/scholarships-for-pakistani-students">Pakistan</a> and <a href="/scholarships-for-indian-students">India</a>, and a listing says who may apply whenever the official page does.</p>
+<h2>How does the site help me find a job or an internship?</h2>
+<p>The <a href="{{ url_for('public.jobs') }}">jobs</a> and <a href="{{ url_for('public.research_internships') }}">internships</a> pages can be filtered by country, type of post and deadline. Each listing shows the closing date with its time zone, the documents the employer asks for, and the link to apply on the employer's own site. The <a href="{{ url_for('public.cv_builder') }}">CV Builder</a> helps you prepare the CV, and Scholar Manager can keep track of the posts you apply for.</p>
+<h2>What is different about Scholar Career?</h2>
+<p>I can only describe this site, not others. Every listing links to the official page it was written from. The label on it says how far it was checked, with the date. A detail the official page doesn't state is shown as not stated, not guessed. Nobody can pay to be listed or ranked, and the tools work in your browser with no account. The <a href="{{ url_for('public.about') }}">About page</a> has the details.</p>
+<h2>Are the listings and guides written by AI?</h2>
+<p>AI tools help with research and first drafts of listings and guides. The facts in a listing come from the official page of the organisation that offers it, and the label shows how far they were checked against it. Scholar AI, the chat assistant, is an AI model, and it says so. See <a href="{{ url_for('public.editorial') }}">how listings are checked</a>.</p>
 <h2>Does Scholar Career give scholarships or jobs?</h2>
 <p>No. Universities, governments, foundations and employers give them. This site lists them and sends you to the official website to apply. The organisation that offers it chooses who gets it.</p>
 <h2>Is it free?</h2>
