@@ -21,6 +21,21 @@
       tasks = r.tasks; if (oppSel.options.length === 1) { opps = r.opportunities; r.opportunities.forEach(function (o) { oppSel.add(new Option(o.title, o.id)); }); } draw();
     }).catch(function (e) { SM.render(root, SM.errorBox(e.message)); });
   }
+  /* The next few deadlines and your own reminders, so one screen answers "what now?". */
+  function dates() {
+    var box = document.querySelector("[data-dates-list]");
+    SM.get("reminders?status=pending").then(function (r) {
+      var d = r.deadlines, rows = d.overdue.concat(d.soon, d.upcoming).map(function (x) {
+        return { at: x.deadline_date, title: x.title, id: x.opportunity_id, label: x.days_left < 0 ? "Overdue" : x.days_left === 0 ? "Today" : SM.left(x.days_left), tone: x.days_left < 0 ? "red" : x.days_left <= 30 ? "amber" : "" };
+      }).concat((r.reminders || []).map(function (x) { return { at: x.remind_at, title: x.title, id: x.opportunity_id, label: "Reminder", tone: "green" }; }));
+      rows.sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
+      SM.render(box, rows.length ? '<ul class="sm-list">' + rows.slice(0, 4).map(function (x) {
+        var t = x.id ? '<a href="' + B + "/opportunities/" + x.id + '">' + SM.esc(x.title) + "</a>" : SM.esc(x.title);
+        return '<li class="sm-row"><div><b>' + t + "</b><small>" + SM.date(x.at) + "</small></div>" + SM.badge(x.label, x.tone) + "</li>";
+      }).join("") + "</ul>" : '<p class="sm-muted">No dates yet. Add a deadline to a scholarship in My list.</p>');
+    }).catch(function (e) { SM.render(box, SM.errorBox(e.message)); });
+  }
+  dates();
   SM.reload = load; oppSel.addEventListener("change", load); stSel.addEventListener("change", draw);
   root.addEventListener("change", function (e) {
     var li = e.target.closest("[data-tid]"); if (!li) return;

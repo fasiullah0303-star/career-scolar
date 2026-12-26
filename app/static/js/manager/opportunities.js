@@ -94,7 +94,8 @@
       var filtered = f.q.value || f.status.value || f.category.value || urlReady || urlDeadline;
       SM.render(list, filtered ? SM.empty("search", "No opportunities match", "Try a different search or clear the filters.") :
         SM.empty("briefcase", "Add your first opportunity", "Track a scholarship, research internship or university job. Add its requirements and required documents and Scholar Manager shows what is missing.",
-          '<button class="btn btn-primary" type="button" data-add>' + SM.icon("plus") + " Add opportunity</button>"));
+          '<button class="btn btn-primary sm-big" type="button" data-add>' + SM.icon("plus") + " Add opportunity</button> " +
+          '<button class="btn btn-ghost sm-big" type="button" data-import>' + SM.icon("search") + " Choose from Scholar Career</button>"));
       return;
     }
     SM.render(list, '<div class="sm-list">' + rows.map(card).join("") + "</div>");

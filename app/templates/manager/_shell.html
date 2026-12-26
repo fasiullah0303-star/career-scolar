@@ -3,7 +3,7 @@
 {% block page %}
 <div class="sm-app">
   <aside class="sm-side" id="sm-side" aria-label="Scholar Manager navigation">
-    <a class="sm-brand" href="{{ url_for('manager.overview') }}" aria-label="Scholar Manager home">
+    <a class="sm-brand" href="{{ url_for('manager.home') }}" aria-label="Scholar Manager home">
       <span class="sm-logo" aria-hidden="true">{{ icon('cap') }}</span>
       <span><b>Scholar</b><span>Manager</span></span>
     </a>
@@ -26,7 +26,7 @@
   <div class="sm-main">
     <header class="sm-top">
       <button class="sm-iconbtn sm-menu" type="button" data-sm-menu aria-controls="sm-side" aria-expanded="false" aria-label="Open menu">{{ icon('menu') }}</button>
-      <button class="sm-iconbtn sm-back" type="button" data-back data-back-fallback="{{ url_for('public.home') if section == 'overview' else url_for('manager.overview') }}" aria-label="Go back">{{ icon('arrow', 'icon-sm flip') }}<span>Back</span></button>
+      <button class="sm-iconbtn sm-back" type="button" data-back data-back-fallback="{{ url_for('public.home') if section == 'opportunities' else url_for('manager.home') }}" aria-label="Go back">{{ icon('arrow', 'icon-sm flip') }}<span>Back</span></button>
       <a class="btn btn-primary btn-sm sm-home" href="{{ url_for('public.home') }}" aria-label="Back to the Scholar Career home page">{{ icon('home', 'icon-sm') }}<span>Home</span></a>
       <h1>{% block page_title %}{{ nav_title if nav_title is defined else '' }}{% for key, ep, label, ico in nav %}{% if key == section %}{% set ns = namespace(l=label) %}{% for sk, sl in simple %}{% if sk == key %}{% set ns.l = sl %}{% endif %}{% endfor %}{{ ns.l }}{% endif %}{% endfor %}{% endblock %}</h1>
       {% if local_mode %}<a class="sm-user" href="{{ url_for('manager.settings') }}" aria-label="Settings: this workspace is saved in this browser"><i aria-hidden="true">{{ icon('shield') }}</i><span>Saved in this browser</span></a>
