@@ -19,8 +19,8 @@ NAV = (("overview", "manager.overview", "Overview", "home"), ("opportunities", "
        ("timeline", "manager.timeline", "Application Timeline", "clock"), ("assistant", "manager.assistant", "AI Assistant", "bulb"),
        ("settings", "manager.settings", "Settings", "sliders"))
 TITLES = {k: label for k, _e, label, _i in NAV}
-# The four screens a student actually needs, in plain words. Everything else sits under "More" in the side menu.
-SIMPLE = (("opportunities", "My list"), ("checklist", "What I need"), ("reminders", "Dates"), ("eligibility", "My profile"))
+# The three screens a student actually needs, in plain words. Everything else sits under "More" in the side menu.
+SIMPLE = (("opportunities", "My list"), ("checklist", "To do"), ("eligibility", "My profile"))
 SIMPLE_KEYS = {k for k, _l in SIMPLE}
 
 
@@ -50,6 +50,13 @@ def csrf():
 
 
 @bp.route("")
+@login_required
+def home():
+    # Screen 1 of 3: the Manager opens straight on the student's own list.
+    return _page("opportunities", countries=C.ordered(), doc_categories=K.DOC_CATEGORIES)
+
+
+@bp.route("/overview")
 @login_required
 def overview():
     return _page("overview")

@@ -46,11 +46,11 @@ def test_cost_calculator_script_does_not_write_html_from_input():
     assert "innerHTML" not in src and "document.write" not in src and "eval(" not in src
 
 
-def test_manager_menu_has_four_plain_screens_and_a_home_button(client):
+def test_manager_menu_has_three_plain_screens_and_a_home_button(client):
     html = client.get("/scholar-manager/checklist").get_data(as_text=True)
     nav = html.split('class="sm-nav"')[1].split("</nav>")[0]
     main = re.findall(r'<a href="[^"]+"[^>]*>(?:<svg.*?</svg>)?\s*([^<]+)</a>', nav.split("<details")[0], re.S)
-    assert [m.strip() for m in main] == ["My list", "What I need", "Dates", "My profile"]
+    assert [m.strip() for m in main] == ["My list", "To do", "My profile"]
     assert "sm-more" in nav and "Documents Vault" in nav.split("sm-more")[1]
     assert 'class="btn btn-primary btn-sm sm-home" href="/"' in html
 
@@ -88,3 +88,14 @@ def test_my_list_page_has_a_simple_search_add_and_folded_filters(client):
 def test_profile_page_no_longer_asks_the_student_to_import_it_by_hand():
     src = open("app/static/js/manager/eligibility.js", encoding="utf-8").read()
     assert "data-import" not in src and "Do I meet the rules?" in src
+
+
+def test_manager_opens_on_my_list_and_overview_is_still_there(client):
+    html = client.get("/scholar-manager").get_data(as_text=True)
+    assert "Search my list" in html and "js/manager/opportunities.js" in html
+    assert "js/manager/overview.js" in client.get("/scholar-manager/overview").get_data(as_text=True)
+
+
+def test_to_do_screen_shows_next_dates_and_the_documents_button(client):
+    html = client.get("/scholar-manager/checklist").get_data(as_text=True)
+    assert "data-dates-list" in html and 'href="/scholar-manager/reminders"' in html and 'href="/scholar-manager/documents"' in html

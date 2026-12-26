@@ -45,7 +45,7 @@ const PDF = '%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 
   });
   await step('manager and shared profile', async () => {
     await pg.goto(B + '/scholar-manager', { waitUntil: 'networkidle' });
-    check('Scholar Manager opens without a login', /Opportunity Manager/.test(await pg.innerText('main')));
+    check('Scholar Manager opens without a login, on My list', /My list/.test(await pg.innerText('main')));
     await pg.goto(B + '/cv-builder', { waitUntil: 'networkidle' });
     const nat = await pg.evaluate(() => { const e = document.querySelector('[name="nationality"], #cv-nationality'); return e ? e.value : null; });
     const prof = await pg.evaluate(() => JSON.parse(localStorage.getItem('cs_profile') || '{}'));

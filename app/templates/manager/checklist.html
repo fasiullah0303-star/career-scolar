@@ -1,6 +1,10 @@
 {% extends "manager/_shell.html" %}
+{% from "_macros.html" import icon with context %}
 {% block content %}
-<div class="sm-toolbar"><select class="sm-select" data-opp aria-label="Opportunity"><option value="">All opportunities</option></select><select class="sm-select" data-state aria-label="Show"><option value="">All tasks</option><option value="open">Open</option><option value="done">Done</option></select></div>
+<section class="sm-card" data-dates aria-live="polite"><div class="sm-card-head"><h2>{{ icon('calendar') }} Next dates</h2><a href="{{ url_for('manager.reminders') }}">All dates and reminders &rarr;</a></div><div data-dates-list><div class="sm-skel" aria-hidden="true"></div></div></section>
+<div class="sm-lead"><span class="sm-lead-ico" aria-hidden="true">{{ icon('list') }}</span><div><h2>To do</h2><p>Tick each step when you finish it.</p></div></div>
+<p><a class="btn btn-ghost sm-big" href="{{ url_for('manager.documents') }}">{{ icon('file') }} My documents</a></p>
+<div class="sm-toolbar"><select class="sm-select" data-opp aria-label="Scholarship"><option value="">Everything in my list</option></select><select class="sm-select" data-state aria-label="Show"><option value="">All tasks</option><option value="open">Open</option><option value="done">Done</option></select></div>
 <div data-sm-root><div class="sm-skel" aria-hidden="true"></div></div>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/manager/checklist.js') }}"></script>{% endblock %}

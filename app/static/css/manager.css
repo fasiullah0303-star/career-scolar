@@ -449,3 +449,4 @@ html[data-theme="dark"] .sm-tilebtn { color: #7FC4FF; } html[data-theme="dark"] 
 
 /* Sidebar links sit on navy in both themes. */
 .sm .sm-side a.sm-side-link { color: #C9D8FA; }
+html .sm .sm-empty .btn .icon, html[data-theme] .sm .sm-empty .btn .icon { width: 1.2em; height: 1.2em; margin: 0; color: inherit; opacity: 1; }
