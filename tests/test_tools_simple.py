@@ -69,3 +69,22 @@ def test_compare_page_has_a_name_search_and_links_to_the_calculator(client):
 def test_manager_copies_the_matcher_profile_in_the_browser_code():
     src = open("app/static/js/manager/core.js", encoding="utf-8").read()
     assert '"cs_profile"' in src and '"cs_profile_sm"' in src and "profile/import" in src
+
+
+def test_my_list_cards_use_plain_words_and_big_actions():
+    src = open("app/static/js/manager/opportunities.js", encoding="utf-8").read()
+    for word in ("Start Application", "Add Your Tasks", "Tasks Completed", "Eligibility Requirements", "Edit", "Delete"):
+        assert word in src
+    css = open("app/static/css/manager.css", encoding="utf-8").read()
+    assert ".sm-opp2" in css and ".sm-task { display: flex" in css
+
+
+def test_my_list_page_has_a_simple_search_add_and_folded_filters(client):
+    html = client.get("/scholar-manager/opportunities").get_data(as_text=True)
+    assert "Search my list" in html and "data-add" in html and "<details class=\"sm-filters\">" in html
+    assert 'data-f="status"' in html and 'data-f="sort"' in html           # still there for the script, just folded away
+
+
+def test_profile_page_no_longer_asks_the_student_to_import_it_by_hand():
+    src = open("app/static/js/manager/eligibility.js", encoding="utf-8").read()
+    assert "data-import" not in src and "Do I meet the rules?" in src

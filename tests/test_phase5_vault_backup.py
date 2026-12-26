@@ -60,7 +60,7 @@ def test_timeline_shows_upcoming_steps():
 
 def test_locked_checklist_steps_explain_themselves():
     js = (JS / "checklist.js").read_text()
-    assert "Ticks itself" in js and "title=" in js
+    assert "Ticks by itself" in js and "title=" in js
 
 
 def test_palette_has_manager_entries(app):  # noqa: F811
