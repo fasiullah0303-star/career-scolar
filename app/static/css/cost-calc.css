@@ -1,0 +1,25 @@
+/* Cost calculator */
+.cc-grid { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; }
+.cc-box { border: 1px solid var(--border-color, #d9e0ee); border-radius: 16px; padding: 16px 18px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.cc-box legend { font-weight: 700; padding: 0 8px; display: flex; align-items: center; gap: 8px; }
+.cc-box legend .n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--electric-cyan, #1265ff); color: #fff; font-size: .85rem; }
+.cc-box .field { display: grid; gap: 4px; }
+.cc-box .input { min-height: 44px; width: 100%; }
+.cc-hint { margin: 0; font-size: .9rem; opacity: .85; }
+.cc-check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.cc-check input { width: 22px; height: 22px; }
+.cc-actions { display: flex; justify-content: flex-end; }
+.cc-result { margin-top: 20px; border: 1px solid var(--border-color, #d9e0ee); border-radius: 16px; padding: 18px; }
+.cc-big { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); margin-bottom: 14px; }
+.cc-big div { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: rgba(18, 101, 255, .08); }
+.cc-big span { font-size: .85rem; opacity: .85; }
+.cc-big b { font-size: 1.35rem; overflow-wrap: anywhere; }
+.cc-you { background: rgba(18, 168, 107, .14) !important; }
+.cc-bar { height: 14px; border-radius: 999px; background: rgba(120, 130, 160, .25); overflow: hidden; }
+.cc-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #12a86b, #1265ff); border-radius: 999px; transition: width .25s ease; }
+.cc-note { margin: 10px 0 0; }
+.cc-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .95rem; }
+.cc-table th, .cc-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border-color, #d9e0ee); }
+.cc-table td:nth-child(n+2), .cc-table thead th:nth-child(n+2) { text-align: right; }
+.cc-prose { margin-top: 28px; max-width: 760px; }
+@media (max-width: 760px) { .cc-grid { grid-template-columns: 1fr; } .cc-big { grid-template-columns: 1fr; } .cc-table { font-size: .88rem; } }

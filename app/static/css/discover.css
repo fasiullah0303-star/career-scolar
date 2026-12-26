@@ -363,3 +363,11 @@ html[data-theme] .dc .dc-landhero a.btn-ghost:focus-visible { outline: 3px solid
 .req { color: #B91C1C; font-weight: 700; margin-left: 2px; }
 html[data-theme="dark"] .req { color: #FCA5A5; }
 .dc-reqnote { margin: 0 0 10px; }
+
+/* Compare: find any scholarship by name, no need to save it first. */
+.dc-find { display: grid; gap: 10px; margin-bottom: 18px; }
+.dc-findform { display: flex; gap: 8px; flex-wrap: wrap; }
+.dc-findform .input { flex: 1 1 220px; min-height: 44px; }
+.dc-found { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dc-found li { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 12px; }
+.dc-chosen { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

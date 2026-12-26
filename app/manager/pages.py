@@ -19,12 +19,15 @@ NAV = (("overview", "manager.overview", "Overview", "home"), ("opportunities", "
        ("timeline", "manager.timeline", "Application Timeline", "clock"), ("assistant", "manager.assistant", "AI Assistant", "bulb"),
        ("settings", "manager.settings", "Settings", "sliders"))
 TITLES = {k: label for k, _e, label, _i in NAV}
+# The four screens a student actually needs, in plain words. Everything else sits under "More" in the side menu.
+SIMPLE = (("opportunities", "My list"), ("checklist", "What I need"), ("reminders", "Dates"), ("eligibility", "My profile"))
+SIMPLE_KEYS = {k for k, _l in SIMPLE}
 
 
 def _page(section, template=None, **ctx):
     from ..public import page_meta
     title = TITLES.get(section, "Scholar Manager")
-    html = render_template(template or f"manager/{section}.html", section=section, nav=NAV, user=current_user(), categories=K.CATEGORIES, statuses=K.STATUSES,
+    html = render_template(template or f"manager/{section}.html", section=section, nav=NAV, simple=SIMPLE, more=[n for n in NAV if n[0] not in SIMPLE_KEYS], user=current_user(), categories=K.CATEGORIES, statuses=K.STATUSES,
                            meta=page_meta(f"{title} | Scholar Manager", "Be Ready. Apply Smart. Achieve More.", noindex=True),
                            local_mode=current_app.config.get("MANAGER_MODE") == "local", **ctx)
     resp = make_response(html)

@@ -950,6 +950,20 @@ def cv_builder():
         "and save it as an A4 PDF. Nothing you type is uploaded."))
 
 
+@bp.route("/cost-calculator")
+def cost_calculator():
+    from . import load_settings
+    site = current_app.config["SITE_URL"]
+    blurb = ("Add up tuition, living costs, visa, insurance and flights for a degree abroad, subtract what a scholarship pays, "
+             "and see what you still need to find. Free, and nothing you type is uploaded.")
+    ld = json_ld({"@context": "https://schema.org", "@graph": [
+        SC.webpage(site, "/cost-calculator", "Study abroad cost calculator", blurb, load_settings()),
+        SC.breadcrumb(site, [("Home", "/"), ("Cost calculator", "/cost-calculator")], "/cost-calculator"),
+        SC.web_application(site, "/cost-calculator", "Scholar Career Study Abroad Cost Calculator", blurb)]})
+    return render_template("cost_calculator.html", ld=ld, meta=page_meta(
+        "Study abroad cost calculator | Scholar Career", blurb))
+
+
 # ---------------------------------------------------------------- SEO files
 
 @bp.route("/robots.txt")

@@ -8,7 +8,11 @@
       <span><b>Scholar</b><span>Manager</span></span>
     </a>
     <nav class="sm-nav" aria-label="Sections">
-      {% for key, ep, label, ico in nav %}<a href="{{ url_for(ep) }}" {% if key == section %}aria-current="page"{% endif %}>{{ icon(ico) }}{{ label }}</a>{% endfor %}
+      {% for key, label in simple %}{% for k2, ep, l2, ico in nav %}{% if k2 == key %}<a href="{{ url_for(ep) }}" {% if key == section %}aria-current="page"{% endif %}>{{ icon(ico) }}{{ label }}</a>{% endif %}{% endfor %}{% endfor %}
+      <details class="sm-more" {% if section in more|map(attribute=0) %}open{% endif %}>
+        <summary>More</summary>
+        {% for key, ep, label, ico in more %}<a href="{{ url_for(ep) }}" {% if key == section %}aria-current="page"{% endif %}>{{ icon(ico) }}{{ label }}</a>{% endfor %}
+      </details>
     </nav>
     <div class="sm-side-foot">
       <div class="sm-premium"><b>Premium Tool</b>Manage &bull; Track &bull; Achieve</div>
@@ -23,7 +27,8 @@
     <header class="sm-top">
       <button class="sm-iconbtn sm-menu" type="button" data-sm-menu aria-controls="sm-side" aria-expanded="false" aria-label="Open menu">{{ icon('menu') }}</button>
       <button class="sm-iconbtn sm-back" type="button" data-back data-back-fallback="{{ url_for('public.home') if section == 'overview' else url_for('manager.overview') }}" aria-label="Go back">{{ icon('arrow', 'icon-sm flip') }}<span>Back</span></button>
-      <h1>{% block page_title %}{{ nav_title if nav_title is defined else '' }}{% for key, ep, label, ico in nav %}{% if key == section %}{{ label }}{% endif %}{% endfor %}{% endblock %}</h1>
+      <a class="btn btn-primary btn-sm sm-home" href="{{ url_for('public.home') }}" aria-label="Back to the Scholar Career home page">{{ icon('home', 'icon-sm') }}<span>Home</span></a>
+      <h1>{% block page_title %}{{ nav_title if nav_title is defined else '' }}{% for key, ep, label, ico in nav %}{% if key == section %}{% set ns = namespace(l=label) %}{% for sk, sl in simple %}{% if sk == key %}{% set ns.l = sl %}{% endif %}{% endfor %}{{ ns.l }}{% endif %}{% endfor %}{% endblock %}</h1>
       {% if local_mode %}<a class="sm-user" href="{{ url_for('manager.settings') }}" aria-label="Settings: this workspace is saved in this browser"><i aria-hidden="true">{{ icon('shield') }}</i><span>Saved in this browser</span></a>
       {% else %}<a class="sm-user" href="{{ url_for('manager.settings') }}" aria-label="Account settings"><i aria-hidden="true">{{ ((user.display_name or user.email)[:1])|upper }}</i><span>{{ user.display_name or user.email }}</span></a>{% endif %}
     </header>
