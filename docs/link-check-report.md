@@ -32,3 +32,18 @@ Read-only check of the live site (https://scholarcareer.com). Nothing in the dat
 1. Decide what to do with the MPI Behavioral Economics Bonn internship listing (unpublish, mark closed, or keep if you know the programme is open).
 2. Open the 403 and unreachable links above once in a normal browser.
 3. Inria listings 264, 265, 337, 338 (pages "not found" on 23 December) are covered in `docs/content-dedupe-review.md`.
+
+## Update, 26 December 2026: a closed listing still linked from two guides
+
+The UTRIP (University of Tokyo) call closed on 25 December 2026 at 17:00 Tokyo time, and the site hides a listing once its
+deadline passes, so its page now returns 404. Two guides still linked to it. Fixed:
+
+- "Scholarships without IELTS: what "no IELTS" really means": the UTRIP example is removed (five other examples remain).
+- "Summer research internships abroad: timeline": UTRIP stays in the calendar as plain text, "(closed for this cycle)", the way
+  Purdue and ETH Zurich already are.
+
+All 57 distinct internal paths linked from the guides and country guides were then opened: none returns 404. Linked listings that
+**close soon and will need the same treatment** (seed deadlines): USEQIP 3 Jan 2027, MIT regular-action aid 4 Jan, the AI and smart
+cities communications internship 8 Jan, MPIA 14 Jan, and on 15 Jan the Tianjin CSC, the Erasmus Mundus MultiDiverse master's,
+Stipendium Hungaricum and the KU Leuven Master Mind scholarship. `test_every_internal_link_in_the_new_guides_opens` will fail on
+those days until the links are removed or the listings are renewed.
