@@ -1,7 +1,13 @@
 {% extends "matcher/_dc_shell.html" %}
 {% block dc_body %}
 <header class="dc-pagehead"><h1>Compare scholarships</h1><p>Two or three side by side, from the stored scholarship records. Missing facts are shown as Not published.</p></header>
+<section class="dc-find" aria-labelledby="dc-fd"><h2 id="dc-fd">Find scholarships to compare</h2>
+  <form class="dc-findform" data-dc-find role="search"><label class="sr-only" for="dc-fq">Scholarship or university name</label><input class="input" id="dc-fq" name="q" type="search" maxlength="80" placeholder="Type a name, for example Chevening or Erasmus" autocomplete="off"><button class="btn btn-primary" type="submit">Search</button></form>
+  <ul class="dc-found" data-dc-found></ul>
+  <div class="dc-chosen" data-dc-chosen aria-live="polite"></div>
+</section>
 <section class="dc-pick" data-dc-pick hidden aria-labelledby="dc-pk"><h2 id="dc-pk">Choose from your saved scholarships (2 or 3)</h2><div class="dc-picklist" data-dc-picklist></div></section>
-<p class="dc-empty" data-dc-empty hidden>Save at least two scholarships first. <a href="{{ url_for('matcher.discover_page') }}">Discover scholarships</a></p>
+<p class="dc-empty" data-dc-empty hidden>Choose at least two scholarships above, or <a href="{{ url_for('matcher.discover_page') }}">discover scholarships</a> first.</p>
 <div class="dc-tablewrap" data-dc-table hidden></div>
+<p class="dc-muted">Want to know what it will cost you? Use the <a href="{{ url_for('public.cost_calculator') }}">study abroad cost calculator</a>.</p>
 {% endblock %}

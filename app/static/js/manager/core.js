@@ -106,8 +106,33 @@
       });
     });
   }
+  /* One profile for the whole site. The profile saved in Discover / the Matcher ("cs_profile" in this browser) is the one Scholar Manager uses:
+     on the first call of a page it is copied into the workspace whenever it changed since the last copy, and a profile saved here is written back,
+     so the student never fills it in twice. "cs_profile_sm" remembers the last text that was copied, so edits made here are not overwritten. */
+  var profileSynced = null;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked: the two copies simply stay separate */ } }
+  function syncProfile() {
+    if (profileSynced) return profileSynced;
+    var raw = lsGet("cs_profile"), prof = null;
+    try { prof = raw ? JSON.parse(raw) : null; } catch (e) { prof = null; }
+    if (!prof || typeof prof !== "object" || !Object.keys(prof).length || raw === lsGet("cs_profile_sm")) return (profileSynced = Promise.resolve());
+    profileSynced = localApi("POST", "profile/import", { profile: prof }).then(function () { lsSet("cs_profile_sm", raw); }, function () { /* keep working with the profile already here */ });
+    return profileSynced;
+  }
+  function shareProfile(saved) {
+    if (!saved || typeof saved !== "object") return;
+    var cur = {}; try { cur = JSON.parse(lsGet("cs_profile") || "{}") || {}; } catch (e) { cur = {}; }
+    var merged = Object.assign({}, cur, saved), text = JSON.stringify(merged);
+    lsSet("cs_profile", text); lsSet("cs_profile_sm", text);
+  }
   SM.api = function (method, path, body) {
-    if (SM.local) return localApi(method, path, body);
+    if (SM.local) {
+      var inner = path !== "profile/import" && path !== "local";
+      var run = inner ? syncProfile().then(function () { return localApi(method, path, body); }) : localApi(method, path, body);
+      if (method === "PUT" && path === "profile") return run.then(function (d) { shareProfile(d && d.profile); return d; });
+      return run;
+    }
     var opts = { method: method, credentials: "same-origin", headers: { "Accept": "application/json", "X-CSRF-Token": csrf } };
     if (body instanceof FormData) opts.body = body;
     else if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }

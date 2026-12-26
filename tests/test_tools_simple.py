@@ -1,0 +1,71 @@
+"""The cost calculator page, the simpler Scholar Manager menu and the compare search are in place and indexable where they should be."""
+import json
+import re
+
+import pytest
+
+from app import create_app
+
+
+@pytest.fixture()
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("SECRET_KEY", "test-secret")
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "test.db"))
+    monkeypatch.setenv("SITE_URL", "https://example.org")
+    app = create_app({"TESTING": True})
+    assert "added" in app.test_cli_runner().invoke(args=["seed"]).output
+    return app.test_client()
+
+
+def test_cost_calculator_page_is_a_real_indexable_page(client):
+    r = client.get("/cost-calculator")
+    html = r.get_data(as_text=True)
+    assert r.status_code == 200
+    assert "noindex" not in html.lower().split("</head>")[0]
+    assert '<link rel="canonical" href="https://example.org/cost-calculator">' in html
+    assert len(re.findall(r"<h1[ >]", html)) == 1
+    title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
+    assert "cost calculator" in title.lower() and len(title) <= 100
+    assert 'name="description"' in html
+    types = {n.get("@type") for blk in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+             for n in json.loads(blk).get("@graph", [])}
+    assert {"WebPage", "BreadcrumbList", "WebApplication"} <= types
+    for link in ("/guides/budgeting-for-study-abroad", "/guides/scholarship-types-fully-funded-partial-and-more", "/scholarships"):
+        assert f'href="{link}"' in html
+    assert "js/cost-calc.js" in html
+
+
+def test_cost_calculator_is_in_the_sitemap_the_footer_and_llms_txt(client):
+    assert "<loc>https://example.org/cost-calculator</loc>" in client.get("/sitemap.xml").get_data(as_text=True)
+    assert 'href="/cost-calculator"' in client.get("/about").get_data(as_text=True)
+    assert "/cost-calculator" in client.get("/llms.txt").get_data(as_text=True)
+
+
+def test_cost_calculator_script_does_not_write_html_from_input():
+    src = open("app/static/js/cost-calc.js", encoding="utf-8").read()
+    assert "innerHTML" not in src and "document.write" not in src and "eval(" not in src
+
+
+def test_manager_menu_has_four_plain_screens_and_a_home_button(client):
+    html = client.get("/scholar-manager/checklist").get_data(as_text=True)
+    nav = html.split('class="sm-nav"')[1].split("</nav>")[0]
+    main = re.findall(r'<a href="[^"]+"[^>]*>(?:<svg.*?</svg>)?\s*([^<]+)</a>', nav.split("<details")[0], re.S)
+    assert [m.strip() for m in main] == ["My list", "What I need", "Dates", "My profile"]
+    assert "sm-more" in nav and "Documents Vault" in nav.split("sm-more")[1]
+    assert 'class="btn btn-primary btn-sm sm-home" href="/"' in html
+
+
+def test_manager_pages_are_still_private(client):
+    r = client.get("/scholar-manager/checklist")
+    assert "noindex" in r.headers.get("X-Robots-Tag", "")
+
+
+def test_compare_page_has_a_name_search_and_links_to_the_calculator(client):
+    html = client.get("/scholarship-matcher/discover/compare").get_data(as_text=True)
+    assert "data-dc-find" in html and 'name="q"' in html
+    assert 'href="/cost-calculator"' in html
+
+
+def test_manager_copies_the_matcher_profile_in_the_browser_code():
+    src = open("app/static/js/manager/core.js", encoding="utf-8").read()
+    assert '"cs_profile"' in src and '"cs_profile_sm"' in src and "profile/import" in src

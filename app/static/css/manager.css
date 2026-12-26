@@ -381,3 +381,14 @@ html[data-theme="dark"] .sm-defs dd, html[data-theme="dark"] .sm-onb-steps small
 html[data-theme="dark"] .sm-content a:not([class*="btn"]):not(.sm-iconbtn):not(.sm-tab), html[data-theme="dark"] .sm-back, html[data-theme="dark"] .sm-user span { color: #8DB4FF; }
 html[data-theme="dark"] .sm-iconbtn.sm-back { color: #8DB4FF; }
 html[data-theme="dark"] .sm-btn-danger { background: #B4232A !important; }
+
+/* Simpler menu: four main screens, the rest under "More"; a Home button that is always in the top bar. */
+.sm-more { margin-top: 6px; }
+.sm-more > summary { cursor: pointer; list-style: none; padding: 10px 14px; border-radius: 12px; color: #9FB4E6; font-weight: 600; }
+.sm-more > summary::-webkit-details-marker { display: none; }
+.sm-more > summary::after { content: "+"; float: right; }
+.sm-more[open] > summary::after { content: "\2212"; }
+.sm-more > summary:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+.sm-more[open] { display: flex; flex-direction: column; gap: 4px; }
+.sm-home { flex: none; min-height: 44px; font-weight: 700; }
+@media (max-width: 480px) { .sm-home span { display: none; } .sm-home { min-width: 44px; justify-content: center; } }

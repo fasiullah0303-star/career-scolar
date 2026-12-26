@@ -102,7 +102,7 @@ def seed_content(guides_only=False, listings_only=False):
     return added, skipped, guides_added
 
 
-GUIDE_PACK = "10"  # 10: internal links added between four research guides; 9: link to the closed UTRIP listing removed from two guides; raise this when guides are added to or rewritten in seed/guides.json
+GUIDE_PACK = "11"  # 11: link to the cost calculator in the budgeting guide; 10: internal links added between four research guides; 9: link to the closed UTRIP listing removed from two guides; raise this when guides are added to or rewritten in seed/guides.json
 LISTING_PACK = "32"  # raise this when new listings are added to seed/opportunities.json
 
 

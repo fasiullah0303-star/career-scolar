@@ -364,23 +364,58 @@
         table.appendChild(h("table", { class: "dc-table" }, h("thead", {}, head), tb)); table.hidden = false;
       }).catch(function () { table.hidden = true; });
     }
+    var found = $("[data-dc-found]"), chosenBox = $("[data-dc-chosen]"), findForm = $("[data-dc-find]");
+    function paintChosen() {
+      var ids = list(K.compare); clear(chosenBox);
+      empty.hidden = ids.length >= 2;
+      if (!ids.length) return;
+      discover({ profile: profile(), ids: ids }).then(function (j) {
+        clear(chosenBox);
+        chosenBox.appendChild(h("p", { class: "dc-muted", text: j.results.length + " of 3 chosen" + (j.results.length < 2 ? ": choose at least 2." : ".") }));
+        j.results.forEach(function (c) {
+          var x = h("button", { type: "button", class: "btn btn-ghost btn-sm", "aria-label": "Remove " + c.title, text: "\u00d7 " + c.title });
+          x.addEventListener("click", function () { put(K.compare, list(K.compare).filter(function (i) { return i !== c.id; })); paintChosen(); show(); });
+          chosenBox.appendChild(x);
+        });
+      }).catch(function () {});
+    }
+    findForm.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var q = findForm.elements.q.value.trim(); clear(found);
+      if (q.length < 2) return;
+      api("discover/search", { q: q }).then(function (j) {
+        j.results = j.scholarships || [];
+        if (!j.results.length) { found.appendChild(h("li", { class: "dc-muted", text: "No scholarship with that name. Try fewer words." })); return; }
+        j.results.slice(0, 8).forEach(function (c) {
+          var add = h("button", { type: "button", class: "btn btn-ghost btn-sm", text: "Add to compare" });
+          add.addEventListener("click", function () {
+            var l = list(K.compare);
+            if (l.indexOf(c.id) < 0) { if (l.length >= 3) { add.textContent = "3 is the most"; return; } l.push(c.id); put(K.compare, l); }
+            add.textContent = "Added \u2713"; paintChosen(); show();
+          });
+          found.appendChild(h("li", {}, h("span", { text: c.title + (c.country ? " (" + c.country + ")" : "") }), add));
+        });
+      }).catch(function () { found.appendChild(h("li", { class: "dc-muted", text: "The search did not load. Try again." })); });
+    });
+    paintChosen(); show();
     savedCards().then(function (cards) {
-      if (cards.length < 2) { empty.hidden = false; return; }
+      if (cards.length < 2) return;
       pick.hidden = false; clear(pl);
       var chosen = list(K.compare).filter(function (i) { return cards.some(function (c) { return c.id === i; }); }).slice(0, 3);
-      if (chosen.length < 2) chosen = cards.slice(0, 2).map(function (c) { return c.id; });
+      if (chosen.length < 2 && list(K.compare).length < 2) chosen = cards.slice(0, 2).map(function (c) { return c.id; });
+      else if (chosen.length < 2) chosen = list(K.compare).slice(0, 3);
       put(K.compare, chosen);
       cards.forEach(function (c) {
         var b = h("input", { type: "checkbox", id: "pk-" + c.id }); b.checked = chosen.indexOf(c.id) >= 0;
         b.addEventListener("change", function () {
           var l = list(K.compare).filter(function (x) { return x !== c.id; });
           if (b.checked) { if (l.length >= 3) { b.checked = false; return; } l.push(c.id); }
-          put(K.compare, l); show();
+          put(K.compare, l); paintChosen(); show();
         });
         pl.appendChild(h("label", { class: "dc-pick", for: "pk-" + c.id }, b, h("span", { text: c.title })));
       });
-      show();
-    }).catch(function () { empty.hidden = false; });
+      paintChosen(); show();
+    }).catch(function () { /* the search above still works */ });
   };
 
   PAGES.alerts = function () {
