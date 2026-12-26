@@ -99,3 +99,11 @@ def test_manager_opens_on_my_list_and_overview_is_still_there(client):
 def test_to_do_screen_shows_next_dates_and_the_documents_button(client):
     html = client.get("/scholar-manager/checklist").get_data(as_text=True)
     assert "data-dates-list" in html and 'href="/scholar-manager/reminders"' in html and 'href="/scholar-manager/documents"' in html
+
+
+def test_every_generated_step_has_a_button_to_the_place_it_is_done():
+    js = open("app/static/js/manager/core.js", encoding="utf-8").read()
+    for label in ("Check eligibility", "Check this rule", "Add document", "Open application form", "Submit on official site", "Check everything"):
+        assert label in js
+    assert "#requirements:" in js and "#documents:" in js
+    assert 'rel="noopener noreferrer"' in js.split("function stepButton")[1].split("SM.step = ")[0]

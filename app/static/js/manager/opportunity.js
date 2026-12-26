@@ -9,7 +9,7 @@
   var TABS = [["overview", "Overview"], ["requirements", "Requirements & eligibility"], ["documents", "Documents"], ["checklist", "Checklist"], ["reminders", "Reminders"], ["timeline", "Timeline"]];
   var extra = {};           // reminders / timeline, loaded when their tab opens
 
-  function tabFromHash() { var h = location.hash.replace("#", ""); return TABS.some(function (t) { return t[0] === h; }) ? h : "overview"; }
+  function tabFromHash() { var h = location.hash.replace("#", "").split(":")[0]; return TABS.some(function (t) { return t[0] === h; }) ? h : "overview"; }
 
   function head(d) {
     var o = d.opportunity;
@@ -129,11 +129,7 @@
   function checklistTab(d) {
     var t = d.tasks;
     return '<div class="sm-toolbar"><button class="btn btn-primary" type="button" data-tadd>' + SM.icon("plus") + " Add task</button><span class=\"sm-muted\">" + d.progress.done + " of " + d.progress.total + " done</span></div>" + SM.bar(d.progress.done, d.progress.total) +
-      (t.length ? '<ul class="sm-list">' + t.map(function (x) {
-        var auto = x.auto && !x.manual;
-        return '<li class="sm-task" data-tid="' + x.id + '"><label class="sm-check"><input type="checkbox" data-tdone ' + (x.status === "done" ? "checked" : "") + (auto ? " disabled" : "") + '> <span class="' + (x.status === "done" ? "sm-done" : "") + '">' + SM.esc(x.title) + "</span></label>" +
-          '<small>' + (auto ? "Updates by itself from your requirements and documents" : "") + (x.due_date ? (auto ? " · " : "") + "Due " + SM.date(x.due_date) : "") + (x.overdue ? " · " + "Overdue" : "") + "</small>" +
-          (!x.auto ? '<button class="sm-iconbtn danger" type="button" data-tdel aria-label="Delete task">' + SM.icon("trash") + "</button>" : "") + "</li>";
+      (t.length ? '<ul class="sm-list">' + t.map(function (x) { return SM.step(x, "data-tdone ");
       }).join("") + "</ul>" : SM.empty("list", "No tasks yet", "Tasks appear as you add requirements and documents."));
   }
 
@@ -218,6 +214,18 @@
   function draw() {
     SM.render(root, head(data) + '<div id="panel" role="tabpanel" aria-labelledby="tab-' + tab + '" tabindex="0">' + BODY[tab](data) + "</div>");
     document.title = data.opportunity.title + " | Scholar Manager";
+    focusFromHash();
+  }
+  /* "#requirements:12" or "#documents:3" comes from a checklist button: scroll to that one row and mark it. */
+  var focused = "";
+  function focusFromHash() {
+    var p = location.hash.replace("#", "").split(":");
+    if (!/^\d+$/.test(p[1] || "") || focused === location.hash) return;
+    var el = root.querySelector((p[0] === "documents" ? '[data-rdid="' : '[data-rid="') + p[1] + '"]');
+    if (!el) return;
+    focused = location.hash;
+    el.classList.add("sm-focus");
+    el.scrollIntoView({ block: "center" });
   }
   function load(d) {
     if (d && d.opportunity) { data = d; draw(); return; }

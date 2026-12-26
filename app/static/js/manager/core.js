@@ -28,6 +28,48 @@
   SM.size = function (b) { if (!b) return "0 KB"; return b > 1048576 ? (b / 1048576).toFixed(1).replace(/\.0$/, "") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; };
   SM.today = function () { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); };
 
+  /* ---------- one checklist step: plain heading, the listing's own wording in full, and a button that goes to the place where it is done */
+  function stepText(t) {
+    var key = t.auto_key || "", org = t.organization ? " (" + t.organization + ")" : "";
+    if (key.indexOf("req:") === 0) {
+      var full = t.detail || t.title.replace(/^Verify: /, ""), cut = full.indexOf(":");
+      if (cut > 0 && cut < 60) return { head: "Check: " + full.slice(0, cut).replace(/ \(as listed\)/, ""), body: full.slice(cut + 1).replace(/^[\s\-\u2022]+/, "") };
+      return { head: "Check this rule", body: full };
+    }
+    if (key === "form" || key === "submit" || key === "review_final") return { head: t.title + org, body: "" };
+    return { head: t.title, body: "" };
+  }
+  /* A rule written as "- one - two" is shown as separate points. A copy that was cut short says so and links to the full rules. */
+  function stepBody(text, url) {
+    if (!text) return "";
+    var parts = text.split(/(?:^|\s)[-\u2022]\s+/).filter(function (p) { return p.trim(); });
+    var html = parts.length > 1 ? '<ul class="sm-step-body">' + parts.map(function (p) { return "<li>" + SM.esc(p.trim()) + "</li>"; }).join("") + "</ul>" : '<p class="sm-step-body">' + SM.esc(text) + "</p>";
+    if (/(\.\.\.|\u2026)$/.test(text) && /^https?:\/\//i.test(url || "")) html += '<p class="sm-step-body"><a href="' + SM.esc(url) + '" target="_blank" rel="noopener noreferrer">Read all the rules on the official page</a></p>';
+    return html;
+  }
+  function stepButton(t) {
+    var key = t.auto_key || "", page = "/scholar-manager/opportunities/" + t.opportunity_id, to = null, label = "";
+    if (key === "eligibility") { to = page + "#requirements"; label = "Check eligibility"; }
+    else if (key.indexOf("req:") === 0) { to = page + "#requirements:" + key.slice(4); label = "Check this rule"; }
+    else if (key.indexOf("doc:") === 0) { to = page + "#documents:" + key.slice(4); label = "Add document"; }
+    else if (key === "review_final") { to = page + "#overview"; label = "Check everything"; }
+    else if (key === "form" || key === "submit") {
+      if (/^https?:\/\//i.test(t.application_url || "")) {
+        return '<a class="btn btn-primary sm-step-btn" href="' + SM.esc(t.application_url) + '" target="_blank" rel="noopener noreferrer">' + (key === "form" ? "Open application form" : "Submit on official site") + " " + SM.icon("external") + "</a>";
+      }
+      to = page + "#overview"; label = "Add the official link";
+    }
+    return to ? '<a class="btn btn-primary sm-step-btn" href="' + to + '">' + label + "</a>" : "";
+  }
+  SM.step = function (t, boxAttr) {
+    var auto = t.auto && !t.manual, x = stepText(t), done = t.status === "done";
+    var small = (auto ? "Ticks by itself when you finish it" : "") + (t.due_date ? (auto ? " \u00b7 " : "") + "Due " + SM.date(t.due_date) : "") + (t.overdue ? " \u00b7 Overdue" : "");
+    return '<li class="sm-task" data-tid="' + t.id + '"><label class="sm-check"><input type="checkbox" ' + (boxAttr || "") + (auto ? ' title="This step ticks by itself when you add the matching document or requirement, or mark it submitted." disabled' : "") +
+      (done ? " checked" : "") + '> <span class="' + (done ? "sm-done" : "") + '">' + SM.esc(x.head) + "</span></label>" +
+      stepBody(x.body, t.application_url) + (small ? "<small>" + small + "</small>" : "") +
+      '<div class="sm-step-act">' + stepButton(t) + (!t.auto ? '<button class="sm-iconbtn danger" type="button" data-tdel aria-label="Delete task">' + SM.icon("trash") + "</button>" : "") + "</div></li>";
+  };
+
   /* ---------- icons, badges, rings */
   SM.icon = function (name, cls) { return '<svg class="icon ' + (cls || "") + '" aria-hidden="true" focusable="false"><use href="#i-' + name + '"/></svg>'; };
   SM.badge = function (text, cls) { return '<span class="sm-badge ' + (cls || "") + '">' + SM.esc(text) + "</span>"; };

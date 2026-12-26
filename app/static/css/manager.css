@@ -450,3 +450,15 @@ html[data-theme="dark"] .sm-tilebtn { color: #7FC4FF; } html[data-theme="dark"] 
 /* Sidebar links sit on navy in both themes. */
 .sm .sm-side a.sm-side-link { color: #C9D8FA; }
 html .sm .sm-empty .btn .icon, html[data-theme] .sm .sm-empty .btn .icon { width: 1.2em; height: 1.2em; margin: 0; color: inherit; opacity: 1; }
+
+/* A checklist step: the listing's own words, then one button that goes to where it is done. */
+.sm-step-body { margin: 2px 0 0; padding-left: 36px; color: var(--muted); overflow-wrap: anywhere; }
+.sm-step-act { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 6px 0 0 36px; }
+.sm-step-act:empty { display: none; }
+.sm-step-btn { min-height: 44px; font-weight: 700; }
+.sm .sm-step-btn .icon { width: 1.1em; height: 1.1em; }
+.sm-task small { padding-left: 36px; }
+.sm-focus { outline: 3px solid #FFC247; outline-offset: 2px; border-radius: 12px; }
+@media (max-width: 520px) { .sm-step-btn { flex: 1 1 100%; justify-content: center; } }
+ul.sm-step-body { padding-left: 56px; } ul.sm-step-body li { margin: 4px 0; }
+.sm-card-head > .sm-muted { white-space: nowrap; }
