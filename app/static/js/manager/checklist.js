@@ -10,9 +10,7 @@
     SM.render(root, Object.keys(by).map(function (id) {
       var g = by[id], done = g.filter(function (t) { return t.status === "done"; }).length;
       return '<section class="sm-card"><div class="sm-card-head"><h3><a href="' + B + "/opportunities/" + id + '#checklist">' + SM.esc(g[0].opportunity_title) + "</a></h3><span class=\"sm-muted\">" + done + " of " + g.length + "</span></div>" + SM.bar(done, g.length) +
-        '<ul class="sm-list">' + g.map(function (t) {
-          var auto = t.auto && !t.manual;
-          return '<li class="sm-task" data-tid="' + t.id + '"><label class="sm-check"><input type="checkbox" ' + (auto ? 'title="This step ticks by itself when you add the matching document or requirement, or mark it submitted." ' : "") + (t.status === "done" ? "checked" : "") + (auto ? " disabled" : "") + '> <span class="' + (t.status === "done" ? "sm-done" : "") + '">' + SM.esc(t.title) + "</span></label><small>" + (auto ? "Ticks by itself when you add the document or requirement" : "") + (t.due_date ? (auto ? " · " : "") + "Due " + SM.date(t.due_date) : "") + (t.overdue ? " · Overdue" : "") + "</small></li>";
+        '<ul class="sm-list">' + g.map(function (t) { return SM.step(t);
         }).join("") + "</ul></section>";
     }).join(""));
   }

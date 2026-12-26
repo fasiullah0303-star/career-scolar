@@ -374,7 +374,7 @@ def delete_required_doc(user_id, rid):
 # ---------------------------------------------------------------- tasks
 
 def list_tasks(user_id, opp_id=None, status=None):
-    sql, args = "SELECT t.*, o.title AS opportunity_title FROM mgr_tasks t JOIN mgr_opportunities o ON o.id = t.opportunity_id AND o.user_id = t.user_id WHERE t.user_id = ?", [user_id]
+    sql, args = "SELECT t.*, o.title AS opportunity_title, o.organization AS organization, o.application_url AS application_url FROM mgr_tasks t JOIN mgr_opportunities o ON o.id = t.opportunity_id AND o.user_id = t.user_id WHERE t.user_id = ?", [user_id]
     if opp_id is not None:
         sql += " AND t.opportunity_id = ?"
         args.append(opp_id)
@@ -383,8 +383,13 @@ def list_tasks(user_id, opp_id=None, status=None):
         args.append(status)
     day = today()
     out = []
+    # The full wording of each rule, so a "Verify" step shows all of it (the stored task title is cut at 160 characters).
+    labels = {r["id"]: r["label"] for r in get_db().execute("SELECT id, label FROM mgr_requirements WHERE user_id = ?", (user_id,))}
     for r in get_db().execute(sql + " ORDER BY t.status = 'done', CASE WHEN t.due_date IS NULL THEN 1 ELSE 0 END, t.due_date, t.position, t.id", args):
+        key = r["auto_key"] or ""
+        rid = int(key[4:]) if key.startswith("req:") else None
         out.append({"id": r["id"], "opportunity_id": r["opportunity_id"], "opportunity_title": r["opportunity_title"], "title": r["title"], "notes": r["notes"],
+                    "detail": labels.get(rid, ""), "organization": r["organization"], "application_url": r["application_url"],
                     "auto": r["auto_key"] is not None, "auto_key": r["auto_key"], "status": r["status"], "due_date": r["due_date"], "completed_at": r["completed_at"],
                     "overdue": r["status"] == "open" and bool(r["due_date"]) and r["due_date"] < day,
                     "manual": r["auto_key"] is None or r["auto_key"] in ("form", "review_final")})

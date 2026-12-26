@@ -59,7 +59,7 @@ def test_timeline_shows_upcoming_steps():
 
 
 def test_locked_checklist_steps_explain_themselves():
-    js = (JS / "checklist.js").read_text()
+    js = (JS / "core.js").read_text()
     assert "Ticks by itself" in js and "title=" in js
 
 
