@@ -1,6 +1,6 @@
 {% extends "manager/_shell.html" %}
 {% block content %}
-<p class="sm-muted">Your answers here are compared with the requirements you add to each opportunity. Nothing is guessed, and nothing here promises acceptance.</p>
+<p class="sm-muted">Fill this in once. The same profile is used on Discover and the Matcher, and it is saved only in this browser. It is compared with the rules you add to each scholarship. Nothing is guessed, and nothing here promises acceptance.</p>
 <div data-sm-root><div class="sm-skel" aria-hidden="true"></div></div>
 <template data-sm-countries>{% for code, name in countries %}<option value="{{ code }}">{{ name }}</option>{% endfor %}</template>
 <template data-sm-degrees>{% for k, l in degrees %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</template>

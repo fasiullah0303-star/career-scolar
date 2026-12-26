@@ -59,17 +59,26 @@
     return m.length ? '<p class="sm-hint sm-small">Still to add: ' + m.join(", ") + ".</p>" : "";
   }
   function card(o) {
-    return '<article class="sm-opp" data-id="' + o.id + '"><div><h3><a href="' + B + "/opportunities/" + o.id + '">' + SM.esc(o.title) + '</a></h3><div class="sm-opp-meta">' +
-      [o.organization, o.country, o.category_label].filter(Boolean).map(SM.esc).join(" · ").replace(/^/, "<span>").replace(/$/, "</span>") +
-      (o.deadline_human ? "<span>" + SM.icon("calendar") + " " + SM.esc(o.deadline_human) + " (" + SM.left(o.days_left) + ")</span>" : "<span>No deadline set</span>") + "</div>" +
-      '<div class="sm-actions">' + SM.statusBadge(o) + " " + SM.eligBadge(o.eligibility) + "</div>" + missingNote(o) + "</div>" +
-      '<div class="sm-opp-prog"><small><span>Checklist</span><span>' + o.progress.done + " of " + o.progress.total + "</span></small>" + SM.bar(o.progress.done, o.progress.total) +
-      '<small class="sm-small">' + (o.documents.required ? o.documents.ready + " of " + o.documents.required + " required documents attached" : "No required documents listed") + "</small></div>" +
-      '<div class="sm-opp-prog"><small><span>Requirements met</span><span>' + o.eligibility.verified + " of " + o.eligibility.total + "</span></small>" + SM.bar(o.eligibility.verified, o.eligibility.total, "green") + "</div>" +
-      '<div class="sm-actions"><select class="sm-select" data-status aria-label="Status of ' + SM.esc(o.title) + '">' + SM.opts(window.SM_STATUSES, o.status) + "</select>" +
-      (o.application_url ? '<a class="sm-iconbtn" href="' + SM.esc(o.application_url) + '" target="_blank" rel="noopener noreferrer" title="Open the official application page" aria-label="Open the official application page">' + SM.icon("external") + "</a>" : "") +
-      '<button class="sm-iconbtn" type="button" data-edit title="Edit" aria-label="Edit ' + SM.esc(o.title) + '">' + SM.icon("edit") + "</button>" +
-      '<button class="sm-iconbtn danger" type="button" data-del title="Delete" aria-label="Delete ' + SM.esc(o.title) + '">' + SM.icon("trash") + "</button></div></article>";
+    var soon = o.deadline_human && o.days_left != null && o.days_left <= 30;
+    var meta = [o.organization, o.country].filter(Boolean).map(SM.esc).join(" \u00b7 ");
+    var needReq = !o.eligibility.total;
+    return '<article class="sm-opp sm-opp2" data-id="' + o.id + '">' +
+      '<div class="sm-opp2-main"><span class="sm-opp2-ico" aria-hidden="true">' + SM.icon("cap") + '</span><div><h3><a href="' + B + "/opportunities/" + o.id + '">' + SM.esc(o.title) + "</a></h3>" +
+      (meta ? '<p class="sm-opp2-meta">' + SM.icon("pin") + " " + meta + "</p>" : "") +
+      '<p class="sm-opp2-date' + (soon ? " soon" : "") + '">' + SM.icon("calendar") + " " + (o.deadline_human ? SM.esc(o.deadline_human) + " (" + SM.left(o.days_left) + ")" : "No deadline set") + "</p>" +
+      missingNote(o) + "</div></div>" +
+      '<div class="sm-opp2-stats"><div class="sm-pstat"><b>Tasks Completed</b><span>' + o.progress.done + " of " + o.progress.total + "</span>" + SM.bar(o.progress.done, o.progress.total) +
+      '<small>' + (o.documents.required ? o.documents.ready + " of " + o.documents.required + " documents uploaded" : "No documents listed") + "</small></div>" +
+      '<div class="sm-pstat"><b>Eligibility Requirements</b><span>' + o.eligibility.verified + " of " + o.eligibility.total + "</span>" + SM.bar(o.eligibility.verified, o.eligibility.total, "green") +
+      "<small>" + (needReq ? "None added yet" : "met") + "</small></div></div>" +
+      '<div class="sm-opp2-side"><select class="sm-select" data-status aria-label="Status of ' + SM.esc(o.title) + '">' + SM.opts(window.SM_STATUSES, o.status) + "</select>" +
+      '<div class="sm-opp2-ed"><button class="sm-tilebtn" type="button" data-edit aria-label="Edit ' + SM.esc(o.title) + '">' + SM.icon("edit") + "<span>Edit</span></button>" +
+      '<button class="sm-tilebtn danger" type="button" data-del aria-label="Delete ' + SM.esc(o.title) + '">' + SM.icon("trash") + "<span>Delete</span></button></div></div>" +
+      '<div class="sm-opp2-act">' +
+      (o.application_url ? '<a class="btn btn-primary sm-big" href="' + SM.esc(o.application_url) + '" target="_blank" rel="noopener noreferrer">' + SM.icon("external") + " Start Application</a>" : "") +
+      '<a class="btn btn-ghost sm-big" href="' + B + "/opportunities/" + o.id + '#checklist">' + SM.icon("plus") + " Add Your Tasks</a>" +
+      (needReq ? '<a class="btn btn-ghost sm-big" href="' + B + "/opportunities/" + o.id + '#requirements">' + SM.icon("shield") + " Add requirements</a>" : "") +
+      "</div></article>";
   }
 
   function show() {

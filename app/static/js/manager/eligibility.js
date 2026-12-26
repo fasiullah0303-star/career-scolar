@@ -18,7 +18,7 @@
       '<div class="sm-row2">' + sel("age_range", "Age range", SM.opts(AGES, p.age_range)) + '<div><label for="p-subjects">Subjects or degree fields</label><input id="p-subjects" name="subjects" placeholder="e.g. Computer Science" value="' + SM.esc((p.subjects || []).join(", ")) + '"></div></div>' +
       '<div class="sm-row2"><div><label for="p-ielts">IELTS score <span class="sm-opt">(if you have one)</span></label><input id="p-ielts" name="ielts_score" inputmode="decimal" value="' + SM.esc(p.ielts_score == null ? "" : p.ielts_score) + '"></div><div><label for="p-toefl">TOEFL score <span class="sm-opt">(if you have one)</span></label><input id="p-toefl" name="toefl_score" inputmode="numeric" value="' + SM.esc(p.toefl_score == null ? "" : p.toefl_score) + '"></div></div>' +
       '<label class="sm-check"><input type="checkbox" name="research_experience" ' + (p.research_experience ? "checked" : "") + '> <span>I have research experience</span></label><label class="sm-check"><input type="checkbox" name="work_experience" ' + (p.work_experience ? "checked" : "") + '> <span>I have work experience</span></label>' +
-      '<div class="sm-actions"><button class="btn btn-primary" type="submit">Save profile</button><button class="btn btn-ghost" type="button" data-import title="Copies the profile you saved in the Smart Scholarship Matcher on this device">Import from Smart Scholarship Matcher</button></div></form></section>';
+      '<div class="sm-actions"><button class="btn btn-primary" type="submit">Save profile</button></div></form></section>';
   }
   function fill(p) {
     var f = root.querySelector("[data-pform]");
@@ -28,11 +28,6 @@
         ielts_status: d.ielts_score ? "have" : "none", toefl_status: d.toefl_score ? "have" : "none" });
       return SM.put("profile", { profile: prof });
     }, function () { SM.toast("Profile saved. Eligibility results updated.", "success"); load(); });
-    f.querySelector("[data-import]").addEventListener("click", function () {
-      var raw; try { raw = JSON.parse(localStorage.getItem("cs_profile") || "null"); } catch (e) { raw = null; }
-      if (!raw) return SM.toast("No Matcher profile was found on this device. Fill in the form instead.", "error");
-      SM.post("profile/import", { profile: raw }).then(function () { SM.toast("Imported from the Smart Scholarship Matcher.", "success"); load(); }).catch(SM.fail);
-    });
   }
 
   function results(items) {
@@ -47,7 +42,7 @@
     SM.get("eligibility").then(function (d) {
       SM.get("profile").then(function (pr) {
         state = { profile: pr.profile };
-        SM.render(root, profileCard(pr.profile, pr.gaps) + '<h2 class="sm-h2">Results by opportunity</h2>' + results(d.items) +
+        SM.render(root, profileCard(pr.profile, pr.gaps) + '<h2 class="sm-h2">Do I meet the rules?</h2>' + results(d.items) +
           '<details class="sm-card"><summary><b>How is this calculated?</b></summary><p>Each requirement you add is compared with your profile and marked <b>Meets Requirement</b>, <b>Does Not Meet</b> or <b>Needs Confirmation</b>, with the reason. Missing information is never treated as a failure, and an unknown is never treated as a success. The ring shows how many requirements are met out of the total, never a chance of winning. ' +
           "<b>Meets all requirements</b> needs every requirement met from your profile, a list you marked complete and nothing that only you confirmed; <b>Needs confirmation</b> is an estimate: nothing is clearly unmet, but something is unchecked; <b>Does not meet requirements</b> means a stated requirement is clearly not met. Scholar Manager never invents requirements.</p><p class=\"sm-disclaimer\">" + SM.esc(d.disclaimer) + "</p></details>");
         fill(pr.profile);

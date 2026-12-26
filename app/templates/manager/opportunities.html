@@ -1,16 +1,21 @@
 {% extends "manager/_shell.html" %}
 {% from "_macros.html" import icon with context %}
 {% block content %}
-<div class="sm-toolbar">
-  <label class="grow"><span class="sm-opt" hidden>Search</span><input class="sm-input" type="search" data-f="q" placeholder="Search by title, organization or notes" aria-label="Search opportunities" maxlength="80"></label>
-  <select class="sm-select" data-f="status" aria-label="Filter by status"><option value="">All statuses</option><option value="active">Active only</option>{% for k, l in statuses %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>
-  <select class="sm-select" data-f="category" aria-label="Filter by type"><option value="">All types</option>{% for k, l in categories %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>
-  <select class="sm-select" data-f="sort" aria-label="Sort by"><option value="deadline">Sort: Deadline</option><option value="status">Sort: Status</option><option value="created">Sort: Newest first</option><option value="title">Sort: Title</option></select>
-  <button class="btn btn-ghost" type="button" data-status-help>What do the statuses mean?</button>
-  <button class="btn btn-ghost" type="button" data-import>{{ icon('search') }} Import from Scholar Career</button>
-  <button class="btn btn-ghost" type="button" data-import-saved hidden>{{ icon('bookmark') }} Import my saved (<span data-saved-n>0</span>)</button>
-  <button class="btn btn-primary" type="button" data-add>{{ icon('plus') }} Add opportunity</button>
+<div class="sm-lead"><span class="sm-lead-ico" aria-hidden="true">{{ icon('briefcase') }}</span><div><h2>My list</h2><p>Your saved scholarships and opportunities. Open one to see what you still need.</p></div></div>
+<div class="sm-toolbar sm-toolbar-simple">
+  <label class="grow"><span class="sr-only">Search</span><input class="sm-input" type="search" data-f="q" placeholder="Search my list" aria-label="Search my list" maxlength="80"></label>
+  <button class="btn btn-primary sm-big" type="button" data-add>{{ icon('plus') }} Add</button>
+  <button class="btn btn-ghost sm-big" type="button" data-import-saved hidden>{{ icon('bookmark') }} Import my saved (<span data-saved-n>0</span>)</button>
 </div>
+<details class="sm-filters"><summary>More options: filter, sort, import</summary>
+  <div class="sm-toolbar">
+    <select class="sm-select" data-f="status" aria-label="Filter by status"><option value="">All statuses</option><option value="active">Active only</option>{% for k, l in statuses %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>
+    <select class="sm-select" data-f="category" aria-label="Filter by type"><option value="">All types</option>{% for k, l in categories %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>
+    <select class="sm-select" data-f="sort" aria-label="Sort by"><option value="deadline">Sort: Deadline</option><option value="status">Sort: Status</option><option value="created">Sort: Newest first</option><option value="title">Sort: Title</option></select>
+    <button class="btn btn-ghost" type="button" data-status-help>What do the statuses mean?</button>
+    <button class="btn btn-ghost" type="button" data-import>{{ icon('search') }} Import from Scholar Career</button>
+  </div>
+</details>
 <p class="sm-note sm-small" data-filter-note hidden></p>
 <div data-sm-opps>{{ '' }}<div class="sm-skel" aria-hidden="true"></div></div>
 <template data-sm-countries>{% for code, name in countries %}<option value="{{ code }}">{{ name }}</option>{% endfor %}</template>
