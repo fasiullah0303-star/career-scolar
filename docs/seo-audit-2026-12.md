@@ -48,6 +48,49 @@ Other facts:
   students 2027" the results are held by aggregators that are years old; for a young domain that is a matter of months
   and links, not of markup.
 
+### What the Indexing report shows (screenshots, "last update" 21 December)
+
+| Reason | Pages |
+|---|---|
+| **Indexed** | **460** |
+| Crawled, currently not indexed (validation: Failed) | 808 |
+| Not found (404) | 599 |
+| Blocked by robots.txt | 103 |
+| Excluded by `noindex` | 73 |
+| Discovered, currently not indexed | 89 |
+| Duplicate without user-selected canonical / Page with redirect / Alternate page with proper canonical | 2 + 2 + 2 |
+| **Not indexed, total** | **1,678** |
+
+**Most of the 1,678 are not pages of this site.** The example URLs Search Console lists for "Not found (404)" and
+"Crawled, currently not indexed" are random sub-domains of the domain, for example `yxlcl.scholarcareer.com`,
+`5392596035.scholarcareer.com`, `sore-under-lip.scholarcareer.com` and `6120-picture-rock-place-northwest.scholarcareer.com`,
+last crawled between **19 and 22 August 2026**. That is before the domain was registered on 3 December 2026 (public
+RDAP record: created 3 December 2026, expires 3 December 2027). None of those sub-domains has a DNS record today, and
+a random name (`randomtest12345.scholarcareer.com`) does not resolve either, so there is no wildcard DNS that could be
+serving them now. In the "Crawled, currently not indexed" list, which is sorted by last crawl date, newest first, only
+the first two rows are from the current site (a job page crawled on 14 December and `/calendar/72.ics` on 8 December);
+every other row on that page is from 20 to 22 August. The graph also shows about 1.45K "known" pages in the very first
+days of data (3 to 4 December), when this site was much smaller than it is now.
+
+What this means, and what it does not:
+
+* **The site's own indexing is healthy.** 460 pages are indexed (the sitemap lists 521). Most of the rest of this
+  site's non-indexed pages are intended: 103 blocked on purpose (calendar files and private Matcher screens), 73
+  `noindex` (page-number variants of the list pages), and 89 discovered but not yet crawled.
+* **The domain very probably had an earlier life as a spam site before 3 December** (random sub-domains named after
+  people, phone numbers and street addresses are typical of that). The domain was then dropped and re-registered. This
+  is an inference from the dates and URLs above; I could not read the old content, because the Internet Archive is not
+  reachable from this environment. The owner can check it in a browser: `web.archive.org/web/*/scholarcareer.com`.
+* **That history can matter.** Google has its own records of the domain from before and treats a re-registered domain
+  that was used for spam with caution. It tries to reset such signals after an ownership change, but it can take
+  weeks or months, and nobody outside Google can see where it stands. Early impressions followed by a fall to a low
+  position (26, then 63) fits "new site settling" and also fits "inherited reputation". The data cannot separate the two.
+* **The old URLs are harmless by themselves.** They are not on this server, they return errors, and Google drops such
+  URLs over time. They are not worth any action beyond leaving them alone. They only make the "Not indexed" figure look large.
+* **What would be serious:** a **manual action** or a **security issue** left over from the earlier owner. Search
+  Console → Security & Manual actions shows both. Impressions exist, so a site-wide manual action is unlikely, but it has
+  not been checked.
+
 ## 2. What was measured
 
 | Check | Result |
@@ -79,7 +122,7 @@ Nothing else needed changing in code. Rewriting titles or descriptions for the s
 |---|---|---|---|
 | 1 | Complete technical SEO audit | Done | Section 2. No blocking issue. |
 | 2 | Search Console investigation | **Needs your data** | See section 6. |
-| 3 | Indexing and crawlability | Done from outside; **index status needs Search Console** | Crawlable and in the sitemap. Whether Google has indexed it is unknown. |
+| 3 | Indexing and crawlability | Done | Crawlable, in the sitemap, and 460 pages are indexed (Search Console, 21 Dec). The large "not indexed" figure is mostly URLs from before the domain was registered; see section 1. |
 | 4 | Homepage and brand SEO | Partly | Title, description, schema are sound. Brand name is generic, so give Google more signals: verified Search Console, Bing Webmaster Tools, real profile pages that link back (Facebook, WhatsApp and Telegram are supported by the schema if you add them in Admin → Settings), and the `www` record. |
 | 5 | Scholarships category | Done | Hub plus level, country, audience and funding landing pages and comparison tables exist and are indexable. |
 | 6 | Internships category | Done | `/internships`, `/summer-research-programs`, internship comparison table. |
@@ -111,21 +154,16 @@ Nothing else needed changing in code. Rewriting titles or descriptions for the s
 
 ## 6. Data I need from you (please send, or paste as text; screenshots are fine)
 
-Already received: the Performance totals above (thank you). Still needed, most useful first:
+Already received: Performance totals, Indexing → Pages with the reasons table, and example URLs for two reasons. Still needed, most useful first:
 
-1. **Performance → Pages tab**, date range 8 to 17 December: the top 10 URLs by impressions. Then the same for 20 to 26 December.
-   I will check whether each of those URLs still returns 200, is indexable and is in the sitemap.
-2. **Performance → Queries tab**, same two ranges: the top 10 queries. This shows what Google was showing the site for.
-3. **Settings → Crawl stats** (open report): the "Total crawl requests", "By response" and "Host status" charts for 1 to 26 December.
-   A spike in 5xx errors or "server connectivity" problems on 14 to 19 December would explain a fall.
-4. **Indexing → Pages**: the numbers for Indexed and Not indexed, with the list of reasons and their counts.
-5. **Sitemaps**: is `sitemap.xml` listed, its status and "Discovered URLs".
-6. **URL Inspection** for the home page, one `/scholarships/…`, one `/jobs/…` and one `/guides/…`: the verdict, the last crawl date and the Google-selected canonical.
-7. **Security & Manual actions**: both should say "No issues".
-8. **Links** report: the number of external links.
-9. Whether Bing Webmaster Tools is set up, and whether `INDEXNOW_ENABLED` is set in Railway.
-
-With 1 to 3 I can say whether the fall was a normal settling or something on the site, instead of guessing.
+1. **Security & Manual actions** (both pages in the left menu): does each say "No issues"? If either lists an issue, that is the first thing to deal with.
+2. **Is this domain new to you?** Did you register it on 3 December 2026, or was it bought, transferred or used before that? Where was it registered (the name servers are Spaceship's)? Is there anything in your registrar's history about a previous owner?
+3. **Wayback Machine** in your browser: open `web.archive.org/web/*/scholarcareer.com` and tell me the earliest and latest capture dates and what the pages show (a screenshot of the calendar page is enough).
+4. **Indexing → Pages → "Crawled, currently not indexed"**: use the URL filter "contains `https://scholarcareer.com/`" and tell me the count ("1-10 of N"), then paste the first 15 URLs. The same for "Not found (404)". This separates this site's own pages from the old sub-domains.
+5. **Performance → Pages tab**, 8 to 17 December and 20 to 26 December: the top 10 URLs by impressions; and the **Queries tab** for the same ranges.
+6. **Settings → Crawl stats**: "Total crawl requests", "By response" and "Host status" charts for 1 to 26 December.
+7. **Sitemaps**: is `sitemap.xml` listed, its status and "Discovered URLs".
+8. Whether Bing Webmaster Tools is set up, and whether `INDEXNOW_ENABLED` is set in Railway.
 
 ## 7. How to monitor (once a week, 10 minutes)
 
