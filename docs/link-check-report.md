@@ -47,3 +47,18 @@ All 57 distinct internal paths linked from the guides and country guides were th
 cities communications internship 8 Jan, MPIA 14 Jan, and on 15 Jan the Tianjin CSC, the Erasmus Mundus MultiDiverse master's,
 Stipendium Hungaricum and the KU Leuven Master Mind scholarship. `test_every_internal_link_in_the_new_guides_opens` will fail on
 those days until the links are removed or the listings are renewed.
+
+## Update, 26 December 2026 (second): links to listings that left the site now turn into plain text by themselves
+
+Removing one link by hand does not last: eight more linked listings close between 3 and 15 January 2027, and the site drops a
+listing once its call has closed. The guide page now checks each listing link when it builds the page
+(`app/opportunities.py::link_only_live_listings`): if a published listing with that address still exists, the link stays
+(this includes a closed listing that is kept for reference); if not, the guide shows the name as plain text. The stored guide
+text is not changed, so a listing that comes back gets its link back.
+
+Check with the date set to 16 January 2027 and the seed loaded as it would be then: 6 guide links point to listings that are gone
+(MIT regular-action aid, MPIA, Stipendium Hungaricum, KU Leuven Master Mind, the AI and smart cities communications internship,
+USEQIP); all 50 distinct internal links on the 33 rendered guide pages still open. Links to guides, list pages and the Scholar
+Career sections are never touched.
+
+`test_every_internal_link_in_the_new_guides_opens` now reads each guide page as built, so it no longer fails when a listing expires.

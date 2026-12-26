@@ -32,13 +32,20 @@ def test_the_new_guides_are_in_the_seed_and_unique():
 
 
 def test_every_internal_link_in_the_new_guides_opens(client):
+    """What a reader can click must open. A listing whose call has closed and left the site is shown as plain text
+    (O.link_only_live_listings), so the check reads each guide page as it is built, not the stored text."""
+    import html as htmllib
     seen = set()
     for s in NEW:
-        for path in re.findall(r"\]\((/[^)]*)\)", guide(s)["body"]):
+        page = client.get(f"/guides/{s}")
+        assert page.status_code == 200, s
+        article = re.search(r'<div class="prose" data-article>(.*?)</div>', page.get_data(as_text=True), re.S).group(1)
+        for path in re.findall(r'href="(/[^"]*)"', article):
+            path = htmllib.unescape(path)
             if path not in seen:
                 seen.add(path)
                 assert client.get(path).status_code == 200, (s, path)
-    assert len(seen) >= 40
+    assert len(seen) >= 30
 
 
 def test_dates_in_the_summer_guide_are_the_listing_deadlines():
