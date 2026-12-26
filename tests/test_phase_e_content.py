@@ -52,13 +52,15 @@ def test_dates_in_the_summer_guide_are_the_listing_deadlines():
             for slug in slugs:                      # a line may name several programmes that share one date
                 assert SEED[slug]["deadline_date"] == iso, (slug, line)
                 checked += 1
-    # Purdue and ETH are no longer linked (their listings have closed and the site hides closed pages), so the
+    # Purdue, ETH and UTRIP are no longer linked (their listings have closed and the site hides closed pages), so the
     # guide states their dates in plain text; those dates must still be the listings' deadlines.
-    for slug, spoken in (("purdue-summer-undergraduate-research-fellowship-surf-2027", "Purdue Summer Undergraduate Research Fellowship: 15 December 2026"),
-                         ("eth-zurich-student-summer-research-fellowship-2027", "ETH Zurich Student Summer Research Fellowship: 16 December 2026")):
+    for slug, spoken, iso in (
+            ("purdue-summer-undergraduate-research-fellowship-surf-2027", "Purdue Summer Undergraduate Research Fellowship: 15 December 2026", "2026-12-15"),
+            ("eth-zurich-student-summer-research-fellowship-2027", "ETH Zurich Student Summer Research Fellowship: 16 December 2026", "2026-12-16"),
+            ("utrip-university-of-tokyo-research-internship-program-2027", "UTRIP, University of Tokyo: 25 December 2026 (closed for this cycle)", "2026-12-25")):
         assert spoken in body and f"/jobs/{slug}" not in body and f"/internships/{slug}" not in body
-        assert SEED[slug]["deadline_date"] == {"purdue": "2026-12-15", "eth-zurich": "2026-12-16"}[slug.split("-summer")[0].split("-student")[0]]
-    assert checked == 12
+        assert SEED[slug]["deadline_date"] == iso
+    assert checked == 11
 
 
 def test_the_examples_in_the_other_guides_match_the_listings():
