@@ -35,8 +35,9 @@
       <div class="dc-field" data-dc-when-studying hidden><label for="p-level">What are you studying now? <span class="req" aria-hidden="true">*</span></label><select class="input" id="p-level" name="current_level" data-icon="book">{{ opts([('matric','Matric / Secondary school (class 9-10)'),('intermediate','Intermediate / A-levels (class 11-12)'),('undergrad',"Bachelor's (13th to 16th year of study)"),('masters',"Master's"),('phd','PhD'),('other','Other recognised programme')], 'Choose...') }}</select></div>
       <div class="dc-field"><label for="p-inst">Institution</label><input class="input" id="p-inst" name="institution" data-combo="institution" autocomplete="off" maxlength="80"></div>
       <div class="dc-field"><label for="p-year">Graduation year</label><input class="input" id="p-year" name="graduation_year" data-combo="graduation_year" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="Choose or type a year"></div>
-      <div class="dc-field"><label for="p-scale">Grading system</label><select class="input" id="p-scale" name="grading_scale" data-icon="list">{{ opts([('cgpa4','CGPA out of 4'),('cgpa5','CGPA out of 5'),('cgpa10','CGPA out of 10'),('percentage','Percentage')]) }}</select></div>
+      <div class="dc-field"><label for="p-scale">Grading system</label><select class="input" id="p-scale" name="grading_scale" data-icon="list">{{ opts([('marks','Marks (obtained out of total)'),('percentage','Percentage'),('cgpa4','CGPA out of 4'),('cgpa5','CGPA out of 5'),('cgpa10','CGPA out of 10')]) }}</select></div>
       <div class="dc-field"><label for="p-grade">CGPA / marks</label><input class="input" id="p-grade" name="grade" inputmode="decimal" maxlength="6" placeholder="3.4"></div>
+      <div class="dc-field" data-dc-marks hidden><label for="p-total">Total marks</label><input class="input" id="p-total" name="marks_total" inputmode="numeric" maxlength="5" placeholder="1100"></div>
     </div>
     <label class="dc-check-row" data-dc-when-studying hidden><input type="checkbox" name="results_awaited"> My exams are finished and my results are still awaited</label>
   </fieldset>

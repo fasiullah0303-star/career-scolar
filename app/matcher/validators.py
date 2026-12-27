@@ -96,6 +96,9 @@ def validate_profile(raw):
     else:
         p["grade"] = None
         errors["grade"] = "Enter a grade that fits the grading system you chose." if p["grading_scale"] else "Choose a grading system first."
+    # Marks out of a total (Matric, Intermediate) arrive already as a percentage; the total is kept so the form can show the marks again.
+    total = _score(raw.get("marks_total"), 1, 10000)
+    p["marks_total"] = total if p["grading_scale"] == "percentage" and p["grade"] is not None else None
     p["achievements"] = _text(raw.get("achievements"), 200)
     p["research_experience"] = bool(raw.get("research_experience"))
     p["work_experience"] = bool(raw.get("work_experience"))
