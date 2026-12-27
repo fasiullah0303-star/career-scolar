@@ -284,12 +284,18 @@
       /* "Graduation year" means nothing to a student in class 12, so the label names what they will finish. */
       var what = { matric: "Matric", intermediate: "class 12", undergrad: "your degree", masters: "your degree", phd: "your degree" }[f.current_level.value] || "your current studies";
       $("label[for=p-year]", form).textContent = now ? "Year you will finish " + what + " (optional)" : "Graduation year";
+      var scale = f.grading_scale.value;
+      $("[data-dc-marks]", form).hidden = scale !== "marks";
+      $("label[for=p-grade]", form).textContent = scale === "marks" ? "Marks obtained (optional)" : scale === "percentage" ? "Percentage (optional)" : "CGPA / marks (optional)";
+      f.grade.placeholder = scale === "marks" ? "950" : scale === "percentage" ? "82" : "3.4";
     }
     function load() {
       var p = profile();
       TEXT.forEach(function (n) { if (f[n]) f[n].value = p[n] === null || p[n] === undefined ? "" : p[n]; });
       LISTS.forEach(function (n) { f[n].value = (p[n] || []).join(", "); });
       FLAGS.forEach(function (n) { f[n].checked = !!p[n]; });
+      f.marks_total.value = p.marks_total || "";
+      if (p.marks_total && p.grade !== null && p.grade !== undefined) { f.grading_scale.value = "marks"; f.grade.value = Math.round(p.grade * p.marks_total / 100); }
       studying();
       $$("input[name=countries]", form).forEach(function (b) { b.checked = (p.countries || []).indexOf(b.value) >= 0; });
       $$("input[name=funding]", form).forEach(function (b) { b.checked = (p.funding || []).indexOf(b.value) >= 0; });
@@ -455,6 +461,10 @@
     $$("select", form).forEach(dropdown);
     form.addEventListener("change", function (ev) {
       var t = ev.target, k = t.getAttribute && t.getAttribute("data-any");
+      // Matric and Intermediate results are marks, so that is picked for them unless they already chose something.
+      if (t.name === "current_level" && (t.value === "matric" || t.value === "intermediate") && !f.grading_scale.value) {
+        f.grading_scale.value = "marks"; dropdowns.forEach(function (paint) { paint(); }); studying();
+      }
       if (k) {
         if (t.checked && LISTS.indexOf(k) < 0) $$("input[name=" + k + "]", form).forEach(function (b) { b.checked = false; });
         showAny();
@@ -467,6 +477,13 @@
       TEXT.forEach(function (n) { if (f[n]) p[n] = f[n].value.trim(); });
       LISTS.forEach(function (n) { p[n] = f[n].value.split(",").map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8); });
       FLAGS.forEach(function (n) { p[n] = f[n].checked; });
+      p.marks_total = "";
+      if (p.grading_scale === "marks") {                        // stored as the exact percentage of the two numbers
+        var got = Number(p.grade), total = Number(f.marks_total.value), ok = p.grade !== "" && got >= 0 && total > 0 && got <= total;
+        p.grading_scale = "percentage";
+        p.grade = ok ? String(Math.round(got / total * 10000) / 100) : "";
+        if (ok) p.marks_total = String(total);
+      }
       p.countries = $$("input[name=countries]:checked", form).map(function (b) { return b.value; });
       p.funding = $$("input[name=funding]:checked", form).map(function (b) { return b.value; });
       p.any = $$("[data-any]:checked", form).map(function (b) { return b.getAttribute("data-any"); });
@@ -478,6 +495,9 @@
     form.addEventListener("submit", function (ev) {
       ev.preventDefault(); err.hidden = true; ok.hidden = true;
       var want = gather();
+      if (f.grading_scale.value === "marks" && f.grade.value.trim() && !want.marks_total) {
+        err.textContent = "Enter your marks and the total marks, for example 950 out of 1100."; err.hidden = false; f.marks_total.focus(); return;
+      }
       if (want.current_status === "studying" && !want.current_level) { err.textContent = "Choose what you are studying now."; err.hidden = false; f.current_level.focus(); return; }
       api("discover/profile", { profile: want }).then(function (j) { put(K.profile, j.profile); load(); paintCompletion(); buddy({ ev: "profile", pct: completion(want).pct }); ok.hidden = false; window.setTimeout(function () { var a = document.createElement("a"); a.href = "/scholarship-matcher/discover"; document.body.appendChild(a); a.click(); }, 600); })
         .catch(function (e) { err.textContent = e.message + (e.fields ? " " + Object.keys(e.fields).map(function (k) { return e.fields[k]; }).join(" ") : ""); err.hidden = false; });
