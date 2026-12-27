@@ -278,7 +278,11 @@
     var TEXT = ["nationality", "residence", "completed", "current_status", "institution", "graduation_year", "grading_scale", "grade", "achievements",
                 "desired_degree", "ielts_status", "ielts_score", "toefl_status", "toefl_score", "age_range", "current_level", "other_language"];
     var LISTS = ["subjects", "research_interests", "universities"], FLAGS = ["english_medium", "research_experience", "work_experience", "results_awaited"];
-    function studying() { $$("[data-dc-when-studying]", form).forEach(function (el) { el.hidden = f.current_status.value !== "studying"; }); }
+    function studying() {
+      var now = f.current_status.value === "studying";
+      $$("[data-dc-when-studying]", form).forEach(function (el) { el.hidden = !now; });
+      $("label[for=p-year]", form).textContent = now ? "Expected graduation year (optional)" : "Graduation year";   // not finished yet
+    }
     function load() {
       var p = profile();
       TEXT.forEach(function (n) { if (f[n]) f[n].value = p[n] === null || p[n] === undefined ? "" : p[n]; });
@@ -306,6 +310,7 @@
     var SUBJECT_ICONS = [[/comput|software|data|cyber|information|artificial|machine|robot/i, "laptop"], [/engineer|energy|architect/i, "building"],
       [/medic|health|nurs|pharma/i, "heart"], [/biolog|chemi|physic|life|agri/i, "flask"], [/business|manage|financ|account|market|econom/i, "briefcase"],
       [/internation|climate|environment|sustain|development|media|social|politic|policy/i, "globe"]];
+    var STILL = "Still studying (not graduated yet)";
     var ICONS = { universities: "building", institution: "building", graduation_year: "calendar", other_language: "globe" };
     function symbol(name) {
       var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), use = document.createElementNS(ns, "use");
@@ -360,6 +365,12 @@
       function close() { ul.hidden = true; nav.reset(); input.setAttribute("aria-expanded", "false"); }
       function done() { return multi ? input.value.split(",").slice(0, -1).map(function (s) { return s.trim(); }).filter(Boolean) : []; }
       function choose(value) {
+        if (value === STILL) {                                  // no year yet: say so under "Current situation" and ask the class
+          close(); input.value = ""; f.current_status.value = "studying";
+          f.current_status.dispatchEvent(new Event("input", { bubbles: true })); f.current_status.dispatchEvent(new Event("change", { bubbles: true }));
+          f.current_level.focus();
+          return;
+        }
         if (value === any) { box.checked = true; showAny(); }
         else { if (box) box.checked = false; input.value = multi ? done().concat([value]).join(", ") + ", " : value; }
         close();
@@ -374,6 +385,7 @@
         found.sort(function (a, b) { return (a.t.toLowerCase().indexOf(typed) === 0 ? 0 : 1) - (b.t.toLowerCase().indexOf(typed) === 0 ? 0 : 1); });
         found = found.slice(0, input.name === "graduation_year" || input.name === "other_language" ? 30 : 8);
         if (any) found.unshift({ t: any, flag: "", icon: "check" });
+        if (input.name === "graduation_year" && !typed && f.current_status.value !== "studying") found.unshift({ t: STILL, flag: "", icon: "book" });
         clear(ul); nav.reset();
         found.forEach(function (s, i) {
           var icon = s.icon || ICONS[input.name] || (SUBJECT_ICONS.filter(function (r) { return r[0].test(s.t); })[0] || [0, "book"])[1];
