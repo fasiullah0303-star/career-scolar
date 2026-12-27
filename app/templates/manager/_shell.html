@@ -17,8 +17,11 @@
     </nav>
     <div class="sm-side-foot">
       <div class="sm-premium"><b>Premium Tool</b>Manage &bull; Track &bull; Achieve</div>
-      <button class="sm-side-link" type="button" data-sm-theme>{{ icon('moon') }}<span data-sm-theme-label>Dark mode</span></button>
+      <button class="theme-switch" type="button" data-sm-theme role="switch" aria-checked="false">
+        <span class="ts-label">{{ icon('moon') }}Dark mode</span><span class="ts-track" aria-hidden="true"><span class="ts-knob"></span></span>
+      </button>
       {% if not local_mode %}<form method="post" action="{{ url_for('account.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="sm-side-link" type="submit">{{ icon('logout') }}Log out</button></form>{% endif %}
+      <p class="sm-copy">&copy; {{ now_year }} Scholar Career<br>All rights reserved.</p>
     </div>
   </aside>
   <div class="sm-scrim" data-sm-scrim></div>

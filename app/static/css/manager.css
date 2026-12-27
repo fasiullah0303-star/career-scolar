@@ -615,3 +615,11 @@ html[data-theme] .sm .sm-od-hero .sm-od-status .sm-select { background: #fff; co
   .sm .sm-od-hero .sm-od-chip { padding-top: 5px; padding-bottom: 5px; }
   .sm .sm-od-hero .sm-od-tool { min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
 }
+
+/* the same "Dark mode" switch and copyright line as the website's side menu (this menu is dark in both themes) */
+.sm .sm-side-foot .theme-switch { color: #EAF1FF; min-height: 44px; border-radius: 12px; border-top: 1px solid rgba(255, 255, 255, .12); }
+.sm .sm-side-foot .theme-switch:hover { background: rgba(255, 255, 255, .08); }
+.sm .sm-side-foot .theme-switch .ts-track { background: rgba(255, 255, 255, .25); }
+.sm .sm-side-foot .theme-switch[aria-checked="true"] .ts-track { background: #1264F5; }
+.sm-copy { margin: 0; text-align: center; font-size: .75rem; line-height: 1.5; color: #9FB4DE; }
+.sm-side-foot { flex: none; }
