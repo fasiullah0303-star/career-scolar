@@ -35,7 +35,7 @@ def build(user_id, row, profile=None, vault=None, sync=True):
         last["stale"] = last["input_hash"] != assessment["input_hash"]
     docs_missing = [d for d in req_docs if d["required"] and d["status"] in ("missing", "available", "expired")]
     return {"opportunity": opp_public(row), "requirements": reqs, "assessment": assessment, "last_assessment": last, "required_documents": req_docs,
-            "documents": {"required": len([d for d in req_docs if d["required"]]), "ready": len([d for d in req_docs if d["required"] and d["status"] in ("uploaded", "needs_review")]),
+            "documents": {"required": len([d for d in req_docs if d["required"]]), "ready": len([d for d in req_docs if d["required"] and d["status"] in ("uploaded", "needs_review", "have")]),
                           "missing": len(docs_missing),
                           "suggested": len([d for d in req_docs if d["required"] and d["status"] == "available"])},
             "tasks": tasks, "progress": CL.progress(tasks), "readiness": ready, "disclaimer": K.DISCLAIMER}

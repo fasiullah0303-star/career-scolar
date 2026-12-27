@@ -62,6 +62,12 @@
     return to ? '<a class="btn btn-primary sm-step-btn" href="' + to + '">' + label + "</a>" : "";
   }
   SM.ruleBody = stepBody;
+  /* How much of one item is done, from what the student can actually tick: each rule, each needed document, and applying. */
+  SM.applied = function (status) { return ["submitted", "under_review", "interview", "accepted", "rejected"].indexOf(status) >= 0; };
+  SM.percent = function (rulesMet, rules, docsReady, docs, status) {
+    var total = rules + docs + 1, done = rulesMet + docsReady + (SM.applied(status) ? 1 : 0);
+    return { done: done, total: total, pct: Math.round(done * 100 / total) };
+  };
   SM.step = function (t, boxAttr) {
     var auto = t.auto && !t.manual, x = stepText(t), done = t.status === "done";
     var small = (auto ? "Ticks by itself when you finish it" : "") + (t.due_date ? (auto ? " \u00b7 " : "") + "Due " + SM.date(t.due_date) : "") + (t.overdue ? " \u00b7 Overdue" : "");

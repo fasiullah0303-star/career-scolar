@@ -1,89 +1,92 @@
-/* One opportunity: tabs for Overview, Requirements & Eligibility, Documents, Checklist, Reminders and Timeline. Everything shown comes from the API. */
+/* One item, two screens: Track (a notepad of steps with ticks) and Extra info (everything else, all open). Everything shown comes from the API. */
 (function () {
   "use strict";
   var root = document.querySelector("[data-sm-root][data-oid]");
   if (!root) return;
-  var oid = +root.getAttribute("data-oid"), B = "/scholar-manager", D = {}, data = null, tab = "overview";
+  var oid = +root.getAttribute("data-oid"), B = "/scholar-manager", D = {}, data = null, tab = "steps", others = [];
   try { D = JSON.parse(document.getElementById("sm-opp-data").textContent); } catch (e) {}
   var countriesHtml = document.querySelector("template[data-sm-countries]").innerHTML;
-  var TABS = [["overview", "Overview"], ["requirements", "Requirements & eligibility"], ["documents", "Documents"], ["checklist", "Checklist"], ["reminders", "Reminders"], ["timeline", "Timeline"]];
+  var TABS = [["steps", "Track", "check"], ["info", "Extra info", "info"]];
   var extra = {};           // reminders / timeline, loaded when their tab opens
 
-  function tabFromHash() { var h = location.hash.replace("#", "").split(":")[0]; return TABS.some(function (t) { return t[0] === h; }) ? h : "overview"; }
-
-  var TAB_ICONS = { overview: "info", requirements: "list", documents: "file", checklist: "check", reminders: "bell", timeline: "clock" };
-  var SENT = ["submitted", "interview", "accepted", "rejected", "withdrawn"];
+  /* "#steps" or "#info"; older links ("#requirements:12", "#documents:3", "#checklist") land on the steps, "#reminders" and "#timeline" on extra info. */
+  function tabFromHash() { var h = location.hash.replace("#", "").split(":")[0]; return ["info", "overview", "reminders", "timeline"].indexOf(h) >= 0 ? "info" : "steps"; }
 
   function head(d) {
     var o = d.opportunity;
-    function chip(tabName, icon, text) { return '<button class="sm-od-chip" type="button" data-tab="' + tabName + '">' + SM.icon(icon) + " " + SM.esc(text) + "</button>"; }
-    return '<section class="sm-od-hero"><img class="sm-od-art" src="/static/img/hero-cap.svg" alt="" width="150" height="150">' +
+    var pick = others.length > 1 ? '<label class="sm-s3-pick">Choose which one:<select class="sm-select" data-pick>' + SM.opts(others.map(function (x) { return [x.id, x.title]; }), o.id) + "</select></label>" : "";
+    return pick + '<section class="sm-od-hero"><img class="sm-od-art" src="/static/img/hero-cap.svg" alt="" width="150" height="150">' +
       '<div class="sm-od-head"><h2>' + SM.esc(o.title) + '</h2><p class="sm-od-sub">' + SM.esc([o.organization, o.country, o.category_label].filter(Boolean).join(" \u00b7 ")) + "</p>" +
-      '<div class="sm-od-chips"><span class="sm-od-chip">' + SM.icon("flag") + " " + SM.esc(o.status_label) + "</span>" +
-      chip("requirements", "shield", d.assessment.overall_label) + chip("checklist", "check", "Checklist " + d.progress.done + " of " + d.progress.total) + "</div></div>" +
-      '<div class="sm-od-status"><label class="sr-only" for="o-status">Status</label><select id="o-status" class="sm-select" data-status aria-describedby="o-status-help">' + SM.opts(window.SM_STATUSES, o.status) + "</select></div>" +
-      '<p class="sm-od-help" id="o-status-help">' + SM.icon("bulb") + " " + SM.esc(o.status_help) + ' Your status never changes your eligibility. <button class="sm-od-link" type="button" data-status-help>What do the statuses mean?</button></p>' +
+      '<div class="sm-od-chips"><span class="sm-od-chip">' + SM.icon("calendar") + " " + SM.esc(o.deadline_human ? o.deadline_human + " (" + SM.left(o.days_left) + ")" : "No deadline set") + "</span></div></div>" +
+      '<div class="sm-od-status"><label class="sr-only" for="o-status">Status</label><select id="o-status" class="sm-select" data-status>' + SM.opts(window.SM_STATUSES, o.status) + "</select></div>" +
       '<div class="sm-od-tools"><button class="sm-od-tool" type="button" data-edit>' + SM.icon("edit") + " Edit</button>" +
       '<button class="sm-od-tool danger" type="button" data-del>' + SM.icon("trash") + " Delete</button></div></section>" +
-      '<div class="sm-tabs sm-od-tabs" role="tablist" aria-label="Opportunity sections">' + TABS.map(function (t) {
-        return '<button role="tab" type="button" id="tab-' + t[0] + '" aria-selected="' + (t[0] === tab) + '" aria-controls="panel" data-tab="' + t[0] + '">' + SM.icon(TAB_ICONS[t[0]]) + " " + t[1] + "</button>";
+      '<div class="sm-tabs sm-od-tabs sm-s3-tabs" role="tablist" aria-label="Screens">' + TABS.map(function (t) {
+        return '<button role="tab" type="button" id="tab-' + t[0] + '" aria-selected="' + (t[0] === tab) + '" aria-controls="panel" data-tab="' + t[0] + '">' + SM.icon(t[2]) + " " + t[1] + "</button>";
       }).join("") + "</div>";
   }
 
-  /* ---------- tab bodies */
-  function cardHead(icon, title, sub) {
-    return '<div class="sm-od-cardhead"><span class="sm-od-ico" aria-hidden="true">' + SM.icon(icon) + "</span><div><h3>" + title + "</h3><p>" + sub + "</p></div></div>";
+  /* ---------- screen 2: a notepad of steps with ticks */
+  function tickRow(done, attrs, inputAttrs, title, body, extraHtml) {
+    return '<li class="sm-s3-row' + (done ? " done" : "") + '" ' + attrs + '><label class="sm-s3-tick"><input type="checkbox" ' + inputAttrs + (done ? " checked" : "") + "><b>" + title + "</b></label>" + (body || "") + (extraHtml || "") + "</li>";
   }
-  /* One open item from the readiness list, with a button to the place where it is fixed. */
-  function openItem(x, o) {
-    var text = x.text || String(x), m = /^(Not met|Unverified): ([\s\S]*)$/.exec(text), headText = "", body = "", go = "requirements", goLabel = "Check";
-    if (m) {
-      var full = m[2], cut = full.indexOf(":");
-      headText = m[1] + ": " + (cut > 0 && cut < 60 ? full.slice(0, cut).replace(/ \(as listed\)/, "") : "");
-      body = (cut > 0 && cut < 60 ? full.slice(cut + 1) : full).replace(/^[\s\-\u2022]+/, "");
-    } else if (x.category === "documents" || /attached document/.test(text)) {
-      headText = text; go = "documents"; goLabel = "Add";
-    } else if (/^Task not done/.test(text)) {
-      headText = text; go = "checklist"; goLabel = "Open";
-    } else {
-      headText = text;
-      if (/application link/.test(text)) { go = ""; goLabel = "Add link"; }
-    }
-    var tone = /^Not met|overdue|expired/.test(text) ? "red" : "amber";
-    return '<li class="sm-od-item ' + tone + '"><span class="sm-od-mark" aria-hidden="true"></span><div><b>' + SM.esc(headText) + "</b>" + (body ? SM.ruleBody(body, o.application_url) : "") + "</div>" +
-      '<button class="sm-od-go" type="button" ' + (go ? 'data-tab="' + go + '"' : "data-edit") + ">" + goLabel + "</button></li>";
+  function section(n, title, help, done, total, bodyHtml) {
+    var ok = total > 0 && done === total;
+    return '<section class="sm-card sm-s3-step' + (ok ? " ok" : "") + '"><div class="sm-s3-stephead"><span class="sm-s3-num">' + (ok ? SM.icon("check") : n) + "</span><div><h3>" + title + "</h3><p>" + help + "</p></div>" +
+      (total ? '<em>' + done + " of " + total + "</em>" : "") + "</div>" + bodyHtml + "</section>";
   }
-  function fact(tabName, icon, label, value) {
-    return '<button class="sm-od-fact" type="button" data-tab="' + tabName + '"><span class="sm-od-facticon" aria-hidden="true">' + SM.icon(icon) + '</span><span class="sm-od-factlabel">' + label + '</span><span class="sm-od-factvalue">' + value + "</span></button>";
+  function stepsTab(d) {
+    var o = d.opportunity, a = d.assessment, byId = {};
+    a.results.forEach(function (x) { byId[x.id] = x; });
+    var reqDocs = d.required_documents.filter(function (r) { return r.required; });
+    var p = SM.percent(a.verified, a.total, d.documents.ready, d.documents.required, o.status);
+
+    var rules = d.requirements.length ? '<ul class="sm-s3-rows">' + d.requirements.map(function (q) {
+      var x = byId[q.id] || { result: "unknown", explanation: "", basis: "" };
+      var full = q.label, cut = full.indexOf(":"), short = cut > 0 && cut < 60;
+      var title = SM.esc(short ? full.slice(0, cut).replace(/ \(as listed\)/, "") : "Rule"), body = SM.ruleBody((short ? full.slice(cut + 1) : full).replace(/^[\s\-\u2022]+/, ""), o.application_url);
+      if (x.result === "pass" && !q.self_confirmed) return '<li class="sm-s3-row done" data-rid="' + q.id + '"><p class="sm-s3-auto">' + SM.icon("check") + " <b>" + title + "</b>: your profile shows you meet this.</p>" + body + "</li>";
+      if (x.result === "fail") return '<li class="sm-s3-row bad" data-rid="' + q.id + '"><p class="sm-s3-auto">' + SM.icon("x") + " <b>" + title + "</b>: your profile says you do not meet this.</p>" + body + '<p class="sm-s3-why">' + SM.esc(x.explanation) + ' <a href="' + B + '/eligibility">Check my profile</a></p></li>';
+      return tickRow(x.result === "pass", 'data-rid="' + q.id + '"', "data-selfconf", title, body, '<small>Tick if you meet this.</small>');
+    }).join("") + "</ul>" : '<p class="sm-muted">No rules are saved for this one. Read them on the official page. You can also add them in Extra info.</p>';
+
+    var docs = reqDocs.length ? '<ul class="sm-s3-rows">' + reqDocs.map(function (r) {
+      var have = r.status === "have" || r.status === "uploaded";
+      var file = r.status === "uploaded" || r.status === "needs_review" || r.status === "expired";
+      var act = file ? '<p class="sm-s3-file">' + SM.icon("file") + " " + SM.esc(r.document_title) + (r.status === "expired" ? " (expired)" : "") + ' <button class="btn btn-ghost btn-sm" type="button" data-detach>Remove file</button></p>'
+        : '<p class="sm-s3-file"><button class="btn btn-ghost btn-sm" type="button" data-rdupload>' + SM.icon("plus") + " Keep a copy here (PDF)</button></p>";
+      return tickRow(have, 'data-rdid="' + r.id + '"', "data-have" + (file ? " disabled" : ""), SM.esc(r.label || r.category_label), "", act);
+    }).join("") + "</ul>" : '<p class="sm-muted">No documents are listed for this one. Check the official page. You can also add them in Extra info.</p>';
+
+    var sent = SM.applied(o.status), url = o.application_url;
+    var apply = '<ul class="sm-s3-rows">' + tickRow(sent, "", "data-applied", "I have applied", "",
+      (url ? '<p><a class="btn btn-primary sm-big" href="' + SM.esc(url) + '" target="_blank" rel="noopener noreferrer">Apply on the official website ' + SM.icon("external") + "</a></p>" :
+        '<p><button class="btn btn-ghost sm-big" type="button" data-edit>Add the official link</button></p>') + "<small>Scholar Manager never sends your application. You do it on the official website, then tick here.</small>") + "</ul>";
+
+    var after = '<div class="sm-s3-after">' + [["interview", "I got an interview"], ["accepted", "I was accepted"], ["rejected", "I was not selected"]].map(function (x) {
+      return '<button type="button" class="sm-s3-result ' + x[0] + '" data-result="' + x[0] + '" aria-pressed="' + (o.status === x[0]) + '">' + x[1] + "</button>";
+    }).join("") + "</div>";
+
+    var next = o.status === "accepted" ? "Well done, you were accepted." : o.status === "rejected" ? "Not this time. Add another one on the Overview." :
+      sent ? "You applied. Watch your email." : !a.total && !reqDocs.length ? "Read the official page, then apply." : a.unmet ? "One rule does not match your profile. Read it before you spend more time." :
+      a.verified < a.total ? "Now: go through the rules in step 1." : d.documents.ready < d.documents.required ? "Now: get your documents ready (step 2)." : !sent ? "Now: apply on the official website (step 3)." : "You applied. Watch your email.";
+
+    return '<section class="sm-card sm-s3-total"><div class="sm-s3-pct">' + p.pct + "%</div><div><h3>" + p.done + " of " + p.total + " steps done</h3>" + SM.bar(p.done, p.total, p.pct === 100 ? "green" : "") + "<p>" + next + "</p></div></section>" +
+      section(1, "Can you apply?", "Read each rule. Tick the ones you meet.", a.verified, a.total, rules) +
+      section(2, "Get your documents", "Tick each one you have.", d.documents.ready, d.documents.required, docs) +
+      section(3, "Apply", "Open the official website and send your application.", sent ? 1 : 0, 1, apply) +
+      section(4, "After you apply", "Tell us what happened.", 0, 0, after);
   }
-  function overviewTab(d) {
-    var o = d.opportunity, r = d.readiness, p = d.progress, a = d.assessment;
-    var sent = SENT.indexOf(o.status) >= 0, days = o.days_left;
-    var urgency = days == null ? "" : days < 0 ? "red" : days <= 14 ? "red" : days <= 60 ? "amber" : "green";
-    var dl = o.deadline_human ? SM.esc(o.deadline_human) + ' <em class="sm-od-count ' + urgency + '">' + SM.esc(SM.left(days)) + "</em>" : "No deadline set";
-    var done = d.tasks.filter(function (t) { return t.status === "done"; });
-    var left = r.reasons.length ? '<ul class="sm-od-list">' + r.reasons.map(function (x) { return openItem(x, o); }).join("") + "</ul>" : (sent ? "" : '<p class="sm-od-clear">' + SM.icon("check") + " Nothing is missing in your records.</p>");
-    var doneList = done.length ? '<details class="sm-od-done"><summary>' + done.length + ' done</summary><ul class="sm-od-list">' + done.map(function (t) {
-      return '<li class="sm-od-item green"><span class="sm-od-mark" aria-hidden="true">' + SM.icon("check") + "</span><div><b>" + SM.esc(t.title) + "</b></div></li>"; }).join("") + "</ul></details>" : "";
-    var missing = o.source_opportunity_id ? [!o.deadline_date && "deadline", !o.application_url && "application link", !o.country_code && "country", !a.total && "requirements"].filter(Boolean) : [];
-    var mark = !sent && r.ready && o.status !== "ready_to_apply" ? '<p><button class="btn btn-primary" type="button" data-markready>Mark as Ready to Apply</button> <span class="sm-hint">Your records show nothing missing. Scholar Manager never changes the status for you.</span></p>' : "";
-    var pct = p.total ? Math.round(p.done * 100 / p.total) : 0;
-    var tip = sent ? "Keep the status up to date and watch your e-mail for a reply from the provider." :
-      days != null && days < 0 ? "This deadline has passed. Check the official page for the next round before doing more work." :
-      d.documents.required && d.documents.ready < d.documents.required ? "Start with your documents. Transcripts and reference letters often take the longest to get." :
-      "Finish every requirement and document a few days before the deadline, then apply on the official website.";
-    return (missing.length ? '<p class="sm-note amber">This opportunity was copied from a listing, which did not state: <b>' + missing.join(", ") + '</b>. Use Edit or Add requirement to fill them in from the official page.</p>' : "") +
-      '<div class="sm-od-grid"><section class="sm-card sm-od-card">' +
-      (sent ? cardHead("send", "Application", "Where things stand.") + "<p>" + SM.esc(r.summary) + "</p>" : cardHead("list", "What is left before you apply", "Work through these one by one.") + left) + doneList + mark +
-      '<p class="sm-od-note">' + SM.icon("info") + " <span>Ready to Apply is a status you choose. Scholar Manager never submits anything for you: apply on the official website, then set the status to Applied.</span></p>" +
-      (o.application_url ? '<p><a class="btn btn-primary sm-od-apply" href="' + SM.esc(o.application_url) + '" target="_blank" rel="noopener noreferrer">Open the official application page ' + SM.icon("external") + "</a></p>" : "") + "</section>" +
-      '<section class="sm-card sm-od-card">' + cardHead("flag", "Key facts", "The important details at a glance.") + '<div class="sm-od-facts">' +
-      fact("reminders", "calendar", "Deadline", dl) + fact("requirements", "shield", "Requirements met", a.verified + " of " + a.total) +
-      fact("checklist", "check", "Checklist", p.done + " of " + p.total + " tasks done") + fact("documents", "file", "Required documents", d.documents.required ? d.documents.ready + " of " + d.documents.required + " attached" : "None listed") + "</div>" +
-      '<div class="sm-od-progress"><h4>Your progress</h4><div>' + SM.bar(p.done, p.total, pct === 100 ? "green" : "") + '<b class="sm-od-pct">' + pct + "%</b></div></div>" +
-      '<div class="sm-od-tip"><span class="sm-od-ico violet" aria-hidden="true">' + SM.icon("star") + "</span><div><b>Tip</b><p>" + tip + "</p></div></div></section></div>" +
-      (o.description ? '<section class="sm-card sm-od-card">' + cardHead("book", "What is it?", "About this opportunity.") + "<p>" + SM.esc(o.description).replace(/\n/g, "<br>") + "</p>" + (o.source_url ? '<p class="sm-small"><a href="' + SM.esc(o.source_url) + '" target="_blank" rel="noopener noreferrer">Official source ' + SM.icon("external") + "</a></p>" : "") + "</section>" : "") +
-      '<section class="sm-card sm-od-card">' + cardHead("edit", "Notes", "Only you can see these.") + "<p>" + (o.notes ? SM.esc(o.notes).replace(/\n/g, "<br>") : '<span class="sm-muted">No notes yet. Use Edit to add some.</span>') + "</p></section>";
+
+  /* ---------- screen 3: everything else about this one, all open */
+  function infoTab(d) {
+    var o = d.opportunity;
+    function box(title, html) { return '<section class="sm-card"><h3>' + title + "</h3>" + html + "</section>"; }
+    return box("What is it?", "<p>" + (o.description ? SM.esc(o.description).replace(/\n/g, "<br>") : "No description saved.") + "</p>" +
+        (o.source_url ? '<p><a class="btn btn-ghost" href="' + SM.esc(o.source_url) + '" target="_blank" rel="noopener noreferrer">Official source ' + SM.icon("external") + "</a></p>" : "")) +
+      box("My notes", "<p>" + (o.notes ? SM.esc(o.notes).replace(/\n/g, "<br>") : "No notes yet.") + '</p><p><button class="btn btn-ghost" type="button" data-edit>' + SM.icon("edit") + " Edit notes and details</button></p>") +
+      '<h2 class="sm-h2">Rules</h2>' + requirementsTab(d) + '<h2 class="sm-h2">Documents</h2>' + documentsTab(d) +
+      '<h2 class="sm-h2">Reminders</h2>' + remindersTab() + '<h2 class="sm-h2">History</h2>' + timelineTab();
   }
 
   function reqValueForm(kind, v) {
@@ -162,7 +165,7 @@
       var pick = r.suggestions.length ? '<select class="sm-select" data-attach aria-label="Attach a document for ' + SM.esc(r.label) + '"><option value="">Attach from vault…</option>' + r.suggestions.map(function (s) { return '<option value="' + s.id + '">' + SM.esc(s.title) + "</option>"; }).join("") + "</select>" : "";
       return '<li class="sm-row" data-rdid="' + r.id + '"><div><b>' + SM.esc(r.label || r.category_label) + "</b><small>" + SM.esc(r.category_label) + (r.required ? "" : " · optional") + " " + attach + "</small>" + sug + '</div><div class="sm-actions">' + SM.badge(r.status_label, cls) +
         (r.status === "uploaded" || r.status === "needs_review" ? '<button class="btn btn-ghost btn-sm" type="button" data-review="' + (r.review_state === "needs_review" ? "ok" : "needs_review") + '">' + (r.review_state === "needs_review" ? "Mark reviewed" : "Needs review") + "</button>" : "") +
-        ((r.status === "missing" || r.status === "available" || r.status === "expired") ? '<button class="btn btn-primary btn-sm" type="button" data-rdupload>Upload</button>' : "") +
+        ((r.status === "missing" || r.status === "available" || r.status === "expired" || r.status === "have") ? '<button class="btn btn-primary btn-sm" type="button" data-rdupload>Upload</button>' : "") +
         pick + (r.document_id ? '<button class="btn btn-ghost btn-sm" type="button" data-detach>Detach</button>' : "") +
         '<button class="sm-iconbtn danger" type="button" data-rddel aria-label="Remove from this opportunity">' + SM.icon("trash") + "</button></div></li>";
     }).join("") + "</ul>" : SM.empty("file", "No documents listed", "Add the documents this opportunity asks for. Matching files in your vault can be attached with one click.");
@@ -253,20 +256,18 @@
       '<p>The overall line is <b>Meets all requirements</b> only when every requirement is met from your profile and you marked the list complete. Otherwise it is an <b>estimate</b>. Scholar Manager never guarantees acceptance: the provider decides.</p><div class="sm-dialog-foot"><button class="btn btn-primary" type="button" data-close>Got it</button></div>');
   }
 
-  var BODY = { overview: overviewTab, requirements: requirementsTab, documents: documentsTab, checklist: checklistTab, reminders: remindersTab, timeline: timelineTab };
+  var BODY = { steps: stepsTab, info: infoTab };
 
   function draw() {
     SM.render(root, head(data) + '<div id="panel" role="tabpanel" aria-labelledby="tab-' + tab + '" tabindex="0">' + BODY[tab](data) + "</div>");
     document.title = data.opportunity.title + " | Scholar Manager";
-    var sel = root.querySelector('.sm-od-tabs [aria-selected="true"]');
-    if (sel) sel.parentNode.scrollLeft = sel.offsetLeft - sel.parentNode.offsetLeft - 12;
     focusFromHash();
   }
   /* "#requirements:12" or "#documents:3" comes from a checklist button: scroll to that one row and mark it. */
   var focused = "";
   function focusFromHash() {
     var p = location.hash.replace("#", "").split(":");
-    if (!/^\d+$/.test(p[1] || "") || focused === location.hash) return;
+    if (tab !== "steps" || !/^\d+$/.test(p[1] || "") || focused === location.hash) return;
     var el = root.querySelector((p[0] === "documents" ? '[data-rdid="' : '[data-rid="') + p[1] + '"]');
     if (!el) return;
     focused = location.hash;
@@ -275,11 +276,11 @@
   }
   function load(d) {
     if (d && d.opportunity) { data = d; draw(); return; }
-    SM.get("opportunities/" + oid).then(function (x) { data = x; draw(); loadExtra(); }).catch(function (e) { SM.render(root, e.status === 404 ? SM.empty("search", "Opportunity not found", "It may have been deleted.", '<a class="btn btn-primary" href="' + B + '/opportunities">Back to opportunities</a>') : SM.errorBox(e.message)); });
+    SM.get("opportunities/" + oid).then(function (x) { data = x; draw(); loadExtra(); }).catch(function (e) { SM.render(root, e.status === 404 ? SM.empty("search", "Opportunity not found", "It may have been deleted.", '<a class="btn btn-primary" href="' + B + '">Back to Overview</a>') : SM.errorBox(e.message)); });
   }
   function loadExtra() {
-    SM.get("reminders?opportunity_id=" + oid).then(function (r) { extra.reminders = r.reminders; if (tab === "reminders") draw(); });
-    SM.get("activity?opportunity_id=" + oid).then(function (r) { extra.events = r.events; if (tab === "timeline") draw(); });
+    SM.get("reminders?opportunity_id=" + oid).then(function (r) { extra.reminders = r.reminders; if (tab === "info") draw(); });
+    SM.get("activity?opportunity_id=" + oid).then(function (r) { extra.events = r.events; if (tab === "info") draw(); });
   }
   SM.reload = function () { load(); };
 
@@ -303,11 +304,12 @@
     var li;
     if (t.hasAttribute("data-tab")) { tab = t.getAttribute("data-tab"); history.replaceState(null, "", "#" + tab); draw(); return; }
     if (t.hasAttribute("data-edit")) return SM.oppDialog(data.opportunity, function (r) { load(r); }, countriesHtml);
-    if (t.hasAttribute("data-del")) return SM.deleteOpp(data.opportunity, function () { window.location = B + "/opportunities"; });
+    if (t.hasAttribute("data-del")) return SM.deleteOpp(data.opportunity, function () { window.location = B; });
     if (t.hasAttribute("data-radd")) return reqDialog(null);
     if (t.hasAttribute("data-extract")) return extractDialog();
     if (t.hasAttribute("data-how")) return howDialog();
     if (t.hasAttribute("data-status-help")) return SM.statusHelp();
+    if (t.hasAttribute("data-result")) return mut(SM.post("opportunities/" + oid + "/status", { status: t.getAttribute("data-result") }));
     if (t.hasAttribute("data-markready")) return mut(SM.post("opportunities/" + oid + "/status", { status: "ready_to_apply" }).then(function (r) { SM.toast("Marked as Ready to Apply. Apply on the official website, then set it to Applied.", "success"); return r; }));
     if ((li = t.closest("[data-rid]"))) {
       var q = data.requirements.filter(function (x) { return x.id === +li.getAttribute("data-rid"); })[0];
@@ -334,6 +336,9 @@
   });
   root.addEventListener("change", function (e) {
     var t = e.target, li;
+    if (t.matches("[data-pick]") && !t.closest("[data-rid], [data-rdid]")) { window.location = B + "/opportunities/" + t.value + "#" + tab; return; }
+    if (t.matches("[data-have]")) return mut(SM.patch("required-documents/" + t.closest("[data-rdid]").getAttribute("data-rdid"), { review_state: t.checked ? "ok" : "pending" }));
+    if (t.matches("[data-applied]")) return mut(SM.post("opportunities/" + oid + "/status", { status: t.checked ? "submitted" : "in_progress" }));
     if (t.matches("[data-status]")) return mut(SM.post("opportunities/" + oid + "/status", { status: t.value }).then(function (r) { SM.toast("Status updated.", "success"); return r; }));
     if (t.matches("[data-complete]")) return mut(SM.post("opportunities/" + oid + "/requirements-complete", { complete: t.checked }));
     if (t.matches("[data-selfconf]")) return mut(SM.patch("requirements/" + t.closest("[data-rid]").getAttribute("data-rid"), { self_confirmed: t.checked }));
@@ -363,5 +368,5 @@
 
   window.addEventListener("hashchange", function () { tab = tabFromHash(); if (data) draw(); });
   tab = tabFromHash();
-  SM.get("opportunities?sort=deadline").then(function (d) { window.SM_STATUSES = d.statuses; window.SM_CATEGORIES = d.categories; load(); }).catch(function () { window.SM_STATUSES = []; load(); });
+  SM.get("opportunities?sort=deadline").then(function (d) { window.SM_STATUSES = d.statuses; window.SM_CATEGORIES = d.categories; others = d.opportunities; load(); }).catch(function () { window.SM_STATUSES = []; load(); });
 })();

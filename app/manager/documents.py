@@ -339,6 +339,8 @@ def required_status(row, doc, has_vault_match):
     """The state of one required document: missing | available | uploaded | needs_review | expired.
     missing: no vault document of that category. available: such a document is in the vault but not attached. uploaded: attached and fine."""
     if not row["document_id"] or doc is None:
+        if row["review_state"] == "ok":
+            return "have"                      # the student ticked "I have it" without attaching a file
         return "available" if has_vault_match else "missing"
     if doc_flags(doc)["expired"]:
         return "expired"
@@ -348,7 +350,7 @@ def required_status(row, doc, has_vault_match):
 
 
 # Wording never claims a document satisfies the requirement: only that a file is attached (the student decides whether it is the right one).
-STATUS_LABEL = {"missing": "Missing", "available": "In your vault, not attached", "uploaded": "Attached by you", "needs_review": "Check this document", "expired": "Expired"}
+STATUS_LABEL = {"missing": "Missing", "available": "In your vault, not attached", "uploaded": "Attached by you", "have": "You ticked: I have it", "needs_review": "Check this document", "expired": "Expired"}
 
 
 def backup_files(dest_dir, stamp):
