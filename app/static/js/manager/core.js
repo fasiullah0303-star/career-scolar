@@ -303,7 +303,7 @@
   if (menu) { menu.addEventListener("click", function () { setMenu(side.getAttribute("data-open") !== "true"); }); scrim.addEventListener("click", function () { setMenu(false); }); }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
   var tb = document.querySelector("[data-sm-theme]");
-  function themeLabel() { if (tb) tb.querySelector("[data-sm-theme-label]").textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light mode" : "Dark mode"; }
+  function themeLabel() { if (tb) tb.setAttribute("aria-checked", String(document.documentElement.getAttribute("data-theme") === "dark")); }
   if (tb) {
     themeLabel();
     tb.addEventListener("click", function () {
