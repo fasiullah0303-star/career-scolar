@@ -371,3 +371,30 @@ html[data-theme="dark"] .req { color: #FCA5A5; }
 .dc-found { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .dc-found li { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 12px; }
 .dc-chosen { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* "Any": no preference */
+.dc-pick.dc-any { border-style: dashed; border-color: var(--electric-cyan); font-weight: 700; }
+.dc-field > .dc-any { justify-self: start; width: max-content; margin-top: 6px; }
+/* Lists under a box: navy panel, a flag or symbol on each row, the current row highlighted. */
+.dc-combo-wrap, .dc-dd { position: relative; display: block; }
+.dc-combo-wrap > .input, .dc-dd-btn { width: 100%; }
+.dc-dd > select.dc-native { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.dc-dd-btn { display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; font: inherit; }
+.dc-dd-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-dd-btn > .icon { flex: none; opacity: .7; }
+.dc .suggest.dc-pop, .dc .suggest.dc-list { border: 1px solid var(--border-color); border-radius: 14px; padding: 6px; }
+.dc ul.dc-list { list-style: none; margin: 0; max-height: 288px; overflow: auto; }
+.dc .dc-pop > ul.dc-list { padding: 0; }
+.dc-find { width: 100%; margin-bottom: 6px; }
+.dc-list li { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 1px solid transparent; border-radius: 10px; cursor: pointer; font-size: .92rem; font-weight: 600; color: var(--ink); }
+.dc-list li:hover, .dc-list li.active, .dc-list li.chosen { background: rgba(18, 101, 255, .18); border-color: rgba(0, 217, 255, .42); }
+.dc-mark { display: inline-grid; place-items: center; width: 24px; flex: none; color: var(--electric-cyan); }
+.dc-mark img { width: 24px; height: 17px; object-fit: cover; border-radius: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
+.dc-opt-text { min-width: 0; }
+.dc-fs:focus-within { position: relative; z-index: 20; }
+.dc-pick-flag { width: 20px; height: 14px; object-fit: cover; border-radius: 3px; flex: none; }
+/* Profile buttons: no tick square; a chosen button lights up. The checkbox stays (invisible) over the button for clicks and keyboard. */
+[data-dc-profile] .dc-pick { position: relative; gap: 8px; }
+[data-dc-profile] .dc-pick > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+[data-dc-profile] .dc-pick:has(input:checked) { border-color: var(--electric-cyan); background: linear-gradient(135deg, #1265FF, #0A86C9); color: #fff; box-shadow: 0 0 14px rgba(0, 217, 255, .45); }
+[data-dc-profile] .dc-pick:has(input:focus-visible) { outline: 2px solid var(--electric-cyan); outline-offset: 2px; }

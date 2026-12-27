@@ -16,9 +16,9 @@
 
     <form class="toolbar" method="get" action="" role="search" aria-label="Search {{ nouns }}">
       {% for k, v in args.items(multi=True) %}{% if k not in ('q', 'sort', 'page') %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
-      <div class="search-input">
+      <div class="search-input" data-suggest data-suggest-kind="{{ 'scholarship' if is_s else ('internship' if is_i else 'job') }}" data-suggest-all="{{ url_for('public.site_search') }}">
         <label class="sr-only" for="q">Search {{ nouns }}</label>
-        {{ icon('search') }}<input class="input" type="search" id="q" name="q" value="{{ args.get('q', '') }}" placeholder="{{ 'Scholarship, university, country or degree' if is_s else ('Programme, university or subject' if is_i else 'Job title, university or country') }}" autocomplete="off">
+        {{ icon('search') }}<input class="input" type="search" id="q" name="q" value="{{ args.get('q', '') }}" placeholder="{{ 'Scholarship, university, country or degree' if is_s else ('Programme, university or subject' if is_i else 'Job title, university or country') }}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sg-list"><ul class="suggest" id="sg-list" role="listbox" hidden></ul>
       </div>
       <div class="sort-box"><label for="sort">Sort by</label>
         <select class="input" id="sort" name="sort" aria-label="Sort by" data-autosubmit>

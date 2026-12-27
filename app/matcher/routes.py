@@ -61,6 +61,24 @@ def _destinations():
     return [(r["country_code"], C.name(r["country_code"])) for r in rows if C.name(r["country_code"])]
 
 
+# Common subject names offered while typing; the student can still type anything else.
+_SUBJECTS = ("Accounting", "Agriculture", "Architecture", "Artificial Intelligence", "Biology", "Biomedical Sciences", "Business", "Chemistry",
+             "Civil Engineering", "Climate and Environment", "Computer Science", "Cybersecurity", "Data Science", "Development Studies", "Economics",
+             "Education", "Electrical Engineering", "Energy", "Engineering", "Finance", "History", "Humanities", "Information Technology",
+             "International Relations", "Law", "Life Sciences", "Machine Learning", "Management", "Marketing", "Mathematics", "Mechanical Engineering",
+             "Media and Communication", "Medicine", "Nursing", "Pharmacy", "Physics", "Political Science", "Psychology", "Public Health",
+             "Public Policy", "Robotics", "Social Sciences", "Software Engineering", "Sociology", "Statistics", "Sustainability")
+_UNIVERSITY_WORDS = ("universit", "institut", "college", "school", "academy", "polytechnic", "eth ", "epfl", "kaust")
+
+
+def _university_names():
+    """Universities and institutes named by published scholarships (real records only)."""
+    rows = query("SELECT organization, MAX(country_code) AS country_code FROM opportunities WHERE kind = 'scholarship' AND status = 'published' "
+                 "AND organization != '' GROUP BY organization ORDER BY organization")
+    return [{"t": r["organization"], "flag": (r["country_code"] or "").lower()} for r in rows
+            if any(w in r["organization"].lower() + " " for w in _UNIVERSITY_WORDS)][:400]
+
+
 # The old matcher pages are gone: Discover is the only matcher. These URLs stay only so old bookmarks and shared links keep working
 # (permanent redirects to the page that replaced them; the targets never redirect, so a loop cannot happen).
 _MOVED = (("/profile", "matcher.discover_profile"), ("/results", "matcher.discover_page"), ("/dashboard", "matcher.discover_page"), ("/compare", "matcher.discover_compare"))
@@ -124,7 +142,11 @@ def discover_page():
 @bp.route("/discover/profile")
 def discover_profile():
     return _dc_page("matcher/discover_profile.html", "My profile", "Your education, grades, languages and preferences, kept on your device.",
-                    "/scholarship-matcher/discover/profile", page="profile")
+                    "/scholarship-matcher/discover/profile", page="profile",
+                    suggestions={"universities": _university_names(), "institution": _university_names(), "subjects": list(_SUBJECTS),
+                                 "research_interests": list(_SUBJECTS), "graduation_year": [str(y) for y in range(2030, 2009, -1)],
+                                 "other_language": ["HSK (Chinese)", "Goethe-Zertifikat (German)", "TestDaF (German)", "DELF or DALF (French)",
+                                                    "DELE (Spanish)", "CILS (Italian)", "JLPT (Japanese)", "TOPIK (Korean)", "TORFL (Russian)"]})
 
 
 @bp.route("/discover/saved")
