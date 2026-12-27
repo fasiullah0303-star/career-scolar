@@ -7,6 +7,10 @@ The layout of each theme lives in static/js/cv.js (keyed by `id`) and its look i
 DEFAULT_THEME = "academic"   # the site is about scholarships and academic jobs
 
 THEMES = [
+    {"id": "profilenavy", "name": "Profile Navy",
+     "blurb": "Large photo with your name under it, a navy panel with skill bars, and a timeline."},
+    {"id": "profileteal", "name": "Profile Teal",
+     "blurb": "The same photo-first layout in deep teal."},
     {"id": "corporate", "name": "Corporate Pro",
      "blurb": "Navy and white, structured sections. For business, finance and management."},
     {"id": "minimal", "name": "Minimal Elite",
