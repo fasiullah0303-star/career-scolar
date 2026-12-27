@@ -119,6 +119,12 @@
     aurora: { arrange: "sidebar", photo: true, skills: "chips",
       main: ["profile", "experience", "education", "projects", "pubs", "awards", "refs"], side: ["contact", "skills", "langs", "certs"],
       labels: {} },
+    profilenavy: { arrange: "sidebar", identSide: true, photo: true, bars: true, skills: "list", face: "/static/img/cv-sample.svg",
+      main: ["contact", "profile", "experience", "education", "projects", "pubs", "awards", "refs"], side: ["skills", "langs", "certs"],
+      labels: { contact: "Contact me", profile: "About me", experience: "Work experience" } },
+    profileteal: { arrange: "sidebar", identSide: true, photo: true, bars: true, skills: "list", face: "/static/img/cv-sample-2.svg",
+      main: ["contact", "profile", "experience", "education", "projects", "pubs", "awards", "refs"], side: ["skills", "langs", "certs"],
+      labels: { contact: "Contact me", profile: "About me", experience: "Work experience" } },
     academic: { arrange: "stack", photo: false, skills: "list",
       main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
       labels: {} }
@@ -192,8 +198,13 @@
     ls.forEach(function (l) {
       var m = /^([^:]{2,40}):\s*(.+)$/.exec(l);
       if (m && /^\/\//.test(m[2])) m = null;           /* a web address, not "Group: items" */
-      var li = el("li");
-      if (chips) {
+      var li = el("li"), lv = cfg.bars && /^(.*?)[\s:\u2013-]+(\d{1,3})\s*%$/.exec(l);
+      if (lv && lv[1] && +lv[2] <= 100) {                /* "Excel 80%": the level is the person's own number */
+        li.className = "has-bar";
+        li.appendChild(el("span", lv[1], "cv-bar-n")); li.appendChild(el("span", lv[2] + "%", "cv-bar-v"));
+        var bar = el("span", null, "cv-bar"), fillEl = el("span", null, "cv-bar-f");
+        fillEl.style.width = lv[2] + "%"; bar.appendChild(fillEl); li.appendChild(bar);
+      } else if (chips) {
         if (m) li.appendChild(el("b", m[1].trim(), "cv-sg-k"));
         var wrap = el("span", null, "cv-sg-v");
         (m ? m[2] : l).split(/[,;|]/).map(function (s) { return s.trim(); }).filter(Boolean)
@@ -262,7 +273,7 @@
     if (!cfg.photo || !d.photo) return null;
     var box = el("div", null, "cv-photo");
     var img = document.createElement("img");
-    img.src = d.photo === "__sample__" ? "/static/img/cv-sample.svg" : d.photo; img.alt = ""; img.width = 160; img.height = 160;
+    img.src = d.photo === "__sample__" ? (cfg.face || "/static/img/cv-sample.svg") : d.photo; img.alt = ""; img.width = 160; img.height = 160;
     box.appendChild(img);
     return box;
   }
@@ -276,6 +287,7 @@
 
   function build(d, id) {
     var cfg = THEMES[id] || THEMES.corporate;
+    if (d === SAMPLE && cfg.bars) d = Object.assign({}, SAMPLE, { skills: "Excel 90%\nR 70%\nPython 65%\nWater testing 85%\nReport writing 80%" });
     var root = el("div", null, "cvt cvt-" + id);
     var page = el("div", null, "cv-page");
     var photo = photoNode(d, cfg), ident = identNode(d), contact = contactNode(d);
@@ -287,8 +299,9 @@
 
     if (cfg.arrange === "sidebar") {
       if (photo) side.appendChild(photo);
-      fill(side, cfg.side);
-      main.appendChild(ident);
+      if (!cfg.identSide) fill(side, cfg.side);
+      (cfg.identSide ? side : main).appendChild(ident);
+      if (cfg.identSide) { var block = el("div", null, "cv-panel"); fill(block, cfg.side); if (block.firstChild) side.appendChild(block); side.insertBefore(ident, block.parentNode ? block : null); }
       fill(main, cfg.main);
     } else {
       var head = el("header", null, "cv-head" + (photo ? " has-photo" : ""));
