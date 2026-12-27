@@ -15,7 +15,7 @@
   function head(d) {
     var o = d.opportunity;
     var pick = others.length > 1 ? '<label class="sm-s3-pick">Choose which one:<select class="sm-select" data-pick>' + SM.opts(others.map(function (x) { return [x.id, x.title]; }), o.id) + "</select></label>" : "";
-    return pick + '<section class="sm-od-hero"><img class="sm-od-art" src="/static/img/hero-cap.svg" alt="" width="150" height="150">' +
+    return pick + '<section class="sm-od-hero">' + (/^[A-Z]{2}$/.test(o.country_code || "") && o.country_code !== "WW" ? '<img class="sm-od-flag" src="/static/flags/' + o.country_code.toLowerCase() + '.svg" alt="">' : "") + '<img class="sm-od-art" src="/static/img/hero-cap.svg" alt="" width="150" height="150">' +
       '<div class="sm-od-head"><h2>' + SM.esc(o.title) + '</h2><p class="sm-od-sub">' + SM.esc([o.organization, o.country, o.category_label].filter(Boolean).join(" \u00b7 ")) + "</p>" +
       '<div class="sm-od-chips"><span class="sm-od-chip">' + SM.icon("calendar") + " " + SM.esc(o.deadline_human ? o.deadline_human + " (" + SM.left(o.days_left) + ")" : "No deadline set") + "</span></div></div>" +
       '<div class="sm-od-status"><label class="sr-only" for="o-status">Status</label><select id="o-status" class="sm-select" data-status>' + SM.opts(window.SM_STATUSES, o.status) + "</select></div>" +

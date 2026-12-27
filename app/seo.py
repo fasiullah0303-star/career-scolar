@@ -44,7 +44,7 @@ log = logging.getLogger(__name__)
 MAX_URLS = 45000  # the sitemap protocol allows 50,000 URLs (and 50 MB) per file; a larger site is split (see sitemap_parts)
 
 # Pages that exist only as templates or forms: always public, with no database date.
-PLAIN_PAGES = ("/contact", "/cv-builder", "/cost-calculator", "/photo-credits", "/scholarship-matcher")
+PLAIN_PAGES = ("/contact", "/cv-builder", "/cost-calculator", "/calculator", "/photo-credits", "/scholarship-matcher")
 
 _DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 _PRINTED_DATE = re.compile(r"Last updated:\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})")
@@ -348,7 +348,8 @@ def llms_txt(site, static_pages, settings, include_unchecked=False, redirected_g
         out += [link(f"/guides/{g['slug']}", g["title"]) for g in guides] + [""]
 
     out += ["## Tools", "", link("/cv-builder", "CV Builder", "free one-page CV maker that runs in the browser; nothing typed is uploaded"),
-            link("/cost-calculator", "Study abroad cost calculator", "adds up tuition, living costs, visa, insurance and flights, then subtracts what a scholarship pays; runs in the browser"), ""]
+            link("/cost-calculator", "Study abroad cost calculator", "adds up tuition, living costs, visa, insurance and flights, then subtracts what a scholarship pays; runs in the browser"),
+            link("/calculator", "Calculator", "simple calculator with a percentage key"), ""]
 
     out += ["## Content verification policy", "",
             "Each listing is written from the official page of the organisation that offers it, with the official link, "

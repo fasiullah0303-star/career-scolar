@@ -6,4 +6,4 @@
     <path fill="#000001" d="M1.9.8c1.8 0 290.9 240.9 290.9 240.9L1.8 477z"/>
     <path fill="#de2110" d="M.3 33.9c1.6-15 260.9 208.4 260.9 208.4L.2 451.7V33.9z"/>
   </g>
-</svg>
+<defs><linearGradient id="sc3d-w" x1="0" y1="0" x2="1" y2=".12"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".22" stop-color="#000" stop-opacity=".14"/><stop offset=".48" stop-color="#fff" stop-opacity=".22"/><stop offset=".74" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient><linearGradient id="sc3d-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><path fill="url(#sc3d-w)" d="M0 0h640v480H0z"/><path fill="url(#sc3d-g)" d="M0 0h640v480H0z"/></svg>

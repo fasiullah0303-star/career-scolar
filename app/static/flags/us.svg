@@ -6,4 +6,4 @@
     <path fill="#fff" d="m14 0 9 27L0 10h28L5 27z"/>
   </marker>
   <path fill="none" marker-mid="url(#us-a)" d="m0 0 16 11h61 61 61 61 60L47 37h61 61 60 61L16 63h61 61 61 61 60L47 89h61 61 60 61L16 115h61 61 61 61 60L47 141h61 61 60 61L16 166h61 61 61 61 60L47 192h61 61 60 61L16 218h61 61 61 61 60z"/>
-</svg>
+<defs><linearGradient id="sc3d-w" x1="0" y1="0" x2="1" y2=".12"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".22" stop-color="#000" stop-opacity=".14"/><stop offset=".48" stop-color="#fff" stop-opacity=".22"/><stop offset=".74" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient><linearGradient id="sc3d-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><path fill="url(#sc3d-w)" d="M0 0h640v480H0z"/><path fill="url(#sc3d-g)" d="M0 0h640v480H0z"/></svg>

@@ -600,3 +600,7 @@ html[data-theme] .sm .sm-od-hero .sm-od-status .sm-select { background: #fff; co
 }
 /* a document row with many buttons stacks on narrow screens instead of squeezing the name */
 @media (max-width: 720px) { .sm #panel li.sm-row[data-rdid] { display: flex; flex-direction: column; align-items: stretch; } .sm #panel li.sm-row[data-rdid] .sm-actions { justify-content: flex-start; flex-wrap: wrap; } }
+
+/* a faint flag of the listing's country behind the heading */
+.sm-od-hero { position: relative; overflow: hidden; isolation: isolate; }
+.sm-od-hero .sm-od-flag { position: absolute; z-index: -1; top: 0; right: 0; width: 60%; height: 100%; object-fit: cover; opacity: .18; box-shadow: none; border-radius: 0; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%); mask-image: linear-gradient(90deg, transparent, #000 70%); }

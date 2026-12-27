@@ -1838,3 +1838,29 @@ th[aria-sort="descending"] .sort-ind::after { content: "\2193"; opacity: 1; }
 
 .guide-search { margin: 0 0 16px; max-width: 28rem; } .guide-search label { display: block; font-weight: 600; margin-bottom: 6px; } .guide-search p { margin: 6px 0 0; min-height: 1.2em; }
 [data-guide-item][hidden] { display: none; }
+
+/* ---------- tool buttons on the home page */
+.tools-row h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.tools-row h2 span { font-size: .875rem; font-weight: 600; color: var(--muted); }
+.tools-row ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.tools-row li { display: grid; }
+.tool-btn { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 18px 10px; border-radius: 20px; color: #fff; text-align: center; text-decoration: none; transition: transform .2s ease, box-shadow .2s ease; animation: tool-in .45s ease both; }
+.tool-btn:hover, .tool-btn:focus-visible { transform: translateY(-5px); color: #fff; text-decoration: none; }
+.tool-btn b { font-size: 1.02rem; } .tool-btn small { font-size: .8rem; line-height: 1.35; }
+.tb-ico { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 16px; background: rgba(255, 255, 255, .2); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 8px 14px -8px rgba(0, 0, 0, .5); }
+.tool-btn .icon { width: 28px; height: 28px; }
+.tool-btn.t1 { background: linear-gradient(140deg, #0B4FD0, #1878E8); box-shadow: 0 18px 28px -18px #1264F5; }
+.tool-btn.t2 { background: linear-gradient(140deg, #06694A, #0E8A62); box-shadow: 0 18px 28px -18px #0E8A62; animation-delay: .06s; }
+.tool-btn.t3 { background: linear-gradient(140deg, #6A22C9, #8E4BE6); box-shadow: 0 18px 28px -18px #8E4BE6; animation-delay: .12s; }
+.tool-btn.t4 { background: linear-gradient(140deg, #B0305A, #D0486E); box-shadow: 0 18px 28px -18px #D0486E; animation-delay: .18s; }
+.tool-btn.t5 { background: linear-gradient(140deg, #8A4B00, #B36A0A); box-shadow: 0 18px 28px -18px #B36A0A; animation-delay: .24s; }
+@keyframes tool-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (max-width: 1000px) { .tools-row ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .tools-row ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tools-row li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .tool-btn { animation: none; transition: none; } }
+
+/* ---------- flags with depth (the shading is inside the SVG files), and a faint flag behind a listing's heading */
+img[src*="/flags/"] { border-radius: 3px; box-shadow: 0 1px 1px rgba(0, 0, 0, .25), 0 4px 8px -3px rgba(0, 0, 0, .55); }
+.detail-head { position: relative; isolation: isolate; }
+.detail-head img.head-flag { position: absolute; z-index: -1; top: 0; right: 0; width: min(62%, 420px); height: 100%; object-fit: cover; opacity: .13; border-radius: 16px; box-shadow: none; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 65%); mask-image: linear-gradient(90deg, transparent, #000 65%); }
