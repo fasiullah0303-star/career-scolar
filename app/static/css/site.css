@@ -1868,3 +1868,7 @@ img[src*="/flags/"] { border-radius: 3px; box-shadow: 0 1px 1px rgba(0, 0, 0, .2
 /* sidebar labels stay on one line beside the "New" tag */
 .sb-nav a { white-space: nowrap; gap: 9px; padding: 0 12px; }
 .sb-nav a .sb-new { flex: none; margin-left: auto; padding-left: 7px; padding-right: 7px; }
+
+/* The suggestion list opens over whatever follows the search box. */
+.list-head:focus-within, .page-head:focus-within { overflow: visible; position: relative; z-index: 30; }
+.toolbar:focus-within { z-index: 30; }

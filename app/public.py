@@ -419,7 +419,11 @@ def api_suggest():
         return jsonify([])
     match, params = O.text_match(q)
     rel, rel_params = O.relevance(q)
-    rows = query(f"SELECT * FROM opportunities WHERE status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?) AND {match} "
+    # On a category page, only that category is suggested ("Jobs" suggests jobs).
+    kind = request.args.get("kind") or ""
+    only = {"scholarship": " AND kind = 'scholarship'", "job": " AND kind = 'job' AND COALESCE(job_category, '') != 'internship'",
+            "internship": " AND kind = 'job' AND job_category = 'internship'"}.get(kind, "")
+    rows = query(f"SELECT * FROM opportunities WHERE status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?) AND {match}{only} "
                  f"ORDER BY {rel} DESC, published_date DESC LIMIT 6", (iso_utc(), *params, *rel_params))
     out = []
     for r in rows:
@@ -428,7 +432,7 @@ def api_suggest():
         out.append({"title": o["title"], "url": o["path"], "type": label,
                     "meta": ", ".join(x for x in (o["organization"], o["country_name"]) if x)})
     for g in query("SELECT slug, title FROM guides WHERE status = 'published' AND title LIKE ? ORDER BY published_at DESC LIMIT 2",
-                   (f"%{q}%",)):
+                   (f"%{q}%",)) if not only else []:
         out.append({"title": g["title"], "url": f"/guides/{g['slug']}", "type": "Guide", "meta": ""})
     resp = jsonify(out[:8])
     resp.headers["Cache-Control"] = "public, max-age=300"
