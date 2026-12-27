@@ -354,6 +354,7 @@
       var any = input.getAttribute("data-any-label"), box = any && $("[data-any=" + input.name + "]", form), multi = LISTS.indexOf(input.name) >= 0;
       var ul = h("ul", { class: "suggest dc-list", role: "listbox", id: input.id + "-list" }), wrap = h("span", { class: "dc-combo-wrap" });
       input.parentNode.insertBefore(wrap, input); wrap.appendChild(input); wrap.appendChild(ul); ul.hidden = true;
+      ul.addEventListener("mousedown", function (e) { e.preventDefault(); });               // dragging the scrollbar must not close the list
       input.setAttribute("role", "combobox"); input.setAttribute("aria-autocomplete", "list"); input.setAttribute("aria-controls", ul.id); input.setAttribute("aria-expanded", "false");
       var nav;
       function close() { ul.hidden = true; nav.reset(); input.setAttribute("aria-expanded", "false"); }
@@ -394,6 +395,7 @@
       var pop = h("div", { class: "suggest dc-pop" }), ul = h("ul", { class: "dc-list", role: "listbox", id: select.id + "-list" }), find = null;
       if (select.options.length > 12) { find = h("input", { type: "text", class: "input dc-find", placeholder: "Type to search", "aria-label": "Search the list", autocomplete: "off" }); pop.appendChild(find); }
       pop.appendChild(ul); pop.hidden = true;
+      pop.addEventListener("mousedown", function (e) { if (e.target !== find) e.preventDefault(); });   // nor here
       select.parentNode.insertBefore(wrap, select); wrap.appendChild(select); wrap.appendChild(btn); wrap.appendChild(pop);
       select.classList.add("dc-native"); select.tabIndex = -1;
       var label = $("label[for=" + select.id + "]", form), nav;
