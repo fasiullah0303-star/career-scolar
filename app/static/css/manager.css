@@ -623,3 +623,36 @@ html[data-theme] .sm .sm-od-hero .sm-od-status .sm-select { background: #fff; co
 .sm .sm-side-foot .theme-switch[aria-checked="true"] .ts-track { background: #1264F5; }
 .sm-copy { margin: 0; text-align: center; font-size: .75rem; line-height: 1.5; color: #9FB4DE; }
 .sm-side-foot { flex: none; }
+
+/* Overview card: kind badge, days left, country flag behind, round percentage, three facts, two buttons. */
+.sm .sm-hc { isolation: isolate; overflow: hidden; gap: 14px; padding: 18px; border: 2px solid rgba(32, 145, 255, .55); border-top-width: 2px; border-radius: 24px; box-shadow: 0 0 24px -8px rgba(18, 101, 255, .55); }
+.sm .sm-hc.job { border-color: rgba(165, 106, 255, .6); } .sm .sm-hc.internship { border-color: rgba(32, 197, 138, .6); }
+.sm .sm-hc::before { display: none; }
+.sm-hc-flag { position: absolute; z-index: -1; top: 0; right: 0; width: 90%; height: 64%; object-fit: cover; opacity: .22; pointer-events: none;
+  -webkit-mask-image: radial-gradient(60% 95% at 62% 28%, #000 40%, transparent 100%); mask-image: radial-gradient(60% 95% at 62% 28%, #000 40%, transparent 100%); }
+html[data-theme="dark"] .sm-hc-flag { opacity: .4; }
+.sm-hc-top { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "days days" "badge title"; gap: 8px 12px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--sm-line); }
+.sm-hc-badge { grid-area: badge; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #20A5FF, #0B4FD8); box-shadow: 0 8px 18px -8px #1264F5; }
+.sm-hc.job .sm-hc-badge { background: linear-gradient(135deg, #B774FF, #7A2FE0); } .sm-hc.internship .sm-hc-badge { background: linear-gradient(135deg, #20C58A, #07825A); }
+.sm .sm-hc-badge .icon { width: 28px; height: 28px; }
+.sm-hc-top h3 { grid-area: title; margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+.sm-hc-days { grid-area: days; justify-self: end; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid currentColor; border-radius: 999px; font-style: normal; font-weight: 800; font-size: .85rem; color: var(--muted); }
+.sm-hc-days.red { color: #C62F35; background: var(--sm-red-bg); } .sm-hc-days.amber { color: #9A5B00; background: var(--sm-amber-bg); } .sm-hc-days.green { color: #0F7A53; background: var(--sm-green-bg); }
+html[data-theme="dark"] .sm-hc-days.red { color: #FF9A9A; } html[data-theme="dark"] .sm-hc-days.amber { color: #FFC247; } html[data-theme="dark"] .sm-hc-days.green { color: #43D69B; }
+.sm-hc-mid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: end; }
+.sm-hc-mid > div { display: grid; gap: 10px; min-width: 0; }
+.sm-hc-org, .sm-hc-date { display: flex; gap: 10px; align-items: flex-start; }
+.sm-hc-org .icon, .sm-hc-date .icon { flex: none; margin-top: 3px; color: #3B9BFF; }
+.sm-hc-date { font-size: 1.15rem; font-weight: 800; }
+.sm-hc-ring { position: relative; display: grid; place-items: center; width: 86px; height: 86px; }
+.sm-hc-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 8; }
+.sm-hc-ring .bg { stroke: rgba(32, 145, 255, .22); } .sm-hc-ring .fg { stroke: #20A5FF; stroke-linecap: round; }
+.sm-hc-ring b { font-size: 1.35rem; }
+.sm-hc-facts { list-style: none; margin: 0; padding: 10px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--sm-line); border-radius: 16px; }
+.sm-hc-facts li { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 0 6px; text-align: center; font-size: .8rem; line-height: 1.3; }
+.sm-hc-facts li + li { border-left: 1px solid var(--sm-line); }
+.sm-hc-facts b { display: block; margin-top: 2px; font-size: 1.05rem; }
+.sm-hc-dot { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; }
+.sm .sm-hc-dot .icon { width: 17px; height: 17px; }
+.sm-hc-facts .rules .sm-hc-dot { background: #0E9F6E; } .sm-hc-facts .docs .sm-hc-dot { background: #7C4DE0; } .sm-hc-facts .no .sm-hc-dot { background: #D64550; }
+.sm-hc .sm-s3-btns { flex-wrap: nowrap; } .sm-hc .sm-s3-btns .btn { flex: 1 1 0; white-space: nowrap; min-height: 52px; padding-inline: 10px; }
