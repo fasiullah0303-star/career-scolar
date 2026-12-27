@@ -29,7 +29,7 @@ def desired(opp, assessment, req_docs, has_assessment):
         if x["result"] != "pass":
             out.append((f"req:{x['id']}", f"Verify: {x['label']}"[:160], False, 10 + i))
     for i, d in enumerate(req_docs):
-        out.append((f"doc:{d['id']}", _title_for_doc(d)[:160], d["status"] == "uploaded", 100 + i))
+        out.append((f"doc:{d['id']}", _title_for_doc(d)[:160], d["status"] in ("uploaded", "have"), 100 + i))
     out += [("form", "Complete the application form", None, 900), ("review_final", "Review the final application", None, 910),
             ("submit", "Submit on the official website", opp["status"] in K.SENT_STATUSES, 920)]
     return out

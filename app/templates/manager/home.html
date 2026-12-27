@@ -1,0 +1,17 @@
+{% extends "manager/_shell.html" %}
+{% from "_macros.html" import icon with context %}
+{% block content %}
+<div class="sm-s3-counts" data-counts></div>
+<div class="sm-s3-add">
+  <button class="btn btn-primary sm-big" type="button" data-import>{{ icon('search') }} Add from Scholar Career</button>
+  <button class="btn btn-ghost sm-big" type="button" data-add>{{ icon('plus') }} Add my own</button>
+  <button class="btn btn-ghost sm-big" type="button" data-home-saved hidden>{{ icon('bookmark') }} Add my saved (<span data-saved-n>0</span>)</button>
+</div>
+<div data-sm-home><div class="sm-skel" aria-hidden="true"></div></div>
+<template data-sm-countries>{% for code, name in countries %}<option value="{{ code }}">{{ name }}</option>{% endfor %}</template>
+<template data-sm-docs>{% for k, l in doc_categories %}<label class="sm-check"><input type="checkbox" name="doc_{{ k }}" value="{{ k }}"> <span>{{ l }}</span></label>{% endfor %}</template>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/manager/opportunities.js') }}"></script>
+<script src="{{ url_for('static', filename='js/manager/home.js') }}"></script>
+{% endblock %}
