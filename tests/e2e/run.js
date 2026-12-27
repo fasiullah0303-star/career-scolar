@@ -116,7 +116,7 @@ const T = async (name, fn) => { if (process.env.ONLY && !name.includes(process.e
     await pg.goto(B + '/');
     await pg.waitForSelector('[data-sb]');
     const box = await pg.locator('.sb').boundingBox();
-    check('buddy starts at the bottom-left on the homepage', box && box.x < 320 && box.y > 900 - 400 && await pg.locator('.sb-char').isVisible(), JSON.stringify(box));
+    check('buddy starts at the bottom-right on the homepage', box && box.x + box.width > 1280 - 40 && box.y > 900 - 400 && await pg.locator('.sb-char').isVisible(), JSON.stringify(box));
     check('buddy link points at the existing Scholar AI page', (await pg.getAttribute('[data-sb-open]', 'href')) === '/scholarship-matcher/assistant');
     await pg.waitForSelector('[data-sb-bubble]:not([hidden])', { timeout: 5000 });
     const msg = await pg.innerText('[data-sb-bubble]');
@@ -134,7 +134,7 @@ const T = async (name, fn) => { if (process.env.ONLY && !name.includes(process.e
     /* a drag moves it and does not open Scholar AI */
     const b = await pg.locator('.sb-char').boundingBox();
     await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await pg.mouse.down();
-    await pg.mouse.move(b.x + 300, b.y - 250, { steps: 12 }); await pg.mouse.up();
+    await pg.mouse.move(b.x - 300, b.y - 250, { steps: 12 }); await pg.mouse.up();
     await pg.waitForTimeout(150);
     const moved = await pg.locator('.sb').boundingBox();
     check('dragging moves the buddy', Math.abs(moved.x - box.x) > 200 && Math.abs(moved.y - box.y) > 150, JSON.stringify(moved));
@@ -186,14 +186,14 @@ const T = async (name, fn) => { if (process.env.ONLY && !name.includes(process.e
     await mp.evaluate(() => { localStorage.setItem('cs_consent_v2', JSON.stringify({ v: 2, t: Date.now(), analytics: false, ads: false })); }); await mp.reload(); await mp.waitForSelector('.sb-char');
     const mb = await mp.locator('.sb').boundingBox(), bar = await mp.locator('.dc-bottom').boundingBox();
     check('on a phone the buddy sits above the bottom bar', !bar || mb.y + mb.height <= bar.y + 1, JSON.stringify([mb, bar]));
-    check('on a phone the buddy starts at the left', mb.x < 30, JSON.stringify(mb));
+    check('on a phone the buddy starts at the right', mb.x + mb.width > 390 - 30, JSON.stringify(mb));
     const cdp = await m.newCDPSession(mp), cx = mb.x + mb.width / 2, cy = mb.y + mb.height / 2;
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy }] });
-    for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx + i * 25, y: cy - i * 30 }] });
+    for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx - i * 25, y: cy - i * 30 }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await mp.waitForTimeout(200);
     const mm = await mp.locator('.sb').boundingBox();
-    check('touch drag moves the buddy and stays on screen', mm.x > mb.x + 100 && mm.x >= 0 && mm.y >= 0 && !/assistant/.test(mp.url()), JSON.stringify([mb, mm]));
+    check('touch drag moves the buddy and stays on screen', mm.x < mb.x - 100 && mm.x >= 0 && mm.y >= 0 && !/assistant/.test(mp.url()), JSON.stringify([mb, mm]));
     check('page did not scroll while dragging', (await mp.evaluate(() => window.scrollY)) === 0);
     await m.close();
     const t = await br.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });

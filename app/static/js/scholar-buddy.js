@@ -241,7 +241,7 @@
   function applySaved() {
     if (typeof saved.fx === "number" && typeof saved.fy === "number") {
       var s = size(); place(saved.fx * Math.max(1, window.innerWidth - s.w), saved.fy * Math.max(1, window.innerHeight - s.h));
-    } else { root.style.left = root.style.top = ""; root.style.right = root.style.bottom = ""; root.classList.remove("sb-right", "sb-top"); lift(); }
+    } else { root.style.left = root.style.top = ""; root.style.right = root.style.bottom = ""; root.classList.remove("sb-top"); root.classList.add("sb-right"); lift(); }
   }
   function remember() {
     var r = root.getBoundingClientRect(), s = size();
