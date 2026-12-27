@@ -400,3 +400,14 @@ html[data-theme="dark"] .req { color: #FCA5A5; }
 [data-dc-profile] .dc-pick:has(input:focus-visible) { outline: 2px solid var(--electric-cyan); outline-offset: 2px; }
 /* While a list is in use the AI Buddy steps aside, so it never covers the rows or the scrollbar. */
 body:has(.dc-combo-wrap > .input:focus) .sb, body:has(.dc-dd:focus-within) .sb, body:has(.dc-combo-wrap > .input:focus) .sb-restore, body:has(.dc-dd:focus-within) .sb-restore { visibility: hidden; }
+
+/* light mode: the Discover banner and its profile card are light too */
+html[data-theme="light"] .dc-banner { background: radial-gradient(600px 260px at 80% 10%, rgba(124, 58, 237, .14), transparent 70%), linear-gradient(115deg, #FFFFFF, #EAF2FF 55%, #D6E6FF); }
+html[data-theme="light"] .dc-banner h1, html[data-theme="light"] .dc-banner p.dc-welcome { color: #0B1220; }
+html[data-theme="light"] .dc-banner p { color: #33415C; }
+html[data-theme="light"] .dc-banner h1 span { background: linear-gradient(90deg, #0A57D6, #0A8BC4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html[data-theme="light"] .dc .dc-profile-card { --text-primary: #0B1220; --text-secondary: #51607F; --border-color: rgba(18, 101, 255, .22); background: #FFFFFF; color: #0B1220; }
+html[data-theme="light"] .dc .dc-profile-card strong, html[data-theme="light"] .dc .dc-profile-card li, html[data-theme="light"] .dc .dc-profile-card .dc-ring-wrap b { color: #0B1220; }
+html[data-theme="light"] .dc .dc-profile-card .dc-ring-bg { stroke: rgba(18, 101, 255, .16); }
+html[data-theme="light"] .dc .dc-profile-card a { color: #0A47B0; border-color: rgba(18, 101, 255, .35); }
+html[data-theme="light"] .dc .dc-pc-list li:not(.dc-done)::before { border: 2px solid #7A89A8; background: transparent; }

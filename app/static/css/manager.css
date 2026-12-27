@@ -662,3 +662,34 @@ html[data-theme="dark"] .sm-hc-days.red { color: #FF9A9A; } html[data-theme="dar
 .sm .dc.sm-profile::before { display: none; }
 .sm-profile-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .sm-profile-head p { margin: 0; }
+
+/* light mode: the side menu and the phone tab bar are light too */
+html[data-theme="light"] .sm .sm-side { background: #FFFFFF; color: #1E293B; border-right: 1px solid var(--sm-line); }
+html[data-theme="light"] .sm .sm-brand { color: #0B1220; }
+html[data-theme="light"] .sm .sm-brand span span { color: #B26A00; }
+html[data-theme="light"] .sm .sm-nav a { color: #33415C; }
+html[data-theme="light"] .sm .sm-nav a:hover { background: #EAF0FF; color: #0B1220; }
+html[data-theme="light"] .sm .sm-nav a[aria-current="page"] { background: linear-gradient(135deg, #1265FF, #0A8BFF); color: #fff; }
+html[data-theme="light"] .sm .sm-side a.sm-side-link, html[data-theme="light"] .sm button.sm-side-link { color: #33415C; }
+html[data-theme="light"] .sm .sm-side a.sm-side-link:hover { background: #EAF0FF; color: #0B1220; }
+html[data-theme="light"] .sm .sm-site { border-top-color: var(--sm-line); }
+html[data-theme="light"] .sm .sm-site p, html[data-theme="light"] .sm .sm-copy { color: #5A6985; }
+html[data-theme="light"] .sm .sm-premium { color: #6B4A00; background: #FFF5DC; border-color: rgba(178, 106, 0, .4); box-shadow: none; }
+html[data-theme="light"] .sm .sm-premium b { color: #8A5A00; }
+html[data-theme="light"] .sm .sm-side-foot .theme-switch { color: #1E293B; border-top-color: var(--sm-line); }
+html[data-theme="light"] .sm .sm-side-foot .theme-switch:hover { background: #EAF0FF; }
+html[data-theme="light"] .sm .sm-side-foot .theme-switch .ts-track { background: #B9C6E2; }
+html[data-theme="light"] .sm .sm-tabbar { background: #FFFFFF; border-top-color: var(--sm-line); }
+html[data-theme="light"] .sm .sm-tabbar a { color: #33415C; }
+html[data-theme="light"] .sm .sm-tabbar a[aria-current="page"] { color: #fff; }
+/* light mode: the banner on an item's own screen is light too */
+html[data-theme="light"] .sm .sm-od-hero { color: #0B1220; background: radial-gradient(520px 260px at 85% 20%, rgba(32, 165, 255, .24), transparent 65%), linear-gradient(120deg, #FFFFFF 0%, #EAF2FF 60%, #D6E6FF 100%); border: 1px solid rgba(18, 101, 255, .22); box-shadow: 0 20px 40px -28px rgba(18, 60, 160, .45); }
+html[data-theme="light"] .sm .sm-od-head h2 { color: #0B1220; }
+html[data-theme="light"] .sm .sm-od-sub, html[data-theme="light"] .sm .sm-od-help { color: #33415C; }
+html[data-theme="light"] .sm .sm-od-help .icon { color: #B26A00; }
+html[data-theme="light"] .sm .sm-od-link { color: #0A57D6; }
+html[data-theme="light"] .sm .sm-od-chip { color: #0B1220; background: #FFFFFF; border-color: rgba(18, 101, 255, .28); }
+html[data-theme="light"] .sm button.sm-od-chip:hover { background: #EAF0FF; }
+html[data-theme="light"] .sm .sm-od-tool { color: #0A47B0; background: #FFFFFF; border-color: rgba(18, 101, 255, .4); }
+html[data-theme="light"] .sm .sm-od-tool.danger { color: #B4232A; border-color: rgba(198, 47, 53, .45); }
+html[data-theme] .sm .sm-od-hero .sm-od-status .sm-select { border: 1px solid rgba(18, 101, 255, .3); }
