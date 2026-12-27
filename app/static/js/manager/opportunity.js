@@ -11,35 +11,79 @@
 
   function tabFromHash() { var h = location.hash.replace("#", "").split(":")[0]; return TABS.some(function (t) { return t[0] === h; }) ? h : "overview"; }
 
+  var TAB_ICONS = { overview: "info", requirements: "list", documents: "file", checklist: "check", reminders: "bell", timeline: "clock" };
+  var SENT = ["submitted", "interview", "accepted", "rejected", "withdrawn"];
+
   function head(d) {
     var o = d.opportunity;
-    return '<section class="sm-card sm-opp-head"><div><h2>' + SM.esc(o.title) + '</h2><p class="sm-muted">' + SM.esc([o.organization, o.country, o.category_label].filter(Boolean).join(" · ")) + "</p>" +
-      '<div class="sm-actions">' + SM.statusBadge(o) + " " + SM.eligBadge(d.assessment) + " " + SM.badge("Checklist " + d.progress.done + " of " + d.progress.total, "gray") + "</div></div>" +
-      '<div class="sm-actions"><label class="sm-opt" for="o-status">Status</label><select id="o-status" class="sm-select" data-status aria-describedby="o-status-help">' + SM.opts(window.SM_STATUSES, o.status) + "</select>" +
-      '<button class="btn btn-ghost" type="button" data-edit>' + SM.icon("edit") + " Edit</button>" +
-      '<button class="btn btn-ghost sm-danger" type="button" data-del>' + SM.icon("trash") + " Delete</button></div>" +
-      '<p class="sm-hint sm-status-help" id="o-status-help">' + SM.esc(o.status_help) + ' Your status never changes your eligibility. <button class="sm-link" type="button" data-status-help>What do the statuses mean?</button></p></section>' +
-      '<div class="sm-tabs" role="tablist" aria-label="Opportunity sections">' + TABS.map(function (t) {
-        return '<button role="tab" type="button" id="tab-' + t[0] + '" aria-selected="' + (t[0] === tab) + '" aria-controls="panel" data-tab="' + t[0] + '">' + t[1] + "</button>";
+    function chip(tabName, icon, text) { return '<button class="sm-od-chip" type="button" data-tab="' + tabName + '">' + SM.icon(icon) + " " + SM.esc(text) + "</button>"; }
+    return '<section class="sm-od-hero"><img class="sm-od-art" src="/static/img/hero-cap.svg" alt="" width="150" height="150">' +
+      '<div class="sm-od-head"><h2>' + SM.esc(o.title) + '</h2><p class="sm-od-sub">' + SM.esc([o.organization, o.country, o.category_label].filter(Boolean).join(" \u00b7 ")) + "</p>" +
+      '<div class="sm-od-chips"><span class="sm-od-chip">' + SM.icon("flag") + " " + SM.esc(o.status_label) + "</span>" +
+      chip("requirements", "shield", d.assessment.overall_label) + chip("checklist", "check", "Checklist " + d.progress.done + " of " + d.progress.total) + "</div></div>" +
+      '<div class="sm-od-status"><label class="sr-only" for="o-status">Status</label><select id="o-status" class="sm-select" data-status aria-describedby="o-status-help">' + SM.opts(window.SM_STATUSES, o.status) + "</select></div>" +
+      '<p class="sm-od-help" id="o-status-help">' + SM.icon("bulb") + " " + SM.esc(o.status_help) + ' Your status never changes your eligibility. <button class="sm-od-link" type="button" data-status-help>What do the statuses mean?</button></p>' +
+      '<div class="sm-od-tools"><button class="sm-od-tool" type="button" data-edit>' + SM.icon("edit") + " Edit</button>" +
+      '<button class="sm-od-tool danger" type="button" data-del>' + SM.icon("trash") + " Delete</button></div></section>" +
+      '<div class="sm-tabs sm-od-tabs" role="tablist" aria-label="Opportunity sections">' + TABS.map(function (t) {
+        return '<button role="tab" type="button" id="tab-' + t[0] + '" aria-selected="' + (t[0] === tab) + '" aria-controls="panel" data-tab="' + t[0] + '">' + SM.icon(TAB_ICONS[t[0]]) + " " + t[1] + "</button>";
       }).join("") + "</div>";
   }
 
   /* ---------- tab bodies */
+  function cardHead(icon, title, sub) {
+    return '<div class="sm-od-cardhead"><span class="sm-od-ico" aria-hidden="true">' + SM.icon(icon) + "</span><div><h3>" + title + "</h3><p>" + sub + "</p></div></div>";
+  }
+  /* One open item from the readiness list, with a button to the place where it is fixed. */
+  function openItem(x, o) {
+    var text = x.text || String(x), m = /^(Not met|Unverified): ([\s\S]*)$/.exec(text), headText = "", body = "", go = "requirements", goLabel = "Check";
+    if (m) {
+      var full = m[2], cut = full.indexOf(":");
+      headText = m[1] + ": " + (cut > 0 && cut < 60 ? full.slice(0, cut).replace(/ \(as listed\)/, "") : "");
+      body = (cut > 0 && cut < 60 ? full.slice(cut + 1) : full).replace(/^[\s\-\u2022]+/, "");
+    } else if (x.category === "documents" || /attached document/.test(text)) {
+      headText = text; go = "documents"; goLabel = "Add";
+    } else if (/^Task not done/.test(text)) {
+      headText = text; go = "checklist"; goLabel = "Open";
+    } else {
+      headText = text;
+      if (/application link/.test(text)) { go = ""; goLabel = "Add link"; }
+    }
+    var tone = /^Not met|overdue|expired/.test(text) ? "red" : "amber";
+    return '<li class="sm-od-item ' + tone + '"><span class="sm-od-mark" aria-hidden="true"></span><div><b>' + SM.esc(headText) + "</b>" + (body ? SM.ruleBody(body, o.application_url) : "") + "</div>" +
+      '<button class="sm-od-go" type="button" ' + (go ? 'data-tab="' + go + '"' : "data-edit") + ">" + goLabel + "</button></li>";
+  }
+  function fact(tabName, icon, label, value) {
+    return '<button class="sm-od-fact" type="button" data-tab="' + tabName + '"><span class="sm-od-facticon" aria-hidden="true">' + SM.icon(icon) + '</span><span class="sm-od-factlabel">' + label + '</span><span class="sm-od-factvalue">' + value + "</span></button>";
+  }
   function overviewTab(d) {
     var o = d.opportunity, r = d.readiness, p = d.progress, a = d.assessment;
-    var dl = o.deadline_human ? SM.esc(o.deadline_human) + " &middot; " + SM.esc(SM.left(o.days_left)) : "No deadline set";
-    var sent = ["submitted", "interview", "accepted", "rejected", "withdrawn"].indexOf(o.status) >= 0;
-    var left = r.reasons.length ? '<ul class="sm-bullets">' + r.reasons.map(function (x) { return "<li>" + SM.esc(x.text || x) + "</li>"; }).join("") + "</ul>" : (sent ? "" : "<p>Nothing is missing in your records.</p>");
+    var sent = SENT.indexOf(o.status) >= 0, days = o.days_left;
+    var urgency = days == null ? "" : days < 0 ? "red" : days <= 14 ? "red" : days <= 60 ? "amber" : "green";
+    var dl = o.deadline_human ? SM.esc(o.deadline_human) + ' <em class="sm-od-count ' + urgency + '">' + SM.esc(SM.left(days)) + "</em>" : "No deadline set";
+    var done = d.tasks.filter(function (t) { return t.status === "done"; });
+    var left = r.reasons.length ? '<ul class="sm-od-list">' + r.reasons.map(function (x) { return openItem(x, o); }).join("") + "</ul>" : (sent ? "" : '<p class="sm-od-clear">' + SM.icon("check") + " Nothing is missing in your records.</p>");
+    var doneList = done.length ? '<details class="sm-od-done"><summary>' + done.length + ' done</summary><ul class="sm-od-list">' + done.map(function (t) {
+      return '<li class="sm-od-item green"><span class="sm-od-mark" aria-hidden="true">' + SM.icon("check") + "</span><div><b>" + SM.esc(t.title) + "</b></div></li>"; }).join("") + "</ul></details>" : "";
     var missing = o.source_opportunity_id ? [!o.deadline_date && "deadline", !o.application_url && "application link", !o.country_code && "country", !a.total && "requirements"].filter(Boolean) : [];
     var mark = !sent && r.ready && o.status !== "ready_to_apply" ? '<p><button class="btn btn-primary" type="button" data-markready>Mark as Ready to Apply</button> <span class="sm-hint">Your records show nothing missing. Scholar Manager never changes the status for you.</span></p>' : "";
+    var pct = p.total ? Math.round(p.done * 100 / p.total) : 0;
+    var tip = sent ? "Keep the status up to date and watch your e-mail for a reply from the provider." :
+      days != null && days < 0 ? "This deadline has passed. Check the official page for the next round before doing more work." :
+      d.documents.required && d.documents.ready < d.documents.required ? "Start with your documents. Transcripts and reference letters often take the longest to get." :
+      "Finish every requirement and document a few days before the deadline, then apply on the official website.";
     return (missing.length ? '<p class="sm-note amber">This opportunity was copied from a listing, which did not state: <b>' + missing.join(", ") + '</b>. Use Edit or Add requirement to fill them in from the official page.</p>' : "") +
-      '<div class="sm-grid2"><section class="sm-card"><h3>' + (sent ? "Application" : "What is left before you apply") + "</h3>" + (sent ? "<p>" + SM.esc(r.summary) + "</p>" : left) + mark +
-      '<p class="sm-hint">Ready to Apply is a status you choose. Scholar Manager never submits anything for you: apply on the official website, then set the status to Applied.</p>' +
-      (o.application_url ? '<p><a class="btn btn-primary" href="' + SM.esc(o.application_url) + '" target="_blank" rel="noopener noreferrer">Open the official application page ' + SM.icon("external") + "</a></p>" : "") + "</section>" +
-      '<section class="sm-card"><h3>Key facts</h3><dl class="sm-dl"><dt>Deadline</dt><dd>' + dl + "</dd><dt>Requirements met</dt><dd>" + a.verified + " of " + a.total + "</dd><dt>Checklist</dt><dd>" + p.done + " of " + p.total + " tasks done</dd><dt>Required documents</dt><dd>" +
-      (d.documents.required ? d.documents.ready + " of " + d.documents.required + " attached" : "None listed") + "</dd></dl>" + SM.bar(p.done, p.total) + "</section></div>" +
-      (o.description ? '<section class="sm-card"><h3>About this opportunity</h3><p>' + SM.esc(o.description).replace(/\n/g, "<br>") + "</p>" + (o.source_url ? '<p class="sm-small"><a href="' + SM.esc(o.source_url) + '" target="_blank" rel="noopener noreferrer">Official source ' + SM.icon("external") + "</a></p>" : "") + "</section>" : "") +
-      '<section class="sm-card"><h3>Notes</h3><p>' + (o.notes ? SM.esc(o.notes).replace(/\n/g, "<br>") : '<span class="sm-muted">No notes yet. Use Edit to add some.</span>') + "</p></section>";
+      '<div class="sm-od-grid"><section class="sm-card sm-od-card">' +
+      (sent ? cardHead("send", "Application", "Where things stand.") + "<p>" + SM.esc(r.summary) + "</p>" : cardHead("list", "What is left before you apply", "Work through these one by one.") + left) + doneList + mark +
+      '<p class="sm-od-note">' + SM.icon("info") + " <span>Ready to Apply is a status you choose. Scholar Manager never submits anything for you: apply on the official website, then set the status to Applied.</span></p>" +
+      (o.application_url ? '<p><a class="btn btn-primary sm-od-apply" href="' + SM.esc(o.application_url) + '" target="_blank" rel="noopener noreferrer">Open the official application page ' + SM.icon("external") + "</a></p>" : "") + "</section>" +
+      '<section class="sm-card sm-od-card">' + cardHead("flag", "Key facts", "The important details at a glance.") + '<div class="sm-od-facts">' +
+      fact("reminders", "calendar", "Deadline", dl) + fact("requirements", "shield", "Requirements met", a.verified + " of " + a.total) +
+      fact("checklist", "check", "Checklist", p.done + " of " + p.total + " tasks done") + fact("documents", "file", "Required documents", d.documents.required ? d.documents.ready + " of " + d.documents.required + " attached" : "None listed") + "</div>" +
+      '<div class="sm-od-progress"><h4>Your progress</h4><div>' + SM.bar(p.done, p.total, pct === 100 ? "green" : "") + '<b class="sm-od-pct">' + pct + "%</b></div></div>" +
+      '<div class="sm-od-tip"><span class="sm-od-ico violet" aria-hidden="true">' + SM.icon("star") + "</span><div><b>Tip</b><p>" + tip + "</p></div></div></section></div>" +
+      (o.description ? '<section class="sm-card sm-od-card">' + cardHead("book", "What is it?", "About this opportunity.") + "<p>" + SM.esc(o.description).replace(/\n/g, "<br>") + "</p>" + (o.source_url ? '<p class="sm-small"><a href="' + SM.esc(o.source_url) + '" target="_blank" rel="noopener noreferrer">Official source ' + SM.icon("external") + "</a></p>" : "") + "</section>" : "") +
+      '<section class="sm-card sm-od-card">' + cardHead("edit", "Notes", "Only you can see these.") + "<p>" + (o.notes ? SM.esc(o.notes).replace(/\n/g, "<br>") : '<span class="sm-muted">No notes yet. Use Edit to add some.</span>') + "</p></section>";
   }
 
   function reqValueForm(kind, v) {
@@ -214,6 +258,8 @@
   function draw() {
     SM.render(root, head(data) + '<div id="panel" role="tabpanel" aria-labelledby="tab-' + tab + '" tabindex="0">' + BODY[tab](data) + "</div>");
     document.title = data.opportunity.title + " | Scholar Manager";
+    var sel = root.querySelector('.sm-od-tabs [aria-selected="true"]');
+    if (sel) sel.parentNode.scrollLeft = sel.offsetLeft - sel.parentNode.offsetLeft - 12;
     focusFromHash();
   }
   /* "#requirements:12" or "#documents:3" comes from a checklist button: scroll to that one row and mark it. */

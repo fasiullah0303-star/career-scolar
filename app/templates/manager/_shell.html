@@ -14,10 +14,13 @@
         {% for key, ep, label, ico in more %}<a href="{{ url_for(ep) }}" {% if key == section %}aria-current="page"{% endif %}>{{ icon(ico) }}{{ label }}</a>{% endfor %}
       </details>
     </nav>
+    <nav class="sm-site" aria-label="Scholar Career website">
+      <p>Scholar Career</p>
+      {% for href, label, ico in (('/', 'Home', 'home'), ('/scholarships', 'Scholarships', 'trophy'), ('/jobs', 'Jobs', 'briefcase'), ('/internships', 'Internships', 'users'), ('/guides', 'Guides', 'book'), ('/cost-calculator', 'Cost calculator', 'money'), ('/faq', 'FAQ', 'info'), ('/about', 'About', 'building')) %}<a class="sm-side-link" href="{{ href }}">{{ icon(ico) }}{{ label }}</a>{% endfor %}
+      <a class="sm-side-link" href="{{ url_for('matcher.discover_page') }}">{{ icon('search') }}Find scholarships</a>
+    </nav>
     <div class="sm-side-foot">
       <div class="sm-premium"><b>Premium Tool</b>Manage &bull; Track &bull; Achieve</div>
-      <a class="sm-side-link" href="{{ url_for('matcher.discover_page') }}">{{ icon('search') }}Find scholarships</a>
-      <a class="sm-side-link" href="{{ url_for('public.home') }}">{{ icon('home') }}Scholar Career</a>
       <button class="sm-side-link" type="button" data-sm-theme>{{ icon('moon') }}<span data-sm-theme-label>Dark mode</span></button>
       {% if not local_mode %}<form method="post" action="{{ url_for('account.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="sm-side-link" type="submit">{{ icon('logout') }}Log out</button></form>{% endif %}
     </div>

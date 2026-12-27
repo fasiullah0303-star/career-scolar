@@ -61,6 +61,7 @@
     }
     return to ? '<a class="btn btn-primary sm-step-btn" href="' + to + '">' + label + "</a>" : "";
   }
+  SM.ruleBody = stepBody;
   SM.step = function (t, boxAttr) {
     var auto = t.auto && !t.manual, x = stepText(t), done = t.status === "done";
     var small = (auto ? "Ticks by itself when you finish it" : "") + (t.due_date ? (auto ? " \u00b7 " : "") + "Due " + SM.date(t.due_date) : "") + (t.overdue ? " \u00b7 Overdue" : "");
