@@ -87,7 +87,7 @@ def test_my_list_page_has_a_simple_search_add_and_folded_filters(client):
 
 def test_profile_page_no_longer_asks_the_student_to_import_it_by_hand():
     src = open("app/static/js/manager/eligibility.js", encoding="utf-8").read()
-    assert "data-import" not in src and "Do I meet the rules?" in src
+    assert "data-import" not in src and "offerProfile" in src                # the shared form brings it across by itself
 
 
 def test_manager_opens_on_the_overview_with_counts_and_add_buttons(client):
