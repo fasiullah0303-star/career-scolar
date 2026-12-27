@@ -281,7 +281,9 @@
     function studying() {
       var now = f.current_status.value === "studying";
       $$("[data-dc-when-studying]", form).forEach(function (el) { el.hidden = !now; });
-      $("label[for=p-year]", form).textContent = now ? "Expected graduation year (optional)" : "Graduation year";   // not finished yet
+      /* "Graduation year" means nothing to a student in class 12, so the label names what they will finish. */
+      var what = { matric: "Matric", intermediate: "class 12", undergrad: "your degree", masters: "your degree", phd: "your degree" }[f.current_level.value] || "your current studies";
+      $("label[for=p-year]", form).textContent = now ? "Year you will finish " + what + " (optional)" : "Graduation year";
     }
     function load() {
       var p = profile();
