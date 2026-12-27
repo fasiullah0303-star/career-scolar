@@ -491,6 +491,7 @@
       return p;
     }
     load(); paintCompletion();
+    form.addEventListener("dc-profile-load", function () { load(); paintCompletion(); });   // Scholar Manager brought an older profile across
     form.addEventListener("input", function () { studying(); var c = completion(gather()); $$("[data-dc-pct]").forEach(function (b) { var s = b.parentNode.querySelector(".dc-ring"); if (s) setRing(s, c.pct); b.textContent = c.pct + "%"; }); ok.hidden = true; });
     form.addEventListener("submit", function (ev) {
       ev.preventDefault(); err.hidden = true; ok.hidden = true;
@@ -499,16 +500,18 @@
         err.textContent = "Enter your marks and the total marks, for example 950 out of 1100."; err.hidden = false; f.marks_total.focus(); return;
       }
       if (want.current_status === "studying" && !want.current_level) { err.textContent = "Choose what you are studying now."; err.hidden = false; f.current_level.focus(); return; }
-      api("discover/profile", { profile: want }).then(function (j) { put(K.profile, j.profile); load(); paintCompletion(); buddy({ ev: "profile", pct: completion(want).pct }); ok.hidden = false; window.setTimeout(function () { var a = document.createElement("a"); a.href = "/scholarship-matcher/discover"; document.body.appendChild(a); a.click(); }, 600); })
+      api("discover/profile", { profile: want }).then(function (j) { put(K.profile, j.profile); load(); paintCompletion(); buddy({ ev: "profile", pct: completion(want).pct }); ok.hidden = false;
+        if (form.hasAttribute("data-dc-stay")) { form.dispatchEvent(new CustomEvent("dc-profile-saved", { bubbles: true })); return; }
+        window.setTimeout(function () { var a = document.createElement("a"); a.href = "/scholarship-matcher/discover"; document.body.appendChild(a); a.click(); }, 600); })
         .catch(function (e) { err.textContent = e.message + (e.fields ? " " + Object.keys(e.fields).map(function (k) { return e.fields[k]; }).join(" ") : ""); err.hidden = false; });
     });
-    $("[data-dc-delete-all]").addEventListener("click", function () {
+    if ($("[data-dc-delete-all]")) $("[data-dc-delete-all]").addEventListener("click", function () {
       if (!window.confirm("Delete your profile, saved scholarships, compare choices, reminders, application tracker and Scholar AI chats from this device?")) return;
       ["cs_profile", "cs_saved", "cs_recent", "cs_compare", "cs_reminders", "cs_apps", "cs_ai_chats", "cs_ai_active", "cs_buddy"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
       try { sessionStorage.removeItem("cs_compare"); sessionStorage.removeItem("cs_island"); } catch (e) {}
       window.location.reload();
     });
-    $("[data-dc-clear]").addEventListener("click", function () {
+    if ($("[data-dc-clear]")) $("[data-dc-clear]").addEventListener("click", function () {
       if (!window.confirm("Remove your profile from this browser?")) return;
       try { localStorage.removeItem(K.profile); } catch (e) {}
       load(); paintCompletion(); ok.hidden = true;

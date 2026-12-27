@@ -169,6 +169,14 @@
     profileSynced = localApi("POST", "profile/import", { profile: prof }).then(function () { lsSet("cs_profile_sm", raw); }, function () { /* keep working with the profile already here */ });
     return profileSynced;
   }
+  /* The shared profile form saved a new "cs_profile": copy it across again on the next call. */
+  SM.resyncProfile = function () { profileSynced = null; };
+  /* A profile that exists only in the workspace (entered here before the two screens became one) is handed to the form. */
+  SM.offerProfile = function (p) {
+    if (lsGet("cs_profile") || !p || !(p.nationality || p.completed || p.desired_degree)) return false;
+    shareProfile(p);
+    return true;
+  };
   function shareProfile(saved) {
     if (!saved || typeof saved !== "object") return;
     var cur = {}; try { cur = JSON.parse(lsGet("cs_profile") || "{}") || {}; } catch (e) { cur = {}; }

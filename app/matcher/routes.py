@@ -139,14 +139,21 @@ def discover_page():
                     "/scholarship-matcher/discover")
 
 
+def profile_form_context():
+    """Everything the shared profile form needs (also used by Scholar Manager's "My profile")."""
+    return {"countries": C.ordered(), "degrees": DEGREE_OPTIONS, "destinations": _destinations(),
+            "suggestions": {"universities": _university_names(), "institution": _university_names(), "subjects": list(_SUBJECTS),
+                            "research_interests": list(_SUBJECTS), "graduation_year": [str(y) for y in range(2030, 2009, -1)],
+                            "other_language": ["HSK (Chinese)", "Goethe-Zertifikat (German)", "TestDaF (German)", "DELF or DALF (French)",
+                                               "DELE (Spanish)", "CILS (Italian)", "JLPT (Japanese)", "TOPIK (Korean)", "TORFL (Russian)"]}}
+
+
 @bp.route("/discover/profile")
 def discover_profile():
+    extra = profile_form_context()
+    del extra["countries"], extra["degrees"], extra["destinations"]          # _dc_page adds these itself
     return _dc_page("matcher/discover_profile.html", "My profile", "Your education, grades, languages and preferences, kept on your device.",
-                    "/scholarship-matcher/discover/profile", page="profile",
-                    suggestions={"universities": _university_names(), "institution": _university_names(), "subjects": list(_SUBJECTS),
-                                 "research_interests": list(_SUBJECTS), "graduation_year": [str(y) for y in range(2030, 2009, -1)],
-                                 "other_language": ["HSK (Chinese)", "Goethe-Zertifikat (German)", "TestDaF (German)", "DELF or DALF (French)",
-                                                    "DELE (Spanish)", "CILS (Italian)", "JLPT (Japanese)", "TOPIK (Korean)", "TORFL (Russian)"]})
+                    "/scholarship-matcher/discover/profile", page="profile", **extra)
 
 
 @bp.route("/discover/saved")

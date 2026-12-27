@@ -1,0 +1,62 @@
+{#- The student profile form, shared by the Matcher and Scholar Manager. `embedded` keeps the visitor on the page after saving. -#}
+{% macro opts(items, blank='Choose...') %}<option value="">{{ blank }}</option>{% for v, l in items %}<option value="{{ v }}">{{ l }}</option>{% endfor %}{% endmacro %}
+<form class="dc-form" data-dc-profile novalidate {% if embedded %}data-dc-stay {% endif %}data-suggestions='{{ suggestions|tojson }}'>
+  <fieldset class="dc-fs"><legend>Study goal</legend>
+    <p class="dc-muted">No particular choice? Tick "Any country", "Any university" and so on. It will not narrow your results or lower a match.</p>
+    <div class="dc-fgrid">
+      <div class="dc-field"><label for="p-degree">Degree level you want <span class="req" aria-hidden="true">*</span></label><select class="input" id="p-degree" name="desired_degree" data-icon="cap" required aria-required="true">{{ opts(degrees) }}</select></div>
+      <div class="dc-field"><label for="p-subjects">Subjects (comma separated)</label><input class="input" id="p-subjects" name="subjects" maxlength="160" data-combo="subjects" data-any-label="Any subject" autocomplete="off" placeholder="Computer Science, Data Science" data-ph="Computer Science, Data Science"><label class="dc-pick dc-any"><input type="checkbox" data-any="subjects"><span>Any subject</span></label></div>
+    </div>
+    <div class="dc-fgrid">
+      <div class="dc-field"><label for="p-research">Research interests <span class="dc-opt">(optional, comma separated)</span></label><input class="input" id="p-research" name="research_interests" maxlength="160" data-combo="research_interests" data-any-label="Any research topic" autocomplete="off" placeholder="Any research topic, or type one" data-ph="Any research topic, or type one"><label class="dc-pick dc-any"><input type="checkbox" data-any="research_interests"><span>Any research topic</span></label></div>
+      <div class="dc-field"><label for="p-unis">Preferred universities <span class="dc-opt">(optional, comma separated)</span></label><input class="input" id="p-unis" name="universities" maxlength="160" data-combo="universities" data-any-label="Any university" autocomplete="off" placeholder="Any university, or type a name" data-ph="Any university, or type a name"><label class="dc-pick dc-any"><input type="checkbox" data-any="universities"><span>Any university</span></label></div>
+    </div>
+    <p class="dc-label">Preferred study countries</p>
+    <div class="dc-picks" data-dc-countries><label class="dc-pick dc-any"><input type="checkbox" data-any="countries"><span>Any country</span></label>{% for code, name in destinations %}<label class="dc-pick"><input type="checkbox" name="countries" value="{{ code }}">{% set f = flag_url(code) %}{% if f %}<img class="dc-pick-flag" src="{{ f }}" alt="" width="20" height="14" loading="lazy">{% endif %}<span>{{ name }}</span></label>{% endfor %}</div>
+    <p class="dc-label">Funding you need</p>
+    <div class="dc-picks"><label class="dc-pick dc-any"><input type="checkbox" data-any="funding"><span>Any funding</span></label>{% for v, l in [('fully_funded','Fully funded'),('tuition','Tuition fee coverage'),('partial','Partial funding'),('stipend','Monthly stipend'),('accommodation','Accommodation support'),('travel','Travel support')] %}<label class="dc-pick"><input type="checkbox" name="funding" value="{{ v }}"><span>{{ l }}</span></label>{% endfor %}</div>
+  </fieldset>
+
+  <fieldset class="dc-fs"><legend>About you</legend>
+    <div class="dc-fgrid">
+      <div class="dc-field"><label for="p-nat">Nationality <span class="req" aria-hidden="true">*</span></label><select class="input" id="p-nat" name="nationality" data-icon="globe" required aria-required="true">{{ opts(countries) }}</select></div>
+      <div class="dc-field"><label for="p-res">Country of residence</label><select class="input" id="p-res" name="residence" data-icon="home">{{ opts(countries) }}</select></div>
+      <div class="dc-field"><label for="p-age">Age range <span class="dc-opt">(optional)</span></label><select class="input" id="p-age" name="age_range" data-icon="calendar">{{ opts([('under18','Under 18'),('18-24','18 to 24'),('25-34','25 to 34'),('35plus','35 or older')], 'Prefer not to say') }}</select><p class="dc-muted">Some scholarships have age limits. This is only used to compare with a limit when the official page states one.</p></div>
+    </div>
+  </fieldset>
+
+  <fieldset class="dc-fs"><legend>Education history</legend>
+    <div class="dc-fgrid">
+      <div class="dc-field"><label for="p-completed">Highest qualification completed <span class="req" aria-hidden="true">*</span></label><select class="input" id="p-completed" name="completed" data-icon="award" required aria-required="true">{{ opts([('none','None yet (before Matric)'),('school','School (Matric / O-levels)'),('intermediate','Intermediate / A-levels'),('bachelors',"Bachelor's degree"),('masters',"Master's degree"),('phd','PhD')]) }}</select></div>
+      <div class="dc-field"><label for="p-status">Current situation</label><select class="input" id="p-status" name="current_status" data-icon="briefcase">{{ opts([('studying','Studying now'),('graduated','Finished my studies'),('working','Working')]) }}</select></div>
+      <div class="dc-field" data-dc-when-studying hidden><label for="p-level">What are you studying now? <span class="req" aria-hidden="true">*</span></label><select class="input" id="p-level" name="current_level" data-icon="book">{{ opts([('matric','Matric / Secondary school (class 9-10)'),('intermediate','Intermediate / A-levels (class 11-12)'),('undergrad',"Bachelor's (13th to 16th year of study)"),('masters',"Master's"),('phd','PhD'),('other','Other recognised programme')], 'Choose...') }}</select></div>
+      <div class="dc-field"><label for="p-inst">Institution</label><input class="input" id="p-inst" name="institution" data-combo="institution" autocomplete="off" maxlength="80"></div>
+      <div class="dc-field"><label for="p-year">Graduation year</label><input class="input" id="p-year" name="graduation_year" data-combo="graduation_year" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="Choose or type a year"></div>
+      <div class="dc-field"><label for="p-scale">Grading system</label><select class="input" id="p-scale" name="grading_scale" data-icon="list">{{ opts([('marks','Marks (obtained out of total)'),('percentage','Percentage'),('cgpa4','CGPA out of 4'),('cgpa5','CGPA out of 5'),('cgpa10','CGPA out of 10')]) }}</select></div>
+      <div class="dc-field"><label for="p-grade">CGPA / marks</label><input class="input" id="p-grade" name="grade" inputmode="decimal" maxlength="6" placeholder="3.4"></div>
+      <div class="dc-field" data-dc-marks hidden><label for="p-total">Total marks</label><input class="input" id="p-total" name="marks_total" inputmode="numeric" maxlength="5" placeholder="1100"></div>
+    </div>
+    <label class="dc-check-row" data-dc-when-studying hidden><input type="checkbox" name="results_awaited"> My exams are finished and my results are still awaited</label>
+  </fieldset>
+
+  <fieldset class="dc-fs"><legend>Language tests</legend>
+    <div class="dc-fgrid">
+      <div class="dc-field"><label for="p-ielts">IELTS</label><select class="input" id="p-ielts" name="ielts_status" data-icon="edit">{{ opts([('have','I have a score'),('planned','I plan to take it'),('none','Not taken')], 'Not set') }}</select></div>
+      <div class="dc-field"><label for="p-ielts-s">IELTS score (0 to 9)</label><input class="input" id="p-ielts-s" name="ielts_score" inputmode="decimal" maxlength="4"></div>
+      <div class="dc-field"><label for="p-toefl">TOEFL</label><select class="input" id="p-toefl" name="toefl_status" data-icon="edit">{{ opts([('have','I have a score'),('planned','I plan to take it'),('none','Not taken')], 'Not set') }}</select></div>
+      <div class="dc-field"><label for="p-toefl-s">TOEFL score (0 to 120)</label><input class="input" id="p-toefl-s" name="toefl_score" inputmode="numeric" maxlength="3"></div>
+    </div>
+    <div class="dc-field"><label for="p-otherlang">Other language qualification <span class="dc-opt">(optional)</span></label><input class="input" id="p-otherlang" name="other_language" data-combo="other_language" autocomplete="off" maxlength="80"></div>
+    <label class="dc-check-row"><input type="checkbox" name="english_medium"> My previous studies were taught in English</label>
+  </fieldset>
+
+  <fieldset class="dc-fs"><legend>Achievements and experience</legend>
+    <div class="dc-field"><label for="p-ach">Achievements (short)</label><input class="input" id="p-ach" name="achievements" maxlength="200" placeholder="Scholarships, awards, publications"></div>
+    <label class="dc-check-row"><input type="checkbox" name="research_experience"> I have research experience</label>
+    <label class="dc-check-row"><input type="checkbox" name="work_experience"> I have work experience</label>
+  </fieldset>
+
+  <p class="dc-error" data-dc-error role="alert" hidden></p>
+  <p class="dc-ok" data-dc-ok role="status" hidden>{{ 'Saved on this device.' if embedded else 'Saved on this device. Opening your matches…' }}</p>
+  <div class="dc-formbtns"><button class="btn btn-primary btn-lg" type="submit">Save profile</button>{% if not embedded %}<button class="btn btn-ghost" type="button" data-dc-clear>Clear profile</button>{% endif %}</div>
+</form>
