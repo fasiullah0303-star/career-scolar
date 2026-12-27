@@ -1182,3 +1182,9 @@
   html[data-cv-theme="burgundy"] { background: linear-gradient(90deg, #f9eced 0 66mm, #fff 66mm) !important; }
   html[data-cv-theme="aurora"] { background: linear-gradient(270deg, #f1ecfc 0 66mm, #fff 66mm) !important; }
 }
+
+/* the filled example above the live preview */
+.cv-example-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-bottom: 10px; }
+.cv-example-bar p { margin: 0; flex: 1 1 220px; font-size: .875rem; color: var(--muted); }
+.cv-example-bar p[hidden] { display: none; }
+@media print { .cv-example-bar { display: none !important; } }

@@ -124,18 +124,18 @@
       labels: {} }
   };
 
-  /* Shown in the gallery previews while the CV is still empty. Never saved, never shown as the user's CV. */
+  /* A made-up example person, shown in the theme previews and while the CV has no name yet. Never saved, never printed, never the user's CV. */
   var SAMPLE = {
-    name: "Alex Morgan", title: "Project Manager", photo: "__sample__",
-    email: "alex.morgan@example.com", phone: "+00 000 000 0000", city: "City, Country", link: "",
-    summary: "Reliable professional with a record of planning, teamwork and clear communication across international projects.",
-    education: [{ a: "MSc Management", b: "University Name", c: "2020 – 2022", d: "Thesis on team performance." }],
+    name: "Alex Morgan", title: "Master's Applicant, Environmental Science", photo: "__sample__",
+    email: "alex.morgan@example.com", phone: "+00 000 000 0000", city: "City, Country", link: "example.com/alexmorgan",
+    summary: "Environmental science graduate with field and laboratory experience, applying for a funded master's programme. Comfortable with data analysis, report writing and teamwork.",
+    education: [{ a: "BSc Environmental Science", b: "Example University", c: "2021 \u2013 2025", d: "Result: 3.7 / 4.0. Final project on river water quality." }],
     experience: [
-      { a: "Project Manager", b: "Company Name", c: "2022 – Present", d: "- Led a team of five\n- Delivered projects on time and on budget" },
-      { a: "Business Analyst", b: "Company Name", c: "2019 – 2022", d: "Prepared reports and dashboards for management." }],
-    projects: [{ a: "Process improvement", b: "Lead", c: "2023", d: "Cut approval time by simplifying the workflow." }],
-    skills: "Planning, Reporting\nTools: Excel, SQL, Python", certs: "Project management certificate", langs: "English (fluent)\nFrench (basic)",
-    pubs: "", awards: "Merit scholarship", refs: "Available on request"
+      { a: "Research Assistant", b: "Example Water Laboratory", c: "2025 \u2013 Present", d: "- Collect and test water samples every week\n- Keep the results database and prepare monthly charts" },
+      { a: "Teaching Assistant", b: "Example University", c: "2024 \u2013 2025", d: "- Ran tutorial classes for 30 first-year students\n- Marked lab reports and gave written feedback" }],
+    projects: [],
+    skills: "Data: Excel, R, Python\nLaboratory: water testing, microscopy\nReport writing, Teamwork", certs: "Laboratory safety training", langs: "English (IELTS 7.0)\nFrench (basic)",
+    pubs: "Morgan, A. (2025). Example conference poster on river water quality.", awards: "Dean's merit award, 2024", refs: ""
   };
 
   function el(tag, text, cls) {
@@ -261,9 +261,8 @@
   function photoNode(d, cfg) {
     if (!cfg.photo || !d.photo) return null;
     var box = el("div", null, "cv-photo");
-    if (d.photo === "__sample__") { box.classList.add("ph"); return box; }
     var img = document.createElement("img");
-    img.src = d.photo; img.alt = ""; img.width = 160; img.height = 160;
+    img.src = d.photo === "__sample__" ? "/static/img/cv-sample.svg" : d.photo; img.alt = ""; img.width = 160; img.height = 160;
     box.appendChild(img);
     return box;
   }
@@ -402,9 +401,16 @@
     }
     function refit() { fit(paper, frame); updatePages(); }
 
+    /* While there is no name yet, the preview shows the filled example, clearly labelled; typing switches to the user's own CV. */
+    var example = !(data.name || "").trim();
+    var exNote = $("[data-example-note]", root), exBtn = $("[data-example-toggle]", root);
     function draw(d) {
       paper.textContent = "";
-      if (!hasContent(d)) {
+      if (exNote) exNote.hidden = !example;
+      if (exBtn) { exBtn.textContent = example ? "Show my CV" : "See a filled example"; exBtn.setAttribute("aria-pressed", String(example)); }
+      if (example) {
+        paper.appendChild(build(SAMPLE, theme));
+      } else if (!hasContent(d)) {
         paper.appendChild(el("p", "Your CV preview will appear here as you type.", "cv-empty"));
       } else {
         paper.appendChild(build(d, theme));
@@ -422,6 +428,7 @@
     var timer;
     form.addEventListener("input", function (e) {
       if (e.target && e.target.type === "file") return;     /* the photo has its own handler and messages */
+      example = false;
       clearTimeout(timer); timer = setTimeout(save, 250);
     });
 
@@ -466,7 +473,7 @@
     photoInput.addEventListener("change", function () {
       var f = photoInput.files && photoInput.files[0];
       if (!f) return;
-      shrink(f).then(function (url) { photo = url; photoUI(); save(); })
+      shrink(f).then(function (url) { example = false; photo = url; photoUI(); save(); })
         .catch(function (err) { status.textContent = err.message; })
         .then(function () { photoInput.value = ""; });
     });
@@ -486,14 +493,12 @@
       });
       if (nameLabel) nameLabel.textContent = themeName(theme);
     }
-    function previewData() { var d = collect(); return hasContent(d) ? d : SAMPLE; }
     function buildThumbs() {
-      var d = previewData();
       cards.forEach(function (c) {
         var holder = $("[data-thumb]", c), id = c.getAttribute("data-theme-card");
         holder.textContent = "";
         var sheet = el("div", null, "cv-paper mini");
-        sheet.appendChild(build(d, id));
+        sheet.appendChild(build(SAMPLE, id));
         holder.appendChild(sheet);
       });
       thumbsBuilt = true;
@@ -535,12 +540,16 @@
     /* ---- save as PDF (the browser's own print, so the text stays selectable) */
     var oldTitle = document.title;
     $("[data-print]", root).addEventListener("click", function () { window.print(); });
+    if (exBtn) exBtn.addEventListener("click", function () { example = !example; draw(collect()); });
+    var exampleBefore = false;
     window.addEventListener("beforeprint", function () {
       var d = collect();
+      exampleBefore = example;
+      if (example) { example = false; draw(d); }      /* the PDF is always the user's own CV */
       oldTitle = document.title;
       document.title = (d.name ? d.name + " - CV" : "CV");
     });
-    window.addEventListener("afterprint", function () { document.title = oldTitle; });
+    window.addEventListener("afterprint", function () { document.title = oldTitle; if (exampleBefore) { example = true; draw(collect()); } });
 
     $("[data-clear]", root).addEventListener("click", function () {
       if (!form.hasAttribute("data-confirm")) { form.setAttribute("data-confirm", "1"); status.textContent = "Press 'Clear everything' again to delete your draft from this device."; return; }

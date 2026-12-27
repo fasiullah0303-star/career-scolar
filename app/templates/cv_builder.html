@@ -91,6 +91,8 @@
 
     <div class="cv-stage" id="cv-preview">
       <div class="cv-stage-head"><span>{{ icon('file', 'icon-sm') }} Live preview · A4 · <span data-pages>fits on 1 page</span></span><span>{{ icon('shield', 'icon-sm') }} Saved only on this device</span></div>
+      <div class="cv-example-bar"><p data-example-note hidden><b>Example only.</b> Made-up details, to show how this theme looks when filled. Type in the form to see your own.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-example-toggle>See a filled example</button></div>
       <div class="cv-frame" data-frame>
         <div class="cv-paper" aria-label="CV preview" data-preview>
           <p class="muted">Your CV preview will appear here as you type.</p>
@@ -130,7 +132,7 @@
 
 <dialog class="theme-dialog" data-theme-dialog aria-labelledby="theme-title">
   <div class="td-head">
-    <div><h2 id="theme-title">Select a theme</h2><p>Pick a layout. Your CV updates instantly and nothing you typed is lost.</p></div>
+    <div><h2 id="theme-title">Select a theme</h2><p>The previews use an example with made-up details. Pick a layout; your own text stays as it is.</p></div>
     <button class="icon-btn" type="button" data-close-themes aria-label="Close theme gallery">{{ icon('x') }}</button>
   </div>
   <div class="theme-grid">
