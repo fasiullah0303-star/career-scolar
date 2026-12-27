@@ -2,7 +2,7 @@
     static/js/scholar-buddy.js adds dragging, the speech bubble and the Buddy Playground; scholar-buddy-fx.js (the animations) is loaded
     on demand. Entertainment only: nothing here talks to any AI service or reads any student data. -#}
 <aside class="sb-root" aria-label="Scholar Buddy">
-<div class="sb" data-sb data-state="idle" data-fx="{{ url_for('static', filename='js/scholar-buddy-fx.js') }}">
+<div class="sb sb-right" data-sb data-state="idle" data-fx="{{ url_for('static', filename='js/scholar-buddy-fx.js') }}">
   <div class="sb-move" data-sb-move>
     <div class="sb-bubble" data-sb-bubble hidden></div>
     <div class="sb-wrap">

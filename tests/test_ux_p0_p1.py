@@ -40,10 +40,10 @@ def test_cookie_bar_has_compact_layouts_and_keeps_every_choice():
         assert hook in base
 
 
-def test_buddy_default_spot_is_unchanged_bottom_left():
-    # the approved Buddy design keeps its bottom-left home (tests/test_scholar_buddy.py); only the phone start state changed
-    assert re.search(r"\.sb \{[^}]*left: 18px; bottom: 18px", BUDDY_CSS) and not re.search(r"\.sb \{[^}]*right: 18px", BUDDY_CSS)
-    assert 'classList.add("sb-right")' not in BUDDY_JS
+def test_buddy_default_spot_is_bottom_right():
+    # the owner moved the Buddy's home to the bottom right (tests/test_scholar_buddy.py)
+    assert re.search(r"\.sb \{[^}]*right: 18px; bottom: 18px", BUDDY_CSS) and not re.search(r"\.sb \{[^}]*left: 18px", BUDDY_CSS)
+    assert 'classList.add("sb-right")' in BUDDY_JS            # its speech bubble opens leftwards from that corner
 
 
 def test_buddy_starts_as_a_small_button_on_phones_until_the_visitor_chooses():
