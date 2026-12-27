@@ -3,7 +3,6 @@ user's own data from the JSON API. Private pages: never indexed, never cached.""
 from flask import Blueprint, abort, current_app, make_response, render_template
 
 from .. import countries as C
-from ..matcher.validators import DEGREE_OPTIONS
 from . import config as K
 from . import eligibility as E
 from . import mail
@@ -97,7 +96,8 @@ def opportunity(oid):
 @bp.route("/eligibility")
 @login_required
 def eligibility():
-    return _page("eligibility", degrees=DEGREE_OPTIONS, countries=C.ordered())
+    from ..matcher.routes import profile_form_context
+    return _page("eligibility", **profile_form_context())
 
 
 @bp.route("/documents")

@@ -656,3 +656,9 @@ html[data-theme="dark"] .sm-hc-days.red { color: #FF9A9A; } html[data-theme="dar
 .sm .sm-hc-dot .icon { width: 17px; height: 17px; }
 .sm-hc-facts .rules .sm-hc-dot { background: #0E9F6E; } .sm-hc-facts .docs .sm-hc-dot { background: #7C4DE0; } .sm-hc-facts .no .sm-hc-dot { background: #D64550; }
 .sm-hc .sm-s3-btns { flex-wrap: nowrap; } .sm-hc .sm-s3-btns .btn { flex: 1 1 0; white-space: nowrap; min-height: 52px; padding-inline: 10px; }
+
+/* My profile: the Matcher's form inside the Manager. */
+.sm .dc.sm-profile { padding: 0; display: grid; gap: 14px; overflow: visible; }
+.sm .dc.sm-profile::before { display: none; }
+.sm-profile-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.sm-profile-head p { margin: 0; }
