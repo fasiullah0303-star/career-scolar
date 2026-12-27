@@ -20,17 +20,36 @@
   var GROUPS = [["scholarship", "Scholarships", "cap"], ["job", "Jobs", "briefcase"], ["internship", "Internships", "users"]];
   var counts = document.querySelector("[data-counts]"), all = [], only = "";
   function group(o) { return o.category === "scholarship" ? "scholarship" : o.category === "research_internship" ? "internship" : "job"; }
+  var KIND_ICON = { scholarship: "cap", job: "briefcase", internship: "users" };
+  /* The record holds the country's code; older ones only its name, which the country list turns back into a code. */
+  function code(o) {
+    if (o.country_code) return String(o.country_code).toLowerCase();
+    var tpl = document.querySelector("template[data-sm-countries]"), hit = o.country && tpl && Array.prototype.filter.call(tpl.content.querySelectorAll("option"), function (x) { return x.textContent === o.country; })[0];
+    return hit ? hit.value.toLowerCase() : "";
+  }
+  function ring(pct) {
+    return '<span class="sm-hc-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="bg" cx="40" cy="40" r="34"/>' + (pct ? '<circle class="fg" cx="40" cy="40" r="34" pathLength="100" stroke-dasharray="' + pct + ' 100" transform="rotate(-90 40 40)"/>' : "") + '</svg><b>' + pct + "%</b></span>";
+  }
+  function fact(kind, icon, label, value) {
+    return '<li class="' + kind + '"><span class="sm-hc-dot">' + SM.icon(icon) + "</span><span>" + label + (value ? "<b>" + value + "</b>" : "") + "</span></li>";
+  }
   function card(o) {
     var p = SM.percent(o.eligibility.verified, o.eligibility.total, o.documents.ready, o.documents.required, o.status);
     var tone = o.days_left == null ? "" : o.days_left <= 14 ? "red" : o.days_left <= 60 ? "amber" : "green";
-    var meta = [o.organization, o.country].filter(Boolean).map(SM.esc).join(" \u00b7 ");
-    return '<article class="sm-card sm-s3-item ' + group(o) + '"><h3>' + SM.esc(o.title) + "</h3>" + (meta ? '<p class="sm-muted">' + meta + "</p>" : "") +
-      '<p class="sm-s3-date">' + SM.icon("calendar") + " " + (o.deadline_human ? SM.esc(o.deadline_human) + ' <em class="sm-od-count ' + tone + '">' + SM.esc(SM.left(o.days_left)) + "</em>" : "No deadline set") + "</p>" +
-      '<div class="sm-s3-bar">' + SM.bar(p.done, p.total, p.pct === 100 ? "green" : "") + "<b>" + p.pct + "%</b></div>" +
-      '<ul class="sm-s3-facts"><li>Rules you meet: <b>' + o.eligibility.verified + " of " + o.eligibility.total + "</b></li><li>Documents ready: <b>" + o.documents.ready + " of " + o.documents.required + "</b></li><li>" +
-      (SM.applied(o.status) ? "<b>You applied</b>" : "Not applied yet") + "</li></ul>" +
-      '<div class="sm-s3-btns"><a class="btn btn-primary sm-big" href="' + B + "/opportunities/" + o.id + '#steps">' + SM.icon("check") + " Track</a>" +
-      '<a class="btn btn-ghost sm-big" href="' + B + "/opportunities/" + o.id + '#info">' + SM.icon("info") + " Extra info</a></div></article>";
+    var meta = [o.organization, o.country].filter(Boolean).map(SM.esc).join(" \u2013 "), flag = code(o), applied = SM.applied(o.status);
+    var url = B + "/opportunities/" + o.id;
+    return '<article class="sm-card sm-s3-item sm-hc ' + group(o) + '">' +
+      (/^[a-z]{2}$/.test(flag) ? '<img class="sm-hc-flag" src="/static/flags/' + flag + '.svg" alt="" loading="lazy">' : "") +
+      '<div class="sm-hc-top"><span class="sm-hc-badge">' + SM.icon(KIND_ICON[group(o)]) + "</span><h3>" + SM.esc(o.title) + "</h3>" +
+      (o.deadline_human ? '<em class="sm-hc-days ' + tone + '">' + SM.icon("clock") + " " + SM.esc(SM.left(o.days_left)) + "</em>" : "") + "</div>" +
+      '<div class="sm-hc-mid"><div>' + (meta ? '<p class="sm-hc-org">' + SM.icon("pin") + "<span>" + meta + "</span></p>" : "") +
+      '<p class="sm-hc-date">' + SM.icon("calendar") + "<span>" + (o.deadline_human ? SM.esc(o.deadline_human) : "No deadline set") + "</span></p>" +
+      SM.bar(p.done, p.total, p.pct === 100 ? "green" : "") + "</div>" + ring(p.pct) + "</div>" +
+      '<ul class="sm-hc-facts">' + fact("rules", "check", "Rules you meet", o.eligibility.verified + " of " + o.eligibility.total) +
+      fact("docs", "file", "Documents ready", o.documents.ready + " of " + o.documents.required) +
+      fact(applied ? "rules" : "no", applied ? "send" : "x", applied ? "You applied" : "Not applied yet", "") + "</ul>" +
+      '<div class="sm-s3-btns"><a class="btn btn-primary sm-big" href="' + url + '#steps">' + SM.icon("play") + " Track</a>" +
+      '<a class="btn btn-ghost sm-big" href="' + url + '#info">' + SM.icon("info") + " Extra info</a></div></article>";
   }
   function draw() {
     SM.render(counts, GROUPS.map(function (g) {
