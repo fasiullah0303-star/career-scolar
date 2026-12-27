@@ -462,3 +462,78 @@ html .sm .sm-empty .btn .icon, html[data-theme] .sm .sm-empty .btn .icon { width
 @media (max-width: 520px) { .sm-step-btn { flex: 1 1 100%; justify-content: center; } }
 ul.sm-step-body { padding-left: 56px; } ul.sm-step-body li { margin: 4px 0; }
 .sm-card-head > .sm-muted { white-space: nowrap; }
+
+/* ---------- website links in the Manager sidebar */
+.sm-site { display: grid; gap: 2px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .12); }
+.sm-site p { margin: 0 0 4px; padding: 0 12px; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8FA6D6; }
+.sm-side > * { flex-shrink: 0; }
+
+/* ---------- opportunity detail page */
+.sm-od-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "art head status" "art help tools"; gap: 12px 22px; align-items: center; padding: 22px 24px; border-radius: 20px; color: #fff;
+  background: radial-gradient(520px 260px at 85% 20%, rgba(32, 165, 255, .45), transparent 65%), radial-gradient(420px 220px at 60% 120%, rgba(165, 106, 255, .35), transparent 65%), linear-gradient(120deg, #0B1733 0%, #0D3FA8 60%, #1264F5 100%); box-shadow: 0 20px 40px -24px rgba(11, 23, 51, .8); }
+.sm-od-art { grid-area: art; width: 130px; height: 130px; object-fit: contain; }
+.sm-od-head { grid-area: head; min-width: 0; }
+.sm-od-head h2 { font-size: clamp(1.3rem, 2.4vw, 1.9rem); line-height: 1.2; margin: 0 0 6px; color: #fff; overflow-wrap: anywhere; }
+.sm-od-sub { margin: 0 0 12px; color: #C9DBFF; }
+.sm-od-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.sm-od-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .1); color: #fff; font: inherit; font-size: .86rem; font-weight: 700; }
+button.sm-od-chip { cursor: pointer; } button.sm-od-chip:hover { background: rgba(255, 255, 255, .2); }
+.sm-od-status { grid-area: status; align-self: start; justify-self: end; }
+.sm .sm-od-status .sm-select { min-height: 46px; font-weight: 700; background: #fff; color: #0B1733; border-color: #fff; }
+.sm-od-help { grid-area: help; margin: 0; font-size: .86rem; color: #DCE8FF; }
+.sm-od-help .icon { color: #FFC247; vertical-align: -3px; }
+.sm-od-link { background: none; border: 0; padding: 0; font: inherit; color: #8FD0FF; text-decoration: underline; cursor: pointer; }
+.sm-od-tools { grid-area: tools; display: flex; gap: 10px; justify-content: flex-end; }
+.sm-od-tool { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #6FB6FF; background: rgba(11, 23, 51, .45); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.sm-od-tool.danger { border-color: #FF8A8A; color: #FFD3D3; }
+.sm .sm-od-tabs { gap: 10px; border-bottom: 0; padding: 4px 2px; }
+.sm .sm-od-tabs button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; border: 1px solid var(--sm-line); border-radius: 14px; background: var(--sm-card); color: var(--ink); }
+.sm .sm-od-tabs button[aria-selected="true"] { background: linear-gradient(135deg, #1264F5, #20A5FF); border-color: transparent; color: #fff; }
+.sm-od-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; margin: 14px 0; }
+@media (min-width: 1100px) { .sm-od-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); } }
+.sm-od-card { margin-bottom: 14px; min-width: 0; } .sm-od-grid .sm-od-card { margin-bottom: 0; }
+.sm-od-cardhead { display: flex; gap: 14px; align-items: center; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 2px solid var(--sm-line); }
+.sm-od-cardhead h3 { margin: 0; font-size: 1.25rem; } .sm-od-cardhead p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+.sm-od-ico { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #1264F5, #20A5FF); color: #fff; }
+.sm-od-ico.violet { background: linear-gradient(135deg, #7A45E6, #A56AFF); width: 44px; height: 44px; }
+.sm .sm-od-ico .icon { width: 24px; height: 24px; }
+.sm-od-list { list-style: none; margin: 0; padding: 0; }
+.sm-od-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--sm-line); }
+.sm-od-item:last-child { border-bottom: 0; }
+.sm-od-item b { font-weight: 700; overflow-wrap: anywhere; }
+.sm-od-item .sm-step-body { padding-left: 0; font-size: .9rem; } .sm-od-item ul.sm-step-body { padding-left: 18px; }
+.sm-od-mark { display: grid; place-items: center; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; border: 2px solid #E8930C; }
+.sm-od-item.red .sm-od-mark { border-color: #EF6464; background: rgba(239, 100, 100, .2); }
+.sm-od-item.green .sm-od-mark { border-color: #20C58A; background: #20C58A; color: #fff; }
+.sm .sm-od-item.green .sm-od-mark .icon { width: 12px; height: 12px; }
+.sm-od-go { min-height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--sm-line); background: transparent; color: var(--sm-blue); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+html[data-theme="dark"] .sm-od-go { color: #7FC4FF; }
+.sm-od-clear { color: #148F63; font-weight: 700; } html[data-theme="dark"] .sm-od-clear { color: #43D69B; }
+.sm-od-done { margin-top: 10px; } .sm-od-done summary { cursor: pointer; font-weight: 700; color: #148F63; } html[data-theme="dark"] .sm-od-done summary { color: #43D69B; }
+.sm-od-note { display: flex; gap: 10px; margin: 14px 0; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(32, 165, 255, .4); background: rgba(32, 165, 255, .1); font-size: .9rem; }
+.sm-od-apply { min-height: 48px; font-weight: 700; }
+.sm-od-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.sm-od-fact { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; text-align: left; padding: 14px; border-radius: 14px; border: 1px solid var(--sm-line); background: rgba(18, 100, 245, .06); color: var(--ink); font: inherit; cursor: pointer; }
+.sm-od-fact:hover { border-color: var(--sm-blue); }
+.sm-od-facticon { grid-row: span 2; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #1264F5; color: #fff; }
+.sm .sm-od-facticon .icon { width: 22px; height: 22px; }
+.sm-od-factlabel { color: var(--muted); font-size: .85rem; }
+.sm-od-factvalue { font-size: 1.1rem; font-weight: 800; }
+.sm-od-count { display: inline-block; font-style: normal; font-size: .8rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+.sm-od-count.red { background: var(--sm-red-bg); color: #C62F35; } .sm-od-count.amber { background: var(--sm-amber-bg); color: #9A5B00; } .sm-od-count.green { background: var(--sm-green-bg); color: #0F7A53; }
+html[data-theme="dark"] .sm-od-count.red { color: #FF9A9A; } html[data-theme="dark"] .sm-od-count.amber { color: #FFC247; } html[data-theme="dark"] .sm-od-count.green { color: #43D69B; }
+.sm-od-progress { margin: 18px 0; } .sm-od-progress h4 { margin: 0 0 8px; font-size: 1.05rem; }
+.sm-od-progress > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.sm-od-pct { padding: 6px 16px; border-radius: 999px; background: rgba(18, 100, 245, .12); font-size: 1.15rem; }
+.sm-od-tip { display: flex; gap: 14px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(165, 106, 255, .5); background: rgba(165, 106, 255, .1); }
+.sm-od-tip p { margin: 4px 0 0; }
+@media (max-width: 720px) {
+  .sm-od-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "status" "help" "tools"; padding: 18px; }
+  .sm-od-art { display: none; } .sm-od-status { justify-self: stretch; } .sm .sm-od-status .sm-select { width: 100%; }
+  .sm-od-tools { justify-content: stretch; } .sm-od-tool { flex: 1; justify-content: center; }
+  .sm-od-item { grid-template-columns: auto minmax(0, 1fr); } .sm-od-go { grid-column: 2; justify-self: start; }
+  .sm-od-apply { width: 100%; justify-content: center; }
+}
+/* the status box stays white on the navy banner in both themes; tabs scroll sideways instead of squeezing */
+html[data-theme] .sm .sm-od-hero .sm-od-status .sm-select { background: #fff; color: #0B1733; border-color: #fff; color-scheme: light; }
+.sm .sm-od-tabs button { flex: 0 0 auto; }

@@ -107,3 +107,17 @@ def test_every_generated_step_has_a_button_to_the_place_it_is_done():
         assert label in js
     assert "#requirements:" in js and "#documents:" in js
     assert 'rel="noopener noreferrer"' in js.split("function stepButton")[1].split("SM.step = ")[0]
+
+
+def test_opportunity_page_redesign_keeps_every_control():
+    js = open("app/static/js/manager/opportunity.js", encoding="utf-8").read()
+    for hook in ("data-status", "data-edit", "data-del", "data-status-help", "data-markready", "data-tab=", "sm-od-hero", "sm-od-facts", "sm-od-tip"):
+        assert hook in js
+    assert "style=" not in js
+
+
+def test_manager_sidebar_links_back_to_the_website(client):
+    html = client.get("/scholar-manager").get_data(as_text=True)
+    site = html.split('class="sm-site"')[1].split("</nav>")[0]
+    for href in ('href="/"', 'href="/scholarships"', 'href="/jobs"', 'href="/internships"', 'href="/guides"', 'href="/faq"', 'href="/about"'):
+        assert href in site
