@@ -33,6 +33,7 @@
     {% elif opp.state == 'closed' %}<div class="closed-banner">{{ icon('info') }}This opportunity has closed. It is kept for reference so you can plan for the next round.</div>{% endif %}
 
     <header class="detail-head">
+      {% if opp.country_code and flag_url(opp.country_code) %}<img class="head-flag" src="{{ flag_url(opp.country_code) }}" alt="">{% endif %}
       <div class="detail-kicker">
         <span class="opp-kind">{{ icon('cap' if is_s else ('flask' if is_i else 'briefcase'), 'icon-sm') }}{{ 'Scholarship' if is_s else ('Research internship' if is_i else 'University job') }}</span>
         {% if opp.state != 'open' %}{{ state_badge(opp) }}{% elif opp.no_vacancy %}<span class="badge b-closed">{{ opp.state_label }}</span>{% endif %}

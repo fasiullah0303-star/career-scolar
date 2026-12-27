@@ -12,7 +12,7 @@
     </nav>
     <nav class="sm-site" aria-label="Scholar Career website">
       <p>Scholar Career</p>
-      {% for href, label, ico in (('/', 'Home', 'home'), ('/scholarships', 'Scholarships', 'trophy'), ('/jobs', 'Jobs', 'briefcase'), ('/internships', 'Internships', 'users'), ('/guides', 'Guides', 'book'), ('/cost-calculator', 'Cost calculator', 'money'), ('/faq', 'FAQ', 'info'), ('/about', 'About', 'building')) %}<a class="sm-side-link" href="{{ href }}">{{ icon(ico) }}{{ label }}</a>{% endfor %}
+      {% for href, label, ico in (('/', 'Home', 'home'), ('/scholarships', 'Scholarships', 'trophy'), ('/jobs', 'Jobs', 'briefcase'), ('/internships', 'Internships', 'users'), ('/guides', 'Guides', 'book'), ('/cost-calculator', 'Cost calculator', 'money'), ('/calculator', 'Calculator', 'grid'), ('/faq', 'FAQ', 'info'), ('/about', 'About', 'building')) %}<a class="sm-side-link" href="{{ href }}">{{ icon(ico) }}{{ label }}</a>{% endfor %}
       <a class="sm-side-link" href="{{ url_for('matcher.discover_page') }}">{{ icon('search') }}Find scholarships</a>
     </nav>
     <div class="sm-side-foot">

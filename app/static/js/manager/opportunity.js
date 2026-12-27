@@ -15,7 +15,7 @@
   function head(d) {
     var o = d.opportunity;
     var pick = others.length > 1 ? '<label class="sm-s3-pick">Choose which one:<select class="sm-select" data-pick>' + SM.opts(others.map(function (x) { return [x.id, x.title]; }), o.id) + "</select></label>" : "";
-    return pick + '<section class="sm-od-hero"><img class="sm-od-art" src="/static/img/hero-cap.svg" alt="" width="150" height="150">' +
+    return pick + '<section class="sm-od-hero">' + (/^[A-Z]{2}$/.test(o.country_code || "") && o.country_code !== "WW" ? '<img class="sm-od-flag" src="/static/flags/' + o.country_code.toLowerCase() + '.svg" alt="">' : "") + '<img class="sm-od-art" src="/static/img/hero-cap.svg" alt="" width="150" height="150">' +
       '<div class="sm-od-head"><h2>' + SM.esc(o.title) + '</h2><p class="sm-od-sub">' + SM.esc([o.organization, o.country, o.category_label].filter(Boolean).join(" \u00b7 ")) + "</p>" +
       '<div class="sm-od-chips"><span class="sm-od-chip">' + SM.icon("calendar") + " " + SM.esc(o.deadline_human ? o.deadline_human + " (" + SM.left(o.days_left) + ")" : "No deadline set") + "</span></div></div>" +
       '<div class="sm-od-status"><label class="sr-only" for="o-status">Status</label><select id="o-status" class="sm-select" data-status>' + SM.opts(window.SM_STATUSES, o.status) + "</select></div>" +
@@ -258,8 +258,21 @@
 
   var BODY = { steps: stepsTab, info: infoTab };
 
+  /* The menu and the top title say which of the two screens is open, and choosing one brings its content up into view. */
+  function mark() {
+    var label = tab === "info" ? "Extra info" : "Track", h1 = document.querySelector(".sm h1");
+    if (h1) h1.textContent = label;
+    Array.prototype.forEach.call(document.querySelectorAll(".sm-nav a, .sm-tabbar a"), function (a) {
+      var href = a.getAttribute("href");
+      if (href === B + "/info") a[tab === "info" ? "setAttribute" : "removeAttribute"]("aria-current", "page");
+      if (href === B + "/track") a[tab === "steps" ? "setAttribute" : "removeAttribute"]("aria-current", "page");
+    });
+  }
+  function reveal() { var t = root.querySelector(".sm-s3-tabs"); if (t) t.scrollIntoView({ block: "start" }); }
+
   function draw() {
     SM.render(root, head(data) + '<div id="panel" role="tabpanel" aria-labelledby="tab-' + tab + '" tabindex="0">' + BODY[tab](data) + "</div>");
+    mark();
     document.title = data.opportunity.title + " | Scholar Manager";
     focusFromHash();
   }
@@ -276,7 +289,7 @@
   }
   function load(d) {
     if (d && d.opportunity) { data = d; draw(); return; }
-    SM.get("opportunities/" + oid).then(function (x) { data = x; draw(); loadExtra(); }).catch(function (e) { SM.render(root, e.status === 404 ? SM.empty("search", "Opportunity not found", "It may have been deleted.", '<a class="btn btn-primary" href="' + B + '">Back to Overview</a>') : SM.errorBox(e.message)); });
+    SM.get("opportunities/" + oid).then(function (x) { var first = !data; data = x; draw(); if (first && location.hash === "#info") reveal(); loadExtra(); }).catch(function (e) { SM.render(root, e.status === 404 ? SM.empty("search", "Opportunity not found", "It may have been deleted.", '<a class="btn btn-primary" href="' + B + '">Back to Overview</a>') : SM.errorBox(e.message)); });
   }
   function loadExtra() {
     SM.get("reminders?opportunity_id=" + oid).then(function (r) { extra.reminders = r.reminders; if (tab === "info") draw(); });
@@ -302,7 +315,7 @@
   root.addEventListener("click", function (e) {
     var t = e.target.closest("button, [data-tab]"); if (!t) return;
     var li;
-    if (t.hasAttribute("data-tab")) { tab = t.getAttribute("data-tab"); history.replaceState(null, "", "#" + tab); draw(); return; }
+    if (t.hasAttribute("data-tab")) { tab = t.getAttribute("data-tab"); history.replaceState(null, "", "#" + tab); draw(); reveal(); return; }
     if (t.hasAttribute("data-edit")) return SM.oppDialog(data.opportunity, function (r) { load(r); }, countriesHtml);
     if (t.hasAttribute("data-del")) return SM.deleteOpp(data.opportunity, function () { window.location = B; });
     if (t.hasAttribute("data-radd")) return reqDialog(null);
@@ -366,7 +379,7 @@
     });
   }
 
-  window.addEventListener("hashchange", function () { tab = tabFromHash(); if (data) draw(); });
+  window.addEventListener("hashchange", function () { tab = tabFromHash(); if (data) { draw(); if (tab === "info") reveal(); } });
   tab = tabFromHash();
   SM.get("opportunities?sort=deadline").then(function (d) { window.SM_STATUSES = d.statuses; window.SM_CATEGORIES = d.categories; others = d.opportunities; load(); }).catch(function () { window.SM_STATUSES = []; load(); });
 })();

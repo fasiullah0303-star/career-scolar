@@ -13,4 +13,4 @@
     <path fill="#3662a2" d="M232.4 112.4c0 25.6-20.9 46.3-46.6 46.3s-46.6-20.7-46.6-46.3 20.8-46.2 46.6-46.2 46.6 20.7 46.6 46.2"/>
     <path fill="#ffe700" d="M222.3 112.4a36.5 36.5 0 1 1-73 0 36.5 36.5 0 0 1 73 0"/>
   </g>
-</svg>
+<defs><linearGradient id="sc3d-w" x1="0" y1="0" x2="1" y2=".12"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".22" stop-color="#000" stop-opacity=".14"/><stop offset=".48" stop-color="#fff" stop-opacity=".22"/><stop offset=".74" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient><linearGradient id="sc3d-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><path fill="url(#sc3d-w)" d="M0 0h640v480H0z"/><path fill="url(#sc3d-g)" d="M0 0h640v480H0z"/></svg>

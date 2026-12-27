@@ -964,6 +964,18 @@ def cost_calculator():
         "Study abroad cost calculator | Scholar Career", blurb))
 
 
+@bp.route("/calculator")
+def calculator():
+    from . import load_settings
+    site = current_app.config["SITE_URL"]
+    blurb = "A free, simple online calculator: add, subtract, multiply, divide and work out percentages on your phone or computer."
+    ld = json_ld({"@context": "https://schema.org", "@graph": [
+        SC.webpage(site, "/calculator", "Simple calculator with percentage", blurb, load_settings()),
+        SC.breadcrumb(site, [("Home", "/"), ("Calculator", "/calculator")], "/calculator"),
+        SC.web_application(site, "/calculator", "Scholar Career Calculator", blurb)]})
+    return render_template("calculator.html", ld=ld, meta=page_meta("Simple calculator with percentage | Scholar Career", blurb))
+
+
 # ---------------------------------------------------------------- SEO files
 
 @bp.route("/robots.txt")
