@@ -398,3 +398,5 @@ html[data-theme="dark"] .req { color: #FCA5A5; }
 [data-dc-profile] .dc-pick > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 [data-dc-profile] .dc-pick:has(input:checked) { border-color: var(--electric-cyan); background: linear-gradient(135deg, #1265FF, #0A86C9); color: #fff; box-shadow: 0 0 14px rgba(0, 217, 255, .45); }
 [data-dc-profile] .dc-pick:has(input:focus-visible) { outline: 2px solid var(--electric-cyan); outline-offset: 2px; }
+/* While a list is in use the AI Buddy steps aside, so it never covers the rows or the scrollbar. */
+body:has(.dc-combo-wrap > .input:focus) .sb, body:has(.dc-dd:focus-within) .sb, body:has(.dc-combo-wrap > .input:focus) .sb-restore, body:has(.dc-dd:focus-within) .sb-restore { visibility: hidden; }
