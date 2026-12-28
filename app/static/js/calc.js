@@ -28,7 +28,7 @@
     return total;
   }
   // While a sum is unfinished the screen keeps the last number typed, not a part answer that ignores the order of operations.
-  function show() { display(cur || (parts.length ? parts[parts.length - 2] : "0")); sumLine.textContent = text(parts); }
+  function show() { display(cur === "-" ? "-0" : cur || (parts.length ? parts[parts.length - 2] : "0")); sumLine.textContent = text(parts); }
   function press(k) {
     if (k !== "=") last = null;
     if (k === "clear") { parts = []; cur = ""; done = false; return show(); }

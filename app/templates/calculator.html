@@ -2,10 +2,6 @@
 {% from "_macros.html" import icon with context %}
 {% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/calc.css') }}">
 <script src="{{ url_for('static', filename='js/calc.js') }}" defer></script>{% endblock %}
-{# No floating helper here: on phones it covered the + and = keys. #}
-{% block buddy_css %}{% endblock %}
-{% block buddy_js %}{% endblock %}
-{% block buddy %}{% endblock %}
 {% block content %}
 <div class="page-head"><div class="wrap">
   <h1>Calculator</h1>
