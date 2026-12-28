@@ -24,3 +24,13 @@ html[data-theme="light"] .calc-key:active { box-shadow: 0 1px 0 #B9C8EA; }
 html[data-theme="light"] .calc-key.fn { background: linear-gradient(180deg, #D5DEF3, #BCC9EA); }
 html[data-theme="light"] .calc-key.op { background: linear-gradient(180deg, #FFC247, #F09D12); color: #20170A; }
 html[data-theme="light"] .calc-key.eq { background: linear-gradient(180deg, #2FDC9E, #13A873); color: #04241A; }
+
+/* Scholar Buddy must never sit on a key. Wide screens: the bottom right corner, beside the calculator, even if it was
+   dragged elsewhere on another page. Phones: the keys fill the width, so it sits next to the heading and scrolls away. */
+.sb, .sb-restore { left: auto !important; top: auto !important; right: 18px !important; bottom: 18px !important; }
+@media (max-width: 720px) {
+  .sb, .sb-restore { position: absolute !important; top: 134px !important; bottom: auto !important; right: 8px !important; transform: none !important; z-index: 1 !important; }
+  .sb { width: 64px !important; height: 86px !important; }
+  .sb-bubble { display: none !important; }
+  .page-head h1, .page-head p { padding-right: 68px; }
+}
