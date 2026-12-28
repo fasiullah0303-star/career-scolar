@@ -3,6 +3,8 @@
 {% block head_scripts %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cv-fonts.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cv-themes.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cv-ats.css') }}">
+<script src="{{ url_for('static', filename='js/cv-ats.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/cv.js') }}" defer></script>
 {% endblock %}
 {% block content %}
@@ -24,6 +26,33 @@
     </div>
   </div>
   <div class="cv-shell" data-cv data-default-theme="{{ default_theme }}">
+    <section class="ats" data-ats aria-labelledby="ats-title" data-pdfjs="{{ url_for('static', filename='js/vendor-pdf.min.js') }}" data-pdfjs-worker="{{ url_for('static', filename='js/vendor-pdf.worker.min.js') }}">
+      <div class="ats-head">
+        <div class="ats-ring" data-ats-ring><span data-ats-num>&ndash;</span></div>
+        <div>
+          <h2 id="ats-title">ATS check</h2>
+          <p><strong data-ats-label role="status">Start typing, or upload a CV you already have.</strong></p>
+          <p class="ats-note">ATS is the software many employers use to read CVs. This score is our own estimate: every company's system is different.</p>
+        </div>
+      </div>
+      <div class="ats-row"><span class="hint" data-ats-source></span><button type="button" class="btn btn-ghost btn-sm" data-ats-back hidden>Back to the CV I am writing</button></div>
+      <details open data-ats-more><summary>What to improve</summary><div class="ats-cols"><ol data-ats-tips></ol><ul class="ats-parts" data-ats-parts aria-label="Score by part"></ul></div></details>
+      <details><summary>Match a job description</summary>
+        <label class="sr-only" for="ats-jd">Job or programme description</label>
+        <textarea class="input" id="ats-jd" data-ats-jd rows="5" placeholder="Paste the job, internship or scholarship description here"></textarea>
+        <p class="hint">Add a keyword only if it is true for you: an interviewer will ask about it.</p>
+        <div data-ats-kw></div>
+      </details>
+      <details><summary>Check a CV you already have</summary>
+        <p class="hint">PDF, Word (.docx) or text file, up to 5 MB. It is read on your device and never uploaded. English CVs only for now.</p>
+        <div class="ats-row"><input class="sr-only" type="file" id="ats-file" accept=".pdf,.docx,.txt" data-ats-file><label class="btn btn-primary btn-sm" for="ats-file">Choose your CV file</label></div>
+        <label class="sr-only" for="ats-paste">Or paste the text of your CV</label>
+        <textarea class="input" id="ats-paste" data-ats-paste rows="4" placeholder="Or paste the text of your CV here"></textarea>
+        <div class="ats-row"><button type="button" class="btn btn-ghost btn-sm" data-ats-check>Check this text</button></div>
+        <p class="hint" data-ats-msg role="status"></p>
+      </details>
+    </section>
+
     <form class="cv-form" autocomplete="on" data-cv-form>
       <fieldset><legend><span class="n">1</span>Personal information</legend>
         <div class="two">
@@ -85,6 +114,7 @@
       <div class="cv-actions">
         <button class="btn btn-primary" type="button" data-print>{{ icon('printer') }}Save as PDF</button>
         <button class="btn btn-ghost" type="button" data-clear>{{ icon('trash', 'icon-sm') }}Clear everything</button>
+        <button class="btn btn-ghost ats-chip" type="button" data-ats-chip>ATS score: &ndash;</button>
         <span class="hint" data-cv-status role="status"></span>
       </div>
     </form>
@@ -109,6 +139,7 @@
       <li>Open <strong>Select Theme</strong> to choose one of the {{ themes|length - 1 }} layouts or the original academic one. Your text stays when you change theme.</li>
       <li>Watch the A4 preview. The line above it tells you whether the CV fits on one page.</li>
       <li>Choose <strong>Save as PDF</strong>. Your browser's print window opens; pick "Save as PDF" as the printer and save the file. Only the CV is printed, not this page.</li>
+      <li>Use the <strong>ATS check</strong> at the top to see what recruiting software may miss. Paste a job description to compare keywords, or check a CV you already have. The score is an estimate, not a promise.</li>
     </ol>
     <h3>Which theme to choose</h3>
     <p>Most scholarship panels and academic search committees read a CV for content, so a plain layout is the safer choice for them. <strong>Academic Classic</strong> is the original template of this site. <strong>ATS Professional</strong> is a single column with standard headings and no graphics, made for application portals that read a CV automatically; no theme can promise that every system will read it correctly. <strong>European Pro</strong> adds structured personal details and an optional photo. <strong>Tech Modern</strong> groups technical skills under headings, and the other themes are mainly about looks. If a call tells you to use its own CV or form, use that instead.</p>
@@ -121,7 +152,7 @@
       <li><a href="{{ url_for('public.guide', slug='choosing-referees-and-reference-letters') }}">Choosing referees and getting strong reference letters</a></li>
     </ul>
     <h3>Your data stays on your device</h3>
-    <p>What you type, the theme and a resized copy of your photo are kept in your browser's own storage on this device. The page sends none of it to Scholar Career. This also means that clearing your browser data removes the CV, and that on a shared computer you should press <strong>Clear everything</strong> when you finish. The <a href="{{ url_for('public.privacy') }}">privacy policy</a> describes this and the other tools.</p>
+    <p>What you type, the theme and a resized copy of your photo are kept in your browser's own storage on this device. The page sends none of it to Scholar Career. A CV file you check, and a job description you paste, are read on your device and never uploaded. This also means that clearing your browser data removes the CV, and that on a shared computer you should press <strong>Clear everything</strong> when you finish. The <a href="{{ url_for('public.privacy') }}">privacy policy</a> describes this and the other tools.</p>
     {{ faq_block([
       ('Do I need an account, and does it cost anything?', 'No. The CV builder is free and has no sign-up. It works in the browser without logging in.'),
       ('Where is my CV saved?', 'In your browser, on the device you are using. Opening the page on another device or in another browser starts with an empty CV, so save the PDF when you are happy with it.'),

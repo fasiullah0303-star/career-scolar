@@ -418,6 +418,8 @@
     var example = !(data.name || "").trim();
     var exNote = $("[data-example-note]", root), exBtn = $("[data-example-toggle]", root);
     function draw(d) {
+      var cfg = THEMES[theme];
+      root.dispatchEvent(new CustomEvent("cv:draw", { detail: { data: d, theme: { id: theme, photo: cfg.photo && !!d.photo, sidebar: cfg.arrange === "sidebar" } } }));
       paper.textContent = "";
       if (exNote) exNote.hidden = !example;
       if (exBtn) { exBtn.textContent = example ? "Show my CV" : "See a filled example"; exBtn.setAttribute("aria-pressed", String(example)); }
