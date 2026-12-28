@@ -26,7 +26,7 @@
         (url_for('manager.home'), 't1', 'briefcase', 'Scholar Manager', 'Track your applications'),
         (url_for('public.cost_calculator'), 't2', 'money', 'Cost Calculator', 'What a degree abroad costs'),
         (url_for('matcher.discover_compare'), 't3', 'layers', 'Compare', 'Two scholarships side by side'),
-        (url_for('public.cv_builder'), 't4', 'cv', 'CV Builder', '30 themes, save as PDF'),
+        (url_for('public.cv_builder'), 't4', 'cv', 'CV Builder', cv_theme_count ~ ' themes, save as PDF'),
         (url_for('public.calculator'), 't5', 'grid', 'Calculator', 'Sums and percentages')) %}
       <li><a class="tool-btn {{ cls }}" href="{{ href }}"><span class="tb-ico">{{ icon(ico) }}</span><b>{{ name }}</b><small>{{ what }}</small></a></li>
       {% endfor %}

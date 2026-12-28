@@ -169,3 +169,12 @@ def test_compare_page_can_import_from_the_other_tools(client):
     from app.matcher import palette
     with client.application.test_request_context("/"):
         assert len(palette.search("all open")["scholarships"]) > palette.LIMIT
+
+
+def test_every_cv_theme_count_on_the_site_matches_the_theme_list(client):
+    from app.cv_themes import THEMES
+    count = len(THEMES) - 1                                       # plus the original academic theme
+    page = client.get("/cv-builder").get_data(as_text=True)
+    assert f"<title>Free CV builder with {count} professional themes" in page
+    assert f"Choose from {count} professional themes" in page
+    assert f"{count} themes, save as PDF" in client.get("/").get_data(as_text=True)
