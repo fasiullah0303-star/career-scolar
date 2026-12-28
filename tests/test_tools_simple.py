@@ -160,3 +160,12 @@ def test_compare_search_understands_subjects_and_quick_starts(client):
 def test_compare_shared_link_passes_only_numbers_to_the_page(client):
     html = client.get("/scholarship-matcher/discover/compare?ids=3,abc,3,5,<x>,7,9").get_data(as_text=True)
     assert 'data-shared="3,5,7"' in html
+
+
+def test_compare_page_can_import_from_the_other_tools(client):
+    html = client.get("/scholarship-matcher/discover/compare").get_data(as_text=True)
+    for source in ("saved", "manager", "all", "matcher"):
+        assert f'data-source="{source}"' in html
+    from app.matcher import palette
+    with client.application.test_request_context("/"):
+        assert len(palette.search("all open")["scholarships"]) > palette.LIMIT

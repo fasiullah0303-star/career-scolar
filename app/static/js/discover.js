@@ -659,23 +659,63 @@
         offerUndo();
       }).catch(function () {});
     }
+    // One row of a list (search result or import) with its Add button.
+    function item(c, note) {
+      var add = h("button", { type: "button", class: "btn btn-ghost btn-sm", "data-add": String(c.id), text: "Add to compare" });
+      mark(add);
+      add.addEventListener("click", function () {
+        var l = list(K.compare);
+        if (l.indexOf(c.id) >= 0) return;
+        if (l.length >= 3) { add.textContent = "Maximum 3, remove one first"; return; }
+        l.push(c.id); put(K.compare, l); jump = l.length >= 2; paintChosen(); show();
+      });
+      return h("li", {}, h("span", { text: c.title + (c.country ? " (" + c.country + ")" : "") + (note ? " \u00b7 " + note : "") }), add);
+    }
+    /* "Add from...": the same list, filled from what the student already has elsewhere on the site. */
+    var fromBtn = $("[data-dc-from]"), sources = $("[data-dc-sources]"), asked = 0;
+    fromBtn.addEventListener("click", function () {
+      sources.hidden = !sources.hidden; fromBtn.setAttribute("aria-expanded", sources.hidden ? "false" : "true");
+    });
+    function say(text, label, href) {
+      clear(found);
+      found.appendChild(h("li", { class: "dc-muted" }, h("span", { text: text + " " }), href ? h("a", { href: href, text: label }) : null));
+    }
+    function cardsOf(ids) { return ids.length ? discover({ profile: profile(), ids: ids.slice(0, 50) }).then(function (j) { return j.results; }) : Promise.resolve([]); }
+    var SOURCES = {
+      saved: { load: function () { return cardsOf(list(K.saved)); }, none: ["You have not saved any scholarship yet.", "Browse scholarships", "/scholarships"] },
+      manager: { load: function () {
+        if (!window.SMStore) return Promise.reject(new Error("no store"));
+        return window.SMStore.workspace().then(function (ws) {
+          return cardsOf((ws.mgr_opportunities || []).map(function (o) { return Number(o.source_opportunity_id); }).filter(function (n, i, a) { return n > 0 && a.indexOf(n) === i; }));
+        });
+      }, none: ["Scholar Manager has no scholarship from this site yet.", "Open Scholar Manager", "/scholar-manager"] },
+      all: { load: function () { return api("discover/search", { q: "all open" }).then(function (j) { return j.scholarships || []; }); }, none: ["No open scholarship right now.", "Browse scholarships", "/scholarships"] },
+      matcher: { load: function () {
+        return discover({ profile: profile(), sort: "match" }).then(function (j) { return j.results; }, function (e) { if (e.fields) return null; throw e; });
+      }, none: ["No matches for your profile right now.", "Check your profile", "/scholarship-matcher/discover/profile"] }
+    };
+    $$("[data-source]", sources).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var name = b.getAttribute("data-source"), source = SOURCES[name], turn = ++asked;
+        say("Loading\u2026");
+        source.load().then(function (cards) {
+          if (turn !== asked) return;                       // a later choice wins
+          if (cards === null) return say("The Matcher needs your profile first.", "Add your profile", "/scholarship-matcher/discover/profile");
+          if (!cards.length) return say.apply(null, source.none);
+          clear(found);
+          cards.forEach(function (c) { found.appendChild(item(c, name === "matcher" && c.match && c.match.percent !== null ? c.match.percent + "% match" : "")); });
+        }).catch(function () { if (turn === asked) say("That list did not load. Try again."); });
+      });
+    });
     findForm.addEventListener("submit", function (ev) {
-      ev.preventDefault();
+      ev.preventDefault(); asked++;
       var q = findForm.elements.q.value.trim(); clear(found);
       if (q.length < 2) return;
       api("discover/search", { q: q }).then(function (j) {
         j.results = j.scholarships || [];
         if (!j.results.length) { found.appendChild(h("li", { class: "dc-muted" }, h("span", { text: "We don\u2019t have this one yet. " }), h("a", { href: "/scholarships", text: "Browse all scholarships" }))); return; }
         j.results.slice(0, 8).forEach(function (c) {
-          var add = h("button", { type: "button", class: "btn btn-ghost btn-sm", "data-add": String(c.id), text: "Add to compare" });
-          mark(add);
-          add.addEventListener("click", function () {
-            var l = list(K.compare);
-            if (l.indexOf(c.id) >= 0) return;
-            if (l.length >= 3) { add.textContent = "Maximum 3, remove one first"; return; }
-            l.push(c.id); put(K.compare, l); jump = l.length >= 2; paintChosen(); show();
-          });
-          found.appendChild(h("li", {}, h("span", { text: c.title + (c.country ? " (" + c.country + ")" : "") }), add));
+          found.appendChild(item(c));
         });
       }).catch(function () { found.appendChild(h("li", { class: "dc-muted", text: "The search did not load. Try again." })); });
     });

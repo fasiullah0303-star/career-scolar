@@ -88,8 +88,13 @@ def _open_scholarships(where="1", args=()):
     return [O.enrich(r, light=True) for r in rows]
 
 
+EVERYTHING = "all open"          # the compare page's "All scholarships" list: every open one, soonest deadline first
+
+
 def _special(q):
     """Listings for a quick start or a subject word, or None when the query is neither."""
+    if q == EVERYTHING:
+        return _open_scholarships()
     if q in QUICK:
         where, args = QUICK[q]
         return _open_scholarships(where, args if args is not None else (iso_utc(utcnow() + timedelta(days=30)),))
@@ -123,7 +128,7 @@ def search(q):
     else:
         found, _g = GR.search(q, limit=60)
         items = [o for o in found if o["kind"] == "scholarship" and o["state"] != "closed"]
-    for o in items[:LIMIT]:
+    for o in items if q == EVERYTHING else items[:LIMIT]:
         out["scholarships"].append({"id": o["id"], "title": o["title"], "organization": o["organization"], "country": o["country_name"] or "",
                                     "url": o["path"]})
     if (code or fund) and _count(code, fund):

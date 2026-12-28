@@ -157,6 +157,8 @@ html[data-theme="light"] .dc::before { opacity: .45; }
 .dc-glossary summary { cursor: pointer; font-weight: 600; }
 .dc-glossary dt { font-weight: 700; margin-top: 8px; }
 .dc-glossary dd { margin: 0; }
+.dc-sources[hidden] { display: none; }
+.dc-found { max-height: 420px; overflow-y: auto; }
 .dc-fold summary { cursor: pointer; }
 .dc-fold-less { display: none; color: var(--electric-cyan); }
 .dc-fold[open] .dc-fold-short { display: none; }
