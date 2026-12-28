@@ -44,15 +44,20 @@
     "software development", "web development", "quality assurance", "quality control", "public health", "business development", "financial analysis", "supply chain",
     "lesson planning", "classroom management", "academic writing", "report writing", "research methods", "literature review", "field work", "laboratory work",
     "problem solving", "time management", "critical thinking", "microsoft office", "power bi", "version control", "rest api", "cloud computing", "user research",
-    "graphic design", "content writing", "human resources", "risk management", "statistical analysis"];
+    "data visualization", "computer vision", "graphic design", "content writing", "human resources", "risk management", "statistical analysis"];
   // Sentences about the employer's benefits or equality policy are not about the applicant.
   var BOILER = /equal opportunit|regardless of|welcome applications|pension|annual leave|days of leave|flexible working|employee benefits|we offer|diversity and inclusion/i;
   var KNOWN = ("python java javascript typescript sql r matlab excel word powerpoint tableau spss stata latex git github docker kubernetes linux aws azure react node django flask html css " +
     "autocad solidworks photoshop illustrator figma salesforce sap tensorflow pytorch pandas numpy gis arcgis accounting auditing marketing seo teaching research communication leadership teamwork "
-    + "icp-ms gc-ms hplc pcr qgis revit ansys labview simulink hadoop spark mongodb postgresql jira excel-vba vba ielts toefl").split(" ");
+    + "c++ c# node.js next.js vue angular express golang rust kotlin swift php nlp opencv icp-ms gc-ms hplc pcr qgis revit ansys labview simulink hadoop spark mongodb postgresql jira excel-vba vba ielts toefl").split(" ");
 
+  // Common ways of writing the same skill count as one.
+  function canon(text) {
+    return String(text).replace(/natural[\s-]+language[\s-]+processing/gi, "nlp").replace(/\bnode\s?js\b/gi, "node.js").replace(/visualisation/gi, "visualization")
+      .replace(/machine-learning/gi, "machine learning").replace(/(\d\s*)?\bML\b/g, function (m, amount) { return amount ? m : "machine learning"; });   // "5 ML" is millilitres
+  }
   function tokens(text) {
-    return (String(text).toLowerCase().replace(/\u2019/g, "'").match(/[a-z][a-z0-9+#.'-]*[a-z0-9+#]|[a-z]/g) || []).map(function (w) { return w.replace(/\.$/, ""); });
+    return (canon(text).toLowerCase().replace(/\u2019/g, "'").match(/[a-z][a-z0-9+#.'-]*[a-z0-9+#]|[a-z]/g) || []).map(function (w) { return w.replace(/\.$/, ""); });
   }
   // One form for "analyse / analysing / analyses", so wording differences do not count as a missing keyword.
   function stem(w) {
@@ -87,7 +92,7 @@
     }
     Object.keys(pairs).forEach(function (p) { if (pairs[p] > 1 && PHRASES.indexOf(p) < 0) add(p, pairs[p], false); });
     words.forEach(function (w) {
-      var known = KNOWN.indexOf(w) >= 0 || !!acronyms[w] && !STOP[w];
+      var known = KNOWN.indexOf(w) >= 0 || /[+#]|\.js$/.test(w) || !!acronyms[w] && !STOP[w];
       if (STOP[w] || (w.length < 3 && !known) || /^\d/.test(w)) return;
       // a single word already covered by a phrase is not listed twice
       if (list.some(function (k) { return k.term.indexOf(" ") > 0 && k.term.split(" ").indexOf(w) >= 0; })) return;
@@ -110,85 +115,124 @@
     "standardized started streamlined strengthened supervised supported surveyed taught tested tracked trained translated tutored updated upgraded validated volunteered won wrote").split(" ");
   var BUL = /^\s*[-\u2022\u25aa\u25cf\u2013*]\s*/;
 
-  /* doc: {text, hasName, email, phone, link, edu, exp, skills, summary, detail: [lines], theme: null | {id, photo, sidebar}} */
+  // The same few words over and over is stuffing, which a recruiter notices even when software does not.
+  function stuffed(words) {
+    if (words.length < 30) return false;
+    var count = {}, unique = 0, top = 0;
+    words.forEach(function (w) {
+      if (!count[w]) { count[w] = 0; unique++; }
+      count[w]++;
+      if (!STOP[w] && w.length > 2 && count[w] > top) top = count[w];
+    });
+    return unique / words.length < 0.4 || (top >= 7 && top / words.length > 0.06);
+  }
+
+  /* doc: {text, hasName, email, phone, link ("" | "ok" | "bad" for the last three), edu, exp, skills (0 missing, 1 found without a heading, 2 found),
+     summary, detail: [lines], theme: null | {id, photo, sidebar}, twoPages}. The rows add up to 100 and the score is their sum. */
   function score(doc, jd) {
-    var parts = [], tips = [];
-    function part(name, got, max) { parts.push({ name: name, got: got, max: max }); }
-    function tip(lost, text) { tips.push({ lost: lost, text: text }); }
+    var parts = [], tips = [], words = tokens(doc.text), n = words.length, repeated = stuffed(words);
+    function part(name, got, max, note) { parts.push({ name: name, got: got, max: max, note: note || "" }); }
+    function tip(lost, text, first) { tips.push({ rank: first || 100 - lost, text: text }); }      // basics first, then by points lost
 
     var keys = jd ? keywords(jd) : [], have = [], missing = [];
     if (keys.length) {
       var cv = stems(doc.text);
-      keys.forEach(function (k) { (cv.indexOf(" " + k.key + " ") >= 0 ? have : missing).push(k.term); });
+      keys.forEach(function (k) { (cv.indexOf(" " + k.key + " ") >= 0 ? have : missing).push(k.term === "nlp" ? "NLP (natural language processing)" : k.term); });
       var kw = Math.round(25 * have.length / keys.length);
+      if (repeated) kw = Math.round(kw / 2);
       part("Job keywords", kw, 25);
       if (missing.length) tip(25 - kw, "Add the missing job keywords below to your skills and experience, but only the ones that are true for you.");
+    } else {
+      part("Job keywords", 0, 25, "not checked yet");
+      tip(25, "Paste a job description under \u201cMatch a job description\u201d to check the last 25 points.");
     }
 
-    var sec = (doc.edu ? 9 : 0) + (doc.exp ? 9 : 0) + (doc.skills ? 7 : 0);
+    var SEC = [["edu", 9, "Education", "Add an Education section: degree, institution and years."],
+      ["exp", 9, "Experience", "Add experience or projects. Coursework projects, volunteering and internships all count."],
+      ["skills", 7, "Skills", "Add a Skills section with the tools and methods you can really use."]];
+    var sec = 0;
+    SEC.forEach(function (x, i) {
+      var found = doc[x[0]];
+      sec += found === 2 ? x[1] : found === 1 ? Math.round(x[1] * 2 / 3) : 0;
+      if (!found) tip(x[1], x[3], 3 + i);
+      else if (found === 1) tip(3, "Put " + (i === 2 ? "a" : "an") + " \u201c" + x[2] + "\u201d heading above that part, so software can find it.");
+    });
     part("Main sections", sec, 25);
-    if (!doc.edu) tip(9, "Add an Education section: degree, institution and years.");
-    if (!doc.exp) tip(9, "Add experience or projects. Coursework projects, volunteering and internships all count.");
-    if (!doc.skills) tip(7, "Add a Skills section with the tools and methods you can really use.");
 
-    var detail = doc.detail, n = detail.length;
+    var detail = doc.detail, lineCount = detail.length;
     var verbs = detail.filter(function (l) { return VERBS.indexOf((tokens(l.replace(BUL, ""))[0] || "")) >= 0; }).length;
     var numbers = detail.filter(function (l) { return /\d/.test(l); }).length;
-    var v = n ? Math.round(8 * Math.min(1, verbs / Math.max(4, Math.min(n, 6)) / 0.7)) : 0;        // most lines, not every line
-    var m = n ? Math.round(8 * Math.min(1, numbers / Math.max(4, Math.min(n, 6)) / 0.4)) : 0;
+    var v = lineCount ? Math.round(8 * Math.min(1, verbs / Math.max(4, Math.min(lineCount, 6)) / 0.7)) : 0;       // most lines, not every line
+    var m = lineCount ? Math.round(8 * Math.min(1, numbers / Math.max(4, Math.min(lineCount, 6)) / 0.4)) : 0;
     var s = doc.summary ? 4 : 0;
     part("Writing", v + m + s, 20);
-    if (!n) tip(16, "Under each job or project, write two or three short lines about what you did and achieved.");
+    if (!lineCount) tip(16, "Under each job or project, write two or three short lines about what you did and achieved.");
     else {
       if (v < 8) tip(8 - v, "Start your lines with action words such as Led, Built, Analysed or Organised.");
       if (m < 8) tip(8 - m, "Show results with numbers where you honestly can: how many, how much, how often.");
     }
     if (!s) tip(4, "Add a short profile of two or three sentences at the top.");
 
-    var c = (doc.hasName ? 3 : 0) + (doc.email ? 6 : 0) + (doc.phone ? 4 : 0) + (doc.link ? 2 : 0);
+    var c = (doc.hasName ? 3 : 0) + (doc.email === "ok" ? 6 : 0) + (doc.phone === "ok" ? 4 : 0) + (doc.link === "ok" ? 2 : 0);
     part("Contact details", c, 15);
-    if (!doc.hasName) tip(3, "Put your full name at the top.");
-    if (!doc.email) tip(6, "Add your email address.");
-    if (!doc.phone) tip(4, "Add your phone number with the country code.");
-    if (!doc.link) tip(2, "Add a profile link, such as LinkedIn, ORCID or GitHub.");
+    if (!doc.hasName) tip(3, "Put your full name at the top.", 1);
+    if (doc.email !== "ok") tip(6, doc.email === "bad" ? "This email address does not look right. Check it: it should look like name@example.com." : "Add your email address.", 2);
+    if (doc.phone !== "ok") tip(4, doc.phone === "bad" ? "This phone number looks too short or has letters in it. Include the country code." : "Add your phone number with the country code.", 6);
+    if (doc.link === "bad") tip(2, "Your profile link does not look like a web address. It still prints on your CV, so correct it or remove it.", 7);
+    else if (!doc.link) tip(2, "Add a profile link, such as LinkedIn, ORCID or GitHub.");
 
     if (doc.theme) {
       var t = doc.theme.id === "ats" ? 10 : (!doc.theme.photo && !doc.theme.sidebar) ? 8 : 4;
       part("ATS-friendly theme", t, 10);
       if (t < 8) tip(10 - t, "This theme has a photo or side column that some systems misread. For online applications choose the ATS Professional theme.");
-    }
+      else if (t < 10) tip(10 - t, "This theme reads well. ATS Professional, with its standard headings and order, is the safest choice (10/10).");
+    } else part("Text can be read", n >= 20 ? 10 : 0, 10);
 
-    var words = tokens(doc.text).length;
-    var len = words >= 200 && words <= 900 ? 5 : words >= 120 && words <= 1200 ? 3 : words >= 60 ? 1 : 0;
+    var len = n >= 200 && n <= 900 ? 5 : n >= 120 && n <= 1200 ? 3 : n >= 60 ? 1 : 0;
     part("Length", len, 5);
-    if (len < 5) tip(5 - len, words < 200 ? "Your CV is short (" + words + " words). Aim for about 250 to 700 words." : "Your CV is long (" + words + " words). Keep the most relevant parts.");
+    if (n < 200 && doc.twoPages) tip(5 - len, "Your CV has only " + n + " words but already runs onto page 2 with this theme. Try a more compact theme, such as ATS Professional, before adding more.");
+    else if (len < 5) tip(5 - len, n < 200 ? "Your CV is short (" + n + " words). Aim for at least 200." : "Your CV is long (" + n + " words). Keep the most relevant parts.");
 
-    var got = 0, max = 0;
-    parts.forEach(function (p) { got += p.got; max += p.max; });
-    tips.sort(function (a, b) { return b.lost - a.lost; });
-    var total = Math.round(100 * got / max);
-    if (words < 150) total = Math.min(total, 40 + Math.round(words / 150 * 39));      // a few lines are never a "strong" CV
-    return { score: total, parts: parts, tips: tips.map(function (t2) { return t2.text; }), have: have, missing: missing };
+    if (repeated) {
+      part("Repeated words", -10, 0);
+      tip(20, "The same words are repeated many times. Write real sentences about what you did: stuffing keywords puts recruiters off.", 8);
+    }
+    var total = 0;
+    parts.forEach(function (p) { total += p.got; });
+    var cap = Math.round((40 + n / 150 * 39) * (keys.length ? 1 : 0.75));                  // a few lines are never a "strong" CV
+    if (n < 150 && total > cap) { part("Very short CV", cap - total, 0); total = cap; }
+    tips.sort(function (x, y) { return x.rank - y.rank; });
+    return { score: Math.max(0, total), matched: keys.length > 0, parts: parts, tips: tips.map(function (t2) { return t2.text; }), have: have, missing: missing };
   }
+
+  function emailState(v) { return !v ? "" : /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) ? "ok" : "bad"; }
+  function phoneState(v) { return !v ? "" : /^[\d\s()+.-]+$/.test(v) && v.replace(/\D/g, "").length >= 7 ? "ok" : "bad"; }
+  function linkState(v) { return !v ? "" : /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(v) ? "ok" : "bad"; }
 
   function fromForm(d, theme) {
     var entries = [].concat(d.experience || [], d.projects || []), detail = [];
     entries.forEach(function (e) { detail = detail.concat(lines(e.d)); });
     var text = ["name", "title", "summary", "skills", "certs", "langs", "pubs", "awards"].map(function (k) { return d[k] || ""; });
     [].concat(d.education || [], entries).forEach(function (e) { text.push(e.a || "", e.b || "", e.c || "", e.d || ""); });
-    return { text: text.join("\n"), hasName: !!d.name, email: /\S+@\S+\.\S+/.test(d.email || ""), phone: (d.phone || "").replace(/\D/g, "").length >= 7, link: !!d.link,
-      edu: (d.education || []).length > 0, exp: entries.length > 0, skills: !!d.skills, summary: (d.summary || "").length >= 40, detail: detail, theme: theme };
+    return { text: text.join("\n"), hasName: !!d.name, email: emailState(d.email), phone: phoneState(d.phone), link: linkState(d.link),
+      edu: (d.education || []).length ? 2 : 0, exp: entries.length ? 2 : 0, skills: d.skills ? 2 : 0, summary: (d.summary || "").length >= 40, detail: detail, theme: theme };
   }
 
   // A heading is a short line of its own that names a section.
   function hasHeading(all, re) { return all.some(function (l) { return l.length < 45 && re.test(l); }); }
+  var DEGREE = /\b(BS|BSc|BA|MS|MSc|MPhil|PhD|FSc|FA|ICS|BBA|MBA|MBBS)\b/, DEGREE_WORD = /\b(matric\w*|intermediate|bachelor\w*|master['\u2019]?s|diploma|[ao][- ]levels?|pre-engineering|pre-medical)\b/i;
+  var YEAR = /\b(19|20)\d\d\b/, ROLE = /\b(intern(ship)?|assistant|developer|engineer|teacher|tutor|volunteer|officer|analyst|manager|researcher)\b/i;
   function fromText(text) {
     var all = lines(text);
     var detail = all.filter(function (l) { return BUL.test(l) || VERBS.indexOf((tokens(l)[0] || "")) >= 0; });
-    return { text: text, hasName: all.length > 0 && /[A-Za-z\u00C0-\u024F]{2,}/.test(all[0]), email: /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(text),
-      phone: /(\+?\d[\d ()-]{7,}\d)/.test(text.replace(/\b(19|20)\d\d\s*[-\u2013]\s*(19|20)\d\d\b/g, "")), link: /(linkedin\.com|github\.com|orcid\.org|https?:\/\/)/i.test(text),
-      edu: hasHeading(all, /education|academic|qualification/i), exp: hasHeading(all, /experience|employment|projects?|work history|internship/i),
-      skills: hasHeading(all, /skills|competenc/i), summary: hasHeading(all, /profile|summary|objective|about me/i), detail: detail, theme: null };
+    var mail = (text.match(/[^\s@|,]+@[^\s@|,]+\.[a-z]{2,}/i) || [])[0];
+    var edu = hasHeading(all, /education|academic|qualification/i) ? 2 : all.some(function (l) { return DEGREE.test(l) || DEGREE_WORD.test(l) || /college|university|school/i.test(l) && YEAR.test(l); }) ? 1 : 0;
+    var exp = hasHeading(all, /experience|employment|projects?|work history|internship/i) ? 2 : all.some(function (l) { return ROLE.test(l) && (YEAR.test(l) || VERBS.indexOf(tokens(l)[0] || "") >= 0); }) || detail.length > 1 ? 1 : 0;
+    var skills = hasHeading(all, /skills|competenc/i) ? 2 : all.some(function (l) { return l.split(",").length >= 3 && tokens(l).filter(function (w) { return KNOWN.indexOf(w) >= 0; }).length >= 2; }) ? 1 : 0;
+    return { text: text, hasName: all.length > 0 && /[A-Za-z\u00C0-\u024F]{2,}/.test(all[0]), email: mail ? "ok" : "",
+      phone: /(\+?\d[\d ()-]{7,}\d)/.test(text.replace(/\b(19|20)\d\d\s*[-\u2013]\s*(19|20)\d\d\b/g, "")) ? "ok" : "",
+      link: /(linkedin\.com|github\.com|orcid\.org|https?:\/\/)/i.test(text) ? "ok" : "",
+      edu: edu, exp: exp, skills: skills, summary: hasHeading(all, /profile|summary|objective|about me/i), detail: detail, theme: null };
   }
 
   /* ------------------------------------------------------------ reading an uploaded file, on this device */
@@ -272,18 +316,35 @@
     wrap.appendChild(ul);
     return wrap;
   }
+  function formEmpty(d) {
+    return !["name", "email", "phone", "summary", "skills"].some(function (k) { return d[k]; }) && !(d.education || []).length && !(d.experience || []).length && !(d.projects || []).length;
+  }
+  function formDoc() {
+    var doc = fromForm(typed.d, typed.theme), pages = root.querySelector("[data-pages]"), example = root.querySelector("[data-example-note]");
+    doc.twoPages = !!pages && /page 2/.test(pages.textContent) && !!example && example.hidden;          // the example's length is not the student's
+    return doc;
+  }
+  // Marks the fields the tips are about, so the student can see which one is wrong.
+  function flag(id, state) {
+    var f = document.getElementById(id);
+    if (!f) return;
+    if (state === "bad") f.setAttribute("aria-invalid", "true"); else f.removeAttribute("aria-invalid");
+  }
   function paint() {
-    var d = typed.d;
-    var empty = !uploaded && !["name", "email", "phone", "summary", "skills"].some(function (k) { return d[k]; }) && !(d.education || []).length && !(d.experience || []).length && !(d.projects || []).length;
-    var doc = uploaded ? fromText(uploaded.text) : fromForm(d, typed.theme);
-    var r = score(doc, jd.value.trim());
+    var d = typed.d, blank = formEmpty(d), jobText = jd.value.trim();
+    var mine = blank ? null : score(formDoc(), jobText);
+    var empty = !uploaded && blank;
+    var r = uploaded ? score(fromText(uploaded.text), jobText) : mine;
     source.textContent = uploaded ? "Checking: " + uploaded.name : "Checking: the CV you are writing below";
     back.hidden = !uploaded;
+    flag("cv-email", emailState(d.email)); flag("cv-phone", phoneState(d.phone)); flag("cv-link", linkState(d.link));
+    // Without a job description only 75 points can be earned, so the colour and wording are judged out of 75.
+    var level = empty ? 0 : r.matched ? r.score : Math.round(r.score * 100 / 75);
     num.textContent = empty ? "\u2013" : String(r.score);
     ring.style.setProperty("--p", String(empty ? 0 : r.score));
-    ring.setAttribute("data-band", empty ? "" : r.score >= 80 ? "high" : r.score >= 60 ? "mid" : "low");
-    label.textContent = empty ? "Start typing, or upload a CV you already have." : word(r.score);
-    if (chip) chip.textContent = "ATS score: " + (empty ? "\u2013" : r.score + "/100");
+    ring.setAttribute("data-band", empty ? "" : level >= 80 ? "high" : level >= 60 ? "mid" : "low");
+    label.textContent = empty ? "Start typing, or upload a CV you already have." : r.matched ? word(level) : level >= 60 ? "Good so far: match a job to finish" : word(level);
+    if (chip) chip.textContent = "ATS score: " + (mine ? mine.score + "/100" : "\u2013");          // always the CV being written
     tipList.textContent = "";
     partList.textContent = "";
     kwBox.textContent = "";
@@ -293,16 +354,16 @@
     r.parts.forEach(function (p) {
       var li = el("li");
       li.appendChild(el("span", "", p.name));
-      li.appendChild(el("b", "", p.got + "/" + p.max));
+      li.appendChild(el("b", "", p.note ? p.note + " (" + p.max + ")" : p.max ? p.got + "/" + p.max : "\u2212" + Math.abs(p.got)));
       partList.appendChild(li);
     });
     if (r.have.length + r.missing.length) {
       if (r.missing.length) kwBox.appendChild(chips("Missing from your CV", r.missing, "ats-miss"));
       if (r.have.length) kwBox.appendChild(chips("Already in your CV", r.have, "ats-have"));
-    } else if (jd.value.trim()) kwBox.appendChild(el("p", "hint", "Paste the full job description so we can find its keywords."));
+    } else if (jobText) kwBox.appendChild(el("p", "hint", "Paste the full job description so we can find its keywords."));
   }
   var timer;
-  function later() { clearTimeout(timer); timer = setTimeout(paint, 300); }
+  function later() { clearTimeout(timer); timer = setTimeout(paint, 80); }
 
   function check(name, text) {
     if (tokens(text).length < 20) {
@@ -311,7 +372,7 @@
     }
     uploaded = { name: name, text: text };
     $("[data-ats-more]").open = true;
-    msg.textContent = "Done. The score above is for this file. It was read on your device and not uploaded.";
+    msg.textContent = "Done. The score above is for " + (name === "the text you pasted" ? name : "this file") + ". It was read on your device and not uploaded.";
     paint();
     box.querySelector(".ats-head").scrollIntoView({ block: "start" });
   }
@@ -320,6 +381,11 @@
   if (window.matchMedia && window.matchMedia("(max-width: 720px)").matches) $("[data-ats-more]").open = false;
   root.addEventListener("cv:draw", function (e) { typed = { d: e.detail.data, theme: e.detail.theme }; later(); });
   jd.value = load(JD_KEY);
+  // Say so while the new score is being worked out.
+  var form = root.querySelector("[data-cv-form]");
+  if (form) form.addEventListener("input", function () { if (chip) chip.textContent = "ATS score: updating\u2026"; });
+  // The floating helper steps aside while the builder is on screen, so it never covers a field.
+  if (window.IntersectionObserver) new IntersectionObserver(function (seen) { document.body.classList.toggle("cv-builder-in-view", seen[0].isIntersecting); }).observe(root);
   jd.addEventListener("input", function () { keep(JD_KEY, jd.value); later(); });
   fileInput.addEventListener("change", function () {
     var f = fileInput.files && fileInput.files[0];

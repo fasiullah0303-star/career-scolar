@@ -40,3 +40,8 @@
   .cv-actions .hint { flex-basis: 100%; font-size: .75rem; margin: 0; }
   .cv-actions .hint:empty { display: none; }
 }
+
+.cv-form [aria-invalid="true"] { border-color: #ef4444; box-shadow: 0 0 0 1px #ef4444; }
+.theme-info p.theme-ats { margin: 4px 0 0; font-size: .76rem; font-weight: 700; color: #00a67d; }
+.theme-info p.theme-ats.warn { color: #c26d00; }
+body.cv-builder-in-view .sb, body.cv-builder-in-view .sb-restore { visibility: hidden; }

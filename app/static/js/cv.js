@@ -158,8 +158,9 @@
     var ls = lines(text);
     if (!ls.length) return null;
     var box = el("div", null, "cv-e-desc"), ul = null;
+    var marked = ls.some(function (l) { return /^[-•*–]\s+/.test(l); });
     ls.forEach(function (l) {
-      var m = /^[-•*–]\s+(.*)$/.exec(l);
+      var m = /^[-•*–]\s+(.*)$/.exec(l) || (!marked && ls.length > 1 ? [l, l] : null);     /* several plain lines are a list */
       if (m) {
         if (!ul) { ul = el("ul", null, "cv-bul"); box.appendChild(ul); }
         ul.appendChild(el("li", m[1]));
@@ -508,6 +509,12 @@
       });
       if (nameLabel) nameLabel.textContent = themeName(theme);
     }
+    cards.forEach(function (c) {          /* what recruiting software makes of each layout, before the student picks it */
+      var id = c.getAttribute("data-theme-card"), cfg = THEMES[id], info = $(".theme-info", c);
+      if (!cfg || !info) return;
+      var note = id === "ats" ? "ATS: safest choice" : cfg.arrange === "sidebar" ? "ATS: side column may be misread" : cfg.photo ? "ATS: good without a photo" : "ATS: reads well";
+      info.appendChild(el("p", note, "theme-ats" + (cfg.arrange === "sidebar" ? " warn" : "")));
+    });
     function buildThumbs() {
       cards.forEach(function (c) {
         var holder = $("[data-thumb]", c), id = c.getAttribute("data-theme-card");
