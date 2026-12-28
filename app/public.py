@@ -93,8 +93,10 @@ def home():
     order = {slug: i for i, slug in enumerate(prefer)}
     guides = sorted(rows, key=lambda g: (order.get(g["slug"], 99), g["title"]))[:6]
     photo = os.path.exists(os.path.join(current_app.static_folder, "img", "editor.jpg"))
+    from .cv_themes import THEMES
     return render_template(
         "home.html",
+        cv_theme_count=len(THEMES) - 1,
         meta=page_meta("Scholar Career: Scholarships, Jobs and Research Internships",
                        "Find scholarships, university jobs and research internships from official sources around the world. "
                        "Filter by country, degree and funding, see real deadlines, and apply on the official website.", "/",
@@ -942,16 +944,15 @@ def cv_builder():
     from .cv_themes import DEFAULT_THEME, THEMES
     from . import load_settings
     site = current_app.config["SITE_URL"]
-    blurb = ("Build a clean CV in your browser, pick one of 10 professional themes including an ATS-friendly one, "
+    count = len(THEMES) - 1                                       # the same number the page shows: all but the original academic one
+    blurb = (f"Build a clean CV in your browser, pick one of {count} professional themes including an ATS-friendly one, "
              "and save it as an A4 PDF. Nothing you type is uploaded.")
     ld = json_ld({"@context": "https://schema.org", "@graph": [
         SC.webpage(site, "/cv-builder", "Free CV builder", blurb, load_settings()),
         SC.breadcrumb(site, [("Home", "/"), ("CV Builder", "/cv-builder")], "/cv-builder"),
         SC.web_application(site, "/cv-builder", "Scholar Career CV Builder", blurb)]})
     return render_template("cv_builder.html", ld=ld, themes=THEMES, default_theme=DEFAULT_THEME, meta=page_meta(
-        "Free CV builder with 10 professional themes | Scholar Career",
-        "Build a clean CV in your browser, pick one of 10 professional themes including an ATS-friendly one, "
-        "and save it as an A4 PDF. Nothing you type is uploaded."))
+        f"Free CV builder with {count} professional themes | Scholar Career", blurb))
 
 
 @bp.route("/cost-calculator")
