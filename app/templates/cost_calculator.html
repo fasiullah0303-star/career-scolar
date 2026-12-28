@@ -29,6 +29,7 @@
         <div class="field"><label for="cc-living">Living costs for one month (rent, food, transport)</label><input class="input" id="cc-living" data-k="living" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
         <div class="field"><label for="cc-insurance">Health insurance for one year</label><input class="input" id="cc-insurance" data-k="insurance" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
         <div class="field"><label for="cc-visa">Visa or residence permit, once</label><input class="input" id="cc-visa" data-k="visa" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+        <div class="field"><label for="cc-outflight">Flight out when you first travel, once</label><input class="input" id="cc-outflight" data-k="outflight" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
         <div class="field"><label for="cc-flights">Return flight home, per trip</label><input class="input" id="cc-flights" data-k="flights" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
         <div class="field"><label for="cc-trips">Trips home during the programme</label><input class="input" id="cc-trips" data-k="trips" type="number" inputmode="numeric" min="0" max="20" step="1" value="1"></div>
         <div class="field"><label for="cc-other">Other one-time costs (laptop, books, language test, documents)</label><input class="input" id="cc-other" data-k="other" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
@@ -40,13 +41,14 @@
         <div class="field"><label for="cc-amonths">Months the allowance is paid (leave empty for the whole programme)</label><input class="input" id="cc-amonths" data-k="amonths" type="number" inputmode="numeric" min="0" max="120" step="1" placeholder=""></div>
         <label class="cc-check"><input type="checkbox" data-k="cins"> <span>It pays the health insurance</span></label>
         <label class="cc-check"><input type="checkbox" data-k="cvisa"> <span>It pays the visa or permit</span></label>
-        <label class="cc-check"><input type="checkbox" data-k="cflight"> <span>It pays for flights</span></label>
+        <label class="cc-check"><input type="checkbox" data-k="cout"> <span>It pays the first flight out</span></label>
+        <label class="cc-check"><input type="checkbox" data-k="cflight"> <span>It pays for trips home</span></label>
         <div class="field"><label for="cc-ftrips">How many of your trips it pays for (empty means 1)</label><input class="input" id="cc-ftrips" data-k="ftrips" type="number" inputmode="numeric" min="0" max="20" step="1" placeholder="1"></div>
       </fieldset>
       <fieldset class="cc-box"><legend><span class="n">3</span>Before you leave</legend>
-        <p class="cc-hint">Money you need before any allowance reaches you. Visa, insurance, one-time costs and one flight are taken from your answers above.</p>
+        <p class="cc-hint">Money you need before any allowance reaches you. Visa, insurance, one-time costs and the flight out are taken from your answers above.</p>
         <div class="field"><label for="cc-deposit">Deposits you pay before or on arrival (housing, university)</label><input class="input" id="cc-deposit" data-k="deposit" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
-        <div class="field"><label for="cc-rent">First month's rent</label><input class="input" id="cc-rent" data-k="rent" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+        <div class="field"><label for="cc-rent">First month's rent (part of your monthly living costs)</label><input class="input" id="cc-rent" data-k="rent" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
         <div class="field"><label for="cc-advance">Advance or settlement payment promised in your offer letter</label><input class="input" id="cc-advance" data-k="advance" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
       </fieldset>
       <fieldset class="cc-box"><legend><span class="n">4</span>What you already have</legend>
