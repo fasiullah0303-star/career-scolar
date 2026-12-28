@@ -568,6 +568,29 @@
       return h("details", { class: "dc-fold" }, h("summary", {}, h("span", { class: "dc-fold-short", text: text.slice(0, 100).replace(/\s+\S*$/, "") + "\u2026 more" }),
         h("span", { class: "dc-fold-less", text: "Less" })), h("p", { text: text }));
     }
+    var ICONS = { cap: "M2 9l10-5 10 5-10 5-10-5zm4 2.5V16c0 1.5 2.700 3 6 3s6-1.500 6-3v-4.500", cal: "M5 5h14v15H5zM5 10h14M9 3v4M15 3v4",
+      pin: "M12 21s-6-5.500-6-11a6 6 0 0 1 12 0c0 5.500-6 11-6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+      trophy: "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4v3h-4z",
+      globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+      bank: "M3 9l9-5 9 5zM5 10v8M10 10v8M14 10v8M19 10v8M3 20h18", money: "M9 4h6l-2 4h-2zM11 8c-4 2-6 5-6 8 0 3 3 4 7 4s7-1 7-4c0-3-2-6-6-8zM12 11v7M14 12.500h-3a1.500 1.500 0 0 0 0 3h2a1.500 1.500 0 0 1 0 3h-3",
+      doc: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7", bars: "M5 20v-6M11 20V9M17 20V4M3 20h18", shield: "M12 3l8 3v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6zM8.500 12l2.500 2.500 4.500-5",
+      star: "M12 3l2.700 5.600 6.100.900-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.900z", chat: "M4 5h16v11H10l-5 4v-4H4z",
+      send: "M20 4L3 11l7 3 3 7zM10 14l10-10", clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2", check: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6",
+      alert: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v6M12 16.500v.200", crown: "M4 18h16M4 18L3 7l5 4 4-6 4 6 5-4-1 11", scale: "M12 4v16M7 20h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z" };
+    // What sits beside each row name, and the small mark beside a value.
+    var ROW_ICON = { "Match": "trophy", "Country": "globe", "Organization": "bank", "Funding": "money", "What is covered": "doc", "Degree level": "bars", "Deadline": "cal",
+      "Deadline notes": "doc", "Minimum qualification": "shield", "Minimum marks": "star", "Language": "chat", "International applicants": "globe", "Apply": "send" };
+    function rowHead(name) { return h("th", { scope: "row" }, h("span", { class: "dc-rowico" }, svg(ROW_ICON[name])), h("span", { text: name })); }
+    function valueMark(row, c, v) {
+      if (row === "Country" && c.flag) return h("img", { class: "dc-miniflag", src: c.flag, alt: "" });
+      var full = (c.funding_codes || []).indexOf("fully_funded") >= 0;
+      var kind = row === "Funding" ? (full ? "check" : "alert") : row === "Deadline" ? "clock" : row === "International applicants" && /^yes/i.test(v) ? "check"
+        : row === "Organization" || row === "Degree level" ? "bank" : row === "Match" ? "" : "doc";
+      if (!kind) return null;
+      var mark = svg(kind);
+      mark.classList.add("dc-mark", "dc-mark-" + kind);
+      return mark;
+    }
     var ROWS = [["Match", function (c) { return c.match.percent === null ? "" : c.match.percent + "% (" + c.match.factors + " factor" + (c.match.factors === 1 ? "" : "s") + ")"; }],
       ["Country", function (c) { return c.country; }], ["Organization", function (c) { return c.facts.organization; }], ["Funding", function (c) { return c.funding; }],
       ["What is covered", function (c) { return c.facts.coverage; }], ["Degree level", function (c) { return (c.levels || []).join(", "); }],
@@ -592,8 +615,17 @@
       if (ids.length < 2) { result.hidden = true; return; }
       discover({ profile: profile(), compare: ids }).then(function (j) {
         clear(table);
-        var head = h("tr", {}, h("th", { scope: "col", text: "" }));
-        j.items.forEach(function (c) { head.appendChild(h("th", { scope: "col" }, h("a", { href: c.url, title: c.title, text: shortName(c) }))); });
+        var head = h("tr", {}, h("th", { scope: "col", class: "dc-corner" }, svg("scale"), h("span", { text: "Scholarship comparison" })));
+        j.items.forEach(function (c, i) {
+          head.appendChild(h("th", { scope: "col", class: "dc-vshead" },
+            i ? h("span", { class: "dc-vs", "aria-hidden": "true", text: "VS" }) : null,
+            c.flag ? h("img", { class: "dc-bigflag", src: c.flag, alt: "" }) : null,
+            h("a", { href: c.url, title: c.title, text: shortName(c) }),
+            c.organization ? h("span", { class: "dc-orgtag" }, svg("cap"), h("span", { text: c.organization })) : null));
+        });
+        var percents = j.items.map(function (c) { return c.match.percent === null ? -1 : c.match.percent; });
+        var best = Math.max.apply(null, percents);
+        if (best < 0 || percents.filter(function (p) { return p === best; }).length !== 1) best = null;       // a tie has no winner
         var tb = h("tbody", {});
         var noProfile = j.items.every(function (c) { return c.match.percent === null; });
         profileLine.hidden = !noProfile;
@@ -601,10 +633,15 @@
           if (r[0] === "Match" && noProfile) return;
           var values = j.items.map(function (c) { return r[1](c) || ""; });
           if (r[0] === "Deadline notes" && !values.join("")) return;
-          var tr = h("tr", {}, h("th", { scope: "row", text: r[0] }));
+          var tr = h("tr", { "data-row": r[0] }, rowHead(r[0]));
           if (values.every(function (v) { return v === values[0]; })) tr.setAttribute("data-same", ""); else tr.className = "dc-differs";
           values.forEach(function (v, i) {
             var c = j.items[i], td = h("td", {});
+            if (r[0] === "Match" && best !== null && c.match.percent === best) {
+              var crown = svg("crown"); crown.classList.add("dc-mark", "dc-mark-crown"); td.appendChild(crown); td.className = "dc-best";
+            }
+            var sign = v ? valueMark(r[0], c, v) : null;
+            if (sign) td.appendChild(sign);
             if (v) td.appendChild(fold(v));
             else {
               var where = c.official_url && /^https?:\/\//i.test(c.official_url) ? c.official_url : c.url;
@@ -619,7 +656,7 @@
           });
           tb.appendChild(tr);
         });
-        var last = h("tr", {}, h("th", { scope: "row", text: "Apply" }));
+        var last = h("tr", {}, rowHead("Apply"));
         j.items.forEach(function (c) { last.appendChild(h("td", {}, c.official_url && /^https?:\/\//i.test(c.official_url) ? h("a", { class: "btn btn-primary btn-sm", href: c.official_url, target: "_blank", rel: "noopener", text: "Official website" }) : "Not published", c.deadline_date && !c.closed ? h("a", { class: "btn btn-ghost btn-sm", href: "/calendar/" + c.id + ".ics", text: "Remind me (calendar)" }) : null)); });
         tb.appendChild(last);
         table.appendChild(h("table", { class: "dc-table" }, h("thead", {}, head), tb)); result.hidden = false; filterRows(); measure();
@@ -658,8 +695,6 @@
       }).catch(function () {});
     }
     // Small line icons for the cards (fixed shapes written here, never taken from data).
-    var ICONS = { cap: "M2 9l10-5 10 5-10 5-10-5zm4 2.5V16c0 1.5 2.700 3 6 3s6-1.500 6-3v-4.500", cal: "M5 5h14v15H5zM5 10h14M9 3v4M15 3v4",
-      pin: "M12 21s-6-5.500-6-11a6 6 0 0 1 12 0c0 5.500-6 11-6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" };
     function svg(name) {
       var ns = "http://www.w3.org/2000/svg", el = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
       el.setAttribute("viewBox", "0 0 24 24"); el.setAttribute("class", "dc-svg"); el.setAttribute("aria-hidden", "true");
@@ -676,7 +711,7 @@
         else { l.push(c.id); put(K.compare, l); }
         paintChosen(); show();
       });
-      var banner = h("div", { class: "dc-pflag" }, c.flag ? h("img", { src: c.flag, alt: "", loading: "lazy" }) : null, h("span", { class: "dc-capdot" }, svg("cap")));
+      var banner = h("div", { class: "dc-pflag" }, c.flag ? h("img", { src: c.flag, alt: "", loading: "lazy" }) : null);
       var percent = c.match && c.match.percent !== null ? c.match.percent : null;
       var ring = h("div", { class: "dc-pring" }, h("span", { text: percent === null ? "\u2013" : percent + "%" }));
       ring.style.setProperty("--p", String(percent || 0));
