@@ -753,7 +753,20 @@
       return more();
     }
     moreBtn.addEventListener("click", more);
-    goBtn.addEventListener("click", function () { if (!result.hidden) result.scrollIntoView({ block: "start" }); });
+    // The list opens in its own window, so the page itself stays short.
+    var dialog = $("[data-dc-dialog]");
+    function openList() {
+      if (panel.hidden) { titleEl.textContent = "Choose scholarships to compare (2 or 3)"; say("Loading\u2026"); }
+      paintFoot();
+      if (!dialog.open) dialog.showModal();
+    }
+    $("[data-dc-open]").addEventListener("click", openList);
+    $("[data-dc-close]").addEventListener("click", function () { dialog.close(); });
+    dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });        // a click outside the window
+    goBtn.addEventListener("click", function () {
+      dialog.close();
+      if (result.hidden) jump = true; else result.scrollIntoView({ block: "start" });
+    });
     $("[data-dc-clear]").addEventListener("click", function () { put(K.compare, []); paintChosen(); show(); });
     function cardsOf(ids) { return ids.length ? discover({ profile: profile(), ids: ids.slice(0, 50) }).then(function (j) { return j.results; }) : Promise.resolve([]); }
     var SOURCES = {
@@ -775,6 +788,7 @@
         menu(false);
         titleEl.textContent = b.textContent.trim();
         say("Loading\u2026");
+        openList();
         source.load().then(function (cards) {
           if (turn !== asked) return;                       // a later choice wins
           if (cards === null) return say("The Matcher needs your profile first.", "Add your profile", "/scholarship-matcher/discover/profile");
@@ -789,6 +803,7 @@
       if (q.length < 2) return;
       titleEl.textContent = "Search results";
       say("Loading\u2026");
+      openList();
       api("discover/search", { q: q }).then(function (j) {
         if (turn !== asked) return;
         var rows = j.scholarships || [];
@@ -806,7 +821,9 @@
       return others().catch(function () { return []; }).then(function (rest) {
         var ids = saved.map(function (c) { return c.id; });
         var cards = saved.concat(rest.filter(function (c) { return ids.indexOf(c.id) < 0; }));
-        if (!asked && cards.length) present("Choose scholarships to compare (2 or 3)", cards);       // a search already made wins
+        if (asked) return;                                                    // a search already made wins
+        if (cards.length) present("Choose scholarships to compare (2 or 3)", cards);
+        else say("No open scholarship right now.", "Browse scholarships", "/scholarships");
       });
     }).catch(function () { /* the search above still works */ });
   };
