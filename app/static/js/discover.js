@@ -673,9 +673,10 @@
     }
     /* "Add from...": the same list, filled from what the student already has elsewhere on the site. */
     var fromBtn = $("[data-dc-from]"), sources = $("[data-dc-sources]"), asked = 0;
-    fromBtn.addEventListener("click", function () {
-      sources.hidden = !sources.hidden; fromBtn.setAttribute("aria-expanded", sources.hidden ? "false" : "true");
-    });
+    function menu(open) { sources.hidden = !open; fromBtn.setAttribute("aria-expanded", open ? "true" : "false"); }
+    fromBtn.addEventListener("click", function () { menu(sources.hidden); });
+    document.addEventListener("click", function (e) { if (!sources.hidden && !sources.contains(e.target) && e.target !== fromBtn) menu(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sources.hidden) { menu(false); fromBtn.focus(); } });
     function say(text, label, href) {
       clear(found);
       found.appendChild(h("li", { class: "dc-muted" }, h("span", { text: text + " " }), href ? h("a", { href: href, text: label }) : null));
@@ -697,6 +698,7 @@
     $$("[data-source]", sources).forEach(function (b) {
       b.addEventListener("click", function () {
         var name = b.getAttribute("data-source"), source = SOURCES[name], turn = ++asked;
+        menu(false);
         say("Loading\u2026");
         source.load().then(function (cards) {
           if (turn !== asked) return;                       // a later choice wins

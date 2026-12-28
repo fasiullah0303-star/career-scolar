@@ -157,7 +157,12 @@ html[data-theme="light"] .dc::before { opacity: .45; }
 .dc-glossary summary { cursor: pointer; font-weight: 600; }
 .dc-glossary dt { font-weight: 700; margin-top: 8px; }
 .dc-glossary dd { margin: 0; }
-.dc-sources[hidden] { display: none; }
+.dc-findwrap { position: relative; }
+.dc-menu { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; width: min(280px, 100%); display: grid; padding: 6px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--surface, #0f1a36); box-shadow: 0 18px 40px -12px rgba(2, 8, 30, .7); }
+.dc-menu[hidden] { display: none; }
+.dc-menuitem { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--text-primary); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.dc-menuitem .icon { color: var(--electric-cyan); }
+.dc-menuitem:hover, .dc-menuitem:focus-visible { background: rgba(0, 217, 255, .12); }
 .dc-found { max-height: 420px; overflow-y: auto; }
 .dc-fold summary { cursor: pointer; }
 .dc-fold-less { display: none; color: var(--electric-cyan); }
