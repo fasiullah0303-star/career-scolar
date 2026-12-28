@@ -82,7 +82,7 @@ def facts(opp):
     """Extra record text for the comparison page. Empty values stay empty: the page prints "Not specified"."""
     return {"organization": opp["organization"], "coverage": (opp["funding_coverage"] or "").strip(),
             "qualification": (opp["min_qualification"] or "").strip(), "marks": (opp["min_marks"] or "").strip(),
-            "language": opp["language_label"], "language_details": (opp["language_details"] or "").strip(),
+            "language": opp["language_label"], "deadline_note": (opp.get("deadline_note") or "").strip(), "language_details": (opp["language_details"] or "").strip(),
             "international": T.label(T.INTL_ELIGIBLE, opp["international_eligible"])}
 
 

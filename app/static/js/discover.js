@@ -543,37 +543,80 @@
 
   PAGES.compare = function () {
     var table = $("[data-dc-table]"), empty = $("[data-dc-empty]"), pick = $("[data-dc-pick]"), pl = $("[data-dc-picklist]");
-    var ROWS = [["Match", function (c) { return c.match.percent === null ? "Add your profile" : c.match.percent + "% (" + c.match.factors + " factor" + (c.match.factors === 1 ? "" : "s") + ")"; }],
+    var result = $("[data-dc-result]"), diff = $("[data-dc-diff]"), swipe = $("[data-dc-swipe]"), jump = false;
+    // A column heading a student can scan. The full name stays in the tooltip and on the scholarship's own page.
+    function shortName(c) {
+      var t = c.title.replace(/\s*\([^)]*\)/g, "").replace(/Erasmus Mundus( Joint)? Master(\u2019s|'s)?( Degree)?( in)?/i, "EMJM")
+        .replace(/,?\s*\b20\d\d([-\u2013]\d{2,4})?( Intake| Call| Entry)?\b/gi, "").replace(/\s*\bScholarships?\b/gi, "")
+        .replace(/\s+,/g, ",").replace(/[\s,:\u2013-]+$/, "").trim();
+      if (t.length > 48) t = t.slice(0, 48).replace(/\s+\S*$/, "") + "\u2026";
+      return t + (c.country_code ? " (" + c.country_code + ")" : "");
+    }
+    // Long record text is folded: the first words, with the rest one tap away. Nothing is rewritten or summarised.
+    function fold(text) {
+      if (text.length <= 110) return document.createTextNode(text);
+      return h("details", { class: "dc-more" }, h("summary", { text: text.slice(0, 100).replace(/\s+\S*$/, "") + "\u2026 more" }), h("p", { text: text }));
+    }
+    var ROWS = [["Match", function (c) { return c.match.percent === null ? "" : c.match.percent + "% (" + c.match.factors + " factor" + (c.match.factors === 1 ? "" : "s") + ")"; }],
       ["Country", function (c) { return c.country; }], ["Organization", function (c) { return c.facts.organization; }], ["Funding", function (c) { return c.funding; }],
       ["What is covered", function (c) { return c.facts.coverage; }], ["Degree level", function (c) { return (c.levels || []).join(", "); }],
-      ["Deadline", function (c) { return c.deadline + (countdown(c) ? " \u00b7 " + countdown(c) : ""); }], ["Minimum qualification", function (c) { return c.facts.qualification; }],
-      ["Minimum marks", function (c) { return c.facts.marks; }], ["Language", function (c) { return c.facts.language + (c.facts.language_details ? ": " + c.facts.language_details : ""); }],
+      ["Deadline", function (c) { var cd = countdown(c); return c.deadline + (cd && c.deadline.indexOf(" left") < 0 ? " \u00b7 " + cd : ""); }],
+      ["Deadline notes", function (c) { return c.facts.deadline_note; }], ["Minimum qualification", function (c) { return c.facts.qualification; }],
+      ["Minimum marks", function (c) { return c.facts.marks; }],
+      ["Language", function (c) {
+        var known = !/unknown/i.test(c.facts.language), d = c.facts.language_details;
+        return d ? (known ? c.facts.language + ": " : "") + d : known ? c.facts.language : "See the official website";
+      }],
       ["International applicants", function (c) { return c.facts.international; }]];
+    function filterRows() { $$("tr[data-same]", table).forEach(function (tr) { tr.hidden = diff.checked; }); }
+    diff.addEventListener("change", filterRows);
+    function measure() { swipe.hidden = result.hidden || table.scrollWidth <= table.clientWidth + 1; }
+    window.addEventListener("resize", measure);
+    // The floating helper steps aside while the table is on screen, so it never covers a column.
+    if (window.IntersectionObserver) new IntersectionObserver(function (seen) { document.body.classList.toggle("dc-table-in-view", seen[0].isIntersecting); }).observe(table);
     function show() {
       var ids = list(K.compare);
-      if (ids.length < 2) { table.hidden = true; return; }
+      if (ids.length < 2) { result.hidden = true; return; }
       discover({ profile: profile(), compare: ids }).then(function (j) {
         clear(table);
         var head = h("tr", {}, h("th", { scope: "col", text: "" }));
-        j.items.forEach(function (c) { head.appendChild(h("th", { scope: "col" }, h("a", { href: c.url, text: c.title }))); });
+        j.items.forEach(function (c) { head.appendChild(h("th", { scope: "col" }, h("a", { href: c.url, title: c.title, text: shortName(c) }))); });
         var tb = h("tbody", {});
-        ROWS.forEach(function (r) { var tr = h("tr", {}, h("th", { scope: "row", text: r[0] })); j.items.forEach(function (c) { tr.appendChild(h("td", { text: r[1](c) || "Not published" })); }); tb.appendChild(tr); });
+        ROWS.forEach(function (r) {
+          var values = j.items.map(function (c) { return r[1](c) || ""; });
+          if (r[0] === "Deadline notes" && !values.join("")) return;
+          var tr = h("tr", {}, h("th", { scope: "row", text: r[0] }));
+          if (values.every(function (v) { return v === values[0]; })) tr.setAttribute("data-same", ""); else tr.className = "dc-differs";
+          values.forEach(function (v) {
+            var td = h("td", {});
+            if (!v && r[0] === "Match") td.appendChild(h("a", { href: "/scholarship-matcher/discover/profile", text: "Add your profile" }));
+            else td.appendChild(fold(v || "Not published"));
+            tr.appendChild(td);
+          });
+          tb.appendChild(tr);
+        });
         var last = h("tr", {}, h("th", { scope: "row", text: "Apply" }));
         j.items.forEach(function (c) { last.appendChild(h("td", {}, c.official_url && /^https?:\/\//i.test(c.official_url) ? h("a", { class: "btn btn-primary btn-sm", href: c.official_url, target: "_blank", rel: "noopener", text: "Official website" }) : "Not published")); });
         tb.appendChild(last);
-        table.appendChild(h("table", { class: "dc-table" }, h("thead", {}, head), tb)); table.hidden = false;
-      }).catch(function () { table.hidden = true; });
+        table.appendChild(h("table", { class: "dc-table" }, h("thead", {}, head), tb)); result.hidden = false; filterRows(); measure();
+        if (jump) { jump = false; result.scrollIntoView({ block: "start" }); }
+      }).catch(function () { result.hidden = true; });
     }
     var found = $("[data-dc-found]"), chosenBox = $("[data-dc-chosen]"), findForm = $("[data-dc-find]");
+    function mark(button) {
+      var on = list(K.compare).indexOf(Number(button.getAttribute("data-add"))) >= 0;
+      button.textContent = on ? "Added \u2713" : "Add to compare";
+    }
     function paintChosen() {
-      var ids = list(K.compare); clear(chosenBox);
+      var ids = list(K.compare); clear(chosenBox); $$("[data-add]", found).forEach(mark);
+      $$("input[id^='pk-']", pl).forEach(function (b) { b.checked = ids.indexOf(Number(b.id.slice(3))) >= 0; });
       empty.hidden = ids.length >= 2;
       if (!ids.length) return;
       discover({ profile: profile(), ids: ids }).then(function (j) {
         clear(chosenBox);
         chosenBox.appendChild(h("p", { class: "dc-muted", text: j.results.length + " of 3 chosen" + (j.results.length < 2 ? ": choose at least 2." : ".") }));
         j.results.forEach(function (c) {
-          var x = h("button", { type: "button", class: "btn btn-ghost btn-sm", "aria-label": "Remove " + c.title, text: "\u00d7 " + c.title });
+          var x = h("button", { type: "button", class: "btn btn-ghost btn-sm", "aria-label": "Remove " + c.title, title: c.title, text: "\u00d7 " + shortName(c) });
           x.addEventListener("click", function () { put(K.compare, list(K.compare).filter(function (i) { return i !== c.id; })); paintChosen(); show(); });
           chosenBox.appendChild(x);
         });
@@ -585,18 +628,22 @@
       if (q.length < 2) return;
       api("discover/search", { q: q }).then(function (j) {
         j.results = j.scholarships || [];
-        if (!j.results.length) { found.appendChild(h("li", { class: "dc-muted", text: "No scholarship with that name. Try fewer words." })); return; }
+        if (!j.results.length) { found.appendChild(h("li", { class: "dc-muted" }, h("span", { text: "We don\u2019t have this one yet. " }), h("a", { href: "/scholarships", text: "Browse all scholarships" }))); return; }
         j.results.slice(0, 8).forEach(function (c) {
-          var add = h("button", { type: "button", class: "btn btn-ghost btn-sm", text: "Add to compare" });
+          var add = h("button", { type: "button", class: "btn btn-ghost btn-sm", "data-add": String(c.id), text: "Add to compare" });
+          mark(add);
           add.addEventListener("click", function () {
             var l = list(K.compare);
-            if (l.indexOf(c.id) < 0) { if (l.length >= 3) { add.textContent = "3 is the most"; return; } l.push(c.id); put(K.compare, l); }
-            add.textContent = "Added \u2713"; paintChosen(); show();
+            if (l.indexOf(c.id) >= 0) return;
+            if (l.length >= 3) { add.textContent = "Maximum 3, remove one first"; return; }
+            l.push(c.id); put(K.compare, l); jump = l.length >= 2; paintChosen(); show();
           });
           found.appendChild(h("li", {}, h("span", { text: c.title + (c.country ? " (" + c.country + ")" : "") }), add));
         });
       }).catch(function () { found.appendChild(h("li", { class: "dc-muted", text: "The search did not load. Try again." })); });
     });
+    var tryBtn = $("[data-dc-try] button");
+    tryBtn.addEventListener("click", function () { findForm.elements.q.value = tryBtn.textContent; findForm.querySelector("[type=submit]").click(); });
     paintChosen(); show();
     savedCards().then(function (cards) {
       if (cards.length < 2) return;
