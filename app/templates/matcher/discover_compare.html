@@ -16,9 +16,13 @@
   <div class="dc-chosen" data-dc-chosen aria-live="polite"></div>
   <div class="dc-try" data-dc-try><span class="dc-muted">Start with:</span> <button type="button" class="btn btn-ghost btn-sm" data-q="fully funded">Fully funded</button> <button type="button" class="btn btn-ghost btn-sm" data-q="germany">Germany</button> <button type="button" class="btn btn-ghost btn-sm" data-q="master&#39;s">Master&#39;s</button> <button type="button" class="btn btn-ghost btn-sm" data-q="computer science">Computer science</button> <button type="button" class="btn btn-ghost btn-sm" data-q="open to pakistani students">Open to Pakistani students</button> <button type="button" class="btn btn-ghost btn-sm" data-q="closing soon">Closing soon</button> </div>
   <p class="dc-muted">Or <a href="{{ url_for('public.scholarships') }}">browse all scholarships</a>. Scholarships you save also appear here to compare.</p>
-  <ul class="dc-found" data-dc-found></ul>
 </section>
-<section class="dc-pick" data-dc-pick hidden aria-labelledby="dc-pk"><h2 id="dc-pk">Choose from your saved scholarships (2 or 3)</h2><div class="dc-picklist" data-dc-picklist></div></section>
+<section class="dc-list" data-dc-panel hidden aria-labelledby="dc-lt">
+  <header class="dc-lhead"><span class="dc-lico">{{ icon('layers') }}</span><h2 id="dc-lt" data-dc-title></h2><button type="button" class="btn btn-ghost btn-sm" data-dc-clear>Clear all</button></header>
+  <ul class="dc-found" data-dc-found></ul>
+  <button type="button" class="btn btn-ghost dc-morelist" data-dc-morelist hidden>Show more</button>
+  <footer class="dc-lfoot"><p>You can compare up to 3 scholarships.</p><button type="button" class="btn btn-primary" data-dc-go>Compare (0)</button></footer>
+</section>
 <p class="dc-empty" data-dc-empty hidden>Choose at least two scholarships above, or <a href="{{ url_for('matcher.discover_page') }}">discover scholarships</a> first.</p>
 <div class="dc-result" data-dc-result data-shared="{{ shared_ids }}" hidden>
   <p data-dc-profile hidden><a href="{{ url_for('matcher.discover_profile') }}">Add your profile to see how well each one fits you &rarr;</a></p>

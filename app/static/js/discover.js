@@ -542,7 +542,7 @@
   };
 
   PAGES.compare = function () {
-    var table = $("[data-dc-table]"), empty = $("[data-dc-empty]"), pick = $("[data-dc-pick]"), pl = $("[data-dc-picklist]");
+    var table = $("[data-dc-table]"), empty = $("[data-dc-empty]"), panel = $("[data-dc-panel]");
     var result = $("[data-dc-result]"), diff = $("[data-dc-diff]"), swipe = $("[data-dc-swipe]"), jump = false, removed = null;
     var save = $("[data-dc-save]"), share = $("[data-dc-share]"), profileLine = $("[data-dc-profile]");
     // A shared link's choice is applied once per visit, so removing one and reloading does not bring it back.
@@ -628,14 +628,23 @@
         if (jump) { jump = false; result.scrollIntoView({ block: "start" }); }
       }).catch(function () { result.hidden = true; });
     }
+    var titleEl = $("[data-dc-title]"), moreBtn = $("[data-dc-morelist]"), goBtn = $("[data-dc-go]"), current = [], shown = 0;
     var found = $("[data-dc-found]"), chosenBox = $("[data-dc-chosen]"), findForm = $("[data-dc-find]");
     function mark(button) {
       var on = list(K.compare).indexOf(Number(button.getAttribute("data-add"))) >= 0;
       button.textContent = on ? "Added \u2713" : "Add to compare";
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+      var card = button.closest(".dc-pcard");
+      if (card) card.classList.toggle("is-on", on);
+    }
+    function paintFoot() {
+      var n = list(K.compare).length;
+      goBtn.textContent = "Compare (" + n + ")";
+      goBtn.disabled = n < 2;
     }
     function paintChosen() {
       var ids = list(K.compare); clear(chosenBox); $$("[data-add]", found).forEach(mark);
-      $$("input[id^='pk-']", pl).forEach(function (b) { b.checked = ids.indexOf(Number(b.id.slice(3))) >= 0; });
+      paintFoot();
       empty.hidden = ids.length >= 2;
       function offerUndo() {
         if (!removed) return;
@@ -659,17 +668,38 @@
         offerUndo();
       }).catch(function () {});
     }
-    // One row of a list (search result or import) with its Add button.
-    function item(c, note) {
-      var add = h("button", { type: "button", class: "btn btn-ghost btn-sm", "data-add": String(c.id), text: "Add to compare" });
-      mark(add);
+    // Small line icons for the cards (fixed shapes written here, never taken from data).
+    var ICONS = { cap: "M2 9l10-5 10 5-10 5-10-5zm4 2.5V16c0 1.5 2.700 3 6 3s6-1.500 6-3v-4.500", cal: "M5 5h14v15H5zM5 10h14M9 3v4M15 3v4",
+      pin: "M12 21s-6-5.500-6-11a6 6 0 0 1 12 0c0 5.500-6 11-6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" };
+    function svg(name) {
+      var ns = "http://www.w3.org/2000/svg", el = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
+      el.setAttribute("viewBox", "0 0 24 24"); el.setAttribute("class", "dc-svg"); el.setAttribute("aria-hidden", "true");
+      path.setAttribute("d", ICONS[name]); el.appendChild(path);
+      return el;
+    }
+    // One scholarship as a card: flag, name (a link to its page), deadline, match and Add to compare.
+    function item(c) {
+      var add = h("button", { type: "button", class: "btn btn-primary btn-sm", "data-add": String(c.id) });
       add.addEventListener("click", function () {
         var l = list(K.compare);
-        if (l.indexOf(c.id) >= 0) return;
-        if (l.length >= 3) { add.textContent = "Maximum 3, remove one first"; return; }
-        l.push(c.id); put(K.compare, l); jump = l.length >= 2; paintChosen(); show();
+        if (l.indexOf(c.id) >= 0) { removed = { id: c.id, name: shortName(c) }; put(K.compare, l.filter(function (i) { return i !== c.id; })); }
+        else if (l.length >= 3) { add.textContent = "Maximum 3, remove one first"; return; }
+        else { l.push(c.id); put(K.compare, l); }
+        paintChosen(); show();
       });
-      return h("li", {}, h("span", { text: c.title + (c.country ? " (" + c.country + ")" : "") + (note ? " \u00b7 " + note : "") }), add);
+      var banner = h("div", { class: "dc-pflag" }, c.flag ? h("img", { src: c.flag, alt: "", loading: "lazy" }) : null, h("span", { class: "dc-capdot" }, svg("cap")));
+      var percent = c.match && c.match.percent !== null ? c.match.percent : null;
+      var ring = h("div", { class: "dc-pring" }, h("span", { text: percent === null ? "\u2013" : percent + "%" }));
+      ring.style.setProperty("--p", String(percent || 0));
+      var match = h("div", { class: "dc-pmatch" }, ring, percent === null ? h("a", { href: "/scholarship-matcher/discover/profile", text: "Add profile" }) : h("small", { text: "Match" }));
+      var card = h("li", { class: "dc-pcard" }, banner,
+        h("div", { class: "dc-pmain" }, h("h3", {}, h("a", { href: c.url, text: c.title })), c.country ? h("span", { class: "dc-pill" }, svg("pin"), h("span", { text: c.country })) : null),
+        h("div", { class: "dc-pdate" }, svg("cal"), h("div", {}, h("small", { text: "Apply by" }), h("b", { text: c.deadline || "See the official site" }))),
+        match,
+        h("div", { class: "dc-pactions" }, add));
+      mark(add);
+      card.classList.toggle("is-on", list(K.compare).indexOf(c.id) >= 0);
+      return card;
     }
     /* "Add from...": the same list, filled from what the student already has elsewhere on the site. */
     var fromBtn = $("[data-dc-from]"), sources = $("[data-dc-sources]"), asked = 0;
@@ -678,9 +708,29 @@
     document.addEventListener("click", function (e) { if (!sources.hidden && !sources.contains(e.target) && e.target !== fromBtn) menu(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sources.hidden) { menu(false); fromBtn.focus(); } });
     function say(text, label, href) {
-      clear(found);
+      clear(found); current = []; shown = 0; moreBtn.hidden = true; panel.hidden = false;
       found.appendChild(h("li", { class: "dc-muted" }, h("span", { text: text + " " }), href ? h("a", { href: href, text: label }) : null));
     }
+    // Eight cards at a time. Search results carry only a name, so their card details are fetched for the eight about to be shown.
+    function more() {
+      var chunk = current.slice(shown, shown + 8), turn = asked;
+      var need = chunk.filter(function (c) { return c.deadline === undefined; }).map(function (c) { return c.id; });
+      moreBtn.disabled = true;
+      return cardsOf(need).then(function (full) {
+        if (turn !== asked) return;
+        if (!shown) clear(found);
+        chunk.forEach(function (c) { found.appendChild(item(full.filter(function (f) { return f.id === c.id; })[0] || c)); });
+        shown += chunk.length; moreBtn.disabled = false; moreBtn.hidden = shown >= current.length;
+      }).catch(function () { if (turn === asked) say("That list did not load. Try again."); });
+    }
+    function present(title, cards) {
+      titleEl.textContent = title; current = cards; shown = 0; panel.hidden = false; clear(found);
+      paintFoot();
+      return more();
+    }
+    moreBtn.addEventListener("click", more);
+    goBtn.addEventListener("click", function () { if (!result.hidden) result.scrollIntoView({ block: "start" }); });
+    $("[data-dc-clear]").addEventListener("click", function () { removed = null; put(K.compare, []); paintChosen(); show(); });
     function cardsOf(ids) { return ids.length ? discover({ profile: profile(), ids: ids.slice(0, 50) }).then(function (j) { return j.results; }) : Promise.resolve([]); }
     var SOURCES = {
       saved: { load: function () { return cardsOf(list(K.saved)); }, none: ["You have not saved any scholarship yet.", "Browse scholarships", "/scholarships"] },
@@ -699,49 +749,44 @@
       b.addEventListener("click", function () {
         var name = b.getAttribute("data-source"), source = SOURCES[name], turn = ++asked;
         menu(false);
+        titleEl.textContent = b.textContent.trim();
         say("Loading\u2026");
         source.load().then(function (cards) {
           if (turn !== asked) return;                       // a later choice wins
           if (cards === null) return say("The Matcher needs your profile first.", "Add your profile", "/scholarship-matcher/discover/profile");
           if (!cards.length) return say.apply(null, source.none);
-          clear(found);
-          cards.forEach(function (c) { found.appendChild(item(c, name === "matcher" && c.match && c.match.percent !== null ? c.match.percent + "% match" : "")); });
+          present(b.textContent.trim() + " (" + cards.length + ")", cards);
         }).catch(function () { if (turn === asked) say("That list did not load. Try again."); });
       });
     });
     findForm.addEventListener("submit", function (ev) {
       ev.preventDefault(); asked++;
-      var q = findForm.elements.q.value.trim(); clear(found);
+      var q = findForm.elements.q.value.trim(), turn = asked;
       if (q.length < 2) return;
+      titleEl.textContent = "Search results";
+      say("Loading\u2026");
       api("discover/search", { q: q }).then(function (j) {
-        j.results = j.scholarships || [];
-        if (!j.results.length) { found.appendChild(h("li", { class: "dc-muted" }, h("span", { text: "We don\u2019t have this one yet. " }), h("a", { href: "/scholarships", text: "Browse all scholarships" }))); return; }
-        j.results.slice(0, 8).forEach(function (c) {
-          found.appendChild(item(c));
-        });
-      }).catch(function () { found.appendChild(h("li", { class: "dc-muted", text: "The search did not load. Try again." })); });
+        if (turn !== asked) return;
+        var rows = j.scholarships || [];
+        if (!rows.length) return say("We don\u2019t have this one yet.", "Browse all scholarships", "/scholarships");
+        present("Search results (" + rows.length + ")", rows);
+      }).catch(function () { if (turn === asked) say("The search did not load. Try again."); });
     });
     $$("[data-dc-try] [data-q]").forEach(function (b) {
       b.addEventListener("click", function () { findForm.elements.q.value = b.getAttribute("data-q"); findForm.querySelector("[type=submit]").click(); });
     });
     paintChosen(); show();
-    savedCards().then(function (cards) {
-      if (cards.length < 2) return;
-      pick.hidden = false; clear(pl);
-      var chosen = list(K.compare).filter(function (i) { return cards.some(function (c) { return c.id === i; }); }).slice(0, 3);
-      if (chosen.length < 2 && list(K.compare).length < 2) chosen = cards.slice(0, 2).map(function (c) { return c.id; });
-      else if (chosen.length < 2) chosen = list(K.compare).slice(0, 3);
-      put(K.compare, chosen);
-      cards.forEach(function (c) {
-        var b = h("input", { type: "checkbox", id: "pk-" + c.id }); b.checked = chosen.indexOf(c.id) >= 0;
-        b.addEventListener("change", function () {
-          var l = list(K.compare).filter(function (x) { return x !== c.id; });
-          if (b.checked) { if (l.length >= 3) { b.checked = false; return; } l.push(c.id); }
-          put(K.compare, l); paintChosen(); show();
-        });
-        pl.appendChild(h("label", { class: "dc-pick", for: "pk-" + c.id }, b, h("span", { text: c.title })));
-      });
+    function others() {                                   // the profile's matches when there is one, else every open listing
+      return SOURCES.matcher.load().catch(function () { return null; }).then(function (cards) { return cards && cards.length ? cards : SOURCES.all.load(); });
+    }
+    savedCards().then(function (saved) {
+      if (list(K.compare).length < 2 && saved.length >= 2) put(K.compare, saved.slice(0, 2).map(function (c) { return c.id; }));
       paintChosen(); show();
+      return others().catch(function () { return []; }).then(function (rest) {
+        var ids = saved.map(function (c) { return c.id; });
+        var cards = saved.concat(rest.filter(function (c) { return ids.indexOf(c.id) < 0; }));
+        if (!asked && cards.length) present("Choose scholarships to compare (2 or 3)", cards);       // a search already made wins
+      });
     }).catch(function () { /* the search above still works */ });
   };
 
