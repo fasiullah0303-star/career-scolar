@@ -2,6 +2,10 @@
 {% from "_macros.html" import icon with context %}
 {% block head_scripts %}<link rel="stylesheet" href="{{ url_for('static', filename='css/calc.css') }}">
 <script src="{{ url_for('static', filename='js/calc.js') }}" defer></script>{% endblock %}
+{# No floating helper here: on phones it covered the + and = keys. #}
+{% block buddy_css %}{% endblock %}
+{% block buddy_js %}{% endblock %}
+{% block buddy %}{% endblock %}
 {% block content %}
 <div class="page-head"><div class="wrap">
   <h1>Calculator</h1>
@@ -15,8 +19,8 @@
           ('7','7',''), ('8','8',''), ('9','9',''), ('*','×','op'),
           ('4','4',''), ('5','5',''), ('6','6',''), ('-','−','op'),
           ('1','1',''), ('2','2',''), ('3','3',''), ('+','+','op'),
-          ('0','0','wide'), ('.','.',''), ('=','=','eq')) %}
-      <button type="button" class="calc-key {{ cls }}" data-key="{{ k }}"{% if k == 'back' %} aria-label="Delete last digit"{% elif k == 'clear' %} aria-label="Clear"{% endif %}>{{ label }}</button>
+          ('neg','+/−',''), ('0','0',''), ('.','.',''), ('=','=','eq')) %}
+      <button type="button" class="calc-key {{ cls }}" data-key="{{ k }}"{% if k == 'back' %} aria-label="Delete last digit"{% elif k == 'clear' %} aria-label="Clear"{% elif k == 'neg' %} aria-label="Change between plus and minus"{% endif %}>{{ label }}</button>
       {% endfor %}
     </div>
   </div>
@@ -26,7 +30,7 @@
       <li>8 % of 2500: type 2500 × 8 % = and you get 200.</li>
       <li>Add 10 % to 900: type 900 + 10 % = and you get 990.</li>
       <li>Take 25 % off 400: type 400 − 25 % = and you get 300.</li>
-      <li>Marks as a percentage: type 850 ÷ 1100 × 100 = and you get 77.27.</li>
+      <li>Marks as a percentage: type 850 ÷ 1100 × 100 = and you get 77.27272727, which is about 77.27.</li>
     </ul>
     <p>Planning the money for a degree abroad? Use the <a href="{{ url_for('public.cost_calculator') }}">study abroad cost calculator</a>.</p>
     <noscript><p>The calculator needs JavaScript.</p></noscript>
