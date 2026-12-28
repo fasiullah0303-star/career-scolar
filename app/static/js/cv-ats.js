@@ -365,9 +365,11 @@
   var timer;
   function later() { clearTimeout(timer); timer = setTimeout(paint, 80); }
 
+  // A file that cannot be read must not leave an earlier file's score on screen.
+  function refuse(why) { uploaded = null; paint(); msg.textContent = why; }
   function check(name, text) {
     if (tokens(text).length < 20) {
-      msg.textContent = "We could not read enough text from this. If the PDF is a scan or a picture, recruiting software cannot read it either: save it again from Word or a CV builder.";
+      refuse("We could not read enough text from this. If the PDF is a scan or a picture, recruiting software cannot read it either: save it again from Word or a CV builder.");
       return;
     }
     uploaded = { name: name, text: text };
@@ -392,12 +394,12 @@
     fileInput.value = "";
     if (!f) return;
     var kind = /\.pdf$/i.test(f.name) ? "pdf" : /\.docx$/i.test(f.name) ? "docx" : /\.txt$/i.test(f.name) ? "txt" : "";
-    if (!kind) { msg.textContent = "Please choose a PDF, a Word file (.docx) or a text file."; return; }
-    if (f.size > MAX_FILE) { msg.textContent = "That file is larger than 5 MB. A CV is usually much smaller."; return; }
+    if (!kind) { refuse("Please choose a PDF, a Word file (.docx) or a text file."); return; }
+    if (f.size > MAX_FILE) { refuse("That file is larger than 5 MB. A CV is usually much smaller."); return; }
     msg.textContent = "Reading your file\u2026";
     var read = kind === "txt" ? f.text() : f.arrayBuffer().then(kind === "pdf" ? pdfText : docxText);
     read.then(function (text) { check(f.name, text); }).catch(function () {
-      msg.textContent = "We could not open this file. It may be damaged or password protected. You can paste the text of your CV instead.";
+      refuse("We could not open this file. It may be damaged or password protected. You can paste the text of your CV instead.");
     });
   });
   $("[data-ats-check]").addEventListener("click", function () {
