@@ -150,8 +150,11 @@ html[data-theme="light"] .dc::before { opacity: .45; }
 .dc-result { display: grid; gap: 8px; scroll-margin-top: 90px; min-width: 0; }
 .dc-table tr[hidden] { display: none; }
 .dc-table tr.dc-differs td { background: rgba(0, 217, 255, .08); font-weight: 600; }
-.dc-more summary { cursor: pointer; }
-.dc-more p { margin: 8px 0 0; font-weight: 400; }
+.dc-fold summary { cursor: pointer; }
+.dc-fold-less { display: none; color: var(--electric-cyan); }
+.dc-fold[open] .dc-fold-short { display: none; }
+.dc-fold[open] .dc-fold-less { display: inline; }
+.dc-fold p { margin: 8px 0 0; font-weight: 400; }
 body.dc-table-in-view .sb, body.dc-table-in-view .sb-restore { visibility: hidden; }
 @media (max-width: 720px) { .dc-table th, .dc-table td { min-width: 140px; padding: 8px 10px; } .dc-table tbody th { min-width: 100px; width: 100px; position: sticky; left: 0; background: var(--surface, #0b1428); z-index: 1; } }
 .dc-alertlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }

@@ -555,7 +555,8 @@
     // Long record text is folded: the first words, with the rest one tap away. Nothing is rewritten or summarised.
     function fold(text) {
       if (text.length <= 110) return document.createTextNode(text);
-      return h("details", { class: "dc-more" }, h("summary", { text: text.slice(0, 100).replace(/\s+\S*$/, "") + "\u2026 more" }), h("p", { text: text }));
+      return h("details", { class: "dc-fold" }, h("summary", {}, h("span", { class: "dc-fold-short", text: text.slice(0, 100).replace(/\s+\S*$/, "") + "\u2026 more" }),
+        h("span", { class: "dc-fold-less", text: "Less" })), h("p", { text: text }));
     }
     var ROWS = [["Match", function (c) { return c.match.percent === null ? "" : c.match.percent + "% (" + c.match.factors + " factor" + (c.match.factors === 1 ? "" : "s") + ")"; }],
       ["Country", function (c) { return c.country; }], ["Organization", function (c) { return c.facts.organization; }], ["Funding", function (c) { return c.funding; }],
@@ -565,6 +566,8 @@
       ["Minimum marks", function (c) { return c.facts.marks; }],
       ["Language", function (c) {
         var known = !/unknown/i.test(c.facts.language), d = c.facts.language_details;
+        // "Other English-language tests: Accepted: TOEFL ..." reads better as "Accepted tests: TOEFL ..."
+        if (/^Accepted:/.test(d) && /^Other/i.test(c.facts.language)) return d.replace(/^Accepted:/, "Accepted tests:");
         return d ? (known ? c.facts.language + ": " : "") + d : known ? c.facts.language : "See the official website";
       }],
       ["International applicants", function (c) { return c.facts.international; }]];
