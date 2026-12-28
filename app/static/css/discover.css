@@ -428,3 +428,6 @@ html[data-theme="light"] .dc .dc-profile-card strong, html[data-theme="light"] .
 html[data-theme="light"] .dc .dc-profile-card .dc-ring-bg { stroke: rgba(18, 101, 255, .16); }
 html[data-theme="light"] .dc .dc-profile-card a { color: #0A47B0; border-color: rgba(18, 101, 255, .35); }
 html[data-theme="light"] .dc .dc-pc-list li:not(.dc-done)::before { border: 2px solid #7A89A8; background: transparent; }
+
+/* Compare page: the "choose at least two" line lines up with the text around it. */
+body:has(.dc-find) .dc-empty { text-align: left; padding-inline: 0; }
