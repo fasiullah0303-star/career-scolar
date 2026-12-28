@@ -34,6 +34,10 @@
    "responsibility responsibilities responsible duties duty include includes including included description summary overview about benefits salary location remote hybrid office " +
    "new well also plus like help support provide providing ensure ensuring use using used make making based across one two three first day days week time full part level " +
    "please send cv resume cover letter date deadline closing equal opportunities ideal successful offer offers we're you'll you're our's someone people person " +
+   "pleased invite invites invited department faculty school institute college center centre principal investigator assistant officer " +
+   "support supports supported supporting closely based role about holding hold what you'll discipline attention detail details essential desirable findings present presenting " +
+   "meeting meetings record records maintain maintaining perform performing prepare preparing project projects funded funding background backgrounds welcome generous flexible " +
+   "annual leave pension pensions deliver delivering manage managing develop developing contribute contributing figure figures key area areas high level range wide variety " +
    "degree bachelor bachelors master masters phd university student students graduate graduates minimum least current currently highly closely strongly effectively").split(" ").forEach(function (w) { STOP[w] = true; });
   // Two or three word skills are only recognised as one keyword when they are on this list, or repeat in the advert.
   var PHRASES = ["machine learning", "deep learning", "data analysis", "data science", "project management", "customer service", "digital marketing", "social media",
@@ -41,8 +45,11 @@
     "lesson planning", "classroom management", "academic writing", "report writing", "research methods", "literature review", "field work", "laboratory work",
     "problem solving", "time management", "critical thinking", "microsoft office", "power bi", "version control", "rest api", "cloud computing", "user research",
     "graphic design", "content writing", "human resources", "risk management", "statistical analysis"];
+  // Sentences about the employer's benefits or equality policy are not about the applicant.
+  var BOILER = /equal opportunit|regardless of|welcome applications|pension|annual leave|days of leave|flexible working|employee benefits|we offer|diversity and inclusion/i;
   var KNOWN = ("python java javascript typescript sql r matlab excel word powerpoint tableau spss stata latex git github docker kubernetes linux aws azure react node django flask html css " +
-    "autocad solidworks photoshop illustrator figma salesforce sap tensorflow pytorch pandas numpy gis arcgis accounting auditing marketing seo teaching research communication leadership teamwork").split(" ");
+    "autocad solidworks photoshop illustrator figma salesforce sap tensorflow pytorch pandas numpy gis arcgis accounting auditing marketing seo teaching research communication leadership teamwork "
+    + "icp-ms gc-ms hplc pcr qgis revit ansys labview simulink hadoop spark mongodb postgresql jira excel-vba vba ielts toefl").split(" ");
 
   function tokens(text) {
     return (String(text).toLowerCase().replace(/\u2019/g, "'").match(/[a-z][a-z0-9+#.'-]*[a-z0-9+#]|[a-z]/g) || []).map(function (w) { return w.replace(/\.$/, ""); });
@@ -55,6 +62,10 @@
   function stems(text) { return " " + tokens(text).map(stem).join(" ") + " "; }
 
   function keywords(jd) {
+    jd = String(jd).split(/(?<=[.!?])\s+|\n+/).filter(function (s) { return !BOILER.test(s); }).join("\n");
+    // Short capitalised terms such as ICP-MS or CFD are tools and methods worth listing even if named once.
+    var acronyms = {};
+    (jd.match(/\b[A-Z][A-Z0-9]+(?:-[A-Z0-9]+)*\b/g) || []).forEach(function (a) { acronyms[a.toLowerCase()] = true; });
     var words = tokens(jd), found = {}, list = [];
     var add = function (term, n, known) {
       var key = term.split(" ").map(stem).join(" ");
@@ -76,13 +87,16 @@
     }
     Object.keys(pairs).forEach(function (p) { if (pairs[p] > 1 && PHRASES.indexOf(p) < 0) add(p, pairs[p], false); });
     words.forEach(function (w) {
-      var known = KNOWN.indexOf(w) >= 0;
+      var known = KNOWN.indexOf(w) >= 0 || !!acronyms[w] && !STOP[w];
       if (STOP[w] || (w.length < 3 && !known) || /^\d/.test(w)) return;
       // a single word already covered by a phrase is not listed twice
       if (list.some(function (k) { return k.term.indexOf(" ") > 0 && k.term.split(" ").indexOf(w) >= 0; })) return;
       add(w, 1, known);
     });
-    return list.sort(function (a, b) { return (b.known - a.known) || (b.n - a.n); }).slice(0, 20);
+    list.sort(function (a, b) { return (b.known - a.known) || (b.n - a.n); });
+    // Once there are enough real skills or repeated terms, ordinary words mentioned once are left out.
+    var strong = list.filter(function (k) { return k.known || k.n > 1; });
+    return (strong.length >= 8 ? strong : list).slice(0, 18);
   }
 
   /* ------------------------------------------------------------ scoring */
@@ -273,6 +287,7 @@
     tipList.textContent = "";
     partList.textContent = "";
     kwBox.textContent = "";
+    $("[data-ats-more]").hidden = empty;
     if (empty) return;
     (r.tips.length ? r.tips : ["Nothing big is missing. Read it once more for spelling, and tailor it to each job."]).forEach(function (t) { tipList.appendChild(el("li", "", t)); });
     r.parts.forEach(function (p) {
@@ -295,6 +310,7 @@
       return;
     }
     uploaded = { name: name, text: text };
+    $("[data-ats-more]").open = true;
     msg.textContent = "Done. The score above is for this file. It was read on your device and not uploaded.";
     paint();
     box.querySelector(".ats-head").scrollIntoView({ block: "start" });
@@ -323,5 +339,5 @@
     check("the text you pasted", paste.value);
   });
   back.addEventListener("click", function () { uploaded = null; msg.textContent = ""; paint(); });
-  if (chip) chip.addEventListener("click", function () { box.scrollIntoView({ block: "start" }); });
+  if (chip) chip.addEventListener("click", function () { $("[data-ats-more]").open = true; box.scrollIntoView({ block: "start" }); });
 })();

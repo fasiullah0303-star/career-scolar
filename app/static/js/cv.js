@@ -568,7 +568,7 @@
 
     $("[data-clear]", root).addEventListener("click", function () {
       if (!form.hasAttribute("data-confirm")) { form.setAttribute("data-confirm", "1"); status.textContent = "Press 'Clear everything' again to delete your draft from this device."; return; }
-      store.del(DRAFT_KEY); location.reload();
+      store.del(DRAFT_KEY); store.del("cs_cv_jd"); location.reload();
     });
 
     document.documentElement.setAttribute("data-cv-theme", theme);
