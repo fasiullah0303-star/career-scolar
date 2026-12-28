@@ -543,7 +543,7 @@
 
   PAGES.compare = function () {
     var table = $("[data-dc-table]"), empty = $("[data-dc-empty]"), panel = $("[data-dc-panel]");
-    var result = $("[data-dc-result]"), diff = $("[data-dc-diff]"), swipe = $("[data-dc-swipe]"), jump = false, removed = null;
+    var result = $("[data-dc-result]"), diff = $("[data-dc-diff]"), swipe = $("[data-dc-swipe]"), jump = false;
     var save = $("[data-dc-save]"), share = $("[data-dc-share]"), profileLine = $("[data-dc-profile]");
     // A shared link's choice is applied once per visit, so removing one and reloading does not bring it back.
     var shared = result.getAttribute("data-shared");
@@ -646,26 +646,15 @@
       var ids = list(K.compare); clear(chosenBox); $$("[data-add]", found).forEach(mark);
       paintFoot();
       empty.hidden = ids.length >= 2;
-      function offerUndo() {
-        if (!removed) return;
-        var undo = h("button", { type: "button", class: "btn btn-ghost btn-sm", text: "Undo" }), back = removed;
-        undo.addEventListener("click", function () {
-          var l = list(K.compare);
-          if (l.indexOf(back.id) < 0 && l.length < 3) { l.push(back.id); put(K.compare, l); }
-          removed = null; paintChosen(); show();
-        });
-        chosenBox.appendChild(h("p", { class: "dc-muted", role: "status" }, h("span", { text: "Removed " + back.name + ". " }), undo));
-      }
-      if (!ids.length) return offerUndo();
+      if (!ids.length) return;
       discover({ profile: profile(), ids: ids }).then(function (j) {
         clear(chosenBox);
         chosenBox.appendChild(h("p", { class: "dc-muted", text: j.results.length + " of 3 chosen" + (j.results.length < 2 ? ": choose at least 2." : ".") }));
         j.results.forEach(function (c) {
           var x = h("button", { type: "button", class: "btn btn-ghost btn-sm", "aria-label": "Remove " + c.title, title: c.title, text: "\u00d7 " + shortName(c) });
-          x.addEventListener("click", function () { removed = { id: c.id, name: shortName(c) }; put(K.compare, list(K.compare).filter(function (i) { return i !== c.id; })); paintChosen(); show(); });
+          x.addEventListener("click", function () { put(K.compare, list(K.compare).filter(function (i) { return i !== c.id; })); paintChosen(); show(); });
           chosenBox.appendChild(x);
         });
-        offerUndo();
       }).catch(function () {});
     }
     // Small line icons for the cards (fixed shapes written here, never taken from data).
@@ -682,7 +671,7 @@
       var add = h("button", { type: "button", class: "btn btn-primary btn-sm", "data-add": String(c.id) });
       add.addEventListener("click", function () {
         var l = list(K.compare);
-        if (l.indexOf(c.id) >= 0) { removed = { id: c.id, name: shortName(c) }; put(K.compare, l.filter(function (i) { return i !== c.id; })); }
+        if (l.indexOf(c.id) >= 0) { put(K.compare, l.filter(function (i) { return i !== c.id; })); }
         else if (l.length >= 3) { add.textContent = "Maximum 3, remove one first"; return; }
         else { l.push(c.id); put(K.compare, l); }
         paintChosen(); show();
@@ -730,7 +719,7 @@
     }
     moreBtn.addEventListener("click", more);
     goBtn.addEventListener("click", function () { if (!result.hidden) result.scrollIntoView({ block: "start" }); });
-    $("[data-dc-clear]").addEventListener("click", function () { removed = null; put(K.compare, []); paintChosen(); show(); });
+    $("[data-dc-clear]").addEventListener("click", function () { put(K.compare, []); paintChosen(); show(); });
     function cardsOf(ids) { return ids.length ? discover({ profile: profile(), ids: ids.slice(0, 50) }).then(function (j) { return j.results; }) : Promise.resolve([]); }
     var SOURCES = {
       saved: { load: function () { return cardsOf(list(K.saved)); }, none: ["You have not saved any scholarship yet.", "Browse scholarships", "/scholarships"] },
@@ -771,9 +760,6 @@
         if (!rows.length) return say("We don\u2019t have this one yet.", "Browse all scholarships", "/scholarships");
         present("Search results (" + rows.length + ")", rows);
       }).catch(function () { if (turn === asked) say("The search did not load. Try again."); });
-    });
-    $$("[data-dc-try] [data-q]").forEach(function (b) {
-      b.addEventListener("click", function () { findForm.elements.q.value = b.getAttribute("data-q"); findForm.querySelector("[type=submit]").click(); });
     });
     paintChosen(); show();
     function others() {                                   // the profile's matches when there is one, else every open listing
