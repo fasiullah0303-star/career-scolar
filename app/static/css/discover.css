@@ -150,6 +150,13 @@ html[data-theme="light"] .dc::before { opacity: .45; }
 .dc-result { display: grid; gap: 8px; scroll-margin-top: 90px; min-width: 0; }
 .dc-table tr[hidden] { display: none; }
 .dc-table tr.dc-differs td { background: rgba(0, 217, 255, .08); font-weight: 600; }
+.dc-try, .dc-next-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dc-urgent { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #f59e0b; color: #201400; font-size: .75rem; font-weight: 700; }
+.dc-block-link { display: block; margin-top: 4px; }
+.dc-table td .btn { margin: 0 6px 6px 0; }
+.dc-glossary summary { cursor: pointer; font-weight: 600; }
+.dc-glossary dt { font-weight: 700; margin-top: 8px; }
+.dc-glossary dd { margin: 0; }
 .dc-fold summary { cursor: pointer; }
 .dc-fold-less { display: none; color: var(--electric-cyan); }
 .dc-fold[open] .dc-fold-short { display: none; }

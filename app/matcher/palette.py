@@ -1,12 +1,13 @@
 """Backend for the Discover command palette: real scholarship search and country / funding shortcuts. Nothing is invented: every
 result is a published scholarship from the database, and a shortcut is offered only when at least one scholarship matches it."""
 import re
+from datetime import timedelta
 
 from .. import countries as C
 from .. import growth as GR
 from .. import opportunities as O
 from ..db import query
-from ..utils import iso_utc
+from ..utils import iso_utc, utcnow
 
 LIMIT = 6
 # Short names students type. Full country names come from countries.NAMES.
@@ -68,6 +69,39 @@ def _listed(code, fund, ids=None):
     return [o for o in rows if ids is None or o["id"] in ids]
 
 
+# Subject words a student types, matched against the title and subject only. A passing mention in a long description
+# ("some computer science") does not make a genome programme a computing one.
+_COMPUTING = (r"comput(er|ing)\b|computational science|software|informatics|cyber|data (science|engineering|intensive)|"
+              r"artificial intelligence|machine learning")
+SUBJECTS = {name: _COMPUTING for name in ("computer science", "computing", "cs", "it", "software", "software engineering", "information technology")}
+SUBJECTS.update({"ai": r"artificial intelligence|machine learning", "data science": r"data (science|engineering|intensive)"})
+
+# The starting points offered on the compare page: the whole query must match.
+QUICK = {"master's": ("(',' || education_levels || ',') LIKE ? OR (',' || education_levels || ',') LIKE ?", ("%,masters,%", "%,ms,%")),
+         "open to pakistani students": ("eligible_countries LIKE ? OR eligible_countries LIKE ?", ("%,PK,%", "%,ALL,%")),
+         "closing soon": ("deadline_utc IS NOT NULL AND deadline_utc < ?", None)}
+
+
+def _open_scholarships(where="1", args=()):
+    rows = query("SELECT * FROM opportunities WHERE kind = 'scholarship' AND status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?) "
+                 f"AND ({where}) ORDER BY CASE WHEN deadline_utc IS NULL THEN 1 ELSE 0 END, deadline_utc, id", (iso_utc(), *args))
+    return [O.enrich(r, light=True) for r in rows]
+
+
+def _special(q):
+    """Listings for a quick start or a subject word, or None when the query is neither."""
+    if q in QUICK:
+        where, args = QUICK[q]
+        return _open_scholarships(where, args if args is not None else (iso_utc(utcnow() + timedelta(days=30)),))
+    pattern = SUBJECTS.get(q)
+    if not pattern:
+        return None
+    rx = re.compile(r"\b(?:" + pattern + ")", re.I)
+    rows = _open_scholarships()
+    named = [o for o in rows if rx.search(o["title"])]
+    return named + [o for o in rows if o not in named and rx.search(o.get("field_of_study") or "")]
+
+
 def search(q):
     """{"scholarships": [{id, title, organization, country, url}], "filters": [{label, url}]}.
     A country or funding word narrows the list to that country or funding type; any other words must match the record text."""
@@ -75,9 +109,12 @@ def search(q):
     out = {"scholarships": [], "filters": []}
     if len(q) < 2:
         return out
-    code, fund, flabel, rest = intents(q)
+    special = _special(q)
+    code, fund, flabel, rest = ("", "", "", q) if special is not None else intents(q)
     words = [w for w in rest.split() if w not in GENERIC]
-    if code or fund:
+    if special is not None:
+        items = special
+    elif code or fund:
         if words:
             found, _g = GR.search(" ".join(words), limit=200)
             items = _listed(code, fund, {o["id"] for o in found})

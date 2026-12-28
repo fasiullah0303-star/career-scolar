@@ -163,8 +163,10 @@ def discover_saved():
 
 @bp.route("/discover/compare")
 def discover_compare():
+    # A shared link names the scholarships to compare (?ids=12,15). Only numbers are passed on to the page.
+    ids = [p for p in request.args.get("ids", "").split(",") if p.isdecimal() and len(p) <= 9]
     return _dc_page("matcher/discover_compare.html", "Compare scholarships", "Compare two or three scholarships side by side.",
-                    "/scholarship-matcher/discover/compare", page="compare")
+                    "/scholarship-matcher/discover/compare", page="compare", shared_ids=",".join(list(dict.fromkeys(ids))[:3]))
 
 
 @bp.route("/discover/alerts")

@@ -147,3 +147,16 @@ def test_a_stated_closing_time_is_not_shown_as_anywhere_on_earth(client):
         r = query("SELECT deadline_time, deadline_utc FROM opportunities WHERE slug = ?",
                   ("erasmus-mundus-joint-master-flood-risk-management-frm-scholarship-2027-intake",), one=True)
     assert r["deadline_time"] == "23:59" and r["deadline_utc"].startswith("2027-01-03T22:59")
+
+
+def test_compare_search_understands_subjects_and_quick_starts(client):
+    from app.matcher import palette
+    with client.application.test_request_context("/"):
+        cs = [s["title"] for s in palette.search("computer science")["scholarships"]]
+        assert cs and not any("Genome" in t for t in cs)
+        assert palette.search("closing soon") is not None and palette.search("master's")["scholarships"]
+
+
+def test_compare_shared_link_passes_only_numbers_to_the_page(client):
+    html = client.get("/scholarship-matcher/discover/compare?ids=3,abc,3,5,<x>,7,9").get_data(as_text=True)
+    assert 'data-shared="3,5,7"' in html
