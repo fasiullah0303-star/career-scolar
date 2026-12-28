@@ -4,6 +4,10 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cost-calc.css') }}">
 <script src="{{ url_for('static', filename='js/cost-calc.js') }}" defer></script>
 {% endblock %}
+{# No floating helper here: it covered the input boxes and the table. #}
+{% block buddy_css %}{% endblock %}
+{% block buddy_js %}{% endblock %}
+{% block buddy %}{% endblock %}
 {% block content %}
 <section class="page-head"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">Cost calculator</li></ol></nav>
@@ -15,8 +19,11 @@
   <form class="cc-form" data-cc autocomplete="off" novalidate>
     <div class="cc-grid">
       <fieldset class="cc-box"><legend><span class="n">1</span>What it costs</legend>
-        <div class="field"><label for="cc-cur">Currency (only a label, nothing is converted)</label>
-          <select class="input" id="cc-cur" data-k="cur"><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>CHF</option><option>SEK</option><option>NOK</option><option>DKK</option><option>JPY</option><option>PKR</option><option>INR</option></select></div>
+        <div class="field"><label for="cc-cur">Currency of the costs you type (changing it does not convert them)</label>
+          <select class="input" id="cc-cur" data-k="cur"><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>CHF</option><option>SEK</option><option>NOK</option><option>DKK</option><option>JPY</option><option>PKR</option><option>INR</option><option>CNY</option><option>TRY</option><option>HUF</option><option>SAR</option><option>MYR</option><option>KRW</option></select></div>
+        <div class="field"><label for="cc-home">Also show the result in your home currency</label>
+          <select class="input" id="cc-home" data-k="home"><option>PKR</option><option>INR</option><option>BDT</option><option>NPR</option><option>LKR</option><option>NGN</option><option>KES</option><option>GHS</option><option>EGP</option><option>IDR</option><option>VND</option><option>USD</option></select></div>
+        <div class="field"><label for="cc-rate" data-cc-ratelabel>Exchange rate to your home currency</label><input class="input" id="cc-rate" data-k="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="Type today's rate from your bank"></div>
         <div class="field"><label for="cc-years">Length of the programme, in years</label><input class="input" id="cc-years" data-k="years" type="number" inputmode="decimal" min="0.5" max="10" step="0.5" value="2"></div>
         <div class="field"><label for="cc-tuition">Tuition fee for one year</label><input class="input" id="cc-tuition" data-k="tuition" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
         <div class="field"><label for="cc-living">Living costs for one month (rent, food, transport)</label><input class="input" id="cc-living" data-k="living" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
@@ -24,7 +31,7 @@
         <div class="field"><label for="cc-visa">Visa or residence permit, once</label><input class="input" id="cc-visa" data-k="visa" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
         <div class="field"><label for="cc-flights">Return flight home, per trip</label><input class="input" id="cc-flights" data-k="flights" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
         <div class="field"><label for="cc-trips">Trips home during the programme</label><input class="input" id="cc-trips" data-k="trips" type="number" inputmode="numeric" min="0" max="20" step="1" value="1"></div>
-        <div class="field"><label for="cc-other">Other one-time costs (deposit, laptop, books, language test)</label><input class="input" id="cc-other" data-k="other" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+        <div class="field"><label for="cc-other">Other one-time costs (laptop, books, language test, documents)</label><input class="input" id="cc-other" data-k="other" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
       </fieldset>
       <fieldset class="cc-box"><legend><span class="n">2</span>What the scholarship pays</legend>
         <p class="cc-hint">Read the funding section of the official call. Leave a box empty if it does not say.</p>
@@ -33,19 +40,37 @@
         <div class="field"><label for="cc-amonths">Months the allowance is paid (leave empty for the whole programme)</label><input class="input" id="cc-amonths" data-k="amonths" type="number" inputmode="numeric" min="0" max="120" step="1" placeholder=""></div>
         <label class="cc-check"><input type="checkbox" data-k="cins"> <span>It pays the health insurance</span></label>
         <label class="cc-check"><input type="checkbox" data-k="cvisa"> <span>It pays the visa or permit</span></label>
-        <label class="cc-check"><input type="checkbox" data-k="cflight"> <span>It pays the flights</span></label>
-        <div class="cc-actions"><button class="btn btn-ghost btn-sm" type="button" data-cc-reset>Clear everything</button></div>
+        <label class="cc-check"><input type="checkbox" data-k="cflight"> <span>It pays for flights</span></label>
+        <div class="field"><label for="cc-ftrips">How many of your trips it pays for (empty means 1)</label><input class="input" id="cc-ftrips" data-k="ftrips" type="number" inputmode="numeric" min="0" max="20" step="1" placeholder="1"></div>
+      </fieldset>
+      <fieldset class="cc-box"><legend><span class="n">3</span>Before you leave</legend>
+        <p class="cc-hint">Money you need before any allowance reaches you. Visa, insurance, one-time costs and one flight are taken from your answers above.</p>
+        <div class="field"><label for="cc-deposit">Deposits you pay before or on arrival (housing, university)</label><input class="input" id="cc-deposit" data-k="deposit" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+        <div class="field"><label for="cc-rent">First month's rent</label><input class="input" id="cc-rent" data-k="rent" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+        <div class="field"><label for="cc-advance">Advance or settlement payment promised in your offer letter</label><input class="input" id="cc-advance" data-k="advance" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+      </fieldset>
+      <fieldset class="cc-box"><legend><span class="n">4</span>What you already have</legend>
+        <div class="field"><label for="cc-have">Savings, family support and one-time grants</label><input class="input" id="cc-have" data-k="have" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+        <div class="cc-actions"><button class="btn btn-ghost btn-sm" type="button" data-cc-undo hidden>Undo clear</button><button class="btn btn-ghost btn-sm" type="button" data-cc-reset>Clear everything</button></div>
       </fieldset>
     </div>
     <section class="cc-result" aria-live="polite" aria-labelledby="cc-rh">
       <h2 id="cc-rh">Your result</h2>
-      <p class="cc-empty" data-cc-empty>Type the costs on the left and the result appears here.</p>
+      <p class="cc-empty" data-cc-empty>Type your costs above and the result appears here.</p>
       <div data-cc-out hidden>
         <div class="cc-big"><div><span>Total cost</span><b data-o="total"></b></div><div><span>Paid by the scholarship</span><b data-o="covered"></b></div><div class="cc-you"><span>You need to find</span><b data-o="you"></b></div></div>
         <div class="cc-bar" role="img" aria-label="Share of the total paid by the scholarship"><i data-cc-bar data-pct="0"></i></div>
         <p class="cc-note" data-o="pct"></p>
-        <table class="cc-table"><caption class="sr-only">Cost breakdown</caption><thead><tr><th scope="col">Item</th><th scope="col">Cost</th><th scope="col">Scholarship</th><th scope="col">You</th></tr></thead><tbody data-o="rows"></tbody></table>
+        <p class="cc-note" data-o="spare"></p>
+        <p class="cc-note" data-o="home"></p>
+        <p class="cc-note cc-strong" data-o="still"></p>
+        <div class="cc-scroll"><table class="cc-table"><caption class="sr-only">Cost breakdown</caption><thead><tr><th scope="col">Item</th><th scope="col">Cost</th><th scope="col">Scholarship</th><th scope="col">You</th></tr></thead><tbody data-o="rows"></tbody></table></div>
         <p class="cc-note" data-o="permonth"></p>
+        <div class="cc-before" data-cc-before hidden>
+          <h3>Money needed before you leave: <span data-o="before"></span></h3>
+          <ul data-o="beforelist"></ul>
+          <p class="cc-note" data-o="beforenote"></p>
+        </div>
       </div>
     </section>
   </form>

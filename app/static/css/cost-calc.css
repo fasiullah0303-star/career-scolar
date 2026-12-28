@@ -18,8 +18,13 @@
 .cc-bar { height: 14px; border-radius: 999px; background: rgba(120, 130, 160, .25); overflow: hidden; }
 .cc-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #12a86b, #1265ff); border-radius: 999px; transition: width .25s ease; }
 .cc-note { margin: 10px 0 0; }
-.cc-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .95rem; }
+.cc-warn { margin: 0; font-size: .85rem; font-weight: 600; color: var(--warn, #b45309); }
+.cc-strong { font-weight: 700; }
+.cc-before { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color, #d9e0ee); }
+.cc-before h3 { margin: 0 0 8px; font-size: 1.1rem; }
+.cc-scroll { overflow-x: auto; }
+.cc-table { overflow-wrap: normal; word-break: normal; width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .95rem; }
 .cc-table th, .cc-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border-color, #d9e0ee); }
 .cc-table td:nth-child(n+2), .cc-table thead th:nth-child(n+2) { text-align: right; }
 .cc-prose { margin-top: 28px; max-width: 760px; }
-@media (max-width: 760px) { .cc-grid { grid-template-columns: 1fr; } .cc-big { grid-template-columns: 1fr; } .cc-table { font-size: .88rem; } }
+@media (max-width: 760px) { .cc-grid { grid-template-columns: 1fr; } .cc-big { grid-template-columns: 1fr; } .cc-table { font-size: .82rem; } .cc-table th, .cc-table td { padding: 8px 4px; } }

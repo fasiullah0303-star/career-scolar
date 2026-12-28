@@ -1263,14 +1263,16 @@
     "official_source_url": "https://www.tue.nl/en/working-at-tue/vacancy-overview/assistant-professor-in-ultra-low-latency-hybrid-neuromorphic-photonics",
     "application_url": "https://www.tue.nl/en/working-at-tue/vacancy-overview/assistant-professor-in-ultra-low-latency-hybrid-neuromorphic-photonics",
     "deadline_date": "2027-01-08",
-    "deadline_note": "The page gives a date but no closing time. Apply a day or two earlier to be safe.",
+    "deadline_note": "",
     "verification_status": "verified",
     "verification_notes": "Deadline and key details read on the official page (tue.nl) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "meta_description": "TU Eindhoven assistant professor in neuromorphic photonics, 4,925 to 6,682 EUR gross a month. Advert text sets 8 Jan 2027 as the deadline.",
     "meta_title": "Assistant Professor Neuromorphic Photonics, TU/e",
-    "faq": "Q: What is the salary?\nA: Scale 11 of the Dutch universities' collective agreement: 4,925 to 6,682 EUR gross per month for full-time work, plus an 8 percent holiday allowance and an 8.3 percent year-end bonus. The post is 0.8 to 1.0 FTE.\n\nQ: What is the real deadline?\nA: The advert is inconsistent. Its recruitment text says Friday 8 January 2027 at 24:00 CET, while the header says 31 January 2027. Check the vacancy page and apply by the earlier date to be safe.\n\nQ: What experience do I need?\nA: A PhD in a field such as electrical engineering, photonics or applied physics, at least two years of postdoctoral research, a strong publication record in integrated and neuromorphic photonics, and teaching motivation.\n\nQ: How does selection work?\nA: Online interviews with the selection committee come first, then a candidates' day on campus, then a formal interview with a Recruitment Advisory Committee. A pre-employment screening can also be part of the process.\n\nQ: Is help available for people moving from abroad?\nA: The advert mentions a Staff Immigration Team, a tax compensation scheme called the Expat Scheme, and partner career support for international candidates."
+    "faq": "Q: What is the salary?\nA: Scale 11 of the Dutch universities' collective agreement: 4,925 to 6,682 EUR gross per month for full-time work, plus an 8 percent holiday allowance and an 8.3 percent year-end bonus. The post is 0.8 to 1.0 FTE.\n\nQ: What is the real deadline?\nA: The advert is inconsistent. Its recruitment text says Friday 8 January 2027 at 24:00 CET, while the header says 31 January 2027. Check the vacancy page and apply by the earlier date to be safe.\n\nQ: What experience do I need?\nA: A PhD in a field such as electrical engineering, photonics or applied physics, at least two years of postdoctoral research, a strong publication record in integrated and neuromorphic photonics, and teaching motivation.\n\nQ: How does selection work?\nA: Online interviews with the selection committee come first, then a candidates' day on campus, then a formal interview with a Recruitment Advisory Committee. A pre-employment screening can also be part of the process.\n\nQ: Is help available for people moving from abroad?\nA: The advert mentions a Staff Immigration Team, a tax compensation scheme called the Expat Scheme, and partner career support for international candidates.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Paris"
   },
   {
     "kind": "job",
@@ -2679,14 +2681,16 @@
     "application_url": "https://master-telme.fr/",
     "published_date": "2026-10-03",
     "deadline_date": "2027-01-10",
-    "deadline_note": "The page gives a date but no closing time. Apply a day or two earlier to be safe.",
+    "deadline_note": "",
     "verification_status": "verified",
     "verification_notes": "Deadline and key details read on the official page (telme.hypotheses.org) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "meta_description": "Erasmus Mundus joint master in language teaching, five universities. 1,400 EUR monthly scholarship or 6,500 EUR tuition. Apply by 10 Jan 2027.",
     "meta_title": "Erasmus Mundus TELME Joint Master 2027: Apply",
-    "faq": "Q: How much does the programme cost?\nA: Scholarship holders pay no tuition and receive 1,400 EUR a month for up to 24 months. Self-funded students pay 6,500 EUR a year, and tuition can be split into instalments that run until the end of June.\n\nQ: Do I need a separate scholarship application?\nA: No. One file is enough: all applicants are looked at for a scholarship using the same application. Applying costs nothing.\n\nQ: Which languages do I need?\nA: B2 in each of the two languages that make up your track, picked from English, French, Spanish and German. If English is not part of your track, you also need B1 in English.\n\nQ: What is the deadline?\nA: 10 January 2027 at 12:00 noon Paris time. The pages call it firm, with no extension, and late or incomplete files are not examined.\n\nQ: Is a motivation letter or video required?\nA: Both. The cover letter has a limit of 1,000 words and the video a limit of 2 minutes. AI tools may not be used for either, and suspected use can lead to ineligibility.\n\nQ: How are applicants selected?\nA: At least two evaluators from different partner universities score each file out of 100, and a joint jury makes the final calls on places, scholarships and mobility. Results come by the end of March 2027."
+    "faq": "Q: How much does the programme cost?\nA: Scholarship holders pay no tuition and receive 1,400 EUR a month for up to 24 months. Self-funded students pay 6,500 EUR a year, and tuition can be split into instalments that run until the end of June.\n\nQ: Do I need a separate scholarship application?\nA: No. One file is enough: all applicants are looked at for a scholarship using the same application. Applying costs nothing.\n\nQ: Which languages do I need?\nA: B2 in each of the two languages that make up your track, picked from English, French, Spanish and German. If English is not part of your track, you also need B1 in English.\n\nQ: What is the deadline?\nA: 10 January 2027 at 12:00 noon Paris time. The pages call it firm, with no extension, and late or incomplete files are not examined.\n\nQ: Is a motivation letter or video required?\nA: Both. The cover letter has a limit of 1,000 words and the video a limit of 2 minutes. AI tools may not be used for either, and suspected use can lead to ineligibility.\n\nQ: How are applicants selected?\nA: At least two evaluators from different partner universities score each file out of 100, and a joint jury makes the final calls on places, scholarships and mobility. Results come by the end of March 2027.",
+    "deadline_time": "12:00",
+    "deadline_tz": "Europe/Paris"
   },
   {
     "kind": "scholarship",
@@ -2801,7 +2805,7 @@
     "official_source_url": "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/apply-international-masters-programmes",
     "application_url": "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/apply-international-masters-programmes",
     "deadline_date": "2027-01-19",
-    "deadline_note": "The page gives a date but no closing time. Apply a day or two earlier to be safe.",
+    "deadline_note": "",
     "verification_status": "verified",
     "verification_notes": "Deadline and key details read on the official page (helsinki.fi) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
@@ -2810,7 +2814,9 @@
     "meta_title": "University of Helsinki Scholarship, Autumn 2027",
     "recurring": 1,
     "next_cycle_note": "This scholarship is offered in annual rounds. Check the official page for the next round's dates.",
-    "faq": "Q: How much does the University of Helsinki waiver cover?\nA: It removes either 50% or 100% of the tuition fee, and most awards are 50%. Master's fees are 13,000, 15,000 or 18,000 euros a year depending on the programme. The waiver does not pay for living costs.\n\nQ: Do I need a separate scholarship application?\nA: No. You request the waiver on the same Studyinfo form you use to apply for your master's programme, and you submit that programme's attachments. There is no separate scholarship form.\n\nQ: Who can apply for the waiver?\nA: Master's applicants who are liable for tuition fees, in general non-EU/EEA/Swiss citizens without permanent residence in Finland. If you are exempt from fees, you cannot apply for it.\n\nQ: What are the study conditions during the waiver?\nA: You must study full time and earn at least 55 ECTS per year. The university checks your progress after the first year before it continues the waiver into the second year.\n\nQ: When will I find out whether I received a waiver?\nA: The outcome comes in your admission e-mail, which is sent by 16 April 2027. If you receive a waiver you must accept the scholarship agreement before it takes effect."
+    "faq": "Q: How much does the University of Helsinki waiver cover?\nA: It removes either 50% or 100% of the tuition fee, and most awards are 50%. Master's fees are 13,000, 15,000 or 18,000 euros a year depending on the programme. The waiver does not pay for living costs.\n\nQ: Do I need a separate scholarship application?\nA: No. You request the waiver on the same Studyinfo form you use to apply for your master's programme, and you submit that programme's attachments. There is no separate scholarship form.\n\nQ: Who can apply for the waiver?\nA: Master's applicants who are liable for tuition fees, in general non-EU/EEA/Swiss citizens without permanent residence in Finland. If you are exempt from fees, you cannot apply for it.\n\nQ: What are the study conditions during the waiver?\nA: You must study full time and earn at least 55 ECTS per year. The university checks your progress after the first year before it continues the waiver into the second year.\n\nQ: When will I find out whether I received a waiver?\nA: The outcome comes in your admission e-mail, which is sent by 16 April 2027. If you receive a waiver you must accept the scholarship agreement before it takes effect.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Helsinki"
   },
   {
     "kind": "scholarship",
@@ -3076,14 +3082,16 @@
     "official_source_url": "https://openlab.cern/applications-open-for-the-2027-cern-openlab-summer-student-programme/",
     "application_url": "https://openlab.cern/applications-open-for-the-2027-cern-openlab-summer-student-programme/",
     "deadline_date": "2027-01-21",
-    "deadline_note": "The page gives a date but no closing time. Apply a day or two earlier to be safe.",
+    "deadline_note": "",
     "verification_status": "verified",
     "verification_notes": "Deadline and key details read on the official page (openlab.cern) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "meta_description": "Nine-week computing placement at CERN openlab in Geneva, 94 CHF a day plus travel allowance, June 2027. Apply by 21 Jan 2027.",
     "meta_title": "CERN openlab Summer Student Programme 2027, Geneva",
-    "faq": "Q: How much do summer students get paid?\nA: 94 CHF for each calendar day, which the FAQ describes as after tax, plus a lump-sum travel allowance at the end of the stay. CERN's health insurance scheme applies.\n\nQ: Can I choose my project?\nA: No. Projects are assigned after you apply. You can state your skills and preferences in the message to the hiring manager field of the application.\n\nQ: Which documents do I need?\nA: A CV in English, your latest official transcript, an academic reference letter dated within 12 months and an enrolment certificate, all as PDFs. A motivation letter is recommended but optional.\n\nQ: Can I apply if I will graduate before the programme ends?\nA: Only if you remain a registered student for all nine weeks. The FAQ suggests asking your university for an attestation covering June to the end of August 2027.\n\nQ: Can I work remotely or take holidays?\nA: No. Students work on site and have no holiday entitlement; exceptions are possible only in exceptional circumstances, for example an exam or graduation.\n\nQ: When will I hear back?\nA: By early April 2027. Visa invitation letters follow around May."
+    "faq": "Q: How much do summer students get paid?\nA: 94 CHF for each calendar day, which the FAQ describes as after tax, plus a lump-sum travel allowance at the end of the stay. CERN's health insurance scheme applies.\n\nQ: Can I choose my project?\nA: No. Projects are assigned after you apply. You can state your skills and preferences in the message to the hiring manager field of the application.\n\nQ: Which documents do I need?\nA: A CV in English, your latest official transcript, an academic reference letter dated within 12 months and an enrolment certificate, all as PDFs. A motivation letter is recommended but optional.\n\nQ: Can I apply if I will graduate before the programme ends?\nA: Only if you remain a registered student for all nine weeks. The FAQ suggests asking your university for an attestation covering June to the end of August 2027.\n\nQ: Can I work remotely or take holidays?\nA: No. Students work on site and have no holiday entitlement; exceptions are possible only in exceptional circumstances, for example an exam or graduation.\n\nQ: When will I hear back?\nA: By early April 2027. Visa invitation letters follow around May.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Zurich"
   },
   {
     "kind": "job",
@@ -3516,14 +3524,16 @@
     "official_source_url": "https://jobs.leeds.ac.uk/vacancy.aspx?ref=FBSBY1218",
     "application_url": "https://jobs.leeds.ac.uk/Vacancy.aspx?ref=FBSBY1218",
     "deadline_date": "2027-01-03",
-    "deadline_note": "The page gives a date but no closing time. Apply a day or two earlier to be safe.",
+    "deadline_note": "",
     "verification_status": "verified",
     "verification_notes": "Deadline and key details read on the official page (jobs.leeds.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "meta_description": "Permanent lecturer in plant science at the University of Leeds School of Biology, Grade 8, up to 59,966 GBP. Apply by 3 Jan 2027.",
     "meta_title": "Lecturer in Plant Science, University of Leeds, 2027",
-    "faq": "Q: What is the salary for the Leeds plant science lectureship?\nA: Grade 8, which the advert gives as 51,753 to 59,966 GBP per year. The contract is ongoing and full time.\n\nQ: What qualifications does the post require?\nA: A PhD and postdoctoral experience in plant science or a related field, strong publications, a five-year research vision, a record of external funding and proven university teaching.\n\nQ: Is the job permanent and can it be hybrid?\nA: It is an ongoing contract with no end date. The candidate brief says the role is campus-based, with scope for some hybrid work and open discussion of flexible arrangements.\n\nQ: What is the closing time?\nA: 23:59 UK time on 3 January 2027. The University's How to Apply page says to submit before midnight UK time on the advertised closing date.\n\nQ: Do I need to upload a cover letter or reference letters?\nA: The page does not list uploads. You enter evidence against the brief's criteria and give referee details in the online form, and a covering letter is only needed if the advert says so; this one does not mention it.\n\nQ: When are interviews?\nA: The vacancy page says the interview date is to be confirmed."
+    "faq": "Q: What is the salary for the Leeds plant science lectureship?\nA: Grade 8, which the advert gives as 51,753 to 59,966 GBP per year. The contract is ongoing and full time.\n\nQ: What qualifications does the post require?\nA: A PhD and postdoctoral experience in plant science or a related field, strong publications, a five-year research vision, a record of external funding and proven university teaching.\n\nQ: Is the job permanent and can it be hybrid?\nA: It is an ongoing contract with no end date. The candidate brief says the role is campus-based, with scope for some hybrid work and open discussion of flexible arrangements.\n\nQ: What is the closing time?\nA: 23:59 UK time on 3 January 2027. The University's How to Apply page says to submit before midnight UK time on the advertised closing date.\n\nQ: Do I need to upload a cover letter or reference letters?\nA: The page does not list uploads. You enter evidence against the brief's criteria and give referee details in the online form, and a covering letter is only needed if the advert says so; this one does not mention it.\n\nQ: When are interviews?\nA: The vacancy page says the interview date is to be confirmed.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/London"
   },
   {
     "kind": "job",
@@ -4294,14 +4304,16 @@
     "application_url": "https://opintopolku.fi/konfo/en/koulutus/1.2.246.562.13.00000000000000001130",
     "published_date": "2026-11-16",
     "deadline_date": "2027-01-12",
-    "deadline_note": "The page gives a date but no closing time. Apply a day or two earlier to be safe.",
+    "deadline_note": "",
     "verification_status": "verified",
     "verification_notes": "Deadline and key details read on the official page (master-ediss.eu) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "meta_description": "EDISS Erasmus Mundus joint master, 2027-29: scholarships up to 51,600 EUR via Studyinfo.fi. Scholarship round closes 12 Jan 2027.",
     "meta_title": "Erasmus Mundus EDISS Master 2027-29: Scholarships",
-    "faq": "Q: How much do the EDISS scholarships pay?\nA: The Erasmus Mundus scholarship waives the 9,000 EUR yearly participation cost and adds 1,400 EUR a month for 24 months, 51,600 EUR in all. The EDISS scholarship pays 800 EUR a month in year one and 310 EUR in year two, 31,320 EUR with the fee waiver. A tuition fee waiver is worth 18,000 EUR.\n\nQ: Do I need a separate application for the scholarships?\nA: Not in the first round. Eligible applications submitted between 16 November 2026 and 12 January 2027 are considered automatically for both Erasmus Mundus and EDISS scholarships. The fee waiver and self-funded rounds need their own new applications.\n\nQ: Which English tests does EDISS accept?\nA: Only TOEFL iBT and IELTS Academic, never the Home Edition or online versions. IELTS needs 6.5 with no part below 6. TOEFL needs 93 if taken before 21 January 2026, or 4.5 with no section below 4 if taken after.\n\nQ: Do I need a computer science degree?\nA: Not necessarily, but you need university courses in programming, algorithms, computer architecture, networks, software engineering and mathematics. The FAQ says a mathematics or engineering degree can qualify if it contains several of them.\n\nQ: How are applicants ranked?\nA: Out of 100 points: academic merit 70, relevant experience 15, motivation video 10 and recommendation letters 5. A higher academic merit score breaks a tie."
+    "faq": "Q: How much do the EDISS scholarships pay?\nA: The Erasmus Mundus scholarship waives the 9,000 EUR yearly participation cost and adds 1,400 EUR a month for 24 months, 51,600 EUR in all. The EDISS scholarship pays 800 EUR a month in year one and 310 EUR in year two, 31,320 EUR with the fee waiver. A tuition fee waiver is worth 18,000 EUR.\n\nQ: Do I need a separate application for the scholarships?\nA: Not in the first round. Eligible applications submitted between 16 November 2026 and 12 January 2027 are considered automatically for both Erasmus Mundus and EDISS scholarships. The fee waiver and self-funded rounds need their own new applications.\n\nQ: Which English tests does EDISS accept?\nA: Only TOEFL iBT and IELTS Academic, never the Home Edition or online versions. IELTS needs 6.5 with no part below 6. TOEFL needs 93 if taken before 21 January 2026, or 4.5 with no section below 4 if taken after.\n\nQ: Do I need a computer science degree?\nA: Not necessarily, but you need university courses in programming, algorithms, computer architecture, networks, software engineering and mathematics. The FAQ says a mathematics or engineering degree can qualify if it contains several of them.\n\nQ: How are applicants ranked?\nA: Out of 100 points: academic merit 70, relevant experience 15, motivation video 10 and recommendation letters 5. A higher academic merit score breaks a tie.",
+    "deadline_time": "15:00",
+    "deadline_tz": "Europe/Helsinki"
   },
   {
     "kind": "scholarship",
@@ -6080,14 +6092,16 @@
     "official_source_url": "https://jobs.leeds.ac.uk/vacancy.aspx?ref=ENVEE1890",
     "application_url": "https://jobs.leeds.ac.uk/vacancy.aspx?ref=ENVEE1890",
     "deadline_date": "2027-01-03",
-    "deadline_note": "The page gives a date but no closing time. Apply a day or two earlier to be safe.",
+    "deadline_note": "",
     "verification_status": "verified",
     "verification_notes": "Deadline and key details read on the official page (jobs.leeds.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "meta_description": "University of Leeds research fellow in atomic-scale simulation of planetary cores, 3 years, up to 49,798 GBP. Apply by 3 Jan 2027.",
     "meta_title": "Leeds Research Fellow, Planetary Core Simulation 2027",
-    "faq": "Q: What does the post pay?\nA: Grade 7 on the University of Leeds scale, 41,885 to 49,798 GBP per year depending on experience, for 37.5 hours a week.\n\nQ: How long is the contract?\nA: Three years, fixed term, for specific time-limited work on a NERC-funded project shared with UCL. A start date is not given on the page.\n\nQ: Can I apply before finishing my PhD?\nA: Yes, the posting asks for a PhD or one close to completion in geophysics, physics, chemistry or a similar numerical field.\n\nQ: Will Leeds sponsor a visa?\nA: The post may be suitable for Skilled Worker sponsorship, although first-time applicants might need to qualify for salary concessions. Global Talent visa eligibility will also be considered.\n\nQ: Is remote work possible?\nA: The brief mentions scope for hybrid working and openness to flexible arrangements, but also expects regular interaction with campus.\n\nQ: What is the closing time?\nA: 23:59 UK time on Sunday 3 January 2027."
+    "faq": "Q: What does the post pay?\nA: Grade 7 on the University of Leeds scale, 41,885 to 49,798 GBP per year depending on experience, for 37.5 hours a week.\n\nQ: How long is the contract?\nA: Three years, fixed term, for specific time-limited work on a NERC-funded project shared with UCL. A start date is not given on the page.\n\nQ: Can I apply before finishing my PhD?\nA: Yes, the posting asks for a PhD or one close to completion in geophysics, physics, chemistry or a similar numerical field.\n\nQ: Will Leeds sponsor a visa?\nA: The post may be suitable for Skilled Worker sponsorship, although first-time applicants might need to qualify for salary concessions. Global Talent visa eligibility will also be considered.\n\nQ: Is remote work possible?\nA: The brief mentions scope for hybrid working and openness to flexible arrangements, but also expects regular interaction with campus.\n\nQ: What is the closing time?\nA: 23:59 UK time on Sunday 3 January 2027.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/London"
   },
   {
     "kind": "job",
@@ -6116,14 +6130,16 @@
     "official_source_url": "https://jobs.leeds.ac.uk/vacancy.aspx?ref=EPSCV1174",
     "application_url": "https://jobs.leeds.ac.uk/vacancy.aspx?ref=EPSCV1174",
     "deadline_date": "2027-01-04",
-    "deadline_note": "The page gives a date but no closing time. Apply a day or two earlier to be safe.",
+    "deadline_note": "",
     "verification_status": "verified",
     "verification_notes": "Deadline and key details read on the official page (jobs.leeds.ac.uk) on 7 Dec 2026.",
     "last_verified_at": "2026-12-07T00:00:00Z",
     "status": "published",
     "meta_description": "University of Leeds fixed-term lecturer in architecture, Grade 7, 41,885-49,798 GBP, 2 years. Apply by 4 Jan 2027.",
     "meta_title": "Lecturer in Architecture, University of Leeds, 2027",
-    "faq": "Q: What does the Leeds architecture lecturer post pay?\nA: It is Grade 7, with a salary of 41,885 to 49,798 GBP per year. The contract is full time and runs for two years as temporary cover.\n\nQ: Is this a permanent job?\nA: No. It is a fixed-term post of two years, and the brief says the term reflects a need for temporary cover. A start date is not stated.\n\nQ: Do I need a PhD?\nA: Not strictly. A postgraduate degree in architecture, or equivalent work experience, is essential. A PhD or equivalent is listed as desirable only.\n\nQ: Can the University sponsor a visa?\nA: The brief says the post may suit Skilled Worker visa sponsorship, although first-time applicants might need salary concessions, and that Global Talent visa eligibility will be considered for academic posts.\n\nQ: What time does the application close?\nA: At 23:59 UK time on 4 January 2027, the advertised closing date. Applications are made online through a registered account, and you can edit until you submit."
+    "faq": "Q: What does the Leeds architecture lecturer post pay?\nA: It is Grade 7, with a salary of 41,885 to 49,798 GBP per year. The contract is full time and runs for two years as temporary cover.\n\nQ: Is this a permanent job?\nA: No. It is a fixed-term post of two years, and the brief says the term reflects a need for temporary cover. A start date is not stated.\n\nQ: Do I need a PhD?\nA: Not strictly. A postgraduate degree in architecture, or equivalent work experience, is essential. A PhD or equivalent is listed as desirable only.\n\nQ: Can the University sponsor a visa?\nA: The brief says the post may suit Skilled Worker visa sponsorship, although first-time applicants might need salary concessions, and that Global Talent visa eligibility will be considered for academic posts.\n\nQ: What time does the application close?\nA: At 23:59 UK time on 4 January 2027, the advertised closing date. Applications are made online through a registered account, and you can edit until you submit.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/London"
   },
   {
     "kind": "job",
@@ -7386,7 +7402,9 @@
     "meta_title": "Erasmus Mundus Joint Master in Imaging 2027 Scholarship",
     "meta_description": "Erasmus Mundus Joint Master in Imaging: EUR 1,400 a month plus tuition waiver across Italy, Finland and Sweden. First round closes 12 Jan 2027.",
     "applicant_notes": "- You need a strong mathematics and computing background, with minimum ECTS in both.\n- The first round is open to everyone. The second round is only for EU/EEA and Swiss citizens and people already entitled to study in the partner countries.\n- Shortlisted applicants have a second step: applying to Politecnico di Milano before 25 February 2027.",
-    "faq": "Q: How much does the Erasmus Mundus scholarship pay?\nA: EUR 1,400 a month for a maximum of 24 months, with a full tuition waiver, medical insurance and a contribution to travel and installation. Around 15 scholarships are offered per year.\n\nQ: Can non-European students apply?\nA: Yes. The first round is open to EU/EEA and non-EU citizens, and both third-country and EU/EEA students can be awarded scholarships. The second round is restricted to EU/EEA and Swiss citizens and people with a right to study in the partner countries.\n\nQ: What if I do not win a scholarship?\nA: You can choose to be processed as self-funded. Fees are EUR 2,000 a year for EU citizens and EUR 8,000 a year for non-EU citizens, and up to ten strong candidates may receive a tuition waiver and relocation support.\n\nQ: Do I apply to Politecnico di Milano too?\nA: Only if shortlisted. You are contacted by e-mail and must apply there before 25 February 2027, or your EMJM application is not valid. No POLIMI fee is due on this route.\n\nQ: Which English tests count?\nA: TOEFL, IELTS Academic, Cambridge Advanced or Proficiency, and Pearson PTE Academic 59, or a degree taught in English in a listed country. Other tests and personal waivers are not accepted."
+    "faq": "Q: How much does the Erasmus Mundus scholarship pay?\nA: EUR 1,400 a month for a maximum of 24 months, with a full tuition waiver, medical insurance and a contribution to travel and installation. Around 15 scholarships are offered per year.\n\nQ: Can non-European students apply?\nA: Yes. The first round is open to EU/EEA and non-EU citizens, and both third-country and EU/EEA students can be awarded scholarships. The second round is restricted to EU/EEA and Swiss citizens and people with a right to study in the partner countries.\n\nQ: What if I do not win a scholarship?\nA: You can choose to be processed as self-funded. Fees are EUR 2,000 a year for EU citizens and EUR 8,000 a year for non-EU citizens, and up to ten strong candidates may receive a tuition waiver and relocation support.\n\nQ: Do I apply to Politecnico di Milano too?\nA: Only if shortlisted. You are contacted by e-mail and must apply there before 25 February 2027, or your EMJM application is not valid. No POLIMI fee is due on this route.\n\nQ: Which English tests count?\nA: TOEFL, IELTS Academic, Cambridge Advanced or Proficiency, and Pearson PTE Academic 59, or a degree taught in English in a listed country. Other tests and personal waivers are not accepted.",
+    "deadline_time": "15:00",
+    "deadline_tz": "Etc/GMT-2"
   },
   {
     "status": "published",
@@ -7485,7 +7503,9 @@
     "meta_title": "Roskilde University Fee Waivers and Scholarships 2027",
     "meta_description": "Danish state tuition waivers plus DKK 7,800 a month for non-EU/EEA master's applicants at Roskilde. Deadline 15 January for September 2027.",
     "applicant_notes": "- Only five programmes take part for September 2027, so check your programme is on the list before you apply.\n- The year is not printed on the deadline, so confirm 15 January 2027 on the page when you apply.\n- Awards are limited, and being eligible does not guarantee one.",
-    "faq": "Q: Can Pakistani students apply?\nA: Yes, if you are a non-EU/EEA citizen who must pay tuition fees. The page does not name countries.\nQ: Is it fully funded?\nA: It includes a tuition fee waiver and DKK 7,800 a month for living expenses for up to 22 months. The page lists no travel or visa funding.\nQ: What is the deadline?\nA: For tuition-fee-paying non-EU/EEA applicants the deadline is 15 January at 11:59 pm CET for the September start.\nQ: Is IELTS required?\nA: Not specified on the scholarship page. English requirements apply to the master's application.\nQ: How do I apply?\nA: Answer Yes to the scholarship question in the online application form and upload a motivational letter and CV.\nQ: Which programmes offer it?\nA: For September 2027: Media and Communication, Environmental Science, Nordic Urban Planning Studies, Computer Science, and Global and Development Studies."
+    "faq": "Q: Can Pakistani students apply?\nA: Yes, if you are a non-EU/EEA citizen who must pay tuition fees. The page does not name countries.\nQ: Is it fully funded?\nA: It includes a tuition fee waiver and DKK 7,800 a month for living expenses for up to 22 months. The page lists no travel or visa funding.\nQ: What is the deadline?\nA: For tuition-fee-paying non-EU/EEA applicants the deadline is 15 January at 11:59 pm CET for the September start.\nQ: Is IELTS required?\nA: Not specified on the scholarship page. English requirements apply to the master's application.\nQ: How do I apply?\nA: Answer Yes to the scholarship question in the online application form and upload a motivational letter and CV.\nQ: Which programmes offer it?\nA: For September 2027: Media and Communication, Environmental Science, Nordic Urban Planning Studies, Computer Science, and Global and Development Studies.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Copenhagen"
   },
   {
     "status": "published",
@@ -7535,7 +7555,9 @@
     "meta_title": "CBS Scholarship for Non-EU/EEA Master's Students 2027",
     "meta_description": "Tuition waiver plus DKK 8,000 a month for up to 22 months for non-EU/EEA master's students at CBS. Group 2 deadline 15 January.",
     "applicant_notes": "- You need a one-page Statement of Purpose, and the scholarship is awarded for the programme you chose.\n- The year on the 15 January deadline is not printed, so confirm it on the CBS page.\n- The grant is taxable in Denmark.",
-    "faq": "Q: Can Pakistani students apply?\nA: Yes. The scholarship is for applicants from outside the EU/EEA who need a student residence permit, and the page welcomes applicants of all nationalities.\nQ: Is it fully funded?\nA: It includes a tuition fee waiver and DKK 8,000 a month for up to 22 months. The page lists no travel or visa funding.\nQ: What is the deadline?\nA: Group 2 applicants must apply by 15 January at 23:59 CET. The page does not print the year.\nQ: Is IELTS required?\nA: English proficiency is assessed. The programme's own language requirement applies, and its documentation deadline is also 15 January for Group 2.\nQ: Is it need-based?\nA: No. The page says it is based on your motivation and academic background, not financial need.\nQ: When will I hear back?\nA: Scholarship offers are made by 15 March at the latest."
+    "faq": "Q: Can Pakistani students apply?\nA: Yes. The scholarship is for applicants from outside the EU/EEA who need a student residence permit, and the page welcomes applicants of all nationalities.\nQ: Is it fully funded?\nA: It includes a tuition fee waiver and DKK 8,000 a month for up to 22 months. The page lists no travel or visa funding.\nQ: What is the deadline?\nA: Group 2 applicants must apply by 15 January at 23:59 CET. The page does not print the year.\nQ: Is IELTS required?\nA: English proficiency is assessed. The programme's own language requirement applies, and its documentation deadline is also 15 January for Group 2.\nQ: Is it need-based?\nA: No. The page says it is based on your motivation and academic background, not financial need.\nQ: When will I hear back?\nA: Scholarship offers are made by 15 March at the latest.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Copenhagen"
   },
   {
     "status": "published",
@@ -7944,7 +7966,9 @@
     "meta_title": "TU/e Scholarship for Excellence 2027-28 (Microchips)",
     "meta_description": "TU/e master's scholarships of EUR 7,500 a year for two years for international students from 2027. Deadline: 1 January 2027.",
     "applicant_notes": "- The award is EUR 7,500 a year, so plan how you will pay the rest of your tuition and living costs.\n- Non-EEA students must still show proof of sufficient financial means for the visa and residence permit.\n- The deadline is 1 January 2027, so prepare your master's application and motivation early.\n- The page also mentions four Changemaker Scholarships through The Social Hub's TSH Talent Foundation with the same 1 January 2027 deadline. Read that section on the page if it fits you.",
-    "faq": "Q: Can Pakistani students apply?\nA: The page is open to international students who have not completed higher education in the Netherlands, and it sets aside 15 awards for non-EEA students. It does not name individual countries.\nQ: Is it a full scholarship?\nA: No. It is EUR 7,500 per academic year for two years, and the page says it does not cover the total cost of your studies.\nQ: What is the deadline?\nA: Your complete application must be in by 1 January 2027, 23:59 CET.\nQ: Is IELTS required?\nA: Not specified on the scholarship page. The language requirements of your master's programme apply.\nQ: How do I apply?\nA: Apply to an eligible TU/e master's programme and confirm in the application that you want to be considered, with a brief motivation.\nQ: How competitive is it?\nA: The page says only about 2% of applicants will receive the scholarship."
+    "faq": "Q: Can Pakistani students apply?\nA: The page is open to international students who have not completed higher education in the Netherlands, and it sets aside 15 awards for non-EEA students. It does not name individual countries.\nQ: Is it a full scholarship?\nA: No. It is EUR 7,500 per academic year for two years, and the page says it does not cover the total cost of your studies.\nQ: What is the deadline?\nA: Your complete application must be in by 1 January 2027, 23:59 CET.\nQ: Is IELTS required?\nA: Not specified on the scholarship page. The language requirements of your master's programme apply.\nQ: How do I apply?\nA: Apply to an eligible TU/e master's programme and confirm in the application that you want to be considered, with a brief motivation.\nQ: How competitive is it?\nA: The page says only about 2% of applicants will receive the scholarship.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Amsterdam"
   },
   {
     "status": "published",
@@ -8041,7 +8065,9 @@
     "meta_title": "Örebro University Scholarship 2027/28 (Master's)",
     "meta_description": "Full tuition scholarships for admitted non-EU/EEA master's students at Örebro University, Sweden. Round closes 13 April 2027.",
     "applicant_notes": "- You cannot apply directly at first: you must be admitted with Örebro as first priority and Örebro then sends you the form.\n- The application fee must be paid by 1 February 2027.\n- Only about 4 to 5 scholarships are usually awarded each year, so apply to the programme with a strong motivation letter.\n- It covers tuition only, not living expenses.",
-    "faq": "Q: Can Pakistani students apply?\nA: Yes, if you are a citizen of a country outside the EU/EEA/Switzerland, are required to pay tuition fees and are admitted with Örebro as first priority. The page does not name countries.\nQ: Is it fully funded?\nA: It covers full tuition fees but not living expenses.\nQ: What is the deadline?\nA: The 2027/2028 round is open 1 to 13 April 2027 and closes at 12:00 CET on 13 April.\nQ: Is IELTS required?\nA: Not specified on the scholarship page. English requirements of the master's programme apply.\nQ: How many scholarships are given?\nA: The number varies every year and commonly covers 4 to 5 students.\nQ: How do I apply?\nA: Be admitted through Universityadmissions.se with Örebro as first priority. Örebro sends the form on 1 April 2027 to eligible admitted students."
+    "faq": "Q: Can Pakistani students apply?\nA: Yes, if you are a citizen of a country outside the EU/EEA/Switzerland, are required to pay tuition fees and are admitted with Örebro as first priority. The page does not name countries.\nQ: Is it fully funded?\nA: It covers full tuition fees but not living expenses.\nQ: What is the deadline?\nA: The 2027/2028 round is open 1 to 13 April 2027 and closes at 12:00 CET on 13 April.\nQ: Is IELTS required?\nA: Not specified on the scholarship page. English requirements of the master's programme apply.\nQ: How many scholarships are given?\nA: The number varies every year and commonly covers 4 to 5 students.\nQ: How do I apply?\nA: Be admitted through Universityadmissions.se with Örebro as first priority. Örebro sends the form on 1 April 2027 to eligible admitted students.",
+    "deadline_time": "12:00",
+    "deadline_tz": "Europe/Stockholm"
   },
   {
     "status": "published",
@@ -8090,7 +8116,9 @@
     "meta_title": "Durham Inspiring Excellence PG Scholarship 2027",
     "meta_description": "Durham University tuition discounts of GBP 5,000 or 10,000 for overseas taught master's applicants. Deadline: 15 March 2027 (round 2).",
     "applicant_notes": "- You must be self-funded and the award cannot be combined with any other scholarship or sponsorship.\n- It is a tuition discount, not cash, and it is not transferable or deferrable.\n- The first round has passed, so apply by 15 March 2027 or 1 May 2027.\n- The number of awards is not stated on the page.",
-    "faq": "Q: Can Pakistani students apply?\nA: Yes, if you are classified as an Overseas fee-status student, are self-funded and meet the other conditions. The page does not restrict the scholarship by country.\nQ: How much is it?\nA: A tuition fee discount of GBP 5,000 or GBP 10,000, depending on the award.\nQ: What are the deadlines?\nA: Round 1 closed on 7 December 2026. Round 2 closes on 15 March 2027 and the final round on 1 May 2027, both at 23:59 GMT.\nQ: Is IELTS required?\nA: Not specified on the scholarship page. Your programme sets its own English requirements.\nQ: Do I need an offer first?\nA: No. You need a complete programme application and Applicant ID, but not an academic offer, when you submit the scholarship form.\nQ: Which programmes are excluded?\nA: MBA, MSW and PGCE programmes and the MA in Theology and Ministry. Only one-year full-time in-person taught MSc, MA, LLM and MDS programmes qualify."
+    "faq": "Q: Can Pakistani students apply?\nA: Yes, if you are classified as an Overseas fee-status student, are self-funded and meet the other conditions. The page does not restrict the scholarship by country.\nQ: How much is it?\nA: A tuition fee discount of GBP 5,000 or GBP 10,000, depending on the award.\nQ: What are the deadlines?\nA: Round 1 closed on 7 December 2026. Round 2 closes on 15 March 2027 and the final round on 1 May 2027, both at 23:59 GMT.\nQ: Is IELTS required?\nA: Not specified on the scholarship page. Your programme sets its own English requirements.\nQ: Do I need an offer first?\nA: No. You need a complete programme application and Applicant ID, but not an academic offer, when you submit the scholarship form.\nQ: Which programmes are excluded?\nA: MBA, MSW and PGCE programmes and the MA in Theology and Ministry. Only one-year full-time in-person taught MSc, MA, LLM and MDS programmes qualify.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/London"
   },
   {
     "status": "published",
@@ -8640,7 +8668,9 @@
     "meta_title": "McMaster Award of Excellence 2027 (International)",
     "meta_description": "McMaster entrance award worth up to $200,000 over four years for international undergraduates. Application deadline: 19 February 2027.",
     "applicant_notes": "- You apply through AwardSpring, and an offer of admission is not required to apply.\n- The $200,000 is a maximum; the final value depends on your course load and is confirmed after enrolment.\n- The page does not name the currency or say how many awards are given.\n- The award renews only if you stay in your original Faculty, full-time.",
-    "faq": "Q: Can Pakistani students apply?\nA: Yes, if you are an international fee-paying student entering an eligible Faculty. The page does not list individual countries.\nQ: How much is it?\nA: Up to $200,000 over four years, as printed on the page. The final value is confirmed after enrolment.\nQ: What is the deadline?\nA: 19 February 2027 at 11:59 p.m. ET.\nQ: Is IELTS required?\nA: Not specified on the awards page. Admission requirements apply.\nQ: Do I need an offer of admission?\nA: No. The page says an offer of admission is not required to apply for entrance awards.\nQ: How do I apply?\nA: Through AwardSpring (MELD applicants use the MELD form)."
+    "faq": "Q: Can Pakistani students apply?\nA: Yes, if you are an international fee-paying student entering an eligible Faculty. The page does not list individual countries.\nQ: How much is it?\nA: Up to $200,000 over four years, as printed on the page. The final value is confirmed after enrolment.\nQ: What is the deadline?\nA: 19 February 2027 at 11:59 p.m. ET.\nQ: Is IELTS required?\nA: Not specified on the awards page. Admission requirements apply.\nQ: Do I need an offer of admission?\nA: No. The page says an offer of admission is not required to apply for entrance awards.\nQ: How do I apply?\nA: Through AwardSpring (MELD applicants use the MELD form).",
+    "deadline_time": "23:59",
+    "deadline_tz": "America/Toronto"
   },
   {
     "status": "published",
@@ -8688,7 +8718,9 @@
     "meta_title": "Guelph Vaccarino President's Scholarship 2027",
     "meta_description": "University of Guelph Vaccarino President's Scholarship: $42,500 for top international entrants, with a research post. Apply by 8 March 2027.",
     "applicant_notes": "- You need an admission average of at least 90.0% (Canadian curriculum equivalent) and strong leadership contributions.\n- Reference letters are due a week after the student application deadline.\n- Only two scholarships are awarded.",
-    "faq": "Q: How much is the Vaccarino scholarship worth?\nA: $42,500 in total. The award database splits it into $8,250 a year for four years plus a $9,500 summer research stipend. The currency is not named.\n\nQ: Who can apply?\nA: International (visa) students entering the first semester of an undergraduate degree, with no earlier post-secondary study, an admission average of at least 90.0% and significant leadership contributions.\n\nQ: What are the deadlines?\nA: 8 March 2027 at 4:00 p.m. EST for the application, and 15 March 2027 at 4:00 p.m. EDT for reference letters.\n\nQ: How many awards are there?\nA: The scholarship page says two for Fall 2027, but the award-database entry describes one award. The pages disagree, so confirm with the Registrar's office.\n\nQ: Can I keep it for four years?\nA: It renews each year if you stay in full-time study, reach at least an 80.0% average in the previous year, keep showing leadership, and send the required annual report.\n\nQ: Can a Canadian citizen or permanent resident apply?\nA: No. They are excluded and should apply for the President's or Lincoln Alexander Chancellor's scholarships instead."
+    "faq": "Q: How much is the Vaccarino scholarship worth?\nA: $42,500 in total. The award database splits it into $8,250 a year for four years plus a $9,500 summer research stipend. The currency is not named.\n\nQ: Who can apply?\nA: International (visa) students entering the first semester of an undergraduate degree, with no earlier post-secondary study, an admission average of at least 90.0% and significant leadership contributions.\n\nQ: What are the deadlines?\nA: 8 March 2027 at 4:00 p.m. EST for the application, and 15 March 2027 at 4:00 p.m. EDT for reference letters.\n\nQ: How many awards are there?\nA: The scholarship page says two for Fall 2027, but the award-database entry describes one award. The pages disagree, so confirm with the Registrar's office.\n\nQ: Can I keep it for four years?\nA: It renews each year if you stay in full-time study, reach at least an 80.0% average in the previous year, keep showing leadership, and send the required annual report.\n\nQ: Can a Canadian citizen or permanent resident apply?\nA: No. They are excluded and should apply for the President's or Lincoln Alexander Chancellor's scholarships instead.",
+    "deadline_time": "16:00",
+    "deadline_tz": "America/Toronto"
   },
   {
     "status": "published",
@@ -8979,7 +9011,9 @@
     "meta_title": "Postdoc: Transnational Retirement, Utrecht 2027",
     "meta_description": "Utrecht University postdoc on retirement across Portugal and Brazil, EUR 3,706 to 4,599 a month, 1+1 years. Apply by 30 January 2027.",
     "applicant_notes": "- Both English and Portuguese must be excellent.\n- The post requires residence in the Netherlands, except during fieldwork in Portugal and Brazil.\n- If you need a Dutch visa or work permit, allow at least four months after selection and acceptance.\n- The contract is one year, and the extension to a second year follows a positive evaluation.",
-    "faq": "Q: How much does the postdoc pay?\nA: Gross EUR 3,706 to EUR 4,599 per month, scale 10.0 to 10.4 of the Dutch universities' agreement, based on a 38-hour week. Holiday pay of 8% and a year-end bonus of 8.3% come on top.\n\nQ: Do I have to speak Portuguese?\nA: Yes. The advert asks for excellent written and spoken English and Portuguese, because fieldwork takes place in Portugal and Brazil.\n\nQ: Can I apply before my PhD is finished?\nA: Yes, if the PhD will be completed by the start date. The field should be geography, anthropology, sociology or a related field such as development or migration studies.\n\nQ: Do I need to live in the Netherlands?\nA: Yes. The team works closely together, so the advert expects residence in the Netherlands, preferably in or near Utrecht, except during fieldwork abroad.\n\nQ: When are interviews held?\nA: First interviews are planned for the second half of February 2027, with a second round one to two weeks later if needed. The application deadline is 30 January 2027, 23:59 CET."
+    "faq": "Q: How much does the postdoc pay?\nA: Gross EUR 3,706 to EUR 4,599 per month, scale 10.0 to 10.4 of the Dutch universities' agreement, based on a 38-hour week. Holiday pay of 8% and a year-end bonus of 8.3% come on top.\n\nQ: Do I have to speak Portuguese?\nA: Yes. The advert asks for excellent written and spoken English and Portuguese, because fieldwork takes place in Portugal and Brazil.\n\nQ: Can I apply before my PhD is finished?\nA: Yes, if the PhD will be completed by the start date. The field should be geography, anthropology, sociology or a related field such as development or migration studies.\n\nQ: Do I need to live in the Netherlands?\nA: Yes. The team works closely together, so the advert expects residence in the Netherlands, preferably in or near Utrecht, except during fieldwork abroad.\n\nQ: When are interviews held?\nA: First interviews are planned for the second half of February 2027, with a second round one to two weeks later if needed. The application deadline is 30 January 2027, 23:59 CET.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Amsterdam"
   },
   {
     "status": "published",
@@ -9020,7 +9054,9 @@
     "meta_title": "PhD in Responsible AI, Groningen: EUR 3,204 to 4,051",
     "meta_description": "Fully funded four-year PhD in Responsible AI at the University of Groningen, EUR 3,204 to 4,051 a month. Apply by 15 Jan 2027.",
     "applicant_notes": "- Include transcripts from your Bachelor's and Master's degrees and two academic referees on your CV.\n- The first contract is one year; the next three depend on progress in that year.\n- About 10% of working time goes to teaching.",
-    "faq": "Q: How much does the PhD position pay?\nA: A gross monthly salary of EUR 3,204 to EUR 4,051 for a full-time contract, under the Dutch universities' collective labour agreement. The advert also lists an 8.3% end-of-year bonus and 8% holiday allowance.\n\nQ: Can applicants from Pakistan or other countries outside Europe apply?\nA: The advert sets no nationality restriction. It does not discuss visas or work permits, so ask the university about that before you apply.\n\nQ: What documents do I need?\nA: A letter of motivation, a CV with contact details of at least two academic referees, and transcripts from your bachelor's and master's degrees. A research statement, awards or publications are optional.\n\nQ: How long is the contract and is it renewed?\nA: It starts as a one-year fixed-term appointment, with an extension of three more years if your first-year progress shows the thesis can be completed, so four years in total.\n\nQ: How is the selection done?\nA: A selection committee reviews applications, then you have a first interview, online or on location. A second interview, possibly with an assessment or guest lecture, may follow before terms of employment are discussed."
+    "faq": "Q: How much does the PhD position pay?\nA: A gross monthly salary of EUR 3,204 to EUR 4,051 for a full-time contract, under the Dutch universities' collective labour agreement. The advert also lists an 8.3% end-of-year bonus and 8% holiday allowance.\n\nQ: Can applicants from Pakistan or other countries outside Europe apply?\nA: The advert sets no nationality restriction. It does not discuss visas or work permits, so ask the university about that before you apply.\n\nQ: What documents do I need?\nA: A letter of motivation, a CV with contact details of at least two academic referees, and transcripts from your bachelor's and master's degrees. A research statement, awards or publications are optional.\n\nQ: How long is the contract and is it renewed?\nA: It starts as a one-year fixed-term appointment, with an extension of three more years if your first-year progress shows the thesis can be completed, so four years in total.\n\nQ: How is the selection done?\nA: A selection committee reviews applications, then you have a first interview, online or on location. A second interview, possibly with an assessment or guest lecture, may follow before terms of employment are discussed.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Amsterdam"
   },
   {
     "status": "published",
@@ -9061,7 +9097,9 @@
     "meta_title": "Tenure-Track Assistant Professor Nanodevices, Groningen",
     "meta_description": "University of Groningen tenure-track assistant professor in physics of nanodevices, EUR 4,925 to 7,573 a month. Apply by 31 January 2027.",
     "applicant_notes": "- Two years of relevant work experience after your PhD are required.\n- The advert says exact overlap with a Zernike staff member's research line is not desirable.\n- Plan to obtain the Dutch teaching qualification (BKO) and learn Dutch to B1.",
-    "faq": "Q: What does the job pay?\nA: The advert gives EUR 4,925 (scale 11) to EUR 7,573 (scale 12) gross per month for a full-time contract. It adds an 8.3% end-of-year bonus, 8% holiday allowance and 232 vacation hours a year on a 38-hour week.\n\nQ: Which documents must I send?\nA: A cover letter, a CV with publication list, teaching experience and references, a list of five chosen papers with your contribution and impact, a teaching statement, and a research statement.\n\nQ: When will I hear back and when are interviews?\nA: The page says candidates will be informed around 14 February 2027, and online interviews with selected candidates are planned for 15 to 19 March 2027.\n\nQ: Does the job become permanent?\nA: It is a tenure-track post. The advert describes promotion to Assistant Professor level 1 with a permanent contract after one to three years.\n\nQ: Do I need to speak Dutch or hold a teaching qualification?\nA: Not at the start. The university expects the Dutch teaching qualification within 3 years and level B1 Dutch within 2 years if you do not already speak it."
+    "faq": "Q: What does the job pay?\nA: The advert gives EUR 4,925 (scale 11) to EUR 7,573 (scale 12) gross per month for a full-time contract. It adds an 8.3% end-of-year bonus, 8% holiday allowance and 232 vacation hours a year on a 38-hour week.\n\nQ: Which documents must I send?\nA: A cover letter, a CV with publication list, teaching experience and references, a list of five chosen papers with your contribution and impact, a teaching statement, and a research statement.\n\nQ: When will I hear back and when are interviews?\nA: The page says candidates will be informed around 14 February 2027, and online interviews with selected candidates are planned for 15 to 19 March 2027.\n\nQ: Does the job become permanent?\nA: It is a tenure-track post. The advert describes promotion to Assistant Professor level 1 with a permanent contract after one to three years.\n\nQ: Do I need to speak Dutch or hold a teaching qualification?\nA: Not at the start. The university expects the Dutch teaching qualification within 3 years and level B1 Dutch within 2 years if you do not already speak it.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Amsterdam"
   },
   {
     "status": "published",
@@ -9101,7 +9139,9 @@
     "meta_title": "Postdoc, AI-Assisted Molecular Simulations | Groningen",
     "meta_description": "University of Groningen postdoc building agentic AI for molecular simulations, EUR 4,251 to 4,763 a month. Deadline: 28 February 2027.",
     "applicant_notes": "- The role is about LLM-based agentic systems for molecular simulation, so show both simulation and machine learning experience.\n- The first contract is one year; a second year is an option.",
-    "faq": "Q: Can Pakistani applicants apply?\nA: The advert does not restrict applications by nationality.\nQ: What is the salary?\nA: EUR 4,251 to EUR 4,763 gross per month for a full-time contract, according to the Dutch universities collective labour agreement.\nQ: What is the deadline?\nA: 28 February 2027, 23:59 Dutch local time.\nQ: Is a PhD required?\nA: Yes, in computational molecular sciences.\nQ: How long is the contract?\nA: 1.0 FTE for one year, with the option to extend for a second year.\nQ: How do I apply?\nA: Press Apply now on the University of Groningen advert and attach a cover letter, publication list and two professional references."
+    "faq": "Q: Can Pakistani applicants apply?\nA: The advert does not restrict applications by nationality.\nQ: What is the salary?\nA: EUR 4,251 to EUR 4,763 gross per month for a full-time contract, according to the Dutch universities collective labour agreement.\nQ: What is the deadline?\nA: 28 February 2027, 23:59 Dutch local time.\nQ: Is a PhD required?\nA: Yes, in computational molecular sciences.\nQ: How long is the contract?\nA: 1.0 FTE for one year, with the option to extend for a second year.\nQ: How do I apply?\nA: Press Apply now on the University of Groningen advert and attach a cover letter, publication list and two professional references.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Amsterdam"
   },
   {
     "status": "published",
@@ -9142,7 +9182,9 @@
     "meta_title": "Postdoc, Epidemiological Modelling for Cities | Groningen",
     "meta_description": "University of Groningen postdoc on mosquito-borne disease risk in climate-resilient cities, 2 years. Deadline: 24 January 2027.",
     "applicant_notes": "- The role leads the epidemiological modelling in the Rotterdam context of the UrbanHealthTwin project.\n- Agent-based modelling and R programming experience are preferred.",
-    "faq": "Q: Can Pakistani applicants apply?\nA: The advert does not restrict applications by nationality.\nQ: What is the salary?\nA: EUR 4,251 to EUR 4,763 gross per month for a full-time contract, according to the Dutch universities collective labour agreement.\nQ: What is the deadline?\nA: 24 January 2027, 23:59 Dutch local time.\nQ: Is a PhD required?\nA: Yes, in epidemiology or a related discipline, ideally on infectious or vector-borne diseases.\nQ: How long is the contract?\nA: A fixed-term contract of two years at 1.0 FTE.\nQ: What will I work on?\nA: Agent-based models of mosquito-borne disease risk in cities, and the wider digital twin platform of the UrbanHealthTwin project."
+    "faq": "Q: Can Pakistani applicants apply?\nA: The advert does not restrict applications by nationality.\nQ: What is the salary?\nA: EUR 4,251 to EUR 4,763 gross per month for a full-time contract, according to the Dutch universities collective labour agreement.\nQ: What is the deadline?\nA: 24 January 2027, 23:59 Dutch local time.\nQ: Is a PhD required?\nA: Yes, in epidemiology or a related discipline, ideally on infectious or vector-borne diseases.\nQ: How long is the contract?\nA: A fixed-term contract of two years at 1.0 FTE.\nQ: What will I work on?\nA: Agent-based models of mosquito-borne disease risk in cities, and the wider digital twin platform of the UrbanHealthTwin project.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Amsterdam"
   },
   {
     "status": "published",
@@ -9182,7 +9224,9 @@
     "meta_title": "Postdoc, Constraining the Proto-Milky Way | Groningen",
     "meta_description": "Kapteyn Institute postdoc on early Milky Way chemical enrichment (ERC EARLYMW), EUR 4,251 to 5,760. Deadline: 21 January 2027.",
     "applicant_notes": "- Follow the page limits exactly: 2-page cover letter, 3-page research statement, 4-page CV, 2-page publication list, 11 pages in one PDF.\n- Name three referees in the cover letter.",
-    "faq": "Q: Can Pakistani applicants apply?\nA: The advert does not restrict applications by nationality.\nQ: What is the salary?\nA: EUR 4,251 to EUR 5,760 gross per month for a full-time contract, according to the Dutch universities collective labour agreement.\nQ: What is the deadline?\nA: 21 January 2027, 23:59 Dutch local time.\nQ: Is a PhD required?\nA: Yes, in a relevant field by the starting date.\nQ: How long is the contract?\nA: A fixed-term contract of two years with a possible extension of one year.\nQ: How do I apply?\nA: Upload a single PDF of up to 11 pages with the cover letter, research statement, CV and publication list through Apply now."
+    "faq": "Q: Can Pakistani applicants apply?\nA: The advert does not restrict applications by nationality.\nQ: What is the salary?\nA: EUR 4,251 to EUR 5,760 gross per month for a full-time contract, according to the Dutch universities collective labour agreement.\nQ: What is the deadline?\nA: 21 January 2027, 23:59 Dutch local time.\nQ: Is a PhD required?\nA: Yes, in a relevant field by the starting date.\nQ: How long is the contract?\nA: A fixed-term contract of two years with a possible extension of one year.\nQ: How do I apply?\nA: Upload a single PDF of up to 11 pages with the cover letter, research statement, CV and publication list through Apply now.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Amsterdam"
   },
   {
     "status": "published",
@@ -9554,7 +9598,9 @@
     "meta_title": "Imperial President's PhD Scholarships 2027-28",
     "meta_description": "Fully funded PhD at Imperial: tuition, GBP 27,036 stipend and research costs, no nationality limit. Deadline: 1 March 2027 (final round).",
     "applicant_notes": "- Round 2 closes on 11 January 2027, so contact your department and supervisor now.\n- Check that your supervisor has not already put forward another President's PhD Scholarship candidate.\n- The funding lasts 3.5 years and you must be a new entrant.\n- Some departments may have earlier nomination cutoffs than the round dates.",
-    "faq": "Q: Can Pakistani students apply?\nA: Yes. The page says there are no nationality restrictions, and the scholarship is open to Home and Overseas fee-paying students who meet the academic requirements.\nQ: How much does it cover?\nA: Full tuition fees, an annual stipend of GBP 27,036 (2027-28 rate), and GBP 2,000 a year towards research consumables for the first three years, over 3.5 years.\nQ: What are the deadlines?\nA: Round 2 closes on 11 January 2027 and the final round on 1 March 2027, both at 23:59 UK time. Round 1 closed on 2 November 2026.\nQ: Is IELTS required?\nA: Not specified on the scholarship page. The English requirements of your PhD programme apply.\nQ: How do I apply?\nA: Apply for a new PhD at Imperial and select the President's PhD Scholarship option in the funding section. There is no separate form.\nQ: How many scholarships are there?\nA: The page says 50 each year."
+    "faq": "Q: Can Pakistani students apply?\nA: Yes. The page says there are no nationality restrictions, and the scholarship is open to Home and Overseas fee-paying students who meet the academic requirements.\nQ: How much does it cover?\nA: Full tuition fees, an annual stipend of GBP 27,036 (2027-28 rate), and GBP 2,000 a year towards research consumables for the first three years, over 3.5 years.\nQ: What are the deadlines?\nA: Round 2 closes on 11 January 2027 and the final round on 1 March 2027, both at 23:59 UK time. Round 1 closed on 2 November 2026.\nQ: Is IELTS required?\nA: Not specified on the scholarship page. The English requirements of your PhD programme apply.\nQ: How do I apply?\nA: Apply for a new PhD at Imperial and select the President's PhD Scholarship option in the funding section. There is no separate form.\nQ: How many scholarships are there?\nA: The page says 50 each year.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/London"
   },
   {
     "status": "published",
@@ -9988,7 +10034,9 @@
     "meta_title": "Exeter Excellence Scholarships Master's 2027-28",
     "meta_description": "150 awards of GBP 15,000 off master's tuition fees at Exeter for international offer holders. Round 1 deadline: 28 January 2027.",
     "applicant_notes": "- You need a programme offer before you can use the scholarship webform.\n- Keep the personal statement within 300 words in total.\n- The award is a first-year fee reduction only and cannot be combined with another Exeter scholarship.\n- Check that your programme is not on the ineligible list.",
-    "faq": "Q: Can Pakistani students apply?\nA: The page requires International fee status and an offer, and states no nationality restriction. Pakistani applicants with International fee status can apply.\nQ: How much is it worth?\nA: GBP 15,000 off first-year International tuition fees, for one year only.\nQ: What is the deadline?\nA: Round 1 closes at 11:59 pm GMT on 28 January 2027, and outcomes are due by 25 February 2027.\nQ: Is IELTS required?\nA: Not specified on the scholarship page. Your master's programme has its own English requirements.\nQ: How many scholarships are there?\nA: The page says 150.\nQ: Do I need an offer first?\nA: Yes. You must already hold an offer for an eligible master's degree starting in September 2027."
+    "faq": "Q: Can Pakistani students apply?\nA: The page requires International fee status and an offer, and states no nationality restriction. Pakistani applicants with International fee status can apply.\nQ: How much is it worth?\nA: GBP 15,000 off first-year International tuition fees, for one year only.\nQ: What is the deadline?\nA: Round 1 closes at 11:59 pm GMT on 28 January 2027, and outcomes are due by 25 February 2027.\nQ: Is IELTS required?\nA: Not specified on the scholarship page. Your master's programme has its own English requirements.\nQ: How many scholarships are there?\nA: The page says 150.\nQ: Do I need an offer first?\nA: Yes. You must already hold an offer for an eligible master's degree starting in September 2027.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/London"
   },
   {
     "status": "published",
@@ -10130,7 +10178,9 @@
     "meta_title": "University of Twente Scholarship (UTS) 2027-28",
     "meta_description": "University of Twente awards EUR 3,000 to 22,000 to excellent non-EU/EEA master's students. Deadline: 1 April 2027.",
     "applicant_notes": "- Apply for admission as early as possible, because you need an admission letter before the scholarship form.\n- The scholarship is not a full scholarship, and tuition fees are not paid on your behalf.\n- Only students in the best 5 to 10 percent of their class should apply.\n- The second-year amount depends on your first-year grade average and credits.",
-    "faq": "Q: Can Pakistani students apply?\nA: Yes. Pakistan is on the official list of eligible countries, provided you do not pay the statutory tuition fee and are not an EU/EEA or current UT student.\nQ: How much is the scholarship?\nA: EUR 3,000 to EUR 22,000 for one year. It is a contribution to study-related costs, not a full scholarship.\nQ: What is the deadline?\nA: 1 April 2027 at 16:00 CET. The form opened on 15 October 2026.\nQ: Do I need to be admitted first?\nA: Yes. You must be provisionally admitted to a qualifying master's programme before you can apply.\nQ: Is IELTS required?\nA: You must meet the general English test requirement of your programme. The scholarship page lists no separate test.\nQ: Can I get it for a second year?\nA: On a two-year programme you can receive an additional UTS for year two if you reach an average grade of 7 and at least 50% of the credits by the third quartile of year one."
+    "faq": "Q: Can Pakistani students apply?\nA: Yes. Pakistan is on the official list of eligible countries, provided you do not pay the statutory tuition fee and are not an EU/EEA or current UT student.\nQ: How much is the scholarship?\nA: EUR 3,000 to EUR 22,000 for one year. It is a contribution to study-related costs, not a full scholarship.\nQ: What is the deadline?\nA: 1 April 2027 at 16:00 CET. The form opened on 15 October 2026.\nQ: Do I need to be admitted first?\nA: Yes. You must be provisionally admitted to a qualifying master's programme before you can apply.\nQ: Is IELTS required?\nA: You must meet the general English test requirement of your programme. The scholarship page lists no separate test.\nQ: Can I get it for a second year?\nA: On a two-year programme you can receive an additional UTS for year two if you reach an average grade of 7 and at least 50% of the credits by the third quartile of year one.",
+    "deadline_time": "16:00",
+    "deadline_tz": "Europe/Amsterdam"
   },
   {
     "status": "published",
@@ -10178,7 +10228,9 @@
     "meta_title": "Western University International Entrance Scholarships",
     "meta_description": "Entrance awards of up to $100,000 for international undergraduates at Western University, Canada. Deadline: 14 February 2027.",
     "applicant_notes": "- Your school must nominate you, so speak to your counsellor well before the deadline.\n- Only international (visa) applicants use the international application and are assessed for the international awards.\n- Your school must supply the transcript and reference letter.\n- You must also apply for admission to Western's main campus.",
-    "faq": "Q: Can Pakistani students apply?\nA: Yes, as international (visa) students, through a school nomination. The page lists scholarships specifically for international students and does not limit them by country.\nQ: How much are the scholarships worth?\nA: Three International President's Entrance Scholarships are $100,000 each. The Neen Hodgins President's International Entrance Scholarship is up to $100,000, paid at $25,000 per academic year for four years.\nQ: What is the deadline?\nA: 14 February 2027 at 11:59 pm EST.\nQ: Do I need a school nomination?\nA: Yes. Each school can nominate up to five students for the program.\nQ: Is IELTS required?\nA: Not specified on the scholarship page. Western's admission requirements apply.\nQ: Which level is this for?\nA: First-year undergraduate entrance at Western's main campus."
+    "faq": "Q: Can Pakistani students apply?\nA: Yes, as international (visa) students, through a school nomination. The page lists scholarships specifically for international students and does not limit them by country.\nQ: How much are the scholarships worth?\nA: Three International President's Entrance Scholarships are $100,000 each. The Neen Hodgins President's International Entrance Scholarship is up to $100,000, paid at $25,000 per academic year for four years.\nQ: What is the deadline?\nA: 14 February 2027 at 11:59 pm EST.\nQ: Do I need a school nomination?\nA: Yes. Each school can nominate up to five students for the program.\nQ: Is IELTS required?\nA: Not specified on the scholarship page. Western's admission requirements apply.\nQ: Which level is this for?\nA: First-year undergraduate entrance at Western's main campus.",
+    "deadline_time": "23:59",
+    "deadline_tz": "America/Toronto"
   },
   {
     "status": "published",
@@ -10360,7 +10412,9 @@
     "meta_title": "ESO Summer Research Programme 2027 | Garching",
     "meta_description": "Six-week funded astronomy research placement at ESO in Garching, 28 June to 6 August 2027. Deadline: 31 January 2027.",
     "applicant_notes": "- Priority goes to students from ESO member states, Chile and Australia, so applicants from other countries face stronger competition.\n- You can apply for one project only. Name a second project in your motivation letter if you like.\n- Ask your referee early, because the letter must arrive before the 31 January deadline.\n- You must have completed at least two years of your degree by 30 June 2027 and not yet started a PhD.",
-    "faq": "Q: Can Pakistani students apply?\nA: Yes. The page says applications are accepted from students of any nationality, although final selection gives priority to nationals of ESO member states, Chile and Australia. You are responsible for obtaining any visa for Germany.\nQ: Is it paid?\nA: The programme is fully funded: ESO covers travel and arranges accommodation, and students receive an allowance for living costs. The amount is not specified by the official source.\nQ: What is the deadline?\nA: 31 January 2027 at 23:59 CET, for both the form and the reference letter.\nQ: Who can apply?\nA: STEM students who have not yet started a PhD and have completed at least two years of their degree by 30 June 2027.\nQ: How many projects can I apply for?\nA: One. You can mention interest in a second project in your motivation letter.\nQ: How long is the programme?\nA: Six weeks, from 28 June to 6 August 2027, in Garching, and you must attend all of it."
+    "faq": "Q: Can Pakistani students apply?\nA: Yes. The page says applications are accepted from students of any nationality, although final selection gives priority to nationals of ESO member states, Chile and Australia. You are responsible for obtaining any visa for Germany.\nQ: Is it paid?\nA: The programme is fully funded: ESO covers travel and arranges accommodation, and students receive an allowance for living costs. The amount is not specified by the official source.\nQ: What is the deadline?\nA: 31 January 2027 at 23:59 CET, for both the form and the reference letter.\nQ: Who can apply?\nA: STEM students who have not yet started a PhD and have completed at least two years of their degree by 30 June 2027.\nQ: How many projects can I apply for?\nA: One. You can mention interest in a second project in your motivation letter.\nQ: How long is the programme?\nA: Six weeks, from 28 June to 6 August 2027, in Garching, and you must attend all of it.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Berlin"
   },
   {
     "status": "published",
@@ -10864,7 +10918,9 @@
     "meta_title": "Glasgow GREAT Scholarships 2027 for Pakistan",
     "meta_description": "Four GBP 10,000 GREAT Scholarships at Glasgow for Pakistan, Bangladesh and Vietnam postgraduates. Deadline: 30 April 2027.",
     "applicant_notes": "- You must already hold an offer and meet all its conditions by the scholarship deadline.\n- Only four awards are offered, so treat this as highly competitive.\n- The MBA and MSc Research courses are not eligible.\n- You cannot hold other funding from an external body or from Glasgow together with this award.",
-    "faq": "Q: Can Pakistani students apply?\nA: Yes. Pakistan is one of the three eligible countries, with Bangladesh and Vietnam. You must hold a Pakistani passport and be domiciled in Pakistan.\nQ: How much is the scholarship?\nA: A GBP 10,000 tuition fee discount for one-year postgraduate study.\nQ: How many awards are there?\nA: Four. Glasgow offers 4 GREAT Scholarships, each a GBP 10,000 tuition fee discount, to students from Pakistan, Bangladesh and Vietnam on one-year postgraduate courses.\nQ: What is the deadline?\nA: 30 April 2027 at 11:45 AM UK time. Decisions are communicated by 14 May 2027.\nQ: Is IELTS required?\nA: The scholarship page does not state a language test. The English requirements of your course apply.\nQ: Can I hold other funding?\nA: No. You must not receive other funding from an external funding body or from the University of Glasgow."
+    "faq": "Q: Can Pakistani students apply?\nA: Yes. Pakistan is one of the three eligible countries, with Bangladesh and Vietnam. You must hold a Pakistani passport and be domiciled in Pakistan.\nQ: How much is the scholarship?\nA: A GBP 10,000 tuition fee discount for one-year postgraduate study.\nQ: How many awards are there?\nA: Four. Glasgow offers 4 GREAT Scholarships, each a GBP 10,000 tuition fee discount, to students from Pakistan, Bangladesh and Vietnam on one-year postgraduate courses.\nQ: What is the deadline?\nA: 30 April 2027 at 11:45 AM UK time. Decisions are communicated by 14 May 2027.\nQ: Is IELTS required?\nA: The scholarship page does not state a language test. The English requirements of your course apply.\nQ: Can I hold other funding?\nA: No. You must not receive other funding from an external funding body or from the University of Glasgow.",
+    "deadline_time": "11:45",
+    "deadline_tz": "Europe/London"
   },
   {
     "status": "published",
@@ -12626,7 +12682,9 @@
     "meta_description": "GBP 5,000 scholarships for international undergraduates joining Edinburgh's School of Mathematics in 2027. Deadline: 31 March 2027.",
     "applicant_notes": "- Apply to Edinburgh through UCAS first; the scholarship form opens only after that.\n- Allow up to five working days for system access.\n- The award needs satisfactory progress each year.",
     "faq": "Q: Can Pakistani students apply?\nA: Yes, if they have International/EU fee status and are accepted for a full-time undergraduate degree in the School of Mathematics. The page states no nationality limit.\nQ: How much is it worth?\nA: GBP 5,000 per award, paid in instalments as a contribution to living costs.\nQ: What is the deadline?\nA: 23:59 UK time on 31 March 2027. Outcomes are notified by 23 April 2027.\nQ: Do I need an offer first?\nA: No, but you must have applied to Edinburgh through UCAS to gain access to the scholarship system.\nQ: Who is not eligible?\nA: Students already on a programme and students taking Mathematics within a degree hosted by another School.\nQ: How long does the award last?\nA: For the duration of the programme, subject to satisfactory academic progress.",
-    "deadline_date": "2027-03-31"
+    "deadline_date": "2027-03-31",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/London"
   },
   {
     "status": "published",
@@ -12674,7 +12732,9 @@
     "meta_description": "Edinburgh scholarship for IMO, IOI, IPhO, RMM and EGMO medallists joining Mathematics in 2027. Covers tuition and a stipend. Deadline 31 Mar 2027.",
     "applicant_notes": "- Only the five listed Olympiads count, and EGMO needs gold or silver.\n- Financial need is used to prioritise awards.\n- Apply to Edinburgh through UCAS before you can use the scholarship system.",
     "faq": "Q: Who can apply for the Edinburgh BIG scholarship?\nA: Students from any country who won a gold, silver or bronze medal at the IMO, IOI, IPhO or RMM, or a gold or silver medal at the EGMO, and who are admitted to a School of Mathematics undergraduate degree at Edinburgh.\n\nQ: What does it pay for?\nA: Tuition costs, help with living costs and a stipend for academic activities outside lectures, plus networking, internships and research placements. The page gives no figures.\n\nQ: How long does the funding last?\nA: Up to four years. If you choose an MMath, you would have to join in second year to be funded for the whole degree.\n\nQ: What is the deadline and when will I hear?\nA: The scholarship form closes at 23:59 UK time on 31 March 2027. Edinburgh says it will tell you the outcome by 23 April 2027.\n\nQ: Do I need an offer before applying for the scholarship?\nA: No, but you must have applied to Edinburgh through UCAS first. After you submit, access to the scholarship form can take up to five working days.",
-    "deadline_date": "2027-03-31"
+    "deadline_date": "2027-03-31",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/London"
   },
   {
     "status": "published",
@@ -12721,7 +12781,9 @@
     "meta_description": "Full tuition and a UKRI-level stipend for home and international PhD applicants in four Edinburgh Schools. Deadline: 2 February 2027.",
     "applicant_notes": "- Submit your PhD admission application well before 2 February 2027, and before any earlier School deadline.\n- Propose a project that fits the three-year funded period.\n- Also check UK Research Council awards if your topic qualifies.",
     "faq": "Q: Can Pakistani students apply?\nA: Yes. The awards are open to both home and international PhD applicants in the eligible Schools.\nQ: What does the award cover?\nA: Full tuition fees and an annual stipend at the UKRI level for three years, or four years for the Integrated PhD in the Business School.\nQ: What is the deadline?\nA: 23:59 UK time on 2 February 2027.\nQ: Which Schools are included?\nA: The School of Philosophy, Psychology and Language Sciences, the School of Literatures, Languages and Cultures, the School of Divinity and the Business School.\nQ: Are MSc by Research students eligible?\nA: No. Only PhD programmes are eligible.\nQ: Do I apply for admission first?\nA: Yes. You need an admission application to access the scholarship system, which can take up to five working days.",
-    "deadline_date": "2027-02-02"
+    "deadline_date": "2027-02-02",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/London"
   },
   {
     "status": "published",
@@ -13270,7 +13332,9 @@
     "meta_description": "University of Sussex takes GBP 5,000 off first-year master's fees for nationals of Pakistan and 13 other countries. Deadline 1 Sep 2027.",
     "applicant_notes": "- You must be self-financing; full sponsorship removes the award.\n- Check that your course is not on the long exclusion list.\n- Confirm the scholarship appears on your CAS before applying for a visa.",
     "faq": "Q: Can Pakistani students get the Global Flourishing Scholarship?\nA: Yes. Pakistan is one of the 14 eligible countries. You must also be classified as overseas for fee purposes, be self-financing, and be joining an eligible full-time master's course.\n\nQ: What is it worth and how is it paid?\nA: GBP 5,000 off the tuition fee for your first year of full-time study. It is a fee reduction, so no cash goes to you.\n\nQ: Do I have to apply separately?\nA: No. Sussex applies it automatically if you meet the criteria. You get an email after you receive an offer, and the scholarship should be listed on your CAS.\n\nQ: What if my fees are paid by a sponsor or employer?\nA: Then you do not qualify. The terms say the offer is revoked if you confirm that a sponsor, employer or other funder is paying your tuition fees.\n\nQ: Do I still pay a deposit?\nA: Another Sussex page says self-funded international students on a taught master's pay a GBP 5,000 deposit once they hold an unconditional offer. The pages do not explain how it relates to the scholarship, so ask the university.",
-    "deadline_date": "2027-09-01"
+    "deadline_date": "2027-09-01",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/London"
   },
   {
     "status": "published",
@@ -14171,7 +14235,9 @@
     "meta_description": "Funded ISTA PhD near Vienna, EUR 3,053 to 3,673 a month, no tuition or application fee. Apply by 8 Jan 2027, 3:00 PM CET.",
     "applicant_notes": "- Apply to the programme, not to a supervisor; you choose a research group after rotations.\n- Referees must submit by 12 January 2027, four days after your own deadline.\n- Prepare transcripts in both English and your original language.",
     "faq": "Q: How much does an ISTA PhD student earn?\nA: Gross pay in 2026 is EUR 3,053 to 3,673 a month, paid 14 times a year. The level depends on whether you enter with a bachelor's or master's degree and goes up after the qualifying exam.\n\nQ: Is there an application or tuition fee?\nA: No. ISTA charges no tuition and no application fee, and PhD students are covered by social security including health insurance. It cannot pay for visa or relocation costs.\n\nQ: What GPA do I need, for example from Pakistan?\nA: There is no fixed minimum. The FAQ expects a top 15% GPA or better from countries with many applications, including Pakistan, India, Iran, Nigeria, Ghana and Ethiopia, and says GPA alone does not secure a place.\n\nQ: Do I need IELTS or TOEFL?\nA: No English test or GRE is required. Your English is checked in interviews, and you may list any valid scores in the additional information section.\n\nQ: When are the deadlines and when do I hear back?\nA: Applications close on 8 January 2027 at 3:00 PM CET and referee letters on 12 January 2027 at 11:59 PM CET. Status news comes by early March, most offers in the second half of March, and you answer by 15 April.",
-    "deadline_date": "2027-01-08"
+    "deadline_date": "2027-01-08",
+    "deadline_time": "15:00",
+    "deadline_tz": "Europe/Vienna"
   },
   {
     "status": "published",
@@ -14265,7 +14331,9 @@
     "meta_description": "Several fully funded PhD positions in gravitational physics at the Albert Einstein Institute, Potsdam, from 2027. Deadline: 4 January 2027.",
     "applicant_notes": "- Reference letters are due one week after the application deadline.\n- Your statement of research interests may not exceed three pages.\n- A master's degree must be completed by the start of the PhD.",
     "faq": "Q: Can Pakistani students apply?\nA: The call names no nationality restriction. You need a master's degree or equivalent by the start of the PhD.\nQ: Is the PhD funded?\nA: Yes. The page offers full funding with no tuition fees plus support for conferences and professional development. The monthly amount is not stated.\nQ: What is the deadline?\nA: 4 January 2027 at 23:59:59 (UTC+1). Reference letters are due by 11 January 2027.\nQ: How long does it last?\nA: Three to four years.\nQ: What documents do I need?\nA: A cover letter, CV, transcripts, a research statement of at most three pages, a publication list and master's thesis if available, and three referees.\nQ: Which degree will I receive?\nA: Either the University of Potsdam or Humboldt University Berlin awards the doctorate.",
-    "deadline_date": "2027-01-04"
+    "deadline_date": "2027-01-04",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Berlin"
   },
   {
     "status": "published",
@@ -14409,7 +14477,9 @@
     "meta_description": "Twelve CAD 40,000 entrance scholarships at Toronto Metropolitan University; international students eligible. Deadline: 16 February 2027.",
     "applicant_notes": "- A 90% average in six Grade 12 courses (or the equivalent) is the minimum, not a guarantee of selection.\n- You need two reference letters with different focus, so brief your referees early.\n- Late applications are not accepted, even for technical problems.",
     "faq": "Q: Can Pakistani students apply?\nA: Yes, if they are international students who will hold a study permit and meet the 90% average and other conditions. TMU names no country restriction. Check how your secondary qualification converts to the stated average.\nQ: How much is the scholarship?\nA: CAD 40,000 in total value, paid as CAD 10,000 a year and renewable, plus a reserved residence bed (residence costs are not included).\nQ: What is the deadline?\nA: 16 February 2027 at 11:59 p.m. ET on AwardSpring. The terms page also says the admission application must be received by that date.\nQ: How many awards are there?\nA: Twelve recipients. TMU awards twelve President's Entrance Scholarships of CAD 40,000 (CAD 10,000 a year, renewable) to secondary school graduates with a 90% average.\nQ: What is needed to renew it?\nA: An 80% course load in both fall and winter terms and a minimum CGPA of 3.67, with clear academic standing.\nQ: Do I need an offer of admission before applying?\nA: No. Applicants may apply before receiving an offer, but they need a TMU student number and activated online identity.",
-    "deadline_date": "2027-02-16"
+    "deadline_date": "2027-02-16",
+    "deadline_time": "23:59",
+    "deadline_tz": "America/Toronto"
   },
   {
     "status": "published",
@@ -14456,7 +14526,9 @@
     "meta_description": "CAD 10,000 entrance award for up to 53 international first-year undergraduates at Toronto Metropolitan University. Deadline: 16 February 2027.",
     "applicant_notes": "- The award is entrance-only: it is not renewable.\n- Prepare a strong personal statement showing volunteering, clubs and leadership.\n- A study permit must be valid by the start of term in September 2027.",
     "faq": "Q: Can Pakistani students apply?\nA: Yes. The award is for international students paying international fees with a recognised secondary curriculum from Canada or abroad. TMU names no country restriction.\nQ: How much is ISLA - Fall 2027 worth?\nA: CAD 10,000 for up to 53 recipients. It is entrance-only and non-renewable.\nQ: What average do I need?\nA: A minimum 86% (or an A, or an equivalent) final admission average.\nQ: What is the deadline?\nA: 16 February 2027 at 11:59 p.m. ET on AwardSpring.\nQ: Is there a winter version?\nA: Yes, ISLA - Winter for January starters, but its Winter 2027 deadline of 14 September 2026 has passed. This listing is for fall 2027.\nQ: Do I need a personal statement?\nA: Yes. TMU requires a personal statement with the application.",
-    "deadline_date": "2027-02-16"
+    "deadline_date": "2027-02-16",
+    "deadline_time": "23:59",
+    "deadline_tz": "America/Toronto"
   },
   {
     "status": "published",
@@ -14542,7 +14614,9 @@
     "meta_title": "EMBL EIPOD-LinC Postdoctoral Fellowships 2026 Call",
     "meta_description": "Three-year funded EMBL interdisciplinary postdoc fellowships for researchers of all nationalities. Deadline: 1 February 2027, 23:59 CET.",
     "applicant_notes": "- You need an EMBL host who is participating in the 2026 call, so contact hosts early.\n- Your referees must use institutional email addresses and include the cover page.\n- The application form serves as your CV; extra uploaded material is not shown to evaluators.",
-    "faq": "Q: Can Pakistani applicants apply?\nA: The advert does not restrict applications by nationality.\nQ: What is the salary?\nA: The vacancy page does not state a salary. Not specified by the official source.\nQ: What is the deadline?\nA: 1 February 2027 at 23:59 CET for the application and both reference letters.\nQ: Do I need a PhD?\nA: Yes, by 1 February 2027; a successfully defended thesis not yet formally awarded is accepted, with at most eight years of research experience since the PhD award.\nQ: How long is the contract?\nA: Three-year fully funded contracts, based on the EMBL site where the fellow works.\nQ: How do I apply?\nA: Submit your single PDF (application form, project proposal, ethics form and certificates) through EMBL's Workday job portal and have two referees send their letters to the EIPOD office.\nQ: Which research areas are covered?\nA: Four themes: molecular mechanisms, human health, planetary ecosystems, and AI and theory.\nQ: Is a partner institution required?\nA: Yes. Every project needs an EMBL host and at least one partner from an academic institute, industry or clinic in an eligible Member State."
+    "faq": "Q: Can Pakistani applicants apply?\nA: The advert does not restrict applications by nationality.\nQ: What is the salary?\nA: The vacancy page does not state a salary. Not specified by the official source.\nQ: What is the deadline?\nA: 1 February 2027 at 23:59 CET for the application and both reference letters.\nQ: Do I need a PhD?\nA: Yes, by 1 February 2027; a successfully defended thesis not yet formally awarded is accepted, with at most eight years of research experience since the PhD award.\nQ: How long is the contract?\nA: Three-year fully funded contracts, based on the EMBL site where the fellow works.\nQ: How do I apply?\nA: Submit your single PDF (application form, project proposal, ethics form and certificates) through EMBL's Workday job portal and have two referees send their letters to the EIPOD office.\nQ: Which research areas are covered?\nA: Four themes: molecular mechanisms, human health, planetary ecosystems, and AI and theory.\nQ: Is a partner institution required?\nA: Yes. Every project needs an EMBL host and at least one partner from an academic institute, industry or clinic in an eligible Member State.",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Berlin"
   },
   {
     "status": "published",
@@ -16511,7 +16585,9 @@
     "meta_description": "Apply with your master's application on Studyinfo.fi by 7 January 2027 for a 50% tuition fee scholarship at Tampere University, Finland.",
     "applicant_notes": "- Apply for the scholarship inside the same Studyinfo.fi admission application; there is no separate form.\n- Competition is very strong: the page says nine scholarships were awarded across all programmes in the 2026 admission.\n- If you are not awarded a scholarship, the early bird offer reduces the first-year fee by EUR 2,000.",
     "faq": "Q: Can Pakistani students apply?\nA: Yes. The scholarship is for fee-paying students, who are citizens of countries outside the EU, EEA and Switzerland, and the page names no country restriction.\nQ: How much is the scholarship?\nA: A scholarship awarded at admission covers 50% of the tuition fees for the programme duration. The page gives the 2027 master's tuition fee as EUR 12,000 per academic year.\nQ: How do I apply?\nA: Apply in the same online application on Studyinfo.fi that you use to apply for admission, during the application period.\nQ: What is the deadline?\nA: The master's application period ends on 7 January 2027 at 23.59 (UTC+2). Attachments are due by 14 January 2027.\nQ: How many scholarships are there?\nA: The page says only individual scholarships are awarded each year and gives nine for the 2026 admission across all bachelor's and master's programmes. It does not give a 2027 number.\nQ: What if I do not get the scholarship?\nA: Fee-paying students who were not awarded a scholarship can use the early bird offer, a EUR 2,000 reduction on first-year tuition for accepting and paying within 21 days.",
-    "deadline_date": "2027-01-07"
+    "deadline_date": "2027-01-07",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Helsinki"
   },
   {
     "status": "published",
@@ -16924,7 +17000,9 @@
     "meta_description": "Partial tuition waivers and living stipends for MESPOM Erasmus Mundus Joint Master applicants. Financial aid deadline: 7 January 2027.",
     "applicant_notes": "- Only applications complete by 7 January 2027 are considered for financial aid; later deadlines are for self-financing applicants.\n- Referees have seven days after your submission, so ask them early.\n- Choose between the Lund and Manchester tracks and explain your preference.",
     "faq": "Q: Can Pakistani students apply?\nA: The call invites applicants from all countries. The page names no country restriction.\nQ: What does the financial aid cover?\nA: The page says it includes partial tuition waivers and living stipends. It does not state amounts.\nQ: What is the deadline?\nA: 7 January 2027, 23:59 Central European Time, for applicants who want financial aid.\nQ: What degree is needed?\nA: A good first degree with a GPA of 3.5 or above in a field connected with environmental sciences, policy or management, or a different degree plus shown commitment to environmental issues.\nQ: How much is the fee if I am not funded?\nA: The page gives EUR 18,000 per academic year for non-EU and EEA students, subject to change, with extra visa and insurance costs of around EUR 3,000 for the Manchester track.\nQ: How do I apply?\nA: Through CEU's online application form, with transcripts, diploma, CV, a statement of up to 350 words, two recommendation letters and your English test score.",
-    "deadline_date": "2027-01-07"
+    "deadline_date": "2027-01-07",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Brussels"
   },
   {
     "status": "published",
@@ -16972,7 +17050,9 @@
     "meta_description": "EUR 1,400 monthly Erasmus Mundus scholarship and tuition exemption for the ILSPSD joint master in law and security. Deadline: 4 January 2027.",
     "applicant_notes": "- Apply for the scholarship by 4 January 2027; the self-funded deadline is later.\n- You must have finished your undergraduate degree by the time you apply for a scholarship.\n- No more than 10% of scholarships go to one nationality.",
     "faq": "Q: Can Pakistani students apply?\nA: The page says scholarships can go to students from any region of the world and names no country restriction. It does not say which category applies to a given country.\nQ: How much is the scholarship?\nA: EUR 1,400 per month for the 24 months of the programme, plus exemption from tuition fees.\nQ: How many scholarships are there?\nA: 70 across four intakes, about 25% for each intake.\nQ: What is the deadline?\nA: 4 January 2027, 23:59 CET, for scholarship applications.\nQ: What English level is required?\nA: CEFR C1, for example IELTS Academic 7.0, unless an exemption applies.\nQ: Can I get a scholarship if I already had an Erasmus Mundus scholarship?\nA: No. Students who previously received an EMJM Student Scholarship are not eligible.",
-    "deadline_date": "2027-01-04"
+    "deadline_date": "2027-01-04",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Brussels"
   },
   {
     "status": "published",
@@ -17021,7 +17101,9 @@
     "meta_description": "EUR 1,400 monthly Erasmus Mundus scholarship for the Flood Risk Management joint master. Partner-country deadline: 3 January 2027.",
     "applicant_notes": "- There is no separate scholarship form; select Erasmus Mundus scholarship in the admission application.\n- The page asks you to answer the five motivation questions in your own words and says AI-written text loses points.\n- Reduced-fee scholarships cut tuition but do not cover living costs.",
     "faq": "Q: Can Pakistani students apply?\nA: Yes. The page counts every country not on its programme-country list as a partner country, and Pakistan is not on that list.\nQ: How much is the scholarship?\nA: Participation costs plus EUR 1,400 per month for up to 24 months.\nQ: What is the deadline for Pakistani applicants?\nA: 3 January 2027, 23:59 Dutch time, as a partner-country applicant.\nQ: Is there a separate scholarship application?\nA: No. You apply for admission online and select Erasmus Mundus scholarship as your funding.\nQ: What degree is required?\nA: A first degree equivalent to a BSc with a GPA of at least B/B+ in civil or environmental engineering, geosciences, physical geography or a similar subject.\nQ: What if I miss the scholarship deadline?\nA: Late applications can still be considered for admission and possibly a reduced-fee scholarship (EUR 3,000 tuition), which is requested before 15 April 2027.",
-    "deadline_date": "2027-01-03"
+    "deadline_date": "2027-01-03",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Amsterdam"
   },
   {
     "status": "published",
@@ -17070,7 +17152,9 @@
     "meta_description": "EUR 1,400 monthly Erasmus Mundus scholarship for the Groundwater and Global Change joint master. Partner-country deadline: 3 January 2027.",
     "applicant_notes": "- There is no separate scholarship form; select Erasmus Mundus scholarship in the admission application.\n- You can upload your English test before 1 February 2027 if it was not ready on the deadline.\n- About 15 scholarships a year are available, so competition is strong.",
     "faq": "Q: Can Pakistani students apply?\nA: Yes. The page counts every country not on its programme-country list as a partner country, and Pakistan is not on that list.\nQ: How much is the scholarship?\nA: Participation costs plus EUR 1,400 per month for the two years of the programme.\nQ: What is the deadline for Pakistani applicants?\nA: 3 January 2027, 23:59 Dutch time, as a partner-country applicant.\nQ: How many scholarships are there?\nA: About 15 per year, about 60 over the four intakes from 2024 to 2027.\nQ: What degree is required?\nA: A first degree equivalent to a BSc with a CGPA of at least B/B+ in geology, engineering, geosciences, environmental sciences, geography or a similar subject.\nQ: When will I know the outcome?\nA: The page says you will be informed of the admission and scholarship outcome in April 2027.",
-    "deadline_date": "2027-01-03"
+    "deadline_date": "2027-01-03",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Amsterdam"
   },
   {
     "status": "published",
@@ -17119,7 +17203,9 @@
     "meta_description": "Consortium scholarships of EUR 14,000 or EUR 5,000 for the BIM A+ master, open to all nationalities. First call: 31 January 2027, 23:59 UTC.",
     "applicant_notes": "- Tick the scholarships you want in the online application; there is no separate form.\n- Only mobility tracks 1 and 2 are eligible for consortium scholarships, so check your track before ticking.\n- The first call has the most scholarship opportunities, according to the consortium.",
     "faq": "Q: Can Pakistani students apply for the consortium scholarships?\nA: The consortium says its scholarships are open to students of all nationalities in mobility tracks 1 and 2. The EU scholarships are only for EU citizens residing in Europe.\nQ: How much is the largest scholarship?\nA: EUR 14,000: the EUR 9,000 tuition fee plus a EUR 5,000 allowance paid in two instalments, for up to 2 students.\nQ: What is the first call deadline?\nA: 31 January 2027, 23:59 UTC.\nQ: Is there a separate scholarship application?\nA: No. You tick the scholarships you want in the online application, and they are awarded only to admitted students.\nQ: Do scholarships cover living costs and visas?\nA: No. Visa and residence permit fees, travel, accommodation and extra insurance are not covered, and the page puts living costs at about EUR 700 a month.\nQ: When do I learn the result?\nA: Scholarship results arrive with the admission decision, and a EUR 250 deposit is due one week later.",
-    "deadline_date": "2027-01-31"
+    "deadline_date": "2027-01-31",
+    "deadline_time": "23:59",
+    "deadline_tz": "UTC"
   },
   {
     "status": "published",
@@ -17264,7 +17350,9 @@
     "meta_description": "EPOG Erasmus Mundus scholarship: tuition, insurance and EUR 1,400 monthly for economics students. Apply by 27 January 2027, 13:00 Paris time.",
     "applicant_notes": "- Check your ECTS in economics and statistics before applying: the minimum is 24 and 6.\n- If your English test result is not ready by the form deadline, the page lets you submit a sworn statement and provide the proof later, by 10 June.\n- Pakistan is listed among the Asian countries eligible for targeted-region scholarships, so mention your nationality accurately.",
     "faq": "Q: Can Pakistani students apply?\nA: Yes. All applicants are eligible for an Erasmus Mundus scholarship, and Pakistan is listed among the Asian countries for additional targeted-region scholarships.\nQ: How much does the scholarship pay?\nA: Tuition and insurance are covered, plus EUR 1,400 per month during both academic years.\nQ: What is the deadline?\nA: 27 January 2027 at 13:00 Paris time.\nQ: What IELTS score is required?\nA: IELTS Academic 7.0 or more, or another accepted test such as TOEFL iBT 95.\nQ: Which degree is needed?\nA: A 180 ECTS Bachelor's degree with at least 24 ECTS in economics and 6 ECTS in statistics or econometrics, or conditional acceptance for outstanding applicants.\nQ: When are the results?\nA: Interviews are in March 2027 and selection results come at the end of March 2027.",
-    "deadline_date": "2027-01-27"
+    "deadline_date": "2027-01-27",
+    "deadline_time": "13:00",
+    "deadline_tz": "Europe/Paris"
   },
   {
     "status": "published",
@@ -17312,7 +17400,9 @@
     "meta_description": "CoDaS Erasmus Mundus scholarships cover EUR 8,000 fees yearly plus EUR 1,400 monthly. Apply by 5 January 2027, 15:00 Finnish time.",
     "applicant_notes": "- Request your IELTS or TOEFL report to be sent to Aalto University early; scores must arrive by 12 January 2027.\n- Record the one-minute motivation video in advance and make sure the link works until the end of March 2027.\n- Apply for the scholarships when you submit the application form; only applicants who apply for them are considered.",
     "faq": "Q: Can Pakistani students apply?\nA: The programme says it has no restrictions based on nationality or country of residence.\nQ: How much is the Erasmus Mundus scholarship?\nA: It covers the EUR 8,000 yearly programme fee for two years plus EUR 1,400 a month for up to 24 months.\nQ: What is the deadline?\nA: The online form closes on 5 January 2027 at 15:00 Finnish time, and documents are due by 12 January 2027 at 15:00.\nQ: What English score is needed?\nA: IELTS Academic overall 6.5 with writing 6.0, or another accepted test; Duolingo is not accepted.\nQ: What is a CoDaS scholarship?\nA: A programme fee waiver for two years, with a CoDaS Premium option that adds monthly support.\nQ: When are results published?\nA: Admission results are published at the end of March 2027.",
-    "deadline_date": "2027-01-05"
+    "deadline_date": "2027-01-05",
+    "deadline_time": "15:00",
+    "deadline_tz": "Europe/Helsinki"
   },
   {
     "status": "published",
@@ -17360,7 +17450,9 @@
     "meta_description": "MINDER Erasmus Mundus scholarships: tuition, insurance and EUR 1,400 monthly. Applications close 15 January 2027, 23:59 Brussels time.",
     "applicant_notes": "- Enter your final degree grade on a 0 to 100 scale and make sure it matches your transcripts.\n- Name your preferred third-semester track in the motivation letter: decommissioning in Prague or remediation in Porto.\n- Order matters in selection: academic background carries 60 percent of the final mark.",
     "faq": "Q: Can Pakistani students apply?\nA: MINDER says it is open to all applicants from EU or non-EU countries without restrictions, apart from the limit on scholarships for any single nationality.\nQ: How much is the scholarship?\nA: EUR 1,400 per month for 24 months, plus insurance, tuition fees and other listed costs covered.\nQ: What is the deadline?\nA: 15 January 2027, 23:59 CET (Brussels time).\nQ: How many scholarships are there?\nA: The grant considers 12 scholarships in each edition, with 22 places in total for the first edition.\nQ: What English score is needed?\nA: TOEFL iBT 80 or IELTS 6.5 overall, unless a waiver or approved alternative B2 proof applies.\nQ: How are applicants ranked?\nA: Academic background counts for 60 percent of the final mark, professional and research experience 20 percent and other merits 20 percent; a mark of at least 50 is needed.",
-    "deadline_date": "2027-01-15"
+    "deadline_date": "2027-01-15",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Brussels"
   },
   {
     "status": "published",
@@ -17408,7 +17500,9 @@
     "meta_description": "CLMCE Erasmus Mundus scholarships: tuition, insurance and EUR 1,400 monthly. Scholarship applications close 22 January 2027, 13:00 UK time.",
     "applicant_notes": "- You cannot resubmit later: upload every document, including the English test, at first submission.\n- Begin early: once you start the online application you have 42 days to submit it.\n- Referees must use official email addresses; personal Gmail or Hotmail references are not accepted.",
     "faq": "Q: Can Pakistani students apply?\nA: The scholarships are open to students from any region, and the page lists targeted regions that receive additional scholarships; check the Erasmus+ Programme Guide for the country lists.\nQ: How much is the scholarship?\nA: EUR 1,400 per month for 24 months, a maximum of EUR 33,600, plus tuition fees and travel insurance.\nQ: What is the deadline?\nA: 22 January 2027 at 13:00 UK time.\nQ: How many scholarships exist?\nA: Up to 90 over four editions: 60 regular and 30 targeted at particular regions.\nQ: When will I hear the result?\nA: The page says scholarship outcomes are announced in April 2027.\nQ: What if my English test is not ready?\nA: You must upload it by the scholarship deadline to be considered for the scholarship.",
-    "deadline_date": "2027-01-22"
+    "deadline_date": "2027-01-22",
+    "deadline_time": "13:00",
+    "deadline_tz": "Europe/London"
   },
   {
     "status": "published",
@@ -17505,7 +17599,9 @@
     "meta_description": "MULTIPHASE EMJM scholarships: EUR 1,400 monthly, free insurance and a fee waiver. Applications close 31 January 2027, 11:59 PM Paris time.",
     "applicant_notes": "- Bachelor of Technology degrees are not accepted, so check your degree title before applying.\n- Start translating and notarising documents weeks ahead; the programme warns it takes time.\n- Your English test result can arrive as late as 11 April if you are shortlisted for an interview.",
     "faq": "Q: Can Pakistani students apply?\nA: The page does not exclude any nationality, but Bachelor of Technology degrees are not accepted and only a BSc, BEng or equivalent qualifies.\nQ: How much is the EMJM scholarship?\nA: EUR 1,400 per month with free health and accident insurance and a waiver of participation fees.\nQ: What is the deadline?\nA: 31 January 2027 at 11:59 PM Paris time.\nQ: How many EMJM scholarships are awarded?\nA: On average 22 per edition, and on average the 10 best self-funded students get a consortium scholarship.\nQ: What CGPA do I need?\nA: At least 65 percent of the maximum of your grading scale.\nQ: What English score is needed?\nA: IELTS 6.5, TOEFL iBT 88 on the old scale or 4.5 on the new scale, or PTE Academic 65.",
-    "deadline_date": "2027-01-31"
+    "deadline_date": "2027-01-31",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Paris"
   },
   {
     "status": "published",
@@ -17553,7 +17649,9 @@
     "meta_description": "RE:ANIMA Erasmus Mundus scholarship: tuition covered plus EUR 1,400 monthly. Submissions close 27 January 2027, 23:59 WET.",
     "applicant_notes": "- The portfolio, showreel and project concept take time, so start them well before the deadline.\n- Check whether your degree taught in English qualifies you for an English test waiver.\n- Between 15 and 18 scholarships are available per intake, so competition is strong.",
     "faq": "Q: Can Pakistani students apply?\nA: RE:ANIMA says it is open to European and non-European students with a relevant BA degree or professional experience in animation.\nQ: How much is the scholarship?\nA: It covers the total tuition fee and a monthly allowance of EUR 1,400 for up to 24 months.\nQ: What is the deadline?\nA: 27 January 2027 at 23:59 WET.\nQ: How many scholarships are available?\nA: Between 15 and 18 per intake, and a maximum of 21 students are selected per intake.\nQ: What IELTS score is needed?\nA: IELTS 6.0, or another accepted B2 test such as TOEFL iBT 79.\nQ: Where will I study?\nA: Semester 1 in Genk, semester 2 in Dublin, semester 3 in Lisbon and semester 4 at one of the consortium schools.",
-    "deadline_date": "2027-01-27"
+    "deadline_date": "2027-01-27",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Lisbon"
   },
   {
     "status": "published",
@@ -17891,7 +17989,9 @@
     "meta_description": "Umeå University offers full or partial tuition waivers to non-EU/EEA students for autumn 2027. Register interest by 5 March 2027, 23:59 CET.",
     "applicant_notes": "- Rank a Umeå programme as priority 1 by 15 January 2027; later changes do not count.\n- Check your spam folder for the invitation email sent 2 to 5 February 2027.\n- You cannot move your scholarship to a different Umeå programme if you are not admitted to your first choice.",
     "faq": "Q: Can Pakistani students apply?\nA: Yes, as citizens of a country outside the EU/EEA and Switzerland who meet the application and priority 1 conditions.\nQ: What does the scholarship cover?\nA: A full or partial waiver of the tuition fee.\nQ: What is the deadline?\nA: 5 March 2027 at 23:59 CET to register interest, after a complete application with priority 1 by 15 January 2027.\nQ: Do I need a separate application?\nA: You register interest through a form that eligible applicants receive by email.\nQ: When are results announced?\nA: In late April 2027.\nQ: How are winners chosen?\nA: A faculty committee selects candidates on academic merit and information in the registration form.",
-    "deadline_date": "2027-03-05"
+    "deadline_date": "2027-03-05",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Stockholm"
   },
   {
     "status": "published",
@@ -17940,7 +18040,9 @@
     "meta_description": "Linköping University's International Scholarship normally cuts Master's tuition by 50%. The 2027 window runs 1 to 5 April 2027, 23:59 CET.",
     "applicant_notes": "- Rank your LiU programme as first priority: the scholarship needs it.\n- The application window is only five days long, so check the page on 1 April.\n- Check the Swedish Institute scholarship route separately for full funding.",
     "faq": "Q: Can Pakistani students apply?\nA: Yes, if you are required to pay tuition fees and meet the admission and academic conditions; the page does not exclude any nationality.\nQ: How much is the scholarship?\nA: Tuition fees are normally reduced by 50 percent, but LiU decides the percentage each year.\nQ: What is the 2027 application period?\nA: 1 April to 5 April 2027, closing at 23:59 CET.\nQ: What GPA do I need?\nA: A GPA of at least 3.5 (4.0 scale), a first-class or high second-class degree, or a comparable average.\nQ: Do I need extra documents?\nA: No, the page says no additional documents are needed to support the application.\nQ: Is there a full scholarship?\nA: LiU lists the Swedish Institute scholarships separately; they are applied for through the Swedish Institute.",
-    "deadline_date": "2027-04-05"
+    "deadline_date": "2027-04-05",
+    "deadline_time": "23:59",
+    "deadline_tz": "Europe/Stockholm"
   },
   {
     "status": "published",
@@ -17988,7 +18090,9 @@
     "meta_description": "Swedish Institute master's scholarship: tuition, SEK 12,000 a month and travel grant, 34 countries. Portal closes 24 Feb 2027.",
     "applicant_notes": "- Check the country list first: Pakistan is not eligible, but Bangladesh and the other 33 listed countries are.\n- The University Admissions application due 15 January 2027 comes first; without its eight-digit number your SI application is disqualified.\n- Use only the SI templates and have referees sign and stamp them; the page says incomplete or wrongly formatted applications are disqualified.\n- Do not wait for the last day: the page warns the portal can be under heavy pressure.",
     "faq": "Q: Can Pakistani citizens apply?\nA: No. Eligibility depends on citizenship, and Pakistan is not among the 34 countries named on the official page. The page suggests searching the Study in Sweden scholarship database for other options.\n\nQ: What does the scholarship pay?\nA: Tuition fees go straight to your university. You also get SEK 12,000 a month for living costs and a single travel grant of SEK 15,000 (SEK 10,000 for six listed countries). Insurance and family grants are not included.\n\nQ: Do I apply to the university first?\nA: Yes. You need an application to an eligible master's programme at University Admissions by 15 January 2027, and you must hold an admission on 1 April 2027. Scholarship applications without that admission are not considered.\n\nQ: How many work hours do I need?\nA: Citizens of 28 of the countries need at least 3,000 hours before February 2027, from at most three employers. Citizens of Armenia, Azerbaijan, Belarus, Georgia, Moldova and Ukraine only need proof of work experience, with no hour minimum.\n\nQ: Does SI require an English test or a minimum grade?\nA: No. SI sets neither itself. Language and grade rules come from the universities you apply to through University Admissions, though the SI application itself must be written in English.\n\nQ: When will I know the result?\nA: Recipients are named on si.se on 22 April 2027. Only successful applicants are contacted, so no message means you were not selected.",
-    "deadline_date": "2027-02-24"
+    "deadline_date": "2027-02-24",
+    "deadline_time": "14:59",
+    "deadline_tz": "Europe/Stockholm"
   },
   {
     "status": "published",
@@ -18036,7 +18140,9 @@
     "meta_description": "Swedish Institute funds STEM master's studies in Sweden for women from 10 countries: tuition and SEK 12,000 a month. Portal open 8 to 24 February 2027.",
     "applicant_notes": "- Check the country list first: Pakistan is not eligible, but Bangladesh, Indonesia and eight other countries are.\n- You do not need a separate application: the SI portal is shared with the Global Professionals scholarship.\n- The University Admissions application due 15 January 2027 comes first; the page says your SI application is disqualified if the application number is wrong.\n- Use only the SI templates and have referees sign and stamp them.",
     "faq": "Q: Can Pakistani women apply?\nA: No. Pakistan is not among the 10 eligible countries on the official SI page.\nQ: What does it pay?\nA: Full tuition paid to the university, SEK 12,000 a month and a one-time travel grant of SEK 15,000.\nQ: Do I need a separate application?\nA: No. Eligible women who apply to an eligible STEM master's programme are considered through the shared SI portal.\nQ: How much work experience is needed?\nA: At least 3,000 hours before February 2027, from a maximum of three employers.\nQ: When does the SI portal close?\nA: At 14:59 CET on 24 February 2027.\nQ: When are recipients announced?\nA: On 22 April 2027.",
-    "deadline_date": "2027-02-24"
+    "deadline_date": "2027-02-24",
+    "deadline_time": "14:59",
+    "deadline_tz": "Europe/Stockholm"
   },
   {
     "status": "published",
@@ -18277,7 +18383,9 @@
     "meta_description": "Carleton's Prestige Scholarships range from CAD 20,000 to full tuition for high school entrants with 90%+. Apply by email by 1 March 2027.",
     "applicant_notes": "- Ask your referee early: the letter must be signed and attached to the same email as the form.\n- A prestige scholarship replaces your entrance scholarship, so there is no stacking.\n- The awards are highly competitive: the page lists only a small number of awards across the six scholarships.",
     "faq": "Q: Can international students apply?\nA: Carleton's international admissions page lists Prestige Scholarships among its scholarships for international students.\nQ: What is the deadline?\nA: 1 March 2027 at 11:59 PM EST, by email.\nQ: What average do I need?\nA: An admission average of 90 percent or better, plus leadership in extracurricular activities.\nQ: Who is eligible by education history?\nA: Students entering directly from high school or CEGEP who have not attended a college or university.\nQ: Can I keep my entrance scholarship as well?\nA: No. A prestige scholarship replaces the entrance scholarship.\nQ: Which award covers full tuition?\nA: The single Riordon Scholarship, capped at the Canadian domestic full tuition amount.",
-    "deadline_date": "2027-03-01"
+    "deadline_date": "2027-03-01",
+    "deadline_time": "23:59",
+    "deadline_tz": "America/Toronto"
   },
   {
     "status": "published",
@@ -18517,7 +18625,9 @@
     "meta_description": "Apply by 7 January 2027 for the GrEnFIn Erasmus Mundus Joint Master: up to 18 scholarships of EUR 1,400 a month across Bologna, Munich and Paris.",
     "applicant_notes": "- The deadline is 11:00 CET on 7 January 2027, so upload every compulsory document the day before; missing documents mean you are not considered.\n- You can apply to one track only, so compare the three mobility schedules before you choose.\n- The interview, for candidates scoring 80 or more, also decides the scholarship, so prepare for it as seriously as for admission.\n- Check your degree subject against the list (Mathematics, Physics, Economics, Statistics, IT, Engineering) before you spend time on the application.\n- Non-EU applicants living abroad need an entry visa for study; the notice says admitted students are told about visa requirements for their track.",
     "faq": "Q: What is the application deadline?\nA: 7 January 2027 at 11:00 CET, through the Studenti Online portal of the University of Bologna.\nQ: How many scholarships are there?\nA: The notice states a maximum of 18 full Erasmus Mundus scholarships for 2027-2028, from a maximum of 51 places.\nQ: How much is the scholarship?\nA: It is calculated on a unit cost of EUR 1,400 gross per month for the whole study period and covers travel, visa, installation and subsistence costs.\nQ: Can students from Pakistan apply?\nA: The notice says all applicants, wherever they come from, are eligible for a scholarship if they fulfil the academic requirements.\nQ: Do I need an English certificate?\nA: Yes, English at CEFR B2 shown by a recognised certificate, unless you are a national of or hold a degree from the USA, Canada, Australia, New Zealand, Ireland or the UK.\nQ: When are the results?\nA: Eligibility, admission and scholarship results are published on 26 February 2027.",
-    "deadline_date": "2027-01-07"
+    "deadline_date": "2027-01-07",
+    "deadline_time": "11:00",
+    "deadline_tz": "Europe/Rome"
   },
   {
     "status": "published",
@@ -19181,7 +19291,9 @@
     "meta_description": "Paid summer 2027 research at Cold Spring Harbor Laboratory with a USD 7,000 stipend, room and board. Apply by 15 January 2027.",
     "applicant_notes": "- Foreign students: check that you attend a US college on a student visa (or a partner university) before applying, because that is how the page limits eligibility.\n- Referees need time: the page says most need at least a month and letters are not accepted after the deadline.\n- The deadline is 11:59 pm Pacific time, which is 07:59 UTC on 16 January.\n- Look at the faculty research areas and name a few labs of interest in your personal statement.\n- You must be returning to your undergraduate degree after the summer.",
     "faq": "Q: When is the deadline?\nA: 15 January 2027 at 11:59 pm Pacific time (16 January 2027, 07:59 UTC); late applications are not reviewed.\nQ: Is it paid?\nA: Yes. Students receive a stipend of USD 7,000, and room and board are covered.\nQ: Can international students apply?\nA: The page says students of any nationality are eligible, but foreign students must currently be enrolled full-time at a US college or university on a student visa, or in limited cases at a foreign university with a pre-existing agreement with the Laboratory.\nQ: Do I need IELTS or TOEFL?\nA: No. The page says TOEFL or IELTS scores are not required.\nQ: Who can apply by year of study?\nA: Current sophomores and juniors, or the equivalent, who return to an undergraduate programme after the summer.\nQ: When are results announced?\nA: Notification of application status is sent by the end of March 2027.",
-    "deadline_date": "2027-01-15"
+    "deadline_date": "2027-01-15",
+    "deadline_time": "23:59",
+    "deadline_tz": "America/Los_Angeles"
   },
   {
     "status": "published",

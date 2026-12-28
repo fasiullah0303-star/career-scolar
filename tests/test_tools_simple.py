@@ -129,3 +129,21 @@ def test_manager_sidebar_links_back_to_the_website(client):
     site = html.split('class="sm-site"')[1].split("</nav>")[0]
     for href in ('href="/"', 'href="/scholarships"', 'href="/jobs"', 'href="/internships"', 'href="/guides"', 'href="/faq"', 'href="/about"'):
         assert href in site
+
+
+def test_cost_calculator_has_the_before_you_leave_and_home_currency_boxes(client):
+    html = client.get("/cost-calculator").get_data(as_text=True)
+    for key in ("home", "rate", "ftrips", "deposit", "rent", "advance", "have"):
+        assert f'data-k="{key}"' in html
+    assert "data-cc-undo" in html and "scholar-buddy.js" not in html          # the floating helper covered the boxes
+
+
+def test_a_stated_closing_time_is_not_shown_as_anywhere_on_earth(client):
+    """The corrections file gives the Flood Risk listing its official 23:59 Dutch time (22:59 UTC in January)."""
+    from app.bootstrap import apply_listing_corrections
+    from app.db import query
+    with client.application.app_context():
+        apply_listing_corrections()
+        r = query("SELECT deadline_time, deadline_utc FROM opportunities WHERE slug = ?",
+                  ("erasmus-mundus-joint-master-flood-risk-management-frm-scholarship-2027-intake",), one=True)
+    assert r["deadline_time"] == "23:59" and r["deadline_utc"].startswith("2027-01-03T22:59")
