@@ -543,10 +543,20 @@
 
   PAGES.compare = function () {
     var table = $("[data-dc-table]"), empty = $("[data-dc-empty]"), pick = $("[data-dc-pick]"), pl = $("[data-dc-picklist]");
-    var result = $("[data-dc-result]"), diff = $("[data-dc-diff]"), swipe = $("[data-dc-swipe]"), jump = false;
+    var result = $("[data-dc-result]"), diff = $("[data-dc-diff]"), swipe = $("[data-dc-swipe]"), jump = false, removed = null;
+    var save = $("[data-dc-save]"), share = $("[data-dc-share]"), profileLine = $("[data-dc-profile]");
+    // A shared link's choice is applied once per visit, so removing one and reloading does not bring it back.
+    var shared = result.getAttribute("data-shared");
+    try {
+      if (shared && sessionStorage.getItem("cs_shared") !== shared) { sessionStorage.setItem("cs_shared", shared); put(K.compare, shared.split(",").map(Number)); }
+    } catch (e) { /* storage unavailable: the page still works without the shared choice */ }
+    save.addEventListener("click", function () {
+      list(K.compare).forEach(function (id) { if (!isSaved(id)) toggleSaved(id); });
+      save.textContent = "Saved \u2713";
+    });
     // A column heading a student can scan. The full name stays in the tooltip and on the scholarship's own page.
     function shortName(c) {
-      var t = c.title.replace(/\s*\([^)]*\)/g, "").replace(/Erasmus Mundus( Joint)? Master(\u2019s|'s)?( Degree)?( in)?/i, "EMJM")
+      var t = c.title.replace(/\s*\([^)]*\)/g, "").replace(/Erasmus Mundus( Joint)? Master(\u2019s|'s)?( Degree)?( in)?/i, "Erasmus Mundus:")
         .replace(/,?\s*\b20\d\d([-\u2013]\d{2,4})?( Intake| Call| Entry)?\b/gi, "").replace(/\s*\bScholarships?\b/gi, "")
         .replace(/\s+,/g, ",").replace(/[\s,:\u2013-]+$/, "").trim();
       if (t.length > 48) t = t.slice(0, 48).replace(/\s+\S*$/, "") + "\u2026";
@@ -585,23 +595,36 @@
         var head = h("tr", {}, h("th", { scope: "col", text: "" }));
         j.items.forEach(function (c) { head.appendChild(h("th", { scope: "col" }, h("a", { href: c.url, title: c.title, text: shortName(c) }))); });
         var tb = h("tbody", {});
+        var noProfile = j.items.every(function (c) { return c.match.percent === null; });
+        profileLine.hidden = !noProfile;
         ROWS.forEach(function (r) {
+          if (r[0] === "Match" && noProfile) return;
           var values = j.items.map(function (c) { return r[1](c) || ""; });
           if (r[0] === "Deadline notes" && !values.join("")) return;
           var tr = h("tr", {}, h("th", { scope: "row", text: r[0] }));
           if (values.every(function (v) { return v === values[0]; })) tr.setAttribute("data-same", ""); else tr.className = "dc-differs";
-          values.forEach(function (v) {
-            var td = h("td", {});
-            if (!v && r[0] === "Match") td.appendChild(h("a", { href: "/scholarship-matcher/discover/profile", text: "Add your profile" }));
-            else td.appendChild(fold(v || "Not published"));
+          values.forEach(function (v, i) {
+            var c = j.items[i], td = h("td", {});
+            if (v) td.appendChild(fold(v));
+            else {
+              var where = c.official_url && /^https?:\/\//i.test(c.official_url) ? c.official_url : c.url;
+              td.appendChild(h("span", { text: "Not published. " }));
+              td.appendChild(h("a", { href: where, target: "_blank", rel: "noopener", text: "Check with the programme" }));
+            }
+            if (r[0] === "Deadline" && !c.closed && typeof c.days_left === "number" && c.days_left <= 14) {
+              td.appendChild(h("span", { class: "dc-urgent", text: "Closing soon" }));
+              td.appendChild(h("a", { class: "dc-block-link", href: c.url + "#documents", text: "What documents do I need?" }));
+            }
             tr.appendChild(td);
           });
           tb.appendChild(tr);
         });
         var last = h("tr", {}, h("th", { scope: "row", text: "Apply" }));
-        j.items.forEach(function (c) { last.appendChild(h("td", {}, c.official_url && /^https?:\/\//i.test(c.official_url) ? h("a", { class: "btn btn-primary btn-sm", href: c.official_url, target: "_blank", rel: "noopener", text: "Official website" }) : "Not published")); });
+        j.items.forEach(function (c) { last.appendChild(h("td", {}, c.official_url && /^https?:\/\//i.test(c.official_url) ? h("a", { class: "btn btn-primary btn-sm", href: c.official_url, target: "_blank", rel: "noopener", text: "Official website" }) : "Not published", c.deadline_date && !c.closed ? h("a", { class: "btn btn-ghost btn-sm", href: "/calendar/" + c.id + ".ics", text: "Remind me (calendar)" }) : null)); });
         tb.appendChild(last);
         table.appendChild(h("table", { class: "dc-table" }, h("thead", {}, head), tb)); result.hidden = false; filterRows(); measure();
+        save.textContent = ids.every(isSaved) ? "Saved \u2713" : "Save these scholarships";
+        share.href = "https://wa.me/?text=" + encodeURIComponent("Compare these scholarships: " + window.location.origin + window.location.pathname + "?ids=" + ids.join(","));
         if (jump) { jump = false; result.scrollIntoView({ block: "start" }); }
       }).catch(function () { result.hidden = true; });
     }
@@ -614,15 +637,26 @@
       var ids = list(K.compare); clear(chosenBox); $$("[data-add]", found).forEach(mark);
       $$("input[id^='pk-']", pl).forEach(function (b) { b.checked = ids.indexOf(Number(b.id.slice(3))) >= 0; });
       empty.hidden = ids.length >= 2;
-      if (!ids.length) return;
+      function offerUndo() {
+        if (!removed) return;
+        var undo = h("button", { type: "button", class: "btn btn-ghost btn-sm", text: "Undo" }), back = removed;
+        undo.addEventListener("click", function () {
+          var l = list(K.compare);
+          if (l.indexOf(back.id) < 0 && l.length < 3) { l.push(back.id); put(K.compare, l); }
+          removed = null; paintChosen(); show();
+        });
+        chosenBox.appendChild(h("p", { class: "dc-muted", role: "status" }, h("span", { text: "Removed " + back.name + ". " }), undo));
+      }
+      if (!ids.length) return offerUndo();
       discover({ profile: profile(), ids: ids }).then(function (j) {
         clear(chosenBox);
         chosenBox.appendChild(h("p", { class: "dc-muted", text: j.results.length + " of 3 chosen" + (j.results.length < 2 ? ": choose at least 2." : ".") }));
         j.results.forEach(function (c) {
           var x = h("button", { type: "button", class: "btn btn-ghost btn-sm", "aria-label": "Remove " + c.title, title: c.title, text: "\u00d7 " + shortName(c) });
-          x.addEventListener("click", function () { put(K.compare, list(K.compare).filter(function (i) { return i !== c.id; })); paintChosen(); show(); });
+          x.addEventListener("click", function () { removed = { id: c.id, name: shortName(c) }; put(K.compare, list(K.compare).filter(function (i) { return i !== c.id; })); paintChosen(); show(); });
           chosenBox.appendChild(x);
         });
+        offerUndo();
       }).catch(function () {});
     }
     findForm.addEventListener("submit", function (ev) {
@@ -645,8 +679,9 @@
         });
       }).catch(function () { found.appendChild(h("li", { class: "dc-muted", text: "The search did not load. Try again." })); });
     });
-    var tryBtn = $("[data-dc-try] button");
-    tryBtn.addEventListener("click", function () { findForm.elements.q.value = tryBtn.textContent; findForm.querySelector("[type=submit]").click(); });
+    $$("[data-dc-try] [data-q]").forEach(function (b) {
+      b.addEventListener("click", function () { findForm.elements.q.value = b.getAttribute("data-q"); findForm.querySelector("[type=submit]").click(); });
+    });
     paintChosen(); show();
     savedCards().then(function (cards) {
       if (cards.length < 2) return;
