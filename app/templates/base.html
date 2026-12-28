@@ -71,7 +71,7 @@
     <a href="{{ url_for('manager.home') }}" title="Scholar Manager: track and manage your applications" {{ 'aria-current=page' if ep.startswith('manager.') }}>{{ icon('briefcase') }}Manager<span class="sb-new">New</span></a>
     <a href="{{ url_for('public.cost_calculator') }}" {{ 'aria-current=page' if ep == 'public.cost_calculator' }}>{{ icon('money') }}Cost calculator<span class="sb-new">New</span></a>
     <a href="{{ url_for('public.calculator') }}" {{ 'aria-current=page' if ep == 'public.calculator' }}>{{ icon('grid') }}Calculator<span class="sb-new">New</span></a>
-    <a href="{{ url_for('matcher.discover_compare') }}" title="Compare two scholarships side by side" {{ 'aria-current=page' if ep == 'matcher.discover_compare' }}>{{ icon('layers') }}Compare scholarships</a>
+    <a class="sb-long" href="{{ url_for('matcher.discover_compare') }}" title="Compare two scholarships side by side" {{ 'aria-current=page' if ep == 'matcher.discover_compare' }}>{{ icon('layers') }}Compare scholarships<span class="sb-new">New</span></a>
     <a href="{{ url_for('public.countries') }}" {{ 'aria-current=page' if ep in ('public.countries', 'public.country_page') }}>{{ icon('globe') }}Countries</a>
     <a href="{{ url_for('public.guides') }}" {{ 'aria-current=page' if in_r }}>{{ icon('book') }}Resources</a>
     <a href="{{ url_for('public.about') }}" {{ 'aria-current=page' if ep in ('public.about', 'public.editorial', 'public.faq') }}>{{ icon('info') }}About</a>
