@@ -22,7 +22,7 @@
 .ats-chips li { padding: 3px 10px; border-radius: 999px; font-size: .85rem; border: 1px solid; }
 .ats-miss { border-color: #e08a00; }
 .ats-have { border-color: #00b386; }
-.ats-have::before { content: "\2713\00a0"; }
+.ats-have::before { content: "\2713\00a0"; content: "\2713\00a0" / ""; }
 .ats [hidden] { display: none; }
 .cv-actions .ats-chip { font-weight: 700; }
 @media (max-width: 720px) { .ats { padding: 14px; } .ats-cols { grid-template-columns: minmax(0, 1fr); } .ats-ring { width: 68px; height: 68px; } .ats-ring > span { width: 54px; height: 54px; font-size: 1.2rem; } }

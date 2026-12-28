@@ -324,6 +324,25 @@
     return root;
   }
 
+  /* Whether a theme really puts two columns side by side, measured from the example laid out off screen: the layout names
+     do not tell, because some "stack" themes are drawn as two columns by their stylesheet. */
+  var columnCache = {};
+  function twoColumns(id) {
+    if (id in columnCache) return columnCache[id];
+    var probe = el("div", null, "cv-paper mini");
+    probe.style.cssText = "position:absolute;left:-10000px;top:0;visibility:hidden";
+    probe.appendChild(build(SAMPLE, id));
+    document.body.appendChild(probe);
+    var main = $(".cv-main", probe), side = $(".cv-side", probe), beside = false;
+    if (main && side) {
+      var m = main.getBoundingClientRect(), s = side.getBoundingClientRect();
+      beside = s.width > 0 && (s.left >= m.right - 2 || s.right <= m.left + 2);
+    }
+    probe.remove();
+    columnCache[id] = beside;
+    return beside;
+  }
+
   function hasContent(d) {
     return !!(d.name || d.title || d.email || d.phone || d.city || d.link || d.summary || d.photo ||
       d.skills || d.certs || d.langs || d.pubs || d.awards || d.refs ||
@@ -420,7 +439,7 @@
     var exNote = $("[data-example-note]", root), exBtn = $("[data-example-toggle]", root);
     function draw(d) {
       var cfg = THEMES[theme];
-      root.dispatchEvent(new CustomEvent("cv:draw", { detail: { data: d, theme: { id: theme, photo: cfg.photo && !!d.photo, sidebar: cfg.arrange === "sidebar" } } }));
+      root.dispatchEvent(new CustomEvent("cv:draw", { detail: { data: d, theme: { id: theme, photo: cfg.photo && !!d.photo, sidebar: twoColumns(theme) } } }));
       paper.textContent = "";
       if (exNote) exNote.hidden = !example;
       if (exBtn) { exBtn.textContent = example ? "Show my CV" : "See a filled example"; exBtn.setAttribute("aria-pressed", String(example)); }
@@ -509,12 +528,15 @@
       });
       if (nameLabel) nameLabel.textContent = themeName(theme);
     }
-    cards.forEach(function (c) {          /* what recruiting software makes of each layout, before the student picks it */
-      var id = c.getAttribute("data-theme-card"), cfg = THEMES[id], info = $(".theme-info", c);
-      if (!cfg || !info) return;
-      var note = id === "ats" ? "ATS: safest choice" : cfg.arrange === "sidebar" ? "ATS: side column may be misread" : cfg.photo ? "ATS: good without a photo" : "ATS: reads well";
-      info.appendChild(el("p", note, "theme-ats" + (cfg.arrange === "sidebar" ? " warn" : "")));
-    });
+    function noteThemes() {          /* what recruiting software makes of each layout, before the student picks it */
+      cards.forEach(function (c) {
+        var id = c.getAttribute("data-theme-card"), cfg = THEMES[id], info = $(".theme-info", c);
+        if (!cfg || !info || $(".theme-ats", info)) return;
+        var wide = id !== "ats" && twoColumns(id);
+        var note = id === "ats" ? "ATS: safest choice" : wide ? "ATS: side column may be misread" : cfg.photo ? "ATS: good without a photo" : "ATS: reads well";
+        info.appendChild(el("p", note, "theme-ats" + (wide ? " warn" : "")));
+      });
+    }
     function buildThumbs() {
       cards.forEach(function (c) {
         var holder = $("[data-thumb]", c), id = c.getAttribute("data-theme-card");
@@ -542,6 +564,7 @@
       if (status) status.textContent = "Theme changed to " + themeName(id) + ".";
     }
     function openDialog() {
+      noteThemes();
       buildThumbs();
       if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
       fitThumbs();
