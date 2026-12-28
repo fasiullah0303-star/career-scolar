@@ -133,7 +133,7 @@ def test_manager_sidebar_links_back_to_the_website(client):
 
 def test_cost_calculator_has_the_before_you_leave_and_home_currency_boxes(client):
     html = client.get("/cost-calculator").get_data(as_text=True)
-    for key in ("home", "rate", "ftrips", "deposit", "rent", "advance", "have"):
+    for key in ("home", "rate", "ftrips", "outflight", "cout", "deposit", "rent", "advance", "have"):
         assert f'data-k="{key}"' in html
     assert "data-cc-undo" in html and "scholar-buddy.js" not in html          # the floating helper covered the boxes
 

@@ -23,6 +23,7 @@
     else { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); }
   }
   function check(months) {
+    var trips = Math.round(num("trips", 20));
     Object.keys(fields).forEach(function (k) {
       var el = fields[k], text = "";
       if (el.type !== "number") return;
@@ -31,6 +32,7 @@
       else if (v < 0) text = "A negative amount is not possible, so 0 is used.";
       else if (v > max) text = "The most this box allows is " + max + ", so " + max + " is used.";
       else if (k === "amonths" && months && v > months) text = "The programme is " + months + " months long, so " + months + " is used.";
+      else if (k === "ftrips" && checked("cflight") && v > trips) text = "You entered " + trips + (trips === 1 ? " trip" : " trips") + " home, so only " + trips + (trips === 1 ? " is" : " are") + " counted.";
       else if (k === "years" && !(v > 0)) text = "Enter the length of the programme, or living costs and insurance are not counted.";
       warn(k, text);
     });
@@ -60,7 +62,7 @@
     });
   }
   function row(label, cost, covered) {
-    var tr = document.createElement("tr"), cells = [label, cost === null ? "" : money(cost), money(covered), money((cost || 0) - covered)];
+    var tr = document.createElement("tr"), cells = [label, cost === null ? "\u2014" : money(cost), money(covered), money((cost || 0) - covered)];
     cells.forEach(function (t, i) { var c = document.createElement(i === 0 ? "th" : "td"); if (i === 0) c.scope = "row"; c.textContent = t; tr.appendChild(c); });
     return tr;
   }
@@ -72,21 +74,21 @@
     fields.rate.parentNode.hidden = same;
     form.querySelector("[data-cc-ratelabel]").textContent = "Exchange rate: how many " + home + " is 1 " + cur + "?";
     var tuition = num("tuition") * years, living = num("living") * months, insurance = num("insurance") * years;
-    var trips = num("trips", 20), visa = num("visa"), flights = num("flights") * trips, other = num("other");
-    var total = tuition + living + insurance + visa + flights + other;
+    var trips = num("trips", 20), visa = num("visa"), outflight = num("outflight"), flights = num("flights") * trips, other = num("other");
+    var total = tuition + living + insurance + visa + outflight + flights + other;
     before();
     if (!total) { out.hidden = true; empty.hidden = false; return; }
     var tCov = tuition * num("tpct", 100) / 100;
     var am = fields.amonths.value.trim() === "" ? months : Math.min(Math.round(num("amonths")), months);
     var allowance = num("allow") * am, lCov = Math.min(allowance, living);
     var paidTrips = checked("cflight") ? (fields.ftrips.value.trim() === "" ? 1 : Math.round(num("ftrips", 20))) : 0;
-    var iCov = checked("cins") ? insurance : 0, vCov = checked("cvisa") ? visa : 0, fCov = num("flights") * Math.min(paidTrips, trips);
-    var direct = tCov + lCov + iCov + vCov + fCov;
+    var iCov = checked("cins") ? insurance : 0, vCov = checked("cvisa") ? visa : 0, oCov = checked("cout") ? outflight : 0, fCov = num("flights") * Math.min(paidTrips, trips);
+    var direct = tCov + lCov + iCov + vCov + oCov + fCov;
     // Allowance left after living costs is money in the student's hand, so it also goes against the other costs.
     var spare = allowance - lCov, used = Math.min(spare, total - direct), covered = direct + used;
     var tbody = o("rows"); clear(tbody);
     [["Tuition", tuition, tCov], ["Living costs", living, lCov], ["Health insurance", insurance, iCov], ["Visa or permit", visa, vCov],
-     ["Flights home", flights, fCov], ["Other one-time costs", other, 0]].forEach(function (r) { if (r[1] > 0) tbody.appendChild(row(r[0], r[1], r[2])); });
+     ["First flight out", outflight, oCov], ["Trips home", flights, fCov], ["Other one-time costs", other, 0]].forEach(function (r) { if (r[1] > 0) tbody.appendChild(row(r[0], r[1], r[2])); });
     if (used > 0) tbody.appendChild(row("Spare allowance", null, used));
     var you = Math.max(0, total - covered), pct = Math.max(0, Math.min(100, Math.round(covered / total * 100)));
     o("total").textContent = money(total); o("covered").textContent = money(covered); o("you").textContent = money(you);
@@ -105,10 +107,11 @@
   function before() {
     var box = form.querySelector("[data-cc-before]");
     if (!num("living") && !num("deposit") && !num("rent")) { box.hidden = true; return; }
-    var paysFlight = checked("cflight") && !(fields.ftrips.value.trim() !== "" && num("ftrips", 20) === 0);
+    // The monthly living figure already holds rent, so the first month's rent is taken out of the two months to count it once.
+    var living = num("living"), rentInside = Math.min(num("rent"), living);
     var items = [["Visa or permit", checked("cvisa") ? 0 : num("visa")], ["First year of health insurance", checked("cins") ? 0 : num("insurance")],
-      ["One flight", paysFlight ? 0 : num("flights")], ["Other one-time costs", num("other")], ["Deposits", num("deposit")],
-      ["First month's rent", num("rent")], ["Two months of living costs", num("living") * 2], ["Less the promised advance", -num("advance")]];
+      ["Flight out", checked("cout") ? 0 : num("outflight")], ["Other one-time costs", num("other")], ["Deposits", num("deposit")],
+      ["First month's rent", num("rent")], [rentInside ? "Two months of living costs, without the rent above" : "Two months of living costs", living * 2 - rentInside], ["Less the promised advance", -num("advance")]];
     var sum = 0, list = o("beforelist"); clear(list);
     items.forEach(function (it) {
       if (!it[1]) return;
