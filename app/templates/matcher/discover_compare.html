@@ -15,12 +15,17 @@
   </div>
   <div class="dc-chosen" data-dc-chosen aria-live="polite"></div>
 </section>
-<section class="dc-list" data-dc-panel hidden aria-labelledby="dc-lt">
-  <header class="dc-lhead"><span class="dc-lico">{{ icon('layers') }}</span><h2 id="dc-lt" data-dc-title></h2><button type="button" class="btn btn-ghost btn-sm" data-dc-clear>Clear all</button></header>
+<button type="button" class="btn btn-primary dc-open" data-dc-open aria-haspopup="dialog">Choose scholarships</button>
+<dialog class="dc-dialog" data-dc-dialog aria-labelledby="dc-lt">
+<section class="dc-list" data-dc-panel hidden>
+  <header class="dc-lhead"><span class="dc-lico">{{ icon('layers') }}</span><h2 id="dc-lt" data-dc-title></h2><button type="button" class="btn btn-ghost btn-sm" data-dc-clear>Clear all</button><button type="button" class="btn btn-ghost btn-sm" data-dc-close aria-label="Close">&times;</button></header>
+  <div class="dc-scroll">
   <ul class="dc-found" data-dc-found></ul>
   <button type="button" class="btn btn-ghost dc-morelist" data-dc-morelist hidden>Show more</button>
+  </div>
   <footer class="dc-lfoot"><p>You can compare up to 3 scholarships.</p><button type="button" class="btn btn-primary" data-dc-go>Compare (0)</button></footer>
 </section>
+</dialog>
 <p class="dc-empty" data-dc-empty hidden>Choose at least two scholarships above, or <a href="{{ url_for('matcher.discover_page') }}">discover scholarships</a> first.</p>
 <div class="dc-result" data-dc-result data-shared="{{ shared_ids }}" hidden>
   <p data-dc-profile hidden><a href="{{ url_for('matcher.discover_profile') }}">Add your profile to see how well each one fits you &rarr;</a></p>
