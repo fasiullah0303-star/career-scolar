@@ -178,3 +178,16 @@ def test_every_cv_theme_count_on_the_site_matches_the_theme_list(client):
     assert f"<title>Free CV builder with {count} professional themes" in page
     assert f"Choose from {count} professional themes" in page
     assert f"{count} themes, save as PDF" in client.get("/").get_data(as_text=True)
+
+
+def test_cv_builder_has_the_ats_check_and_keeps_files_on_the_device(client):
+    html = client.get("/cv-builder").get_data(as_text=True)
+    for hook in ("data-ats-num", "data-ats-jd", "data-ats-file", "data-ats-paste", "data-ats-chip"):
+        assert hook in html
+    assert html.index("js/cv-ats.js") < html.index("js/cv.js"), "cv-ats.js must be listening before cv.js draws"
+    for name in ("cv-ats.js", "vendor-pdf.min.js", "vendor-pdf.worker.min.js"):
+        r = client.get(f"/static/js/{name}")
+        assert r.status_code == 200 and "javascript" in r.content_type
+    js = client.get("/static/js/cv-ats.js").get_data(as_text=True)
+    for sends in ("fetch(", "XMLHttpRequest", "sendBeacon", "innerHTML"):
+        assert sends not in js

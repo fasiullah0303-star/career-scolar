@@ -418,6 +418,8 @@
     var example = !(data.name || "").trim();
     var exNote = $("[data-example-note]", root), exBtn = $("[data-example-toggle]", root);
     function draw(d) {
+      var cfg = THEMES[theme];
+      root.dispatchEvent(new CustomEvent("cv:draw", { detail: { data: d, theme: { id: theme, photo: cfg.photo && !!d.photo, sidebar: cfg.arrange === "sidebar" } } }));
       paper.textContent = "";
       if (exNote) exNote.hidden = !example;
       if (exBtn) { exBtn.textContent = example ? "Show my CV" : "See a filled example"; exBtn.setAttribute("aria-pressed", String(example)); }
@@ -566,7 +568,7 @@
 
     $("[data-clear]", root).addEventListener("click", function () {
       if (!form.hasAttribute("data-confirm")) { form.setAttribute("data-confirm", "1"); status.textContent = "Press 'Clear everything' again to delete your draft from this device."; return; }
-      store.del(DRAFT_KEY); location.reload();
+      store.del(DRAFT_KEY); store.del("cs_cv_jd"); location.reload();
     });
 
     document.documentElement.setAttribute("data-cv-theme", theme);
