@@ -32,7 +32,7 @@ def test_one_toast_stack_with_close_and_four_second_dismiss():
 
 def test_buddy_stands_clear_of_the_sidebar_switch_and_can_be_hidden():
     css = (CSS / "scholar-buddy.css").read_text()
-    assert re.search(r"@media \(min-width: 1024px\) \{ \.sb, \.sb-restore \{ left: 284px; \} \}", css)
+    assert re.search(r"\.sb \{[^}]*right: 18px", css) and "left: 284px" not in css
     assert "data-sb-min" in (ROOT / "app" / "templates" / "_buddy.html").read_text()
 
 

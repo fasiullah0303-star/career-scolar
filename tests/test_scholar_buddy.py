@@ -86,7 +86,7 @@ def test_all_ten_moods_and_the_requested_interactions_exist():
 def test_behaviour_engine_rules():
     for needle in ('"visibilitychange"', "reduce", "CD = {", "PRI = {", "armTimers", "clearTimers", "goSleep"):
         assert needle in JS, needle
-    assert re.search(r"\.sb \{[^}]*left: 18px; bottom: 18px", CSS) and not re.search(r"\.sb \{[^}]*right: 18px", CSS), "default position is the bottom-left"
+    assert re.search(r"\.sb \{[^}]*right: 18px; bottom: 18px", CSS) and not re.search(r"\.sb \{[^}]*left: 18px", CSS), "default position is the bottom-right"
 
 
 # ---------- event-based behaviour (Director) ----------

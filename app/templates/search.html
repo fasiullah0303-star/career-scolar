@@ -7,7 +7,7 @@
     <h1>Search Scholar Career</h1>
     <p class="intro">Search every scholarship, university job, research internship and guide at once.</p>
     <form class="toolbar" method="get" action="{{ url_for('public.site_search') }}" role="search" data-search-form>
-      <div class="search-input"><label class="sr-only" for="sq">Search</label>{{ icon('search') }}<input class="input" type="search" id="sq" name="q" value="{{ q }}" placeholder="e.g. Chevening, PhD Germany, IELTS waiver, cover letter" autofocus autocomplete="off"></div>
+      <div class="search-input" data-suggest data-suggest-all="{{ url_for('public.site_search') }}"><label class="sr-only" for="sq">Search</label>{{ icon('search') }}<input class="input" type="search" id="sq" name="q" value="{{ q }}" placeholder="e.g. Chevening, PhD Germany, IELTS waiver, cover letter" autofocus autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sg-list"><ul class="suggest" id="sg-list" role="listbox" hidden></ul></div>
       <button class="btn btn-emerald" type="submit">Search</button>
     </form>
   </div>

@@ -590,7 +590,7 @@ def test_cv_builder_page_has_theme_gallery(client):
     r = client.get("/cv-builder")
     html = r.get_data(as_text=True)
     assert r.status_code == 200
-    assert len(THEMES) == 11  # ten new themes plus the original academic one
+    assert len(THEMES) == 33  # thirty-two themes plus the original academic one
     for t in THEMES:
         assert f'data-theme-card="{t["id"]}"' in html and t["name"] in html
     assert "Select Theme" in html and "data-open-themes" in html and "data-theme-dialog" in html

@@ -110,7 +110,7 @@
     }
     function render(rows, q) {
       list.innerHTML = "";
-      rows.concat([{ title: "Search everything for \u201c" + q + "\u201d", url: form.getAttribute("action") + "?q=" + encodeURIComponent(q), type: "", meta: "" }])
+      rows.concat([{ title: "Search everything for \u201c" + q + "\u201d", url: (form.getAttribute("data-suggest-all") || "") + "?q=" + encodeURIComponent(q), type: "", meta: "" }])
         .forEach(function (r, i) {
           var li = document.createElement("li"); li.id = "sg-" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
           var a = document.createElement("a"); a.href = r.url; a.tabIndex = -1;
@@ -127,7 +127,7 @@
       if (q.length < 2) { close(); return; }
       timer = setTimeout(function () {
         last = q;
-        fetch("/api/suggest?q=" + encodeURIComponent(q), { credentials: "same-origin" })
+        fetch("/api/suggest?q=" + encodeURIComponent(q) + "&kind=" + (form.getAttribute("data-suggest-kind") || ""), { credentials: "same-origin" })
           .then(function (r) { return r.ok ? r.json() : []; })
           .then(function (rows) { if (q === last && input.value.trim() === q) render(rows, q); })
           .catch(close);

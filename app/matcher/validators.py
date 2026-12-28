@@ -23,6 +23,11 @@ def _text(v, n=MAX_TEXT):
     return _CLEAN.sub("", str(v or "")).strip()[:n]
 
 
+# "Any" means no preference: it never filters and never counts against a listing. It can be ticked (the "any" list) or simply typed.
+ANY_FIELDS = ("countries", "subjects", "research_interests", "universities", "funding")
+ANY_WORDS = {"any", "all", "any university", "any universities", "any subject", "any field", "any country", "any research topic", "anything", "no preference"}
+
+
 def _list(v, n=MAX_LIST):
     items = v if isinstance(v, list) else []
     out = []
@@ -91,6 +96,9 @@ def validate_profile(raw):
     else:
         p["grade"] = None
         errors["grade"] = "Enter a grade that fits the grading system you chose." if p["grading_scale"] else "Choose a grading system first."
+    # Marks out of a total (Matric, Intermediate) arrive already as a percentage; the total is kept so the form can show the marks again.
+    total = _score(raw.get("marks_total"), 1, 10000)
+    p["marks_total"] = total if p["grading_scale"] == "percentage" and p["grade"] is not None else None
     p["achievements"] = _text(raw.get("achievements"), 200)
     p["research_experience"] = bool(raw.get("research_experience"))
     p["work_experience"] = bool(raw.get("work_experience"))
@@ -99,8 +107,14 @@ def validate_profile(raw):
     p["subjects"] = _list(raw.get("subjects"))
     p["universities"] = _list(raw.get("universities"))
     p["research_interests"] = _list(raw.get("research_interests"))
+    ticked = raw.get("any") if isinstance(raw.get("any"), list) else []
+    typed = [k for k in ("subjects", "research_interests", "universities") if any(x.strip().strip(".!").lower() in ANY_WORDS for x in p[k])]
+    p["any"] = [k for k in ANY_FIELDS if k in ticked or k in typed]
     p["include_partial"] = bool(raw.get("include_partial"))
     p["funding"] = [f for f in (raw.get("funding") or []) if f in FUNDING_PREFS] if isinstance(raw.get("funding"), list) else []
+
+    for k in p["any"]:
+        p[k] = []
 
     for test in ("ielts", "toefl"):
         st = str(raw.get(f"{test}_status") or "none")

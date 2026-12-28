@@ -59,23 +59,89 @@
     european: { arrange: "stack", photo: true, skills: "list",
       main: ["profile", "experience", "education", "projects", "skills", "langs", "certs", "pubs", "awards", "refs"], side: [],
       labels: { profile: "About me", experience: "Work experience", skills: "Skills", refs: "References" } },
+    nordic: { arrange: "stack", photo: false, skills: "list",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    harbour: { arrange: "stack", photo: true, skills: "list",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    emerald: { arrange: "stack", photo: false, skills: "list",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    plum: { arrange: "stack", photo: false, skills: "list",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    crimson: { arrange: "stack", photo: false, skills: "list",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    sandstone: { arrange: "stack", photo: true, skills: "chips",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    midnight: { arrange: "stack", photo: true, skills: "list",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    coral: { arrange: "stack", photo: true, skills: "chips",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    tealrail: { arrange: "stack", photo: false, skills: "chips",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    indigo: { arrange: "stack", photo: true, skills: "chips",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    amber: { arrange: "stack", photo: true, skills: "list",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    royal: { arrange: "stack", photo: false, skills: "list",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    graphite: { arrange: "stack", photo: false, skills: "chips",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    ocean: { arrange: "stack", photo: true, skills: "chips",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    rose: { arrange: "stack", photo: true, skills: "list",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    inkline: { arrange: "stack", photo: false, skills: "list",
+      main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
+      labels: {} },
+    sage: { arrange: "sidebar", photo: true, skills: "list",
+      main: ["profile", "experience", "education", "projects", "pubs", "awards", "refs"], side: ["contact", "skills", "langs", "certs"],
+      labels: {} },
+    cobalt: { arrange: "sidebar", photo: true, skills: "list",
+      main: ["profile", "experience", "education", "projects", "pubs", "awards", "refs"], side: ["contact", "skills", "langs", "certs"],
+      labels: {} },
+    burgundy: { arrange: "sidebar", photo: true, skills: "list",
+      main: ["profile", "experience", "education", "projects", "pubs", "awards", "refs"], side: ["contact", "skills", "langs", "certs"],
+      labels: {} },
+    aurora: { arrange: "sidebar", photo: true, skills: "chips",
+      main: ["profile", "experience", "education", "projects", "pubs", "awards", "refs"], side: ["contact", "skills", "langs", "certs"],
+      labels: {} },
+    profilenavy: { arrange: "sidebar", identSide: true, photo: true, bars: true, skills: "list", face: "/static/img/cv-sample.svg",
+      main: ["contact", "profile", "experience", "education", "projects", "pubs", "awards", "refs"], side: ["skills", "langs", "certs"],
+      labels: { contact: "Contact me", profile: "About me", experience: "Work experience" } },
+    profileteal: { arrange: "sidebar", identSide: true, photo: true, bars: true, skills: "list", face: "/static/img/cv-sample-2.svg",
+      main: ["contact", "profile", "experience", "education", "projects", "pubs", "awards", "refs"], side: ["skills", "langs", "certs"],
+      labels: { contact: "Contact me", profile: "About me", experience: "Work experience" } },
     academic: { arrange: "stack", photo: false, skills: "list",
       main: ["profile", "education", "experience", "projects", "pubs", "awards", "certs", "skills", "langs", "refs"], side: [],
       labels: {} }
   };
 
-  /* Shown in the gallery previews while the CV is still empty. Never saved, never shown as the user's CV. */
+  /* A made-up example person, shown in the theme previews and while the CV has no name yet. Never saved, never printed, never the user's CV. */
   var SAMPLE = {
-    name: "Alex Morgan", title: "Project Manager", photo: "__sample__",
-    email: "alex.morgan@example.com", phone: "+00 000 000 0000", city: "City, Country", link: "",
-    summary: "Reliable professional with a record of planning, teamwork and clear communication across international projects.",
-    education: [{ a: "MSc Management", b: "University Name", c: "2020 – 2022", d: "Thesis on team performance." }],
+    name: "Alex Morgan", title: "Master's Applicant, Environmental Science", photo: "__sample__",
+    email: "alex.morgan@example.com", phone: "+00 000 000 0000", city: "City, Country", link: "example.com/alexmorgan",
+    summary: "Environmental science graduate with field and laboratory experience, applying for a funded master's programme. Comfortable with data analysis, report writing and teamwork.",
+    education: [{ a: "BSc Environmental Science", b: "Example University", c: "2021 \u2013 2025", d: "Result: 3.7 / 4.0. Final project on river water quality." }],
     experience: [
-      { a: "Project Manager", b: "Company Name", c: "2022 – Present", d: "- Led a team of five\n- Delivered projects on time and on budget" },
-      { a: "Business Analyst", b: "Company Name", c: "2019 – 2022", d: "Prepared reports and dashboards for management." }],
-    projects: [{ a: "Process improvement", b: "Lead", c: "2023", d: "Cut approval time by simplifying the workflow." }],
-    skills: "Planning, Reporting\nTools: Excel, SQL, Python", certs: "Project management certificate", langs: "English (fluent)\nFrench (basic)",
-    pubs: "", awards: "Merit scholarship", refs: "Available on request"
+      { a: "Research Assistant", b: "Example Water Laboratory", c: "2025 \u2013 Present", d: "- Collect and test water samples every week\n- Keep the results database and prepare monthly charts" },
+      { a: "Teaching Assistant", b: "Example University", c: "2024 \u2013 2025", d: "- Ran tutorial classes for 30 first-year students\n- Marked lab reports and gave written feedback" }],
+    projects: [],
+    skills: "Data: Excel, R, Python\nLaboratory: water testing, microscopy\nReport writing, Teamwork", certs: "Laboratory safety training", langs: "English (IELTS 7.0)\nFrench (basic)",
+    pubs: "Morgan, A. (2025). Example conference poster on river water quality.", awards: "Dean's merit award, 2024", refs: ""
   };
 
   function el(tag, text, cls) {
@@ -132,8 +198,13 @@
     ls.forEach(function (l) {
       var m = /^([^:]{2,40}):\s*(.+)$/.exec(l);
       if (m && /^\/\//.test(m[2])) m = null;           /* a web address, not "Group: items" */
-      var li = el("li");
-      if (chips) {
+      var li = el("li"), lv = cfg.bars && /^(.*?)[\s:\u2013-]+(\d{1,3})\s*%$/.exec(l);
+      if (lv && lv[1] && +lv[2] <= 100) {                /* "Excel 80%": the level is the person's own number */
+        li.className = "has-bar";
+        li.appendChild(el("span", lv[1], "cv-bar-n")); li.appendChild(el("span", lv[2] + "%", "cv-bar-v"));
+        var bar = el("span", null, "cv-bar"), fillEl = el("span", null, "cv-bar-f");
+        fillEl.style.width = lv[2] + "%"; bar.appendChild(fillEl); li.appendChild(bar);
+      } else if (chips) {
         if (m) li.appendChild(el("b", m[1].trim(), "cv-sg-k"));
         var wrap = el("span", null, "cv-sg-v");
         (m ? m[2] : l).split(/[,;|]/).map(function (s) { return s.trim(); }).filter(Boolean)
@@ -201,9 +272,8 @@
   function photoNode(d, cfg) {
     if (!cfg.photo || !d.photo) return null;
     var box = el("div", null, "cv-photo");
-    if (d.photo === "__sample__") { box.classList.add("ph"); return box; }
     var img = document.createElement("img");
-    img.src = d.photo; img.alt = ""; img.width = 160; img.height = 160;
+    img.src = d.photo === "__sample__" ? (cfg.face || "/static/img/cv-sample.svg") : d.photo; img.alt = ""; img.width = 160; img.height = 160;
     box.appendChild(img);
     return box;
   }
@@ -217,6 +287,7 @@
 
   function build(d, id) {
     var cfg = THEMES[id] || THEMES.corporate;
+    if (d === SAMPLE && cfg.bars) d = Object.assign({}, SAMPLE, { skills: "Excel 90%\nR 70%\nPython 65%\nWater testing 85%\nReport writing 80%" });
     var root = el("div", null, "cvt cvt-" + id);
     var page = el("div", null, "cv-page");
     var photo = photoNode(d, cfg), ident = identNode(d), contact = contactNode(d);
@@ -228,8 +299,9 @@
 
     if (cfg.arrange === "sidebar") {
       if (photo) side.appendChild(photo);
-      fill(side, cfg.side);
-      main.appendChild(ident);
+      if (!cfg.identSide) fill(side, cfg.side);
+      (cfg.identSide ? side : main).appendChild(ident);
+      if (cfg.identSide) { var block = el("div", null, "cv-panel"); fill(block, cfg.side); if (block.firstChild) side.appendChild(block); side.insertBefore(ident, block.parentNode ? block : null); }
       fill(main, cfg.main);
     } else {
       var head = el("header", null, "cv-head" + (photo ? " has-photo" : ""));
@@ -342,9 +414,16 @@
     }
     function refit() { fit(paper, frame); updatePages(); }
 
+    /* While there is no name yet, the preview shows the filled example, clearly labelled; typing switches to the user's own CV. */
+    var example = !(data.name || "").trim();
+    var exNote = $("[data-example-note]", root), exBtn = $("[data-example-toggle]", root);
     function draw(d) {
       paper.textContent = "";
-      if (!hasContent(d)) {
+      if (exNote) exNote.hidden = !example;
+      if (exBtn) { exBtn.textContent = example ? "Show my CV" : "See a filled example"; exBtn.setAttribute("aria-pressed", String(example)); }
+      if (example) {
+        paper.appendChild(build(SAMPLE, theme));
+      } else if (!hasContent(d)) {
         paper.appendChild(el("p", "Your CV preview will appear here as you type.", "cv-empty"));
       } else {
         paper.appendChild(build(d, theme));
@@ -362,6 +441,7 @@
     var timer;
     form.addEventListener("input", function (e) {
       if (e.target && e.target.type === "file") return;     /* the photo has its own handler and messages */
+      example = false;
       clearTimeout(timer); timer = setTimeout(save, 250);
     });
 
@@ -406,7 +486,7 @@
     photoInput.addEventListener("change", function () {
       var f = photoInput.files && photoInput.files[0];
       if (!f) return;
-      shrink(f).then(function (url) { photo = url; photoUI(); save(); })
+      shrink(f).then(function (url) { example = false; photo = url; photoUI(); save(); })
         .catch(function (err) { status.textContent = err.message; })
         .then(function () { photoInput.value = ""; });
     });
@@ -426,14 +506,12 @@
       });
       if (nameLabel) nameLabel.textContent = themeName(theme);
     }
-    function previewData() { var d = collect(); return hasContent(d) ? d : SAMPLE; }
     function buildThumbs() {
-      var d = previewData();
       cards.forEach(function (c) {
         var holder = $("[data-thumb]", c), id = c.getAttribute("data-theme-card");
         holder.textContent = "";
         var sheet = el("div", null, "cv-paper mini");
-        sheet.appendChild(build(d, id));
+        sheet.appendChild(build(SAMPLE, id));
         holder.appendChild(sheet);
       });
       thumbsBuilt = true;
@@ -475,12 +553,16 @@
     /* ---- save as PDF (the browser's own print, so the text stays selectable) */
     var oldTitle = document.title;
     $("[data-print]", root).addEventListener("click", function () { window.print(); });
+    if (exBtn) exBtn.addEventListener("click", function () { example = !example; draw(collect()); });
+    var exampleBefore = false;
     window.addEventListener("beforeprint", function () {
       var d = collect();
+      exampleBefore = example;
+      if (example) { example = false; draw(d); }      /* the PDF is always the user's own CV */
       oldTitle = document.title;
       document.title = (d.name ? d.name + " - CV" : "CV");
     });
-    window.addEventListener("afterprint", function () { document.title = oldTitle; });
+    window.addEventListener("afterprint", function () { document.title = oldTitle; if (exampleBefore) { example = true; draw(collect()); } });
 
     $("[data-clear]", root).addEventListener("click", function () {
       if (!form.hasAttribute("data-confirm")) { form.setAttribute("data-confirm", "1"); status.textContent = "Press 'Clear everything' again to delete your draft from this device."; return; }

@@ -49,9 +49,9 @@ def test_cost_calculator_script_does_not_write_html_from_input():
 def test_manager_menu_has_three_plain_screens_and_a_home_button(client):
     html = client.get("/scholar-manager/checklist").get_data(as_text=True)
     nav = html.split('class="sm-nav"')[1].split("</nav>")[0]
-    main = re.findall(r'<a href="[^"]+"[^>]*>(?:<svg.*?</svg>)?\s*([^<]+)</a>', nav.split("<details")[0], re.S)
-    assert [m.strip() for m in main] == ["My list", "To do", "My profile"]
-    assert "sm-more" in nav and "Documents Vault" in nav.split("sm-more")[1]
+    main = re.findall(r'<a href="[^"]+"[^>]*>(?:<svg.*?</svg>)?\s*([^<]+)</a>', nav, re.S)
+    assert [m.strip() for m in main] == ["Overview", "Track", "Extra info", "My documents", "My profile", "Backup"]
+    assert "<details" not in nav                                                    # nothing is folded away
     assert 'class="btn btn-primary btn-sm sm-home" href="/"' in html
 
 
@@ -87,13 +87,15 @@ def test_my_list_page_has_a_simple_search_add_and_folded_filters(client):
 
 def test_profile_page_no_longer_asks_the_student_to_import_it_by_hand():
     src = open("app/static/js/manager/eligibility.js", encoding="utf-8").read()
-    assert "data-import" not in src and "Do I meet the rules?" in src
+    assert "data-import" not in src and "offerProfile" in src                # the shared form brings it across by itself
 
 
-def test_manager_opens_on_my_list_and_overview_is_still_there(client):
+def test_manager_opens_on_the_overview_with_counts_and_add_buttons(client):
     html = client.get("/scholar-manager").get_data(as_text=True)
-    assert "Search my list" in html and "js/manager/opportunities.js" in html
+    assert "data-counts" in html and "Add from Scholar Career" in html and "js/manager/home.js" in html
     assert "js/manager/overview.js" in client.get("/scholar-manager/overview").get_data(as_text=True)
+    assert 'data-sm-pick="steps"' in client.get("/scholar-manager/track").get_data(as_text=True)
+    assert 'data-sm-pick="info"' in client.get("/scholar-manager/info").get_data(as_text=True)
 
 
 def test_to_do_screen_shows_next_dates_and_the_documents_button(client):
@@ -109,11 +111,17 @@ def test_every_generated_step_has_a_button_to_the_place_it_is_done():
     assert 'rel="noopener noreferrer"' in js.split("function stepButton")[1].split("SM.step = ")[0]
 
 
-def test_opportunity_page_redesign_keeps_every_control():
+def test_item_page_keeps_every_control():
     js = open("app/static/js/manager/opportunity.js", encoding="utf-8").read()
-    for hook in ("data-status", "data-edit", "data-del", "data-status-help", "data-markready", "data-tab=", "sm-od-hero", "sm-od-facts", "sm-od-tip"):
+    for hook in ("data-status", "data-edit", "data-del", "data-selfconf", "data-have", "data-applied", "data-rdupload", "data-radd", "data-extract", "data-rdadd", "data-remadd"):
         assert hook in js
     assert "style=" not in js
+
+
+def test_a_ticked_document_counts_without_a_file():
+    from app.manager.documents import required_status
+    assert required_status({"document_id": None, "review_state": "ok"}, None, False) == "have"
+    assert required_status({"document_id": None, "review_state": "pending"}, None, False) == "missing"
 
 
 def test_manager_sidebar_links_back_to_the_website(client):

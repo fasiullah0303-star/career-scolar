@@ -62,6 +62,12 @@
     return to ? '<a class="btn btn-primary sm-step-btn" href="' + to + '">' + label + "</a>" : "";
   }
   SM.ruleBody = stepBody;
+  /* How much of one item is done, from what the student can actually tick: each rule, each needed document, and applying. */
+  SM.applied = function (status) { return ["submitted", "under_review", "interview", "accepted", "rejected"].indexOf(status) >= 0; };
+  SM.percent = function (rulesMet, rules, docsReady, docs, status) {
+    var total = rules + docs + 1, done = rulesMet + docsReady + (SM.applied(status) ? 1 : 0);
+    return { done: done, total: total, pct: Math.round(done * 100 / total) };
+  };
   SM.step = function (t, boxAttr) {
     var auto = t.auto && !t.manual, x = stepText(t), done = t.status === "done";
     var small = (auto ? "Ticks by itself when you finish it" : "") + (t.due_date ? (auto ? " \u00b7 " : "") + "Due " + SM.date(t.due_date) : "") + (t.overdue ? " \u00b7 Overdue" : "");
@@ -163,6 +169,14 @@
     profileSynced = localApi("POST", "profile/import", { profile: prof }).then(function () { lsSet("cs_profile_sm", raw); }, function () { /* keep working with the profile already here */ });
     return profileSynced;
   }
+  /* The shared profile form saved a new "cs_profile": copy it across again on the next call. */
+  SM.resyncProfile = function () { profileSynced = null; };
+  /* A profile that exists only in the workspace (entered here before the two screens became one) is handed to the form. */
+  SM.offerProfile = function (p) {
+    if (lsGet("cs_profile") || !p || !(p.nationality || p.completed || p.desired_degree)) return false;
+    shareProfile(p);
+    return true;
+  };
   function shareProfile(saved) {
     if (!saved || typeof saved !== "object") return;
     var cur = {}; try { cur = JSON.parse(lsGet("cs_profile") || "{}") || {}; } catch (e) { cur = {}; }
@@ -297,7 +311,7 @@
   if (menu) { menu.addEventListener("click", function () { setMenu(side.getAttribute("data-open") !== "true"); }); scrim.addEventListener("click", function () { setMenu(false); }); }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
   var tb = document.querySelector("[data-sm-theme]");
-  function themeLabel() { if (tb) tb.querySelector("[data-sm-theme-label]").textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light mode" : "Dark mode"; }
+  function themeLabel() { if (tb) tb.setAttribute("aria-checked", String(document.documentElement.getAttribute("data-theme") === "dark")); }
   if (tb) {
     themeLabel();
     tb.addEventListener("click", function () {

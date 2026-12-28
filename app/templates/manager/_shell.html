@@ -8,30 +8,29 @@
       <span><b>Scholar</b><span>Manager</span></span>
     </a>
     <nav class="sm-nav" aria-label="Sections">
-      {% for key, label in simple %}{% for k2, ep, l2, ico in nav %}{% if k2 == key %}<a href="{{ url_for(ep) }}" {% if key == section %}aria-current="page"{% endif %}>{{ icon(ico) }}{{ label }}</a>{% endif %}{% endfor %}{% endfor %}
-      <details class="sm-more" {% if section in more|map(attribute=0) %}open{% endif %}>
-        <summary>More</summary>
-        {% for key, ep, label, ico in more %}<a href="{{ url_for(ep) }}" {% if key == section %}aria-current="page"{% endif %}>{{ icon(ico) }}{{ label }}</a>{% endfor %}
-      </details>
+      {% for key, ep, label, ico in menu %}<a href="{{ url_for(ep) }}" {% if key == section %}aria-current="page"{% endif %}>{{ icon(ico) }}{{ label }}</a>{% endfor %}
     </nav>
     <nav class="sm-site" aria-label="Scholar Career website">
       <p>Scholar Career</p>
-      {% for href, label, ico in (('/', 'Home', 'home'), ('/scholarships', 'Scholarships', 'trophy'), ('/jobs', 'Jobs', 'briefcase'), ('/internships', 'Internships', 'users'), ('/guides', 'Guides', 'book'), ('/cost-calculator', 'Cost calculator', 'money'), ('/faq', 'FAQ', 'info'), ('/about', 'About', 'building')) %}<a class="sm-side-link" href="{{ href }}">{{ icon(ico) }}{{ label }}</a>{% endfor %}
+      {% for href, label, ico in (('/', 'Home', 'home'), ('/scholarships', 'Scholarships', 'trophy'), ('/jobs', 'Jobs', 'briefcase'), ('/internships', 'Internships', 'users'), ('/guides', 'Guides', 'book'), ('/cost-calculator', 'Cost calculator', 'money'), ('/calculator', 'Calculator', 'grid'), ('/faq', 'FAQ', 'info'), ('/about', 'About', 'building')) %}<a class="sm-side-link" href="{{ href }}">{{ icon(ico) }}{{ label }}</a>{% endfor %}
       <a class="sm-side-link" href="{{ url_for('matcher.discover_page') }}">{{ icon('search') }}Find scholarships</a>
     </nav>
     <div class="sm-side-foot">
       <div class="sm-premium"><b>Premium Tool</b>Manage &bull; Track &bull; Achieve</div>
-      <button class="sm-side-link" type="button" data-sm-theme>{{ icon('moon') }}<span data-sm-theme-label>Dark mode</span></button>
+      <button class="theme-switch" type="button" data-sm-theme role="switch" aria-checked="false">
+        <span class="ts-label">{{ icon('moon') }}Dark mode</span><span class="ts-track" aria-hidden="true"><span class="ts-knob"></span></span>
+      </button>
       {% if not local_mode %}<form method="post" action="{{ url_for('account.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="sm-side-link" type="submit">{{ icon('logout') }}Log out</button></form>{% endif %}
+      <p class="sm-copy">&copy; {{ now_year }} Scholar Career<br>All rights reserved.</p>
     </div>
   </aside>
   <div class="sm-scrim" data-sm-scrim></div>
   <div class="sm-main">
     <header class="sm-top">
       <button class="sm-iconbtn sm-menu" type="button" data-sm-menu aria-controls="sm-side" aria-expanded="false" aria-label="Open menu">{{ icon('menu') }}</button>
-      <button class="sm-iconbtn sm-back" type="button" data-back data-back-fallback="{{ url_for('public.home') if section == 'opportunities' else url_for('manager.home') }}" aria-label="Go back">{{ icon('arrow', 'icon-sm flip') }}<span>Back</span></button>
+      <button class="sm-iconbtn sm-back" type="button" data-back data-back-fallback="{{ url_for('public.home') if section == 'home' else url_for('manager.home') }}" aria-label="Go back">{{ icon('arrow', 'icon-sm flip') }}<span>Back</span></button>
       <a class="btn btn-primary btn-sm sm-home" href="{{ url_for('public.home') }}" aria-label="Back to the Scholar Career home page">{{ icon('home', 'icon-sm') }}<span>Home</span></a>
-      <h1>{% block page_title %}{{ nav_title if nav_title is defined else '' }}{% for key, ep, label, ico in nav %}{% if key == section %}{% set ns = namespace(l=label) %}{% for sk, sl in simple %}{% if sk == key %}{% set ns.l = sl %}{% endif %}{% endfor %}{{ ns.l }}{% endif %}{% endfor %}{% endblock %}</h1>
+      <h1>{% block page_title %}{{ titles.get(section, 'Scholar Manager') }}{% endblock %}</h1>
       {% if local_mode %}<a class="sm-user" href="{{ url_for('manager.settings') }}" aria-label="Settings: this workspace is saved in this browser"><i aria-hidden="true">{{ icon('shield') }}</i><span>Saved in this browser</span></a>
       {% else %}<a class="sm-user" href="{{ url_for('manager.settings') }}" aria-label="Account settings"><i aria-hidden="true">{{ ((user.display_name or user.email)[:1])|upper }}</i><span>{{ user.display_name or user.email }}</span></a>{% endif %}
     </header>
@@ -42,6 +41,11 @@
     </main>
   </div>
 </div>
+<nav class="sm-tabbar" aria-label="Screens">
+  {% for key, ep, label, ico in menu[:3] %}<a href="{{ url_for(ep) }}" {% if key == section %}aria-current="page"{% endif %}>{{ icon(ico) }}<span>{{ label }}</span></a>{% endfor %}
+  <a href="{{ url_for('manager.documents') }}" {% if section == 'documents' %}aria-current="page"{% endif %}>{{ icon('file') }}<span>Documents</span></a>
+  <a href="{{ url_for('manager.eligibility') }}" {% if section == 'eligibility' %}aria-current="page"{% endif %}>{{ icon('users') }}<span>Profile</span></a>
+</nav>
 <div class="sm-toasts" data-sm-toasts role="status" aria-live="polite"></div>
 <dialog class="sm-dialog" data-sm-dialog aria-labelledby="sm-dialog-title"><div class="sm-dialog-in" data-sm-dialog-body></div></dialog>
 {% if local_mode %}<script src="{{ url_for('static', filename='js/manager/local-store.js') }}"></script>{% endif %}

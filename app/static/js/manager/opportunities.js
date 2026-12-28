@@ -44,6 +44,7 @@
     });
   };
 
+  SM.importDialog = importDialog;                      // used by the overview screen too
   var list = document.querySelector("[data-sm-opps]");
   if (!list) return;                                   // the opportunity page only needs the helpers above
 

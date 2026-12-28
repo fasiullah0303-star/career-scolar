@@ -3,7 +3,6 @@ user's own data from the JSON API. Private pages: never indexed, never cached.""
 from flask import Blueprint, abort, current_app, make_response, render_template
 
 from .. import countries as C
-from ..matcher.validators import DEGREE_OPTIONS
 from . import config as K
 from . import eligibility as E
 from . import mail
@@ -19,15 +18,17 @@ NAV = (("overview", "manager.overview", "Overview", "home"), ("opportunities", "
        ("timeline", "manager.timeline", "Application Timeline", "clock"), ("assistant", "manager.assistant", "AI Assistant", "bulb"),
        ("settings", "manager.settings", "Settings", "sliders"))
 TITLES = {k: label for k, _e, label, _i in NAV}
-# The three screens a student actually needs, in plain words. Everything else sits under "More" in the side menu.
-SIMPLE = (("opportunities", "My list"), ("checklist", "To do"), ("eligibility", "My profile"))
-SIMPLE_KEYS = {k for k, _l in SIMPLE}
+# The side menu: three screens first (overview, track, extra info), then the student's own things. Nothing is folded away.
+MENU = (("home", "manager.home", "Overview", "home"), ("track", "manager.track", "Track", "check"), ("info", "manager.info", "Extra info", "info"),
+        ("documents", "manager.documents", "My documents", "file"), ("eligibility", "manager.eligibility", "My profile", "users"),
+        ("settings", "manager.settings", "Backup", "shield"))
+MENU_LABEL = {k: label for k, _e, label, _i in MENU}
 
 
 def _page(section, template=None, **ctx):
     from ..public import page_meta
-    title = TITLES.get(section, "Scholar Manager")
-    html = render_template(template or f"manager/{section}.html", section=section, nav=NAV, simple=SIMPLE, more=[n for n in NAV if n[0] not in SIMPLE_KEYS], user=current_user(), categories=K.CATEGORIES, statuses=K.STATUSES,
+    title = MENU_LABEL.get(section) or TITLES.get(section, "Scholar Manager")
+    html = render_template(template or f"manager/{section}.html", section=section, nav=NAV, menu=MENU, titles={**TITLES, **MENU_LABEL}, user=current_user(), categories=K.CATEGORIES, statuses=K.STATUSES,
                            meta=page_meta(f"{title} | Scholar Manager", "Be Ready. Apply Smart. Achieve More.", noindex=True),
                            local_mode=current_app.config.get("MANAGER_MODE") == "local", **ctx)
     resp = make_response(html)
@@ -52,8 +53,21 @@ def csrf():
 @bp.route("")
 @login_required
 def home():
-    # Screen 1 of 3: the Manager opens straight on the student's own list.
-    return _page("opportunities", countries=C.ordered(), doc_categories=K.DOC_CATEGORIES)
+    # Screen 1 of 3: what the student has added, and how far each one is.
+    return _page("home", countries=C.ordered(), doc_categories=K.DOC_CATEGORIES)
+
+
+@bp.route("/track")
+@login_required
+def track():
+    # Screen 2: the steps of one item. The browser holds the list, so the script picks the nearest deadline and opens it.
+    return _page("track", "manager/pick.html", view="steps")
+
+
+@bp.route("/info")
+@login_required
+def info():
+    return _page("info", "manager/pick.html", view="info")
 
 
 @bp.route("/overview")
@@ -75,14 +89,15 @@ def opportunity(oid):
     # for it and shows "Opportunity not found" when it does not.
     if current_app.config.get("MANAGER_MODE") != "local" and not S.opp_row(uid(), oid):
         abort(404)
-    return _page("opportunities", "manager/opportunity.html", oid=oid, countries=C.ordered(), doc_categories=K.DOC_CATEGORIES, kinds=K.REQUIREMENT_KINDS,
+    return _page("track", "manager/opportunity.html", oid=oid, countries=C.ordered(), doc_categories=K.DOC_CATEGORIES, kinds=K.REQUIREMENT_KINDS,
                  edu_levels=E.EDU_LEVELS, lang_tests=E.LANG_TESTS, reminder_kinds=K.REMINDER_KINDS)
 
 
 @bp.route("/eligibility")
 @login_required
 def eligibility():
-    return _page("eligibility", degrees=DEGREE_OPTIONS, countries=C.ordered())
+    from ..matcher.routes import profile_form_context
+    return _page("eligibility", **profile_form_context())
 
 
 @bp.route("/documents")

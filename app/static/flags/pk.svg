@@ -12,4 +12,4 @@
       <path d="M415.4 306a121.2 121.2 0 0 1-161.3 59.4 122.1 122.1 0 0 1-59.5-162.1A118.6 118.6 0 0 1 266 139a156.2 156.2 0 0 0-11.8 10.9A112.3 112.3 0 0 0 415.5 306z"/>
     </g>
   </g>
-</svg>
+<defs><linearGradient id="sc3d-w" x1="0" y1="0" x2="1" y2=".12"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".22" stop-color="#000" stop-opacity=".14"/><stop offset=".48" stop-color="#fff" stop-opacity=".22"/><stop offset=".74" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient><linearGradient id="sc3d-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><path fill="url(#sc3d-w)" d="M0 0h640v480H0z"/><path fill="url(#sc3d-g)" d="M0 0h640v480H0z"/></svg>

@@ -419,7 +419,11 @@ def api_suggest():
         return jsonify([])
     match, params = O.text_match(q)
     rel, rel_params = O.relevance(q)
-    rows = query(f"SELECT * FROM opportunities WHERE status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?) AND {match} "
+    # On a category page, only that category is suggested ("Jobs" suggests jobs).
+    kind = request.args.get("kind") or ""
+    only = {"scholarship": " AND kind = 'scholarship'", "job": " AND kind = 'job' AND COALESCE(job_category, '') != 'internship'",
+            "internship": " AND kind = 'job' AND job_category = 'internship'"}.get(kind, "")
+    rows = query(f"SELECT * FROM opportunities WHERE status = 'published' AND (deadline_utc IS NULL OR deadline_utc >= ?) AND {match}{only} "
                  f"ORDER BY {rel} DESC, published_date DESC LIMIT 6", (iso_utc(), *params, *rel_params))
     out = []
     for r in rows:
@@ -428,7 +432,7 @@ def api_suggest():
         out.append({"title": o["title"], "url": o["path"], "type": label,
                     "meta": ", ".join(x for x in (o["organization"], o["country_name"]) if x)})
     for g in query("SELECT slug, title FROM guides WHERE status = 'published' AND title LIKE ? ORDER BY published_at DESC LIMIT 2",
-                   (f"%{q}%",)):
+                   (f"%{q}%",)) if not only else []:
         out.append({"title": g["title"], "url": f"/guides/{g['slug']}", "type": "Guide", "meta": ""})
     resp = jsonify(out[:8])
     resp.headers["Cache-Control"] = "public, max-age=300"
@@ -962,6 +966,18 @@ def cost_calculator():
         SC.web_application(site, "/cost-calculator", "Scholar Career Study Abroad Cost Calculator", blurb)]})
     return render_template("cost_calculator.html", ld=ld, meta=page_meta(
         "Study abroad cost calculator | Scholar Career", blurb))
+
+
+@bp.route("/calculator")
+def calculator():
+    from . import load_settings
+    site = current_app.config["SITE_URL"]
+    blurb = "A free, simple online calculator: add, subtract, multiply, divide and work out percentages on your phone or computer."
+    ld = json_ld({"@context": "https://schema.org", "@graph": [
+        SC.webpage(site, "/calculator", "Simple calculator with percentage", blurb, load_settings()),
+        SC.breadcrumb(site, [("Home", "/"), ("Calculator", "/calculator")], "/calculator"),
+        SC.web_application(site, "/calculator", "Scholar Career Calculator", blurb)]})
+    return render_template("calculator.html", ld=ld, meta=page_meta("Simple calculator with percentage | Scholar Career", blurb))
 
 
 # ---------------------------------------------------------------- SEO files

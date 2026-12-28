@@ -55,13 +55,14 @@
   function setLocalReminder(id, days) { var r = localReminders(); if (days) r[id] = days; else delete r[id]; put(K.reminders, r); }
 
   /* ---------- profile completion (a plain count of the answers given; nothing estimated) ---------- */
+  function anyOf(p, k) { return !!(p.any && p.any.indexOf(k) >= 0); }          // the student answered "Any"
   var ITEMS = [
-    ["Degree level", function (p) { return !!p.desired_degree; }], ["Subject and field", function (p) { return !!(p.subjects && p.subjects.length); }],
+    ["Degree level", function (p) { return !!p.desired_degree; }], ["Subject and field", function (p) { return !!(p.subjects && p.subjects.length) || anyOf(p, "subjects"); }],
     ["Nationality", function (p) { return !!p.nationality; }], ["Education details", function (p) { return !!p.completed; }],
     ["CGPA / marks", function (p) { return !!(p.grading_scale && p.grade !== null && p.grade !== undefined && p.grade !== ""); }],
-    ["Study countries", function (p) { return !!(p.countries && p.countries.length); }],
+    ["Study countries", function (p) { return !!(p.countries && p.countries.length) || anyOf(p, "countries"); }],
     ["Language test", function (p) { return p.ielts_status === "have" || p.toefl_status === "have" || p.ielts_status === "planned" || p.toefl_status === "planned" || !!p.english_medium; }],
-    ["Funding preferences", function (p) { return !!(p.funding && p.funding.length); }],
+    ["Funding preferences", function (p) { return !!(p.funding && p.funding.length) || anyOf(p, "funding"); }],
     ["Achievements", function (p) { return !!(p.achievements || p.research_experience || p.work_experience); }]
   ];
   function completion(p) {
@@ -277,41 +278,240 @@
     var TEXT = ["nationality", "residence", "completed", "current_status", "institution", "graduation_year", "grading_scale", "grade", "achievements",
                 "desired_degree", "ielts_status", "ielts_score", "toefl_status", "toefl_score", "age_range", "current_level", "other_language"];
     var LISTS = ["subjects", "research_interests", "universities"], FLAGS = ["english_medium", "research_experience", "work_experience", "results_awaited"];
-    function studying() { $$("[data-dc-when-studying]", form).forEach(function (el) { el.hidden = f.current_status.value !== "studying"; }); }
+    function studying() {
+      var now = f.current_status.value === "studying";
+      $$("[data-dc-when-studying]", form).forEach(function (el) { el.hidden = !now; });
+      /* "Graduation year" means nothing to a student in class 12, so the label names what they will finish. */
+      var what = { matric: "Matric", intermediate: "class 12", undergrad: "your degree", masters: "your degree", phd: "your degree" }[f.current_level.value] || "your current studies";
+      $("label[for=p-year]", form).textContent = now ? "Year you will finish " + what + " (optional)" : "Graduation year";
+      var scale = f.grading_scale.value;
+      $("[data-dc-marks]", form).hidden = scale !== "marks";
+      $("label[for=p-grade]", form).textContent = scale === "marks" ? "Marks obtained (optional)" : scale === "percentage" ? "Percentage (optional)" : "CGPA / marks (optional)";
+      f.grade.placeholder = scale === "marks" ? "950" : scale === "percentage" ? "82" : "3.4";
+    }
     function load() {
       var p = profile();
       TEXT.forEach(function (n) { if (f[n]) f[n].value = p[n] === null || p[n] === undefined ? "" : p[n]; });
       LISTS.forEach(function (n) { f[n].value = (p[n] || []).join(", "); });
       FLAGS.forEach(function (n) { f[n].checked = !!p[n]; });
+      f.marks_total.value = p.marks_total || "";
+      if (p.marks_total && p.grade !== null && p.grade !== undefined) { f.grading_scale.value = "marks"; f.grade.value = Math.round(p.grade * p.marks_total / 100); }
       studying();
       $$("input[name=countries]", form).forEach(function (b) { b.checked = (p.countries || []).indexOf(b.value) >= 0; });
       $$("input[name=funding]", form).forEach(function (b) { b.checked = (p.funding || []).indexOf(b.value) >= 0; });
+      $$("[data-any]", form).forEach(function (b) { b.checked = anyOf(p, b.getAttribute("data-any")); });
+      showAny();
+      dropdowns.forEach(function (paint) { paint(); });
     }
+    /* "Any" and a particular choice exclude each other. */
+    function showAny() {
+      $$("[data-any]", form).forEach(function (b) {
+        var k = b.getAttribute("data-any");
+        if (LISTS.indexOf(k) < 0) return;
+        var label = f[k].getAttribute("data-any-label");
+        if (b.checked) f[k].value = label;                     // the box itself says "Any university"
+        else if (f[k].value === label) f[k].value = "";
+      });
+    }
+    /* ---- lists that open under a box: a flag for countries and universities, a symbol for everything else ---- */
+    var SUGGEST = JSON.parse(form.getAttribute("data-suggestions") || "{}"), dropdowns = [];
+    var SUBJECT_ICONS = [[/comput|software|data|cyber|information|artificial|machine|robot/i, "laptop"], [/engineer|energy|architect/i, "building"],
+      [/medic|health|nurs|pharma/i, "heart"], [/biolog|chemi|physic|life|agri/i, "flask"], [/business|manage|financ|account|market|econom/i, "briefcase"],
+      [/internation|climate|environment|sustain|development|media|social|politic|policy/i, "globe"]];
+    var STILL = "Still studying (not graduated yet)";
+    var ICONS = { universities: "building", institution: "building", graduation_year: "calendar", other_language: "globe" };
+    function symbol(name) {
+      var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), use = document.createElementNS(ns, "use");
+      svg.setAttribute("class", "icon"); svg.setAttribute("aria-hidden", "true"); use.setAttribute("href", "#i-" + name); svg.appendChild(use);
+      return svg;
+    }
+    function mark(flag, icon) {
+      var box = h("span", { class: "dc-mark", "aria-hidden": "true" });
+      if (flag) {
+        var img = h("img", { src: "/static/flags/" + flag + ".svg", alt: "", width: "24", height: "17", loading: "lazy" });
+        img.addEventListener("error", function () { clear(box); box.appendChild(symbol(icon)); });
+        box.appendChild(img);
+      } else box.appendChild(symbol(icon));
+      return box;
+    }
+    function row(id, label, flag, icon, pick) {
+      var li = h("li", { role: "option", id: id, "aria-selected": "false" }, mark(flag, icon), h("span", { class: "dc-opt-text", text: label }));
+      li.addEventListener("mousedown", function (e) { e.preventDefault(); });             // the box keeps the focus
+      li.addEventListener("click", function (e) { e.preventDefault(); pick(); });
+      return li;
+    }
+    /* Arrow keys, Enter and Escape, shared by every list. */
+    function keys(ul, holder, isOpen, open, close) {
+      var active = -1;
+      function move(i) {
+        var items = $$("li", ul);
+        if (!items.length) return;
+        active = (i + items.length) % items.length;
+        items.forEach(function (li, n) { li.classList.toggle("active", n === active); li.setAttribute("aria-selected", String(n === active)); });
+        holder.setAttribute("aria-activedescendant", items[active].id);
+        items[active].scrollIntoView({ block: "nearest" });
+      }
+      holder.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (!isOpen()) { open(); return; }
+          move(active + (e.key === "ArrowDown" ? 1 : -1));
+        } else if (e.key === "Enter" && isOpen() && active >= 0) { e.preventDefault(); $$("li", ul)[active].click(); }
+        else if (e.key === "Escape" && isOpen()) { e.preventDefault(); close(); }
+      });
+      return { reset: function () { active = -1; holder.removeAttribute("aria-activedescendant"); }, move: move };
+    }
+
+    /* A box you type in: "Any ..." first where it applies, then matches. */
+    function combo(input) {
+      var any = input.getAttribute("data-any-label"), box = any && $("[data-any=" + input.name + "]", form), multi = LISTS.indexOf(input.name) >= 0;
+      var ul = h("ul", { class: "suggest dc-list", role: "listbox", id: input.id + "-list" }), wrap = h("span", { class: "dc-combo-wrap" });
+      input.parentNode.insertBefore(wrap, input); wrap.appendChild(input); wrap.appendChild(ul); ul.hidden = true;
+      ul.addEventListener("mousedown", function (e) { e.preventDefault(); });               // dragging the scrollbar must not close the list
+      input.setAttribute("role", "combobox"); input.setAttribute("aria-autocomplete", "list"); input.setAttribute("aria-controls", ul.id); input.setAttribute("aria-expanded", "false");
+      var nav;
+      function close() { ul.hidden = true; nav.reset(); input.setAttribute("aria-expanded", "false"); }
+      function done() { return multi ? input.value.split(",").slice(0, -1).map(function (s) { return s.trim(); }).filter(Boolean) : []; }
+      function choose(value) {
+        if (value === STILL) {                                  // no year yet: say so under "Current situation" and ask the class
+          close(); input.value = ""; f.current_status.value = "studying";
+          f.current_status.dispatchEvent(new Event("input", { bubbles: true })); f.current_status.dispatchEvent(new Event("change", { bubbles: true }));
+          f.current_level.focus();
+          return;
+        }
+        if (value === any) { box.checked = true; showAny(); }
+        else { if (box) box.checked = false; input.value = multi ? done().concat([value]).join(", ") + ", " : value; }
+        close();
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      function open() {
+        var typed = input.value === any ? "" : (multi ? input.value.split(",").pop() : input.value).trim().toLowerCase();
+        var taken = done().map(function (s) { return s.toLowerCase(); });
+        var found = (SUGGEST[input.name] || []).map(function (s) { return typeof s === "string" ? { t: s, flag: "" } : s; }).filter(function (s) {
+          return s.t.toLowerCase().indexOf(typed) >= 0 && taken.indexOf(s.t.toLowerCase()) < 0 && s.t.toLowerCase() !== typed;
+        });
+        found.sort(function (a, b) { return (a.t.toLowerCase().indexOf(typed) === 0 ? 0 : 1) - (b.t.toLowerCase().indexOf(typed) === 0 ? 0 : 1); });
+        found = found.slice(0, input.name === "graduation_year" || input.name === "other_language" ? 30 : 8);
+        if (any) found.unshift({ t: any, flag: "", icon: "check" });
+        if (input.name === "graduation_year" && !typed && f.current_status.value !== "studying") found.unshift({ t: STILL, flag: "", icon: "book" });
+        clear(ul); nav.reset();
+        found.forEach(function (s, i) {
+          var icon = s.icon || ICONS[input.name] || (SUBJECT_ICONS.filter(function (r) { return r[0].test(s.t); })[0] || [0, "book"])[1];
+          ul.appendChild(row(input.id + "-o" + i, s.t, s.flag, icon, function () { choose(s.t); }));
+        });
+        ul.hidden = !found.length; input.setAttribute("aria-expanded", String(!!found.length));
+      }
+      nav = keys(ul, input, function () { return !ul.hidden; }, open, close);
+      input.addEventListener("focus", function () { if (any && input.value === any) input.select(); open(); });
+      input.addEventListener("click", function () { if (ul.hidden) open(); });
+      input.addEventListener("input", function (e) { if (!e.isTrusted) return; if (box) box.checked = false; open(); });
+      input.addEventListener("blur", close);
+    }
+
+    /* A choose-one box: the real <select> stays in the form (value, label, validation); the list is drawn by us. */
+    function dropdown(select) {
+      var icon = select.getAttribute("data-icon") || "list", isCountry = select.name === "nationality" || select.name === "residence";
+      var wrap = h("span", { class: "dc-dd" }), btn = h("button", { type: "button", class: "input dc-dd-btn", id: select.id + "-btn", "aria-haspopup": "listbox", "aria-expanded": "false" });
+      var pop = h("div", { class: "suggest dc-pop" }), ul = h("ul", { class: "dc-list", role: "listbox", id: select.id + "-list" }), find = null;
+      if (select.options.length > 12) { find = h("input", { type: "text", class: "input dc-find", placeholder: "Type to search", "aria-label": "Search the list", autocomplete: "off" }); pop.appendChild(find); }
+      pop.appendChild(ul); pop.hidden = true;
+      pop.addEventListener("mousedown", function (e) { if (e.target !== find) e.preventDefault(); });   // nor here
+      select.parentNode.insertBefore(wrap, select); wrap.appendChild(select); wrap.appendChild(btn); wrap.appendChild(pop);
+      select.classList.add("dc-native"); select.tabIndex = -1;
+      var label = $("label[for=" + select.id + "]", form), nav;
+      function flagOf(value) { return isCountry && value ? value.toLowerCase() : ""; }
+      function paint() {
+        var o = select.options[select.selectedIndex] || select.options[0];
+        clear(btn); btn.appendChild(mark(flagOf(o.value), icon)); btn.appendChild(h("span", { class: "dc-dd-value", text: o.text })); btn.appendChild(symbol("chev-down"));
+        btn.setAttribute("aria-label", (label ? label.textContent.replace("*", "").trim() + ": " : "") + o.text);
+      }
+      function isOpen() { return !pop.hidden; }
+      function close() { pop.hidden = true; nav.reset(); btn.setAttribute("aria-expanded", "false"); }
+      function choose(value) {
+        select.value = value; close(); btn.focus();
+        select.dispatchEvent(new Event("input", { bubbles: true })); select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      function render() {
+        var typed = find ? find.value.trim().toLowerCase() : "", chosen = -1, shown = 0;
+        clear(ul); nav.reset();
+        Array.prototype.forEach.call(select.options, function (o, i) {
+          if (typed && o.text.toLowerCase().indexOf(typed) < 0) return;
+          var li = row(select.id + "-o" + i, o.text, flagOf(o.value), icon, function () { choose(o.value); });
+          if (o.value === select.value) { li.classList.add("chosen"); chosen = shown; }
+          ul.appendChild(li); shown++;
+        });
+        if (chosen >= 0 || typed) nav.move(Math.max(chosen, 0));
+      }
+      function open() { if (find) find.value = ""; pop.hidden = false; btn.setAttribute("aria-expanded", "true"); render(); if (find) find.focus(); }
+      nav = keys(ul, btn, isOpen, open, close);
+      if (find) {
+        var inner = keys(ul, find, isOpen, open, function () { close(); btn.focus(); });
+        nav = { reset: function () { inner.reset(); }, move: inner.move };
+        find.addEventListener("input", function (e) { e.stopPropagation(); render(); });
+        find.addEventListener("change", function (e) { e.stopPropagation(); });
+      }
+      btn.addEventListener("click", function () { if (isOpen()) close(); else open(); });
+      wrap.addEventListener("focusout", function (e) { if (!wrap.contains(e.relatedTarget)) close(); });
+      document.addEventListener("click", function (e) { if (!wrap.contains(e.target) && !(label && label.contains(e.target))) close(); });
+      select.addEventListener("focus", function () { btn.focus(); });
+      select.addEventListener("change", paint);
+      dropdowns.push(paint); paint();
+    }
+    $$("[data-combo]", form).forEach(combo);
+    $$("select", form).forEach(dropdown);
+    form.addEventListener("change", function (ev) {
+      var t = ev.target, k = t.getAttribute && t.getAttribute("data-any");
+      // Matric and Intermediate results are marks, so that is picked for them unless they already chose something.
+      if (t.name === "current_level" && (t.value === "matric" || t.value === "intermediate") && !f.grading_scale.value) {
+        f.grading_scale.value = "marks"; dropdowns.forEach(function (paint) { paint(); }); studying();
+      }
+      if (k) {
+        if (t.checked && LISTS.indexOf(k) < 0) $$("input[name=" + k + "]", form).forEach(function (b) { b.checked = false; });
+        showAny();
+      } else if (t.type === "checkbox" && (t.name === "countries" || t.name === "funding") && t.checked) {
+        $("[data-any=" + t.name + "]", form).checked = false;
+      }
+    });
     function gather() {
       var p = Object.assign({}, profile());           // fields stored earlier that this form does not show (such as language) are kept
       TEXT.forEach(function (n) { if (f[n]) p[n] = f[n].value.trim(); });
       LISTS.forEach(function (n) { p[n] = f[n].value.split(",").map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8); });
       FLAGS.forEach(function (n) { p[n] = f[n].checked; });
+      p.marks_total = "";
+      if (p.grading_scale === "marks") {                        // stored as the exact percentage of the two numbers
+        var got = Number(p.grade), total = Number(f.marks_total.value), ok = p.grade !== "" && got >= 0 && total > 0 && got <= total;
+        p.grading_scale = "percentage";
+        p.grade = ok ? String(Math.round(got / total * 10000) / 100) : "";
+        if (ok) p.marks_total = String(total);
+      }
       p.countries = $$("input[name=countries]:checked", form).map(function (b) { return b.value; });
       p.funding = $$("input[name=funding]:checked", form).map(function (b) { return b.value; });
+      p.any = $$("[data-any]:checked", form).map(function (b) { return b.getAttribute("data-any"); });
+      p.any.forEach(function (k) { if (LISTS.indexOf(k) >= 0) p[k] = []; });
       return p;
     }
     load(); paintCompletion();
+    form.addEventListener("dc-profile-load", function () { load(); paintCompletion(); });   // Scholar Manager brought an older profile across
     form.addEventListener("input", function () { studying(); var c = completion(gather()); $$("[data-dc-pct]").forEach(function (b) { var s = b.parentNode.querySelector(".dc-ring"); if (s) setRing(s, c.pct); b.textContent = c.pct + "%"; }); ok.hidden = true; });
     form.addEventListener("submit", function (ev) {
       ev.preventDefault(); err.hidden = true; ok.hidden = true;
       var want = gather();
+      if (f.grading_scale.value === "marks" && f.grade.value.trim() && !want.marks_total) {
+        err.textContent = "Enter your marks and the total marks, for example 950 out of 1100."; err.hidden = false; f.marks_total.focus(); return;
+      }
       if (want.current_status === "studying" && !want.current_level) { err.textContent = "Choose what you are studying now."; err.hidden = false; f.current_level.focus(); return; }
-      api("discover/profile", { profile: want }).then(function (j) { put(K.profile, j.profile); load(); paintCompletion(); buddy({ ev: "profile", pct: completion(want).pct }); ok.hidden = false; window.setTimeout(function () { var a = document.createElement("a"); a.href = "/scholarship-matcher/discover"; document.body.appendChild(a); a.click(); }, 600); })
+      api("discover/profile", { profile: want }).then(function (j) { put(K.profile, j.profile); load(); paintCompletion(); buddy({ ev: "profile", pct: completion(want).pct }); ok.hidden = false;
+        if (form.hasAttribute("data-dc-stay")) { form.dispatchEvent(new CustomEvent("dc-profile-saved", { bubbles: true })); return; }
+        window.setTimeout(function () { var a = document.createElement("a"); a.href = "/scholarship-matcher/discover"; document.body.appendChild(a); a.click(); }, 600); })
         .catch(function (e) { err.textContent = e.message + (e.fields ? " " + Object.keys(e.fields).map(function (k) { return e.fields[k]; }).join(" ") : ""); err.hidden = false; });
     });
-    $("[data-dc-delete-all]").addEventListener("click", function () {
+    if ($("[data-dc-delete-all]")) $("[data-dc-delete-all]").addEventListener("click", function () {
       if (!window.confirm("Delete your profile, saved scholarships, compare choices, reminders, application tracker and Scholar AI chats from this device?")) return;
       ["cs_profile", "cs_saved", "cs_recent", "cs_compare", "cs_reminders", "cs_apps", "cs_ai_chats", "cs_ai_active", "cs_buddy"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
       try { sessionStorage.removeItem("cs_compare"); sessionStorage.removeItem("cs_island"); } catch (e) {}
       window.location.reload();
     });
-    $("[data-dc-clear]").addEventListener("click", function () {
+    if ($("[data-dc-clear]")) $("[data-dc-clear]").addEventListener("click", function () {
       if (!window.confirm("Remove your profile from this browser?")) return;
       try { localStorage.removeItem(K.profile); } catch (e) {}
       load(); paintCompletion(); ok.hidden = true;

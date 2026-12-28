@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 190" width="160" height="190">
+  <defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8e2ea"/></linearGradient>
+  <linearGradient id="s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#414a5c"/><stop offset=".5" stop-color="#5b6577"/><stop offset="1" stop-color="#414a5c"/></linearGradient></defs>
+  <path fill="url(#b)" d="M0 0h160v190H0z"/>
+  <path fill="#4a2a1c" d="M80 18c-30 0-38 26-36 58 1 20-6 34-10 44h92c-4-10-11-24-10-44 2-32-6-58-36-58z"/>
+  <path fill="url(#s)" d="M14 190c2-48 14-70 40-80l26-9 26 9c26 10 38 32 40 80z"/>
+  <path fill="#d29b79" d="M69 82h22v24l-11 10-11-10z"/>
+  <path fill="#dcebf8" d="m66 103 14 36 14-36-7-5-7 8-7-8z"/>
+  
+  <path fill="#414a5c" d="m66 103-14 10 9 12-7 5 26 36-12-62zM94 103l14 10-9 12 7 5-26 36 12-62z"/>
+  <ellipse cx="80" cy="60" rx="26" ry="32" fill="#eab894"/>
+  <ellipse cx="54" cy="62" rx="4" ry="7" fill="#d29b79"/><ellipse cx="106" cy="62" rx="4" ry="7" fill="#d29b79"/>
+  <path fill="#4a2a1c" d="M54 62c-6-30 10-42 28-42s32 14 24 44c-1-12-4-20-9-25-8 10-24 16-40 14z"/>
+  <path d="M64 54q6-4 12 0M84 54q6-4 12 0" fill="none" stroke="#4a2a1c" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="70" cy="61" rx="3" ry="2.4" fill="#2a2226"/><ellipse cx="90" cy="61" rx="3" ry="2.4" fill="#2a2226"/>
+  <path d="M80 63q-1 9-4 11 3 2 7 0" fill="none" stroke="#d29b79" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M71 80q9 6 18 0" fill="none" stroke="#9a5349" stroke-width="2.6" stroke-linecap="round"/>
+  <path fill="url(#s)" stroke="#414a5c" stroke-width="1.5" d="M24 158c20 8 60 4 92-12l12 16c-32 20-76 28-102 20z"/>
+  <path fill="url(#s)" stroke="#414a5c" stroke-width="1.5" d="M136 158c-20 8-60 4-92-12l-12 16c32 20 76 28 102 20z"/>
+  <path fill="#dcebf8" d="m112 147 8-4 9 14-8 5zM48 147l-8-4-9 14 8 5z"/>
+  <path fill="#eab894" d="M114 148c3-8 10-10 16-7l-3 9-8 6zM46 148c-3-8-10-10-16-7l3 9 8 6z"/>
+  
+</svg>
