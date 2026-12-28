@@ -200,7 +200,10 @@
     var total = 0;
     parts.forEach(function (p) { total += p.got; });
     var cap = Math.round((40 + n / 150 * 39) * (keys.length ? 1 : 0.75));                  // a few lines are never a "strong" CV
-    if (n < 150 && total > cap) { part("Very short CV", cap - total, 0); total = cap; }
+    if (n < 150) {
+      part("Short CV: score capped at " + cap, Math.min(0, cap - total), 0, total > cap ? "" : "not reached");
+      total = Math.min(total, cap);
+    }
     tips.sort(function (x, y) { return x.rank - y.rank; });
     return { score: Math.max(0, total), matched: keys.length > 0, parts: parts, tips: tips.map(function (t2) { return t2.text; }), have: have, missing: missing };
   }
@@ -354,7 +357,7 @@
     r.parts.forEach(function (p) {
       var li = el("li");
       li.appendChild(el("span", "", p.name));
-      li.appendChild(el("b", "", p.note ? p.note + " (" + p.max + ")" : p.max ? p.got + "/" + p.max : "\u2212" + Math.abs(p.got)));
+      li.appendChild(el("b", "", p.note ? p.note + (p.max ? " (" + p.max + ")" : "") : p.max ? p.got + "/" + p.max : "\u2212" + Math.abs(p.got)));
       partList.appendChild(li);
     });
     if (r.have.length + r.missing.length) {
@@ -381,6 +384,10 @@
 
   // On a phone the advice starts folded, so the form stays near the top.
   if (window.matchMedia && window.matchMedia("(max-width: 720px)").matches) $("[data-ats-more]").open = false;
+  [["cv-email", emailState], ["cv-phone", phoneState], ["cv-link", linkState]].forEach(function (x) {
+    var field = document.getElementById(x[0]);
+    if (field) field.addEventListener("input", function () { if (x[1](field.value.trim()) !== "bad") flag(x[0], ""); });
+  });
   root.addEventListener("cv:draw", function (e) { typed = { d: e.detail.data, theme: e.detail.theme }; later(); });
   jd.value = load(JD_KEY);
   // Say so while the new score is being worked out.
