@@ -372,7 +372,7 @@
   function refuse(why) { uploaded = null; paint(); msg.textContent = why; }
   function check(name, text) {
     if (tokens(text).length < 20) {
-      refuse("We could not read enough text from this. If the PDF is a scan or a picture, recruiting software cannot read it either: save it again from Word or a CV builder.");
+      refuse("We could not read enough text from this. If the PDF is a scan or a picture, recruiting software cannot read it either: save it again from Word or a CV builder. In the print window choose \u201cSave as PDF\u201d, not \u201cMicrosoft Print to PDF\u201d.");
       return;
     }
     uploaded = { name: name, text: text };

@@ -93,6 +93,13 @@
   .cv-paper { position: static !important; transform: none !important; width: 210mm !important; min-height: 0 !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important; }
   .cvt { min-height: 296.5mm; }
   .cv-empty { display: none !important; }
+  /* Only the CV prints: nothing else on the page, including bars that move about on narrow (print-width) screens. */
+  body > *:not(.app), .app > *:not(.app-main), .app-main > *:not(main), .gx-strip, [data-gx-island-wrap] { display: none !important; }
+  /* Never taller than the sheet actually chosen: A4 lengths spill onto a blank second page on Letter paper. */
+  .cvt { min-height: min(296.5mm, 99.5vh); display: flow-root; }          /* a header's top margin stays inside the page */
+  body::before, body::after, html::before, html::after, .app::before, .app::after, .app-main::before, .app-main::after { display: none !important; }   /* no screen backdrop on paper */
+  .cvt-sidebar .cv-cols, .cvt-sage .cv-cols, .cvt-cobalt .cv-cols, .cvt-burgundy .cv-cols, .cvt-aurora .cv-cols,
+  .cvt-profilenavy .cv-cols, .cvt-profileteal .cv-cols, .cvt-tealrail .cv-page, .cvt-amber .cv-page { min-height: min(297mm, 99.5vh) !important; }
   .cvt .cv-sec-experience, .cvt .cv-sec-education { orphans: 3; widows: 3; }
 }
 
