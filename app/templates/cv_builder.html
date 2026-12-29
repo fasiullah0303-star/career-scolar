@@ -6,55 +6,157 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cv-ats.css') }}">
 <script src="{{ url_for('static', filename='js/cv-ats.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/cv.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/cv-ui.js') }}" defer></script>
 {% endblock %}
 {% block content %}
-<section class="page-head"><div class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">CV Builder</li></ol></nav>
-  <h1>CV builder</h1>
-  <p>Fill in each section and watch your CV take shape. Choose from {{ themes|length - 1 }} professional themes, plus the original academic one. Everything stays in your browser on this device; nothing is uploaded. When you're ready, choose "Save as PDF" and pick "Save as PDF" as the printer.</p>
-</div></section>
-<div class="wrap page-body">
+<div class="wrap page-body cvx" data-cvx>
+  <header class="cvx-hero">
+    <div class="cvx-hero-text">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">CV Builder</li></ol></nav>
+      <div class="cvx-title"><h1>CV Builder</h1><span class="cvx-badge">{{ icon('cv', 'icon-sm') }}Professional Resume Builder</span></div>
+      <p>Create your professional CV and see how recruiting software may read it. Choose from {{ themes|length - 1 }} professional themes, plus the original academic one. Everything stays in your browser on this device; nothing is uploaded.</p>
+    </div>
+    <ul class="cvx-facts">
+      <li>{{ icon('tick', 'icon-sm') }}{{ themes|length }} themes in all</li>
+      <li>{{ icon('tick', 'icon-sm') }}ATS score check</li>
+      <li>{{ icon('tick', 'icon-sm') }}Export as PDF</li>
+    </ul>
+    <svg class="cvx-art" viewBox="0 0 160 110" aria-hidden="true" focusable="false">
+      <rect class="art-sheet" x="34" y="6" width="82" height="100" rx="9"/>
+      <rect class="art-line b" x="46" y="20" width="34" height="8" rx="4"/>
+      <rect class="art-line" x="46" y="38" width="56" height="5" rx="2.5"/><rect class="art-line" x="46" y="50" width="48" height="5" rx="2.5"/>
+      <rect class="art-line" x="46" y="62" width="56" height="5" rx="2.5"/><rect class="art-line" x="46" y="74" width="36" height="5" rx="2.5"/>
+      <circle class="art-dot" cx="116" cy="74" r="21"/><path class="art-tick" d="M106 74l7 7 13-14"/>
+    </svg>
+  </header>
   <noscript><div class="flash flash-error inline-flash">The CV builder needs JavaScript turned on in your browser.</div></noscript>
-  <div class="cv-toolbar" data-cv-toolbar>
-    <div class="cv-current">
-      <span class="cv-cur-ico">{{ icon('palette') }}</span>
-      <div><span class="cv-cur-label">Current theme</span><strong data-theme-name>{{ (themes|selectattr('id', 'equalto', default_theme)|first).name }}</strong></div>
-    </div>
-    <div class="cv-toolbar-actions">
-      <a class="cv-jump" href="#cv-preview">View preview</a>
-      <button class="btn btn-primary cv-select-btn" type="button" data-open-themes aria-haspopup="dialog">{{ icon('palette', 'icon-sm') }}Select Theme</button>
-    </div>
+
+  <div class="cvx-tabs" role="tablist" aria-label="CV builder sections">
+    <button type="button" role="tab" id="tab-build" aria-controls="panel-build" aria-selected="true" data-tab="build">{{ icon('edit') }}<span>Build CV</span></button>
+    <button type="button" role="tab" id="tab-ats" aria-controls="panel-ats" aria-selected="false" tabindex="-1" data-tab="ats">{{ icon('shield') }}<span>ATS Checker</span></button>
+    <button type="button" role="tab" id="tab-templates" aria-controls="panel-templates" aria-selected="false" tabindex="-1" data-tab="templates">{{ icon('layers') }}<span>Templates</span></button>
   </div>
-  <div class="cv-shell" data-cv data-default-theme="{{ default_theme }}">
+
+  <div class="cvx-panels">
+  <div class="cvx-panel" id="panel-ats" role="tabpanel" aria-labelledby="tab-ats" data-panel="ats" data-off>
     <section class="ats" data-ats aria-labelledby="ats-title" data-pdfjs="{{ url_for('static', filename='js/vendor-pdf.min.js') }}" data-pdfjs-worker="{{ url_for('static', filename='js/vendor-pdf.worker.min.js') }}">
-      <div class="ats-head">
-        <div class="ats-ring" data-ats-ring><span data-ats-num>&ndash;</span></div>
-        <div>
-          <h2 id="ats-title">ATS check</h2>
-          <p><strong data-ats-label role="status">Start typing, or upload a CV you already have.</strong></p>
-          <p class="ats-note">ATS is the software many employers use to read CVs. This score is our own estimate: every company's system is different.</p>
+      <div class="ats-main">
+        <div class="ats-card" data-ats-card>
+          <div class="ats-cardhead">
+            <span class="ats-ico">{{ icon('shield') }}</span>
+            <div><h2 id="ats-title">ATS Compatibility</h2><p>How easily recruiting software may read your CV</p></div>
+            <span class="ats-badge" data-ats-badge>Not started</span>
+          </div>
+          <div class="ats-head">
+            <div class="ats-ring" data-ats-ring role="img" aria-label="No ATS score yet"><span><b data-ats-num>&ndash;</b><small>/ 100</small></span></div>
+            <div class="ats-say">
+              <h3 data-ats-label role="status">Start your CV to get a score</h3>
+              <p data-ats-desc>Type in the Build CV tab, or check a CV you already have.</p>
+              <div class="ats-row"><button type="button" class="btn btn-primary" data-ats-recheck>{{ icon('clock', 'icon-sm') }}Recheck CV</button><span class="hint" data-ats-when></span></div>
+            </div>
+          </div>
+          <div class="ats-row ats-src"><span class="hint" data-ats-source></span><button type="button" class="btn btn-ghost btn-sm" data-ats-back hidden>Back to the CV I am writing</button></div>
+          <div data-ats-recs>
+            <h3 class="ats-sub">{{ icon('bulb') }}Top improvement suggestions</h3>
+            <ul class="recs" data-ats-tips></ul>
+            <button type="button" class="ats-all" data-ats-all aria-expanded="false" aria-controls="ats-allbox">View all recommendations {{ icon('chev-down', 'icon-sm') }}</button>
+          </div>
+          <p class="ats-note">This score is our own estimate. Every company's system is different, and no score guarantees an interview.</p>
+        </div>
+        <div class="ats-card allrecs" id="ats-allbox" data-ats-allbox hidden>
+          <div class="ats-cardhead">
+            <span class="ats-ico">{{ icon('list') }}</span>
+            <div><h2 id="ats-all-title" tabindex="-1">All ATS recommendations</h2><p>Every suggestion for this CV, most important first</p></div>
+            <button type="button" class="icon-btn" data-ats-close aria-label="Close all recommendations">{{ icon('x') }}</button>
+          </div>
+          <div class="allsum" data-ats-sum></div>
+          <div class="allhead"><h3 class="ats-sub">{{ icon('bulb') }}Detailed recommendations</h3><button type="button" class="btn btn-ghost btn-sm" data-ats-compact aria-pressed="false">Collapse all</button></div>
+          <div data-ats-alllist></div>
+          <button type="button" class="ats-all" data-ats-close>Close</button>
         </div>
       </div>
-      <div class="ats-row"><span class="hint" data-ats-source></span><button type="button" class="btn btn-ghost btn-sm" data-ats-back hidden>Back to the CV I am writing</button></div>
-      <details open data-ats-more><summary>What to improve</summary><div class="ats-cols"><ol data-ats-tips></ol><ul class="ats-parts" data-ats-parts aria-label="Score by part"></ul></div></details>
-      <details><summary>Match a job description</summary>
-        <label class="sr-only" for="ats-jd">Job or programme description</label>
-        <textarea class="input" id="ats-jd" data-ats-jd rows="5" placeholder="Paste the job, internship or scholarship description here"></textarea>
-        <p class="hint">Add a keyword only if it is true for you: an interviewer will ask about it.</p>
-        <div data-ats-kw></div>
-      </details>
-      <details><summary>Check a CV you already have</summary>
-        <p class="hint">PDF, Word (.docx) or text file, up to 5 MB. It is read on your device and never uploaded. English CVs only for now.</p>
-        <div class="ats-row"><input class="sr-only" type="file" id="ats-file" accept=".pdf,.docx,.txt" data-ats-file><label class="btn btn-primary btn-sm" for="ats-file">Choose your CV file</label></div>
-        <label class="sr-only" for="ats-paste">Or paste the text of your CV</label>
-        <textarea class="input" id="ats-paste" data-ats-paste rows="4" placeholder="Or paste the text of your CV here"></textarea>
-        <div class="ats-row"><button type="button" class="btn btn-ghost btn-sm" data-ats-check>Check this text</button></div>
-        <p class="hint" data-ats-msg role="status"></p>
-      </details>
-    </section>
 
+      <aside class="ats-side" aria-label="Other ATS tools">
+        <h2 class="ats-sidehead">{{ icon('sliders') }}Other ATS tools</h2>
+        <details class="ats-tool" data-tool="jd">
+          <summary><span class="tool-ico t1">{{ icon('briefcase') }}</span><span><b>Match a job description</b><small>See which of its keywords your CV has.</small></span>{{ icon('chevron', 'icon-sm tool-chev') }}</summary>
+          <div class="tool-body jd-grid">
+            <div class="jd-col">
+              <h3 class="jd-step"><span>1</span>Paste job description</h3>
+              <label class="sr-only" for="ats-jd">Job or programme description</label>
+              <textarea class="input" id="ats-jd" data-ats-jd rows="8" placeholder="Example: We are looking for a Python developer with experience in Django, machine learning and data analysis…"></textarea>
+              <span class="hint" data-ats-count>0 characters</span>
+              <button type="button" class="btn btn-primary jd-go" data-ats-analyze>{{ icon('search', 'icon-sm') }}Analyze match</button>
+              <p class="hint">Add a keyword only if it is true for you: an interviewer will ask about it.</p>
+            </div>
+            <div class="jd-col jd-result">
+              <h3 class="jd-step"><span>2</span>Matching results</h3>
+              <p class="hint" data-ats-mempty role="status">Paste a job description to see which of its keywords your CV has.</p>
+              <div data-ats-match hidden>
+                <div class="match-head">
+                  <div class="ats-ring match-ring" data-ats-mring role="img"><span><b data-ats-mnum></b><small>keywords</small></span></div>
+                  <div><span class="ats-badge" data-ats-mbadge></span><h4 data-ats-mtitle></h4><p data-ats-mdesc></p></div>
+                </div>
+                <div data-ats-kw></div>
+                <p class="match-tip">{{ icon('bulb', 'icon-sm') }}<span>A keyword match is not a promise of selection. It only shows which of the advert's words are on your CV.</span></p>
+              </div>
+            </div>
+          </div>
+        </details>
+        <details class="ats-tool" data-tool="file">
+          <summary><span class="tool-ico t2">{{ icon('file') }}</span><span><b>Check an existing CV</b><small>PDF, Word or text, read on your device.</small></span>{{ icon('chevron', 'icon-sm tool-chev') }}</summary>
+          <div class="tool-body">
+            <p class="hint">PDF, Word (.docx) or text file, up to 5 MB. It is never uploaded. English CVs only for now.</p>
+            <div class="ats-row"><input class="sr-only" type="file" id="ats-file" accept=".pdf,.docx,.txt" data-ats-file><label class="btn btn-primary btn-sm" for="ats-file">Choose your CV file</label></div>
+            <label class="sr-only" for="ats-paste">Or paste the text of your CV</label>
+            <textarea class="input" id="ats-paste" data-ats-paste rows="4" placeholder="Or paste the text of your CV here"></textarea>
+            <div class="ats-row"><button type="button" class="btn btn-ghost btn-sm" data-ats-check>Check this text</button></div>
+            <p class="hint" data-ats-msg role="status"></p>
+          </div>
+        </details>
+        <details class="ats-tool" data-tool="detail">
+          <summary><span class="tool-ico t3">{{ icon('list') }}</span><span><b>Detailed analysis</b><small>Points, missing details and writing checks.</small></span>{{ icon('chevron', 'icon-sm tool-chev') }}</summary>
+          <div class="tool-body">
+            <h3>Score by part</h3><ul class="ats-parts" data-ats-parts aria-label="Score by part"></ul>
+            <div data-ats-missing></div>
+            <h3>Content and layout</h3><ul class="ats-notes" data-ats-notes></ul>
+          </div>
+        </details>
+        <div class="protip">
+          <span class="ats-ico">{{ icon('rocket') }}</span>
+          <div><h3>Pro tip</h3><p>Work on how relevant and clear your CV is, and tailor it to each job description. A higher score does not promise selection.</p></div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <div class="cvx-panel" id="panel-templates" role="tabpanel" aria-labelledby="tab-templates" data-panel="templates" data-off>
+    <div class="cvx-tplhead"><div><h2>Templates</h2><p>Current theme: <strong data-theme-name>{{ (themes|selectattr('id', 'equalto', default_theme)|first).name }}</strong>. Your text stays when you change theme.</p></div>
+      <button class="btn btn-primary" type="button" data-goto-tab="build">See it in the preview</button></div>
+    <div data-tpl-slot></div>
+  </div>
+
+  <div class="cvx-panel" id="panel-build" role="tabpanel" aria-labelledby="tab-build" data-panel="build">
+  <div class="cv-shell" data-cv data-default-theme="{{ default_theme }}">
+    <div class="cvx-left">
+      <nav class="cvx-card cvx-list" aria-labelledby="cvx-list-title">
+        <div class="cvx-cardhead"><h2 id="cvx-list-title">CV sections</h2><span class="cvx-count" data-count></span></div>
+        <ul>
+            <li><button type="button" class="sec-row" data-row="personal" data-open="personal" data-field="#cv-name"><span class="sec-ico">{{ icon('users', 'icon-sm') }}</span><span class="sec-t">Personal information</span><span class="sec-mark" data-mark></span></button></li>
+            <li><button type="button" class="sec-row" data-row="summary" data-open="personal" data-field="#cv-summary"><span class="sec-ico">{{ icon('edit', 'icon-sm') }}</span><span class="sec-t">Professional summary</span><span class="sec-mark" data-mark></span></button></li>
+            <li><button type="button" class="sec-row" data-row="education" data-open="education"><span class="sec-ico">{{ icon('cap', 'icon-sm') }}</span><span class="sec-t">Education</span><span class="sec-mark" data-mark></span></button></li>
+            <li><button type="button" class="sec-row" data-row="experience" data-open="experience"><span class="sec-ico">{{ icon('briefcase', 'icon-sm') }}</span><span class="sec-t">Work experience</span><span class="sec-mark" data-mark></span></button></li>
+            <li><button type="button" class="sec-row" data-row="skills" data-open="skills" data-field="#cv-skills"><span class="sec-ico">{{ icon('star', 'icon-sm') }}</span><span class="sec-t">Skills</span><span class="sec-mark" data-mark></span></button></li>
+            <li><button type="button" class="sec-row" data-row="projects" data-open="projects"><span class="sec-ico">{{ icon('flask', 'icon-sm') }}</span><span class="sec-t">Projects</span><span class="sec-mark" data-mark></span></button></li>
+            <li><button type="button" class="sec-row" data-row="certs" data-open="skills" data-field="#cv-certs"><span class="sec-ico">{{ icon('award', 'icon-sm') }}</span><span class="sec-t">Certifications</span><span class="sec-mark" data-mark></span></button></li>
+            <li><button type="button" class="sec-row" data-row="langs" data-open="skills" data-field="#cv-langs"><span class="sec-ico">{{ icon('globe', 'icon-sm') }}</span><span class="sec-t">Languages</span><span class="sec-mark" data-mark></span></button></li>
+            <li><button type="button" class="sec-row" data-row="extra" data-open="extra" data-field="#cv-pubs"><span class="sec-ico">{{ icon('layers', 'icon-sm') }}</span><span class="sec-t">Publications, awards, referees</span><span class="sec-mark" data-mark></span></button></li>
+        </ul>
+      </nav>
+      <button type="button" class="btn btn-ghost cvx-back" data-sec-back>{{ icon('arrow', 'icon-sm flip') }}All sections</button>
     <form class="cv-form" autocomplete="on" data-cv-form>
-      <fieldset><legend><span class="n">1</span>Personal information</legend>
+      <fieldset data-sec="personal"><legend><button type="button" class="sec-toggle" data-sec-toggle aria-expanded="true"><span class="sec-ico">{{ icon('users', 'icon-sm') }}</span><span class="sec-t">Personal information</span><span class="sec-state" data-sec-state></span>{{ icon('chev-down', 'icon-sm sec-chev') }}</button></legend>
+        <p class="sec-help">Name, contact details and a short profile.</p>
         <div class="two">
           <div class="field"><label for="cv-name">Full name</label><input class="input" id="cv-name" data-k="name" autocomplete="name"></div>
           <div class="field"><label for="cv-title">Professional title (optional)</label><input class="input" id="cv-title" data-k="title" placeholder="e.g. Software Engineer" autocomplete="organization-title"></div>
@@ -82,12 +184,13 @@
         <div class="field"><label for="cv-summary">Short profile (2 to 3 sentences)</label><textarea class="input" id="cv-summary" data-k="summary" rows="3"></textarea><p class="hint">Say what you study or do, and what you are applying for.</p></div>
       </fieldset>
 
-      {% for key, n, title, f1, f2, f3, f4 in [
-        ('education', 2, 'Education', 'Degree (e.g. BS Computer Science)', 'Institution', 'Years (e.g. 2022 – 2026)', 'Result, thesis or details'),
-        ('experience', 3, 'Work and research experience', 'Role', 'Organisation', 'Years', 'What you did and achieved'),
-        ('projects', 4, 'Projects', 'Project name', 'Your role or organisation', 'Year', 'What it does and what you contributed'),
+      {% for key, ico, title, help, f1, f2, f3, f4 in [
+        ('education', 'cap', 'Education', 'Your degrees, newest first.', 'Degree (e.g. BS Computer Science)', 'Institution', 'Years (e.g. 2022 – 2026)', 'Result, thesis or details'),
+        ('experience', 'briefcase', 'Work and research experience', 'Jobs, internships and research. One achievement per line.', 'Role', 'Organisation', 'Years', 'What you did and achieved'),
+        ('projects', 'flask', 'Projects', 'Optional. Coursework and personal projects count.', 'Project name', 'Your role or organisation', 'Year', 'What it does and what you contributed'),
       ] %}
-      <fieldset data-list="{{ key }}"><legend><span class="n">{{ n }}</span>{{ title }}</legend>
+      <fieldset data-sec="{{ key }}" data-list="{{ key }}"><legend><button type="button" class="sec-toggle" data-sec-toggle aria-expanded="true"><span class="sec-ico">{{ icon(ico, 'icon-sm') }}</span><span class="sec-t">{{ title }}</span><span class="sec-state" data-sec-state></span>{{ icon('chev-down', 'icon-sm sec-chev') }}</button></legend>
+        <p class="sec-help">{{ help }}</p>
         <div data-items></div>
         <template data-tpl>
           <div class="cv-entry">
@@ -101,26 +204,50 @@
       </fieldset>
       {% endfor %}
 
-      <fieldset><legend><span class="n">5</span>Skills, certifications and languages</legend>
+      <fieldset data-sec="skills"><legend><button type="button" class="sec-toggle" data-sec-toggle aria-expanded="true"><span class="sec-ico">{{ icon('star', 'icon-sm') }}</span><span class="sec-t">Skills, certifications and languages</span><span class="sec-state" data-sec-state></span>{{ icon('chev-down', 'icon-sm sec-chev') }}</button></legend>
+        <p class="sec-help">Only what you can really use or show.</p>
         <div class="field"><label for="cv-skills">Skills (one per line)</label><textarea class="input" id="cv-skills" data-k="skills" rows="3" aria-describedby="cv-skills-bar" placeholder="Python, SQL&#10;Laboratory safety"></textarea><p class="hint" id="cv-skills-bar">In the Profile themes, a level such as <code>Excel 80%</code> is drawn as a bar.</p><p class="hint">Tip: write <em>Languages: Python, SQL</em> to group skills under a heading. Tech Modern and the other chip themes show each item as a tag.</p></div>
         <div class="field"><label for="cv-certs">Certifications (one per line)</label><textarea class="input" id="cv-certs" data-k="certs" rows="2" placeholder="IELTS Academic 7.5 (2026)"></textarea></div>
         <div class="field"><label for="cv-langs">Languages (one per line)</label><textarea class="input" id="cv-langs" data-k="langs" rows="2" placeholder="English (fluent)&#10;French (basic)"></textarea></div>
       </fieldset>
-      <fieldset><legend><span class="n">6</span>Publications, awards and referees</legend>
+      <fieldset data-sec="extra"><legend><button type="button" class="sec-toggle" data-sec-toggle aria-expanded="true"><span class="sec-ico">{{ icon('award', 'icon-sm') }}</span><span class="sec-t">Publications, awards and referees</span><span class="sec-state" data-sec-state></span>{{ icon('chev-down', 'icon-sm sec-chev') }}</button></legend>
+        <p class="sec-help">Optional. Leave out anything that does not apply.</p>
         <div class="field"><label for="cv-pubs">Publications and presentations (one per line)</label><textarea class="input" id="cv-pubs" data-k="pubs" rows="3"></textarea></div>
         <div class="field"><label for="cv-awards">Awards and scholarships (one per line)</label><textarea class="input" id="cv-awards" data-k="awards" rows="3"></textarea></div>
         <div class="field"><label for="cv-refs">Referees</label><textarea class="input" id="cv-refs" data-k="refs" rows="3" placeholder="Available on request"></textarea></div>
       </fieldset>
       <div class="cv-actions">
         <button class="btn btn-primary" type="button" data-print>{{ icon('printer') }}Save as PDF</button>
-        <p class="hint cv-print-hint">In the print window choose <strong>Save as PDF</strong>, not “Microsoft Print to PDF”: that one turns your CV into a picture which recruiting software cannot read.</p>
         <button class="btn btn-ghost" type="button" data-clear>{{ icon('trash', 'icon-sm') }}Clear everything</button>
         <button class="btn btn-ghost ats-chip" type="button" data-ats-chip>ATS score: &ndash;</button>
         <span class="hint" data-cv-status role="status"></span>
       </div>
+      <p class="hint cv-print-hint">In the print window choose <strong>Save as PDF</strong>, not “Microsoft Print to PDF”: that one turns your CV into a picture which recruiting software cannot read.</p>
     </form>
+      <div class="cvx-card cvx-themes">
+        <div class="cvx-cardhead"><h2>Theme selector</h2><span class="cvx-count alt">{{ themes|length }} themes</span></div>
+        <div class="minis">
+          <button type="button" class="icon-btn" data-theme-step="-1" aria-label="Previous theme">{{ icon('chevron', 'icon-sm flip') }}</button>
+          <button type="button" class="mini-theme" data-mini="-1"></button>
+          <button type="button" class="mini-theme is-current" data-mini="0"></button>
+          <button type="button" class="mini-theme" data-mini="1"></button>
+          <button type="button" class="icon-btn" data-theme-step="1" aria-label="Next theme">{{ icon('chevron', 'icon-sm') }}</button>
+        </div>
+        <button type="button" class="btn btn-ghost cvx-wide" data-open-themes aria-haspopup="dialog">{{ icon('palette', 'icon-sm') }}Change theme</button>
+      </div>
+    </div>
 
-    <div class="cv-stage" id="cv-preview">
+    <div class="cv-stage cvx-card" id="cv-preview">
+      <div class="cv-toolbar" data-cv-toolbar>
+        <div class="cv-current">
+          <span class="cv-cur-ico">{{ icon('palette') }}</span>
+          <div><span class="cv-cur-label">Current theme</span><strong data-theme-name>{{ (themes|selectattr('id', 'equalto', default_theme)|first).name }}</strong></div>
+        </div>
+        <div class="cv-toolbar-actions">
+          <button class="btn btn-ghost btn-sm" type="button" data-preview-wide aria-pressed="false">{{ icon('search', 'icon-sm') }}<span>Preview</span></button>
+          <button class="btn btn-primary btn-sm" type="button" data-print>{{ icon('printer', 'icon-sm') }}Export PDF</button>
+        </div>
+      </div>
       <div class="cv-stage-head"><span>{{ icon('file', 'icon-sm') }} Live preview · A4 · <span data-pages>fits on 1 page</span></span><span>{{ icon('shield', 'icon-sm') }} Saved only on this device</span></div>
       <div class="cv-example-bar"><p data-example-note hidden><b>Example only.</b> Made-up details, to show how this theme looks when filled. Type in the form to see your own.</p>
         <button class="btn btn-ghost btn-sm" type="button" data-example-toggle>See a filled example</button></div>
@@ -130,17 +257,39 @@
         </div>
       </div>
     </div>
+
+    <aside class="cvx-right" aria-label="ATS summary">
+      <div class="cvx-card">
+        <div class="cvx-cardhead"><span class="ats-ico">{{ icon('shield') }}</span><h2>ATS compatibility</h2><span class="ats-badge" data-mini-badge>Not started</span></div>
+        <div class="mini-score">
+          <div class="ats-ring" data-mini-ring role="img" aria-label="No ATS score yet"><span><b data-mini-num>&ndash;</b><small>/ 100</small></span></div>
+          <div><h3 data-mini-title>Start your CV to get a score</h3><p data-mini-desc>Add your details and the score appears here.</p></div>
+        </div>
+        <button type="button" class="btn btn-primary cvx-wide" data-mini-recheck>{{ icon('clock', 'icon-sm') }}Recheck CV</button>
+      </div>
+      <div class="cvx-card">
+        <div class="cvx-cardhead"><h2>Top suggestions</h2><button type="button" class="linkbtn" data-mini-all>View all &rarr;</button></div>
+        <ul class="mini-tips" data-mini-tips><li class="hint">Suggestions appear once you start typing.</li></ul>
+      </div>
+      <div class="protip">
+        <span class="ats-ico">{{ icon('bulb') }}</span>
+        <div><h3>Pro tip</h3><p>Tailor your CV to each job description, and keep every line true.</p></div>
+      </div>
+    </aside>
+  </div>
+
+  </div>
   </div>
 
   <section class="section tight prose cv-about" aria-labelledby="cv-about-title">
     <h2 id="cv-about-title">About this CV builder</h2>
     <h3>How it works</h3>
     <ol>
-      <li>Fill in the six sections above: personal details, education, work and research experience, projects, skills with certifications and languages, and publications, awards and referees. Leave out anything that does not apply.</li>
-      <li>Open <strong>Select Theme</strong> to choose one of the {{ themes|length - 1 }} layouts or the original academic one. Your text stays when you change theme.</li>
+      <li>Pick a section from the list and fill it in: personal details, education, work and research experience, projects, skills with certifications and languages, and publications, awards and referees. Leave out anything that does not apply.</li>
+      <li>Open <strong>Change theme</strong>, or the <strong>Templates</strong> tab, to choose one of the {{ themes|length - 1 }} layouts or the original academic one. Your text stays when you change theme.</li>
       <li>Watch the A4 preview. The line above it tells you whether the CV fits on one page.</li>
-      <li>Choose <strong>Save as PDF</strong>. Your browser's print window opens; pick "Save as PDF" as the printer and save the file. Only the CV is printed, not this page.</li>
-      <li>Use the <strong>ATS check</strong> at the top to see what recruiting software may miss. Paste a job description to compare keywords, or check a CV you already have. The score is an estimate, not a promise.</li>
+      <li>Choose <strong>Export PDF</strong> or <strong>Save as PDF</strong>. Your browser's print window opens; pick "Save as PDF" as the printer and save the file. Only the CV is printed, not this page.</li>
+      <li>Open the <strong>ATS Checker</strong> tab to see what recruiting software may miss. Paste a job description to compare keywords, or check a CV you already have. The score is an estimate, not a promise.</li>
     </ol>
     <h3>Which theme to choose</h3>
     <p>Most scholarship panels and academic search committees read a CV for content, so a plain layout is the safer choice for them. <strong>Academic Classic</strong> is the original template of this site. <strong>ATS Professional</strong> is a single column with standard headings and no graphics, made for application portals that read a CV automatically; no theme can promise that every system will read it correctly. <strong>European Pro</strong> adds structured personal details and an optional photo. <strong>Tech Modern</strong> groups technical skills under headings, and the other themes are mainly about looks. If a call tells you to use its own CV or form, use that instead.</p>

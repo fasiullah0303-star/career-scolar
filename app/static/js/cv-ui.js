@@ -1,0 +1,141 @@
+/* CV builder page: the three tabs, sections that open and close, and "go to section". It moves and shows what is
+   already on the page; the CV itself belongs to cv.js and the score to cv-ats.js. */
+(function () {
+  "use strict";
+
+  var page = document.querySelector("[data-cvx]");
+  if (!page) return;
+  var $ = function (s, r) { return (r || page).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || page).querySelectorAll(s)); };
+  var tabs = $$("[data-tab]"), panels = $$("[data-panel]"), slot = $("[data-tpl-slot]");
+  var dialog = document.querySelector("[data-theme-dialog]"), grid = dialog && dialog.querySelector(".theme-grid");
+  var HASH = { build: "", ats: "#ats-checker", templates: "#templates" };
+
+  function show(name, focusTab) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute("data-tab") === name;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (on && focusTab) t.focus();
+    });
+    // A hidden panel is moved off screen, not removed, so the preview keeps its real size for the page count.
+    panels.forEach(function (p) { p.toggleAttribute("data-off", p.getAttribute("data-panel") !== name); });
+    // One gallery: it sits in the Templates tab while that is open, and in the dialog otherwise.
+    if (grid) {
+      if (name === "templates") { slot.appendChild(grid); document.dispatchEvent(new CustomEvent("cv:templates")); }
+      else if (grid.parentNode !== dialog) dialog.appendChild(grid);
+    }
+    if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search + HASH[name]);
+    window.dispatchEvent(new Event("resize"));
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { show(t.getAttribute("data-tab")); });
+    t.addEventListener("keydown", function (e) {
+      var to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
+      if (to === null) return;
+      e.preventDefault();
+      show(tabs[(to + tabs.length) % tabs.length].getAttribute("data-tab"), true);
+    });
+  });
+  $$("[data-goto-tab]").forEach(function (b) {
+    b.addEventListener("click", function () { show(b.getAttribute("data-goto-tab")); $(".cvx-tabs").scrollIntoView({ block: "start" }); });
+  });
+
+  /* ---- the section list: one section is edited at a time, the list says what is filled in */
+  var sections = $$("[data-sec]"), shell = $("[data-cv]"), rows = $$("[data-row]");
+  var TARGET = { name: "#cv-name", title: "#cv-title", email: "#cv-email", phone: "#cv-phone", city: "#cv-city", link: "#cv-link", summary: "#cv-summary",
+    education: "[data-list=education] input", experience: "[data-list=experience] textarea", projects: "[data-list=projects] input",
+    skills: "#cv-skills", certs: "#cv-certs", langs: "#cv-langs", pubs: "#cv-pubs", awards: "#cv-awards" };
+  function edit(sec, field) {
+    shell.classList.add("is-editing");
+    sections.forEach(function (fs) {
+      var on = fs.getAttribute("data-sec") === sec;
+      fs.classList.toggle("is-current", on);
+      $("[data-sec-toggle]", fs).setAttribute("aria-expanded", String(on));
+    });
+    var target = field || $('[data-sec="' + sec + '"] .input');
+    if (target) target.focus({ preventScroll: true });
+    window.dispatchEvent(new Event("resize"));            // the preview column changes width
+  }
+  function list() {
+    shell.classList.remove("is-editing");
+    window.dispatchEvent(new Event("resize"));
+  }
+  rows.forEach(function (row) {
+    row.addEventListener("click", function () {
+      var field = row.getAttribute("data-field");
+      edit(row.getAttribute("data-open"), field ? $(field) : null);
+    });
+  });
+  $("[data-sec-back]").addEventListener("click", list);
+  sections.forEach(function (fs) { $("[data-sec-toggle]", fs).addEventListener("click", list); });
+
+  function filled(sel) { return $$(sel).some(function (f) { return f.value.trim(); }); }
+  var DONE = {
+    personal: function () { return $("#cv-name").value.trim() && $("#cv-email").value.trim(); },
+    summary: function () { return filled("#cv-summary"); },
+    education: function () { return filled("[data-list=education] .cv-entry input"); },
+    experience: function () { return filled("[data-list=experience] .cv-entry input"); },
+    skills: function () { return filled("#cv-skills"); },
+    projects: function () { return filled("[data-list=projects] .cv-entry input"); },
+    certs: function () { return filled("#cv-certs"); },
+    langs: function () { return filled("#cv-langs"); },
+    extra: function () { return filled("#cv-pubs, #cv-awards, #cv-refs"); }
+  };
+  var OPTIONAL = { projects: 1, certs: 1, langs: 1, extra: 1 };
+  function states() {
+    var n = 0;
+    rows.forEach(function (row) {
+      var key = row.getAttribute("data-row"), mark = $("[data-mark]", row), s = DONE[key]() ? "done" : OPTIONAL[key] ? "optional" : "todo";
+      if (s === "done") n++;
+      mark.textContent = s === "done" ? "\u2713" : s === "todo" ? "!" : "+";
+      mark.setAttribute("data-s", s);
+      mark.title = s === "done" ? "Done" : s === "todo" ? "Needs details" : "Optional";
+      row.setAttribute("aria-label", $(".sec-t", row).textContent + ": " + mark.title);
+    });
+    $("[data-count]").textContent = n + "/" + rows.length + " complete";
+  }
+  var form = $("[data-cv-form]");
+  form.addEventListener("input", states);
+  form.addEventListener("click", function () { setTimeout(states, 0); });          // "Remove" takes an entry away
+  states();
+
+  /* ---- a full-width look at the CV */
+  var wide = $("[data-preview-wide]");
+  wide.addEventListener("click", function () {
+    var on = !shell.classList.contains("is-wide");
+    shell.classList.toggle("is-wide", on);
+    wide.setAttribute("aria-pressed", String(on));
+    wide.querySelector("span").textContent = on ? "Close preview" : "Preview";
+    window.dispatchEvent(new Event("resize"));
+    $("#cv-preview").scrollIntoView({ block: "start" });
+  });
+
+  /* ---- go to the place a suggestion is about */
+  document.addEventListener("cv:goto", function (e) {
+    var to = e.detail.target;
+    if (to === "ats") { show("ats"); $(".cvx-tabs").scrollIntoView({ block: "start" }); return; }
+    if (to === "theme") { show("templates"); $(".cvx-tabs").scrollIntoView({ block: "start" }); return; }
+    if (to === "jd") {
+      var tool = $("[data-tool=jd]");
+      tool.open = true;
+      tool.scrollIntoView({ block: "center" });
+      $("#ats-jd").focus({ preventScroll: true });
+      return;
+    }
+    var field = TARGET[to] && $(TARGET[to]);
+    if (!field) return;
+    show("build");
+    var fs = field.closest("[data-sec]");
+    if (shell.classList.contains("is-wide")) wide.click();
+    edit(fs.getAttribute("data-sec"), field);
+    field.scrollIntoView({ block: "center" });
+    field.focus({ preventScroll: true });
+    fs.classList.remove("is-flash");
+    void fs.offsetWidth;                                  // restart the highlight
+    fs.classList.add("is-flash");
+  });
+
+  var wanted = location.hash === HASH.ats ? "ats" : location.hash === HASH.templates ? "templates" : "";
+  if (wanted) show(wanted);
+})();
