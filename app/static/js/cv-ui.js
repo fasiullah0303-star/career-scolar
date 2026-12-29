@@ -45,7 +45,7 @@
   var sections = $$("[data-sec]"), shell = $("[data-cv]"), rows = $$("[data-row]");
   var TARGET = { name: "#cv-name", title: "#cv-title", email: "#cv-email", phone: "#cv-phone", city: "#cv-city", link: "#cv-link", summary: "#cv-summary",
     education: "[data-list=education] input", experience: "[data-list=experience] textarea", projects: "[data-list=projects] input",
-    skills: "#cv-skills", certs: "#cv-certs", langs: "#cv-langs", pubs: "#cv-pubs", awards: "#cv-awards" };
+    skills: "#cv-skills", certs: "#cv-certs", langs: "#cv-langs", pubs: "#cv-pubs", awards: "#cv-awards", refs: "#cv-refs" };
   function edit(sec, field) {
     shell.classList.add("is-editing");
     sections.forEach(function (fs) {
@@ -133,6 +133,11 @@
     fs.classList.add("is-flash");
   });
 
+  // A link such as /cv-builder#ats-checker followed while the page is already open.
+  window.addEventListener("hashchange", function () {
+    if (location.hash === HASH.ats) show("ats");
+    else if (location.hash === HASH.templates) show("templates");
+  });
   var wanted = location.hash === HASH.ats ? "ats" : location.hash === HASH.templates ? "templates" : "";
   if (wanted) show(wanted);
 })();
