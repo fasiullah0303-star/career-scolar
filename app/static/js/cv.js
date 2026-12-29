@@ -356,7 +356,7 @@
     if (!root) return;
     var form = $("[data-cv-form]", root), paper = $("[data-preview]", root), frame = $("[data-frame]", root);
     var status = $("[data-cv-status]", root), pagesLabel = $("[data-pages]", root);
-    var dialog = $("[data-theme-dialog]"), nameLabel = $("[data-theme-name]");
+    var dialog = $("[data-theme-dialog]"), nameLabels = $$("[data-theme-name]");
     var defaultTheme = root.getAttribute("data-default-theme") || "corporate";
     var theme = store.get(THEME_KEY, defaultTheme);
     if (!THEMES[theme]) theme = defaultTheme;
@@ -516,7 +516,7 @@
 
     /* ---- theme gallery */
     var cards = $$("[data-theme-card]", dialog), thumbsBuilt = false;
-    function themeName(id) { var c = $('[data-theme-card="' + id + '"]', dialog); return c ? c.getAttribute("data-name") : id; }
+    function themeName(id) { var c = $('[data-theme-card="' + id + '"]'); return c ? c.getAttribute("data-name") : id; }
     function markCards() {
       cards.forEach(function (c) {
         var on = c.getAttribute("data-theme-card") === theme;
@@ -526,7 +526,7 @@
         $("[data-pick-text]", b).textContent = on ? "Selected" : "Select Theme";
         b.classList.toggle("btn-primary", on); b.classList.toggle("btn-ghost", !on);
       });
-      if (nameLabel) nameLabel.textContent = themeName(theme);
+      nameLabels.forEach(function (l) { l.textContent = themeName(theme); });
     }
     function noteThemes() {          /* what recruiting software makes of each layout, before the student picks it */
       cards.forEach(function (c) {
@@ -555,12 +555,30 @@
         sheet.style.transform = "scale(" + (holder.clientWidth / PAPER_W) + ")";
       });
     }
+    /* the little theme selector: the one before, the current one and the next */
+    var order = cards.map(function (c2) { return c2.getAttribute("data-theme-card"); }), minis = $$("[data-mini]", root);
+    function neighbour(step) { return order[(order.indexOf(theme) + step + order.length) % order.length]; }
+    function drawMinis() {
+      minis.forEach(function (b) {
+        var id = neighbour(+b.getAttribute("data-mini"));
+        b.textContent = "";
+        b.setAttribute("aria-label", (id === theme ? "Current theme: " : "Use theme: ") + themeName(id));
+        b.setAttribute("data-id", id);
+        var sheet = el("div", null, "cv-paper mini");
+        sheet.setAttribute("aria-hidden", "true");
+        sheet.appendChild(build(SAMPLE, id));
+        b.appendChild(sheet);
+        if (b.clientWidth) sheet.style.transform = "scale(" + (b.clientWidth / PAPER_W) + ")";
+      });
+    }
+    minis.forEach(function (b) { b.addEventListener("click", function () { setTheme(b.getAttribute("data-id")); }); });
+    $$("[data-theme-step]", root).forEach(function (b) { b.addEventListener("click", function () { setTheme(neighbour(+b.getAttribute("data-theme-step"))); }); });
     function setTheme(id) {
       if (!THEMES[id]) return;
       theme = id;
       document.documentElement.setAttribute("data-cv-theme", id);
       store.set(THEME_KEY, id);
-      markCards(); photoUI(); draw(collect());
+      markCards(); photoUI(); draw(collect()); drawMinis();
       if (status) status.textContent = "Theme changed to " + themeName(id) + ".";
     }
     function openDialog() {
@@ -579,12 +597,13 @@
       $("[data-pick]", c).addEventListener("click", function () { setTheme(id); closeDialog(); });
       $("[data-thumb]", c).addEventListener("click", function () { setTheme(id); closeDialog(); });
     });
-    window.addEventListener("resize", function () { refit(); if (dialog.open) fitThumbs(); });
+    window.addEventListener("resize", function () { refit(); if (thumbsBuilt) fitThumbs(); drawMinis(); });
+    document.addEventListener("cv:templates", function () { noteThemes(); if (!thumbsBuilt) buildThumbs(); fitThumbs(); });
     if (window.ResizeObserver) new ResizeObserver(function () { refit(); }).observe(frame);
 
     /* ---- save as PDF (the browser's own print, so the text stays selectable) */
     var oldTitle = document.title;
-    $("[data-print]", root).addEventListener("click", function () { window.print(); });
+    $$("[data-print]", root).forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
     if (exBtn) exBtn.addEventListener("click", function () { example = !example; draw(collect()); });
     var exampleBefore = false;
     window.addEventListener("beforeprint", function () {
@@ -602,7 +621,7 @@
     });
 
     document.documentElement.setAttribute("data-cv-theme", theme);
-    markCards(); photoUI(); draw(collect());
+    markCards(); photoUI(); draw(collect()); drawMinis();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { refit(); if (thumbsBuilt && dialog.open) fitThumbs(); });
   }
 
