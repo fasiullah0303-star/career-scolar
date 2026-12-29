@@ -112,7 +112,9 @@
     "improved increased initiated inspected installed instructed integrated interviewed introduced investigated launched led lectured maintained managed mapped marked measured mentored migrated modelled " +
     "modeled monitored negotiated operated optimised optimized organised organized oversaw performed piloted planned prepared presented processed produced programmed promoted proposed provided published " +
     "raised ran recorded recruited redesigned reduced refactored researched resolved reviewed revised saved scheduled secured served set shipped simplified solved sourced spearheaded standardised " +
-    "standardized started streamlined strengthened supervised supported surveyed taught tested tracked trained translated tutored updated upgraded validated volunteered won wrote").split(" ");
+    "standardized started streamlined strengthened supervised supported surveyed taught tested tracked trained translated tutored updated upgraded validated volunteered won wrote fixed made held taught began brought drew grew kept sold spoke chose sent transformed queried mined aggregated segmented cleaned interpreted visualised visualized benchmarked profiled computed classified detected architected containerised containerized packaged extended accelerated scaled boosted lowered shortened onboarded reported communicated prototyped experimented simulated calibrated tuned iterated").split(" ");
+  function isAction(line) { var w = tokens(line.replace(BUL, ""))[0] || ""; return VERBS.indexOf(w) >= 0 || (w.length > 4 && /ed$/.test(w) && WEAK.indexOf(w) < 0); }
+  var WEAK = ["worked", "helped", "tried", "participated", "involved", "used", "based", "related", "required"];
   var BUL = /^\s*[-\u2022\u25aa\u25cf\u2013*]\s*/;
 
   // The same few words over and over is stuffing, which a recruiter notices even when software does not.
@@ -163,17 +165,42 @@
     part("Main sections", sec, 25);
 
     var detail = doc.detail, lineCount = detail.length;
-    var verbs = detail.filter(function (l) { return VERBS.indexOf((tokens(l.replace(BUL, ""))[0] || "")) >= 0; }).length;
+    var verbs = detail.filter(isAction).length, plain = detail.filter(function (l) { return !isAction(l); })[0];
     var numbers = detail.filter(function (l) { return /\d/.test(l); }).length;
     var v = lineCount ? Math.round(8 * Math.min(1, verbs / Math.max(4, Math.min(lineCount, 6)) / 0.7)) : 0;       // most lines, not every line
     var m = lineCount ? Math.round(8 * Math.min(1, numbers / Math.max(4, Math.min(lineCount, 6)) / 0.4)) : 0;
     var s = doc.summary ? 4 : 0;
     part("Writing", v + m + s, 20);
-    if (!lineCount) tip(16, "Under each job or project, write two or three short lines about what you did and achieved.", 0, "Describe what you did", "experience");
+    var bare = (doc.bare || [])[0];
+    if (!lineCount) tip(16, (bare ? "Under \u201c" + bare + "\u201d" : "Under each job or project") + ", write two or three short lines about what you did and achieved.", 0, bare ? "Describe \u201c" + bare + "\u201d" : "Describe what you did", "experience");
     else {
-      if (v < 8) tip(8 - v, "Start your lines with action words such as Led, Built, Analysed or Organised.", 0, "Start lines with action words", "experience");
-      if (m < 8) tip(8 - m, "Show results with numbers where you honestly can: how many, how much, how often.", 0, "Add measurable results", "experience");
+      if (plain && verbs / lineCount < 0.7) tip(8 - v, "Start your lines with action words such as Led, Built, Analysed or Organised. This one does not: \u201c" + (plain.length > 60 ? plain.slice(0, 60) + "\u2026" : plain) + "\u201d", 0, "Start lines with action words", "experience");
+      if (numbers / lineCount < 0.4) tip(8 - m, "Show results with numbers where you honestly can: how many, how much, how often.", 0, "Add measurable results", "experience");
     }
+    if (lineCount && lineCount < 4) tip(16 - v - m, "Add more lines about your work and projects: four or more short ones show what you can do.", 0, "Add a few more lines", "experience");
+    if (lineCount && bare) tip(3, "\u201c" + bare + "\u201d has no description yet. Add a line or two about what you did.", 0, "Describe \u201c" + bare + "\u201d", "experience");
+
+    // Details that applications abroad usually do not want, and two stock phrases. Advice only: no points change.
+    // Stock phrases and habits recruiters discount. Adapted from github.com/NoahMustafa/claude-ats-cv-skill (MIT).
+    var STOCK = ["passionate", "hardworking", "hard-working", "team player", "go-getter", "results-driven", "detail-oriented", "dynamic", "synergy", "leverage", "leveraged", "spearheaded",
+      "thought leader", "proactive", "innovative", "guru", "ninja", "rockstar", "game-changer", "cutting-edge", "best-of-breed", "holistic", "self-starter", "motivated", "proven track record", "utilize", "utilized", "utilise", "utilised"];
+    var lower = doc.text.toLowerCase();
+    var used = STOCK.filter(function (w) { return new RegExp("(^|[^a-z])" + w + "($|[^a-z])").test(lower); });
+    if (used.length) tip(0, "Replace or delete: \u201c" + used.slice(0, 5).join("\u201d, \u201c") + "\u201d. Recruiters discount these; show it with something you did instead.", 0, "Cut stock words", "summary", "medium");
+    if (/responsible for/i.test(doc.text)) tip(0, "\u201cResponsible for\u201d describes a duty, not what you did. Start with the verb: \u201cTested\u201d, \u201cManaged\u201d, \u201cBuilt\u201d.", 0, "Replace \u201cresponsible for\u201d", "experience", "medium");
+    var bodies = detail.map(function (l) { return l.replace(BUL, ""); });
+    if (bodies.some(function (l) { return /^I\s/.test(l); })) tip(0, "CV lines leave out \u201cI\u201d: write \u201cBuilt a website\u201d, not \u201cI built a website\u201d.", 0, "Remove \u201cI\u201d from your lines", "experience", "low");
+    var opens = {}, again = "";
+    bodies.forEach(function (l) { var w = tokens(l)[0]; if (w && VERBS.indexOf(w) >= 0) { opens[w] = (opens[w] || 0) + 1; if (opens[w] === 3) again = w; } });
+    if (again) tip(0, "Three or more lines start with \u201c" + again + "\u201d. Vary the opening verb.", 0, "Vary your action words", "experience", "low");
+
+    var PERSONAL = [[/father['\u2019]?s?\s*name/i, "father\u2019s name"], [/date of birth|\bd\.o\.b\b|^\W*dob\b/im, "date of birth"], [/^\W*religion\b/im, "religion"],
+      [/marital status/i, "marital status"], [/^\W*gender\b/im, "gender"], [/\bcnic\b/i, "ID card number"]];
+    var private_ = PERSONAL.filter(function (p) { return p[0].test(doc.text); }).map(function (p) { return p[1]; });
+    if (private_.length) tip(0, "Your CV lists " + private_.join(", ") + ". For scholarships abroad and online applications, leave these out unless the application asks for them.", 9, "Remove personal details", "", "medium");
+    if (/career objective/i.test(doc.text)) tip(0, "\u201cCareer Objective\u201d reads as a stock phrase. Use a short profile that says what you study, what you can do and what you are applying for.", 0, "Replace the career objective", "summary", "low");
+    if (/references?.{0,30}(furnished|on demand|(up)?on request)|available (up)?on request/i.test(doc.text)) tip(0, "A \u201creferences on request\u201d line adds nothing: employers assume it. Remove it, or name your referees when the application asks.", 0, "Drop the references line", "refs", "low");
+
     if (!s) tip(4, "Add a short profile of two or three sentences at the top.", 0, "Add a professional summary", "summary");
 
     var c = (doc.hasName ? 3 : 0) + (doc.email === "ok" ? 6 : 0) + (doc.phone === "ok" ? 4 : 0) + (doc.link === "ok" ? 2 : 0);
@@ -200,15 +227,17 @@
       part("Repeated words", -10, 0);
       tip(20, "The same words are repeated many times. Write real sentences about what you did: stuffing keywords puts recruiters off.", 8, "Remove repeated words", "summary", "high");
     }
-    var total = 0;
+    var total = 0, shortCap = 0, jobPoints = keys.length ? parts[0].got : 0;
     parts.forEach(function (p) { total += p.got; });
-    var cap = Math.round((40 + n / 150 * 39) * (keys.length ? 1 : 0.75));                  // a few lines are never a "strong" CV
+    var cap = Math.round((40 + n / 150 * 39) * 0.75);                  // a few lines are never a "strong" CV
     if (n < 150) {
-      part("Short CV: score capped at " + cap, Math.min(0, cap - total), 0, total > cap ? "" : "not reached");
-      total = Math.min(total, cap);
+      var over = Math.max(0, total - jobPoints - cap);
+      if (over) part("Short CV limit", -over, 0);
+      shortCap = cap;
+      total -= over;
     }
     tips.sort(function (x, y) { return x.rank - y.rank; });
-    return { score: Math.max(0, total), matched: keys.length > 0, parts: parts, tips: tips, have: have, missing: missing,
+    return { score: Math.max(0, total), shortCap: shortCap, jobPoints: jobPoints, matched: keys.length > 0, parts: parts, tips: tips, have: have, missing: missing,
       stats: { words: n, lines: lineCount, verbs: verbs, numbers: numbers } };
   }
 
@@ -219,19 +248,46 @@
   function fromForm(d, theme) {
     var entries = [].concat(d.experience || [], d.projects || []), detail = [];
     entries.forEach(function (e) { detail = detail.concat(lines(e.d)); });
-    var text = ["name", "title", "summary", "skills", "certs", "langs", "pubs", "awards"].map(function (k) { return d[k] || ""; });
+    var text = ["name", "title", "summary", "skills", "certs", "langs", "pubs", "awards", "refs"].map(function (k) { return d[k] || ""; });
     [].concat(d.education || [], entries).forEach(function (e) { text.push(e.a || "", e.b || "", e.c || "", e.d || ""); });
     return { text: text.join("\n"), hasName: !!d.name, email: emailState(d.email), phone: phoneState(d.phone), link: linkState(d.link),
-      edu: (d.education || []).length ? 2 : 0, exp: entries.length ? 2 : 0, skills: d.skills ? 2 : 0, summary: (d.summary || "").length >= 40, detail: detail, theme: theme };
+      edu: (d.education || []).length ? 2 : 0, exp: entries.length ? 2 : 0, skills: d.skills ? 2 : 0, summary: (d.summary || "").length >= 40, detail: detail, theme: theme,
+      bare: entries.filter(function (e) { return !lines(e.d).length && (e.a || e.b); }).map(function (e) { return e.a || e.b; }) };
   }
 
   // A heading is a short line of its own that names a section.
   function hasHeading(all, re) { return all.some(function (l) { return l.length < 45 && re.test(l); }); }
   var DEGREE = /\b(BS|BSc|BA|MS|MSc|MPhil|PhD|FSc|FA|ICS|BBA|MBA|MBBS)\b/, DEGREE_WORD = /\b(matric\w*|intermediate|bachelor\w*|master['\u2019]?s|diploma|[ao][- ]levels?|pre-engineering|pre-medical)\b/i;
   var YEAR = /\b(19|20)\d\d\b/, ROLE = /\b(intern(ship)?|assistant|developer|engineer|teacher|tutor|volunteer|officer|analyst|manager|researcher)\b/i;
+  var SECTION = /^(career |professional )?(objective|profile|summary|about( me)?|education|academics?( qualifications?| record)?|qualifications?|(work |professional |research )?experience|employment( history)?|work history|internships?( experience)?|(academic |final year |personal )?projects?|(technical |key |computer )?skills|certifications?|certificates|courses|awards?( and scholarships)?|achievements|languages?|hobbies|interests|personal (details|information|profile)|references?|referees|(co-?curricular |extra-?curricular )?activities|publications)\s*:?$/i;
+  var WORKSEC = /experience|employment|work history|internship|project/i;
+  // "Python, OpenCV, Flask, MySQL" is a list of tools, not a sentence about what was done.
+  function isTools(l) {
+    var items = l.replace(BUL, "").replace(/^[^:]{0,30}:/, "").split(/[,|]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    return items.length >= 3 && items.every(function (s) { return s.split(/\s+/).length <= 2; });
+  }
+  // A job or project's name line: it carries the years, or every longer word starts with a capital.
+  function isTitle(l) {
+    var words = l.split(/\s+/);
+    if (/\b(19|20)\d\d\b/.test(l) && words.length <= 10) return true;
+    var long = words.filter(function (w) { return w.length > 3; });
+    return long.length > 0 && long.every(function (w) { return /^[A-Z0-9("]/.test(w); });
+  }
+  function described(all) {
+    var out = [], section = "", last = -2;
+    all.forEach(function (l, i) {
+      if (l.length < 45 && SECTION.test(l.replace(BUL, ""))) { section = l; return; }
+      if (section && !WORKSEC.test(section)) return;                  // skills, education and personal details are not descriptions
+      var body = l.replace(BUL, ""), words = body.split(/\s+/).length;
+      if (isTools(l)) return;
+      if (!BUL.test(l) && /^[a-z]/.test(body) && last === i - 1) { last = i; return; }      // a wrapped line carries on the one above
+      if (words >= 3 && (BUL.test(l) || (section && !isTitle(body)) || isAction(body))) { out.push(l); last = i; }
+    });
+    return out;
+  }
   function fromText(text) {
     var all = lines(text);
-    var detail = all.filter(function (l) { return BUL.test(l) || VERBS.indexOf((tokens(l)[0] || "")) >= 0; });
+    var detail = described(all);
     var mail = (text.match(/[^\s@|,]+@[^\s@|,]+\.[a-z]{2,}/i) || [])[0];
     var edu = hasHeading(all, /education|academic|qualification/i) ? 2 : all.some(function (l) { return DEGREE.test(l) || DEGREE_WORD.test(l) || /college|university|school/i.test(l) && YEAR.test(l); }) ? 1 : 0;
     var exp = hasHeading(all, /experience|employment|projects?|work history|internship/i) ? 2 : all.some(function (l) { return ROLE.test(l) && (YEAR.test(l) || VERBS.indexOf(tokens(l)[0] || "") >= 0); }) || detail.length > 1 ? 1 : 0;
@@ -387,6 +443,7 @@
   }
   function observations(r) {
     var s = r.stats, out = [s.words + " words. Around 200 to 900 is usual."];
+    if (r.shortCap) out.push("Short CVs (under 150 words) can\u2019t score above " + r.shortCap + " without a job match.");
     if (s.lines) {
       out.push(s.verbs + " of " + s.lines + " description lines start with an action word.");
       out.push(s.numbers + " of " + s.lines + " description lines include a number.");
@@ -447,6 +504,7 @@
     $("[data-ats-match]").hidden = !total;
     var empty = $("[data-ats-mempty]");
     empty.hidden = !!total;
+    empty.classList.remove("is-warn");
     if (!total) {
       empty.textContent = !jobText ? "Paste a job description to see which of its keywords your CV has."
         : !r ? "Type your CV in the Build CV tab, or check a file, then analyze." : "Paste the full job description so we can find its keywords.";
@@ -472,7 +530,7 @@
   function paintMini(mine) {
     var ring2 = side("[data-mini-ring]"), badge2 = side("[data-mini-badge]"), list = side("[data-mini-tips]");
     if (!ring2) return;
-    var say = mine ? band(mine.matched ? mine.score : Math.round(mine.score * 100 / 75)) : null;
+    var say = mine ? band(mine.score) : null;
     side("[data-mini-num]").textContent = mine ? String(mine.score) : "\u2013";
     ring2.style.setProperty("--p", String(mine ? mine.score : 0));
     ring2.setAttribute("data-band", mine ? say[0] : "");
@@ -505,8 +563,7 @@
     source.textContent = uploaded ? "Checking: " + uploaded.name : "Checking: the CV you are writing";
     back.hidden = !uploaded;
     flag("cv-email", emailState(d.email)); flag("cv-phone", phoneState(d.phone)); flag("cv-link", linkState(d.link));
-    // Without a job description only 75 points can be earned, so the colour and wording are judged out of 75.
-    var level = empty ? 0 : r.matched ? r.score : Math.round(r.score * 100 / 75), say = band(level);
+    var say = band(empty ? 0 : r.score);
     num.textContent = empty ? "\u2013" : String(r.score);
     ring.style.setProperty("--p", String(empty ? 0 : r.score));
     ring.setAttribute("data-band", empty ? "" : say[0]);
@@ -515,7 +572,7 @@
     badge.setAttribute("data-band", empty ? "" : say[0]);
     label.textContent = empty ? "Start your CV to get a score" : say[2];
     desc.textContent = empty ? "Type in the Build CV tab, or check a CV you already have." : "It scores " + r.score + " out of 100 in our estimate. "
-      + (r.matched ? "That includes the job description you pasted." : "The last 25 points are only checked once you match a job description.");
+      + (r.matched ? "The job description you pasted adds " + r.jobPoints + " of a possible 25 points." : "The last 25 points are only checked once you match a job description.");
     when.textContent = empty ? "" : "Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     if (chip) chip.textContent = "ATS score: " + (mine ? mine.score + "/100" : "\u2013");          // always the CV being written
     tipList.textContent = "";
@@ -616,7 +673,12 @@
   });
   $("[data-ats-analyze]").addEventListener("click", function () {
     paint();
-    if (!jd.value.trim()) jd.focus();
+    if (!jd.value.trim()) {
+      var why = $("[data-ats-mempty]");
+      why.textContent = "Paste a job description first.";
+      why.classList.add("is-warn");
+      jd.focus();
+    }
     else $(".jd-result").scrollIntoView({ block: "nearest" });
   });
   // The score updates by itself; this re-reads it on demand and shows that it did.

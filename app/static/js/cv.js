@@ -134,14 +134,14 @@
   var SAMPLE = {
     name: "Alex Morgan", title: "Master's Applicant, Environmental Science", photo: "__sample__",
     email: "alex.morgan@example.com", phone: "+00 000 000 0000", city: "City, Country", link: "example.com/alexmorgan",
-    summary: "Environmental science graduate with field and laboratory experience, applying for a funded master's programme. Comfortable with data analysis, report writing and teamwork.",
+    summary: "Environmental science graduate with laboratory experience, applying for a funded master's programme.",
     education: [{ a: "BSc Environmental Science", b: "Example University", c: "2021 \u2013 2025", d: "Result: 3.7 / 4.0. Final project on river water quality." }],
     experience: [
       { a: "Research Assistant", b: "Example Water Laboratory", c: "2025 \u2013 Present", d: "- Collect and test water samples every week\n- Keep the results database and prepare monthly charts" },
-      { a: "Teaching Assistant", b: "Example University", c: "2024 \u2013 2025", d: "- Ran tutorial classes for 30 first-year students\n- Marked lab reports and gave written feedback" }],
+      { a: "Teaching Assistant", b: "Example University", c: "2024 \u2013 2025", d: "" }],
     projects: [],
-    skills: "Data: Excel, R, Python\nLaboratory: water testing, microscopy\nReport writing, Teamwork", certs: "Laboratory safety training", langs: "English (IELTS 7.0)\nFrench (basic)",
-    pubs: "Morgan, A. (2025). Example conference poster on river water quality.", awards: "Dean's merit award, 2024", refs: ""
+    skills: "Data: Excel, R, Python\nLaboratory: water testing, microscopy", certs: "", langs: "English (IELTS 7.0)\nFrench (basic)",
+    pubs: "", awards: "Dean's merit award, 2024", refs: ""
   };
 
   function el(tag, text, cls) {
@@ -442,7 +442,7 @@
       root.dispatchEvent(new CustomEvent("cv:draw", { detail: { data: d, theme: { id: theme, photo: cfg.photo && !!d.photo, sidebar: twoColumns(theme) } } }));
       paper.textContent = "";
       if (exNote) exNote.hidden = !example;
-      if (exBtn) { exBtn.textContent = example ? "Show my CV" : "See a filled example"; exBtn.setAttribute("aria-pressed", String(example)); }
+      if (exBtn) { exBtn.textContent = example ? "Show my CV" : "See a filled example"; exBtn.hidden = example && !hasContent(d); }
       if (example) {
         paper.appendChild(build(SAMPLE, theme));
       } else if (!hasContent(d)) {
@@ -615,9 +615,17 @@
     });
     window.addEventListener("afterprint", function () { document.title = oldTitle; if (exampleBefore) { example = true; draw(collect()); } });
 
-    $("[data-clear]", root).addEventListener("click", function () {
-      if (!form.hasAttribute("data-confirm")) { form.setAttribute("data-confirm", "1"); status.textContent = "Press 'Clear everything' again to delete your draft from this device."; return; }
-      store.del(DRAFT_KEY); store.del("cs_cv_jd"); location.reload();
+    var clear = $("[data-clear]", root), clearText = $("[data-clear-text]", clear), clearTimer;
+    clear.addEventListener("click", function () {
+      if (!clear.classList.contains("is-confirm")) {
+        clear.classList.add("is-confirm");
+        clearText.textContent = "Press again to delete everything";
+        status.textContent = "Press 'Clear everything' again to delete your draft from this device.";
+        clearTimer = setTimeout(function () { clear.classList.remove("is-confirm"); clearText.textContent = "Clear everything"; status.textContent = ""; }, 6000);
+        return;
+      }
+      clearTimeout(clearTimer);
+      store.del(DRAFT_KEY); store.del(THEME_KEY); store.del("cs_cv_jd"); location.reload();
     });
 
     document.documentElement.setAttribute("data-cv-theme", theme);
