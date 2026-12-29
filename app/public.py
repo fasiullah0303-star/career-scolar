@@ -96,7 +96,7 @@ def home():
     from .cv_themes import THEMES
     return render_template(
         "home.html",
-        cv_theme_count=len(THEMES) - 1,
+        cv_theme_count=len(THEMES),
         meta=page_meta("Scholar Career: Scholarships, Jobs and Research Internships",
                        "Find scholarships, university jobs and research internships from official sources around the world. "
                        "Filter by country, degree and funding, see real deadlines, and apply on the official website.", "/",
@@ -944,7 +944,7 @@ def cv_builder():
     from .cv_themes import DEFAULT_THEME, THEMES
     from . import load_settings
     site = current_app.config["SITE_URL"]
-    count = len(THEMES) - 1                                       # the same number the page shows: all but the original academic one
+    count = len(THEMES)                                           # the same number the page shows: every theme in the gallery
     blurb = (f"Build a clean CV in your browser, pick one of {count} professional themes including an ATS-friendly one, "
              "and save it as an A4 PDF. Nothing you type is uploaded.")
     ld = json_ld({"@context": "https://schema.org", "@graph": [

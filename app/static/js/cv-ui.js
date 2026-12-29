@@ -73,16 +73,13 @@
   function filled(sel) { return $$(sel).some(function (f) { return f.value.trim(); }); }
   var DONE = {
     personal: function () { return $("#cv-name").value.trim() && $("#cv-email").value.trim(); },
-    summary: function () { return filled("#cv-summary"); },
     education: function () { return filled("[data-list=education] .cv-entry input"); },
     experience: function () { return filled("[data-list=experience] .cv-entry input"); },
     skills: function () { return filled("#cv-skills"); },
     projects: function () { return filled("[data-list=projects] .cv-entry input"); },
-    certs: function () { return filled("#cv-certs"); },
-    langs: function () { return filled("#cv-langs"); },
     extra: function () { return filled("#cv-pubs, #cv-awards, #cv-refs"); }
   };
-  var OPTIONAL = { projects: 1, certs: 1, langs: 1, extra: 1 };
+  var OPTIONAL = { projects: 1, extra: 1 };
   function states() {
     var n = 0;
     rows.forEach(function (row) {

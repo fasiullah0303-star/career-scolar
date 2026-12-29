@@ -14,10 +14,10 @@
     <div class="cvx-hero-text">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">CV Builder</li></ol></nav>
       <div class="cvx-title"><h1>CV Builder</h1><span class="cvx-badge">{{ icon('cv', 'icon-sm') }}Professional Resume Builder</span></div>
-      <p>Create your professional CV and see how recruiting software may read it. Choose from {{ themes|length - 1 }} professional themes, plus the original academic one. Everything stays in your browser on this device; nothing is uploaded.</p>
+      <p>Create your professional CV and see how recruiting software may read it. Choose from {{ themes|length }} professional themes, including the original academic one. Everything stays in your browser on this device; nothing is uploaded.</p>
     </div>
     <ul class="cvx-facts">
-      <li>{{ icon('tick', 'icon-sm') }}{{ themes|length }} themes in all</li>
+      <li>{{ icon('tick', 'icon-sm') }}{{ themes|length }} professional themes</li>
       <li>{{ icon('tick', 'icon-sm') }}ATS score check</li>
       <li>{{ icon('tick', 'icon-sm') }}Export as PDF</li>
     </ul>
@@ -142,15 +142,12 @@
       <nav class="cvx-card cvx-list" aria-labelledby="cvx-list-title">
         <div class="cvx-cardhead"><h2 id="cvx-list-title">CV sections</h2><span class="cvx-count" data-count></span></div>
         <ul>
-            <li><button type="button" class="sec-row" data-row="personal" data-open="personal" data-field="#cv-name"><span class="sec-ico">{{ icon('users', 'icon-sm') }}</span><span class="sec-t">Personal information</span><span class="sec-mark" data-mark></span></button></li>
-            <li><button type="button" class="sec-row" data-row="summary" data-open="personal" data-field="#cv-summary"><span class="sec-ico">{{ icon('edit', 'icon-sm') }}</span><span class="sec-t">Professional summary</span><span class="sec-mark" data-mark></span></button></li>
+            <li><button type="button" class="sec-row" data-row="personal" data-open="personal"><span class="sec-ico">{{ icon('users', 'icon-sm') }}</span><span class="sec-t">Personal information and profile</span><span class="sec-mark" data-mark></span></button></li>
             <li><button type="button" class="sec-row" data-row="education" data-open="education"><span class="sec-ico">{{ icon('cap', 'icon-sm') }}</span><span class="sec-t">Education</span><span class="sec-mark" data-mark></span></button></li>
             <li><button type="button" class="sec-row" data-row="experience" data-open="experience"><span class="sec-ico">{{ icon('briefcase', 'icon-sm') }}</span><span class="sec-t">Work experience</span><span class="sec-mark" data-mark></span></button></li>
-            <li><button type="button" class="sec-row" data-row="skills" data-open="skills" data-field="#cv-skills"><span class="sec-ico">{{ icon('star', 'icon-sm') }}</span><span class="sec-t">Skills</span><span class="sec-mark" data-mark></span></button></li>
             <li><button type="button" class="sec-row" data-row="projects" data-open="projects"><span class="sec-ico">{{ icon('flask', 'icon-sm') }}</span><span class="sec-t">Projects</span><span class="sec-mark" data-mark></span></button></li>
-            <li><button type="button" class="sec-row" data-row="certs" data-open="skills" data-field="#cv-certs"><span class="sec-ico">{{ icon('award', 'icon-sm') }}</span><span class="sec-t">Certifications</span><span class="sec-mark" data-mark></span></button></li>
-            <li><button type="button" class="sec-row" data-row="langs" data-open="skills" data-field="#cv-langs"><span class="sec-ico">{{ icon('globe', 'icon-sm') }}</span><span class="sec-t">Languages</span><span class="sec-mark" data-mark></span></button></li>
-            <li><button type="button" class="sec-row" data-row="extra" data-open="extra" data-field="#cv-pubs"><span class="sec-ico">{{ icon('layers', 'icon-sm') }}</span><span class="sec-t">Publications, awards, referees</span><span class="sec-mark" data-mark></span></button></li>
+            <li><button type="button" class="sec-row" data-row="skills" data-open="skills"><span class="sec-ico">{{ icon('star', 'icon-sm') }}</span><span class="sec-t">Skills, certifications, languages</span><span class="sec-mark" data-mark></span></button></li>
+            <li><button type="button" class="sec-row" data-row="extra" data-open="extra"><span class="sec-ico">{{ icon('layers', 'icon-sm') }}</span><span class="sec-t">Publications, awards, referees</span><span class="sec-mark" data-mark></span></button></li>
         </ul>
       </nav>
       <button type="button" class="btn btn-ghost cvx-back" data-sec-back>{{ icon('arrow', 'icon-sm flip') }}All sections</button>
@@ -200,7 +197,7 @@
             <button class="linkbtn" type="button" data-remove>Remove</button>
           </div>
         </template>
-        <button class="btn btn-ghost btn-sm" type="button" data-add>{{ icon('plus', 'icon-sm') }}Add {{ title|lower }}</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-add>{{ icon('plus', 'icon-sm') }}Add {{ {'education': 'education', 'experience': 'experience', 'projects': 'project'}[key] }}</button>
       </fieldset>
       {% endfor %}
 
@@ -217,12 +214,10 @@
         <div class="field"><label for="cv-refs">Referees</label><textarea class="input" id="cv-refs" data-k="refs" rows="3" placeholder="Available on request"></textarea></div>
       </fieldset>
       <div class="cv-actions">
-        <button class="btn btn-primary" type="button" data-print>{{ icon('printer') }}Save as PDF</button>
-        <button class="btn btn-ghost" type="button" data-clear>{{ icon('trash', 'icon-sm') }}Clear everything</button>
+        <button class="btn btn-ghost" type="button" data-clear>{{ icon('trash', 'icon-sm') }}<span data-clear-text>Clear everything</span></button>
         <button class="btn btn-ghost ats-chip" type="button" data-ats-chip>ATS score: &ndash;</button>
         <span class="hint" data-cv-status role="status"></span>
       </div>
-      <p class="hint cv-print-hint">In the print window choose <strong>Save as PDF</strong>, not “Microsoft Print to PDF”: that one turns your CV into a picture which recruiting software cannot read.</p>
     </form>
       <div class="cvx-card cvx-themes">
         <div class="cvx-cardhead"><h2>Theme selector</h2><span class="cvx-count alt">{{ themes|length }} themes</span></div>
@@ -248,6 +243,7 @@
           <button class="btn btn-primary btn-sm" type="button" data-print>{{ icon('printer', 'icon-sm') }}Export PDF</button>
         </div>
       </div>
+      <p class="hint cv-print-hint">In the print window choose <strong>Save as PDF</strong>, not “Microsoft Print to PDF”: that one turns your CV into a picture which recruiting software cannot read.</p>
       <div class="cv-stage-head"><span>{{ icon('file', 'icon-sm') }} Live preview · A4 · <span data-pages>fits on 1 page</span></span><span>{{ icon('shield', 'icon-sm') }} Saved only on this device</span></div>
       <div class="cv-example-bar"><p data-example-note hidden><b>Example only.</b> Made-up details, to show how this theme looks when filled. Type in the form to see your own.</p>
         <button class="btn btn-ghost btn-sm" type="button" data-example-toggle>See a filled example</button></div>
@@ -286,9 +282,9 @@
     <h3>How it works</h3>
     <ol>
       <li>Pick a section from the list and fill it in: personal details, education, work and research experience, projects, skills with certifications and languages, and publications, awards and referees. Leave out anything that does not apply.</li>
-      <li>Open <strong>Change theme</strong>, or the <strong>Templates</strong> tab, to choose one of the {{ themes|length - 1 }} layouts or the original academic one. Your text stays when you change theme.</li>
+      <li>Open <strong>Change theme</strong>, or the <strong>Templates</strong> tab, to choose one of the {{ themes|length }} layouts, including the original academic one. Your text stays when you change theme.</li>
       <li>Watch the A4 preview. The line above it tells you whether the CV fits on one page.</li>
-      <li>Choose <strong>Export PDF</strong> or <strong>Save as PDF</strong>. Your browser's print window opens; pick "Save as PDF" as the printer and save the file. Only the CV is printed, not this page.</li>
+      <li>Choose <strong>Export PDF</strong>. Your browser's print window opens; pick "Save as PDF" as the printer and save the file. Only the CV is printed, not this page.</li>
       <li>Open the <strong>ATS Checker</strong> tab to see what recruiting software may miss. Paste a job description to compare keywords, or check a CV you already have. The score is an estimate, not a promise.</li>
     </ol>
     <h3>Which theme to choose</h3>
