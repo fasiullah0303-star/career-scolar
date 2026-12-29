@@ -189,7 +189,7 @@
     if (used.length) tip(0, "Replace or delete: \u201c" + used.slice(0, 5).join("\u201d, \u201c") + "\u201d. Recruiters discount these; show it with something you did instead.", 0, "Cut stock words", "summary", "medium");
     if (/responsible for/i.test(doc.text)) tip(0, "\u201cResponsible for\u201d describes a duty, not what you did. Start with the verb: \u201cTested\u201d, \u201cManaged\u201d, \u201cBuilt\u201d.", 0, "Replace \u201cresponsible for\u201d", "experience", "medium");
     var bodies = detail.map(function (l) { return l.replace(BUL, ""); });
-    if (bodies.some(function (l) { return /^I\s/.test(l); })) tip(0, "CV lines leave out \u201cI\u201d: write \u201cBuilt a website\u201d, not \u201cI built a website\u201d.", 0, "Remove \u201cI\u201d from your lines", "experience", "low");
+    if (/(^|\n|[.!?]\s)[\s\u2022*-]*I([\u2019']m)?\s+[a-z]/.test(doc.text)) tip(0, "CV lines leave out \u201cI\u201d: write \u201cBuilt a website\u201d, not \u201cI built a website\u201d.", 0, "Remove \u201cI\u201d from your sentences", "summary", "low");
     var opens = {}, again = "";
     bodies.forEach(function (l) { var w = tokens(l)[0]; if (w && VERBS.indexOf(w) >= 0) { opens[w] = (opens[w] || 0) + 1; if (opens[w] === 3) again = w; } });
     if (again) tip(0, "Three or more lines start with \u201c" + again + "\u201d. Vary the opening verb.", 0, "Vary your action words", "experience", "low");
@@ -199,7 +199,7 @@
     var private_ = PERSONAL.filter(function (p) { return p[0].test(doc.text); }).map(function (p) { return p[1]; });
     if (private_.length) tip(0, "Your CV lists " + private_.join(", ") + ". For scholarships abroad and online applications, leave these out unless the application asks for them.", 9, "Remove personal details", "", "medium");
     if (/career objective/i.test(doc.text)) tip(0, "\u201cCareer Objective\u201d reads as a stock phrase. Use a short profile that says what you study, what you can do and what you are applying for.", 0, "Replace the career objective", "summary", "low");
-    if (/references?.{0,30}(furnished|on demand|(up)?on request)|available (up)?on request/i.test(doc.text)) tip(0, "A \u201creferences on request\u201d line adds nothing: employers assume it. Remove it, or name your referees when the application asks.", 0, "Drop the references line", "refs", "low");
+    if (/references?[\s\S]{0,30}?(furnished|on demand|(up)?on request)|(furnished|available) (up)?on (demand|request)/i.test(doc.text)) tip(0, "A \u201creferences on request\u201d line adds nothing: employers assume it. Remove it, or name your referees when the application asks.", 0, "Drop the references line", "refs", "low");
 
     if (!s) tip(4, "Add a short profile of two or three sentences at the top.", 0, "Add a professional summary", "summary");
 
@@ -236,9 +236,11 @@
       shortCap = cap;
       total -= over;
     }
-    tips.sort(function (x, y) { return x.rank - y.rank; });
+    var ORDER = { high: 0, medium: 1, low: 2 };
+    tips.sort(function (x, y) { return ORDER[x.priority] - ORDER[y.priority] || x.rank - y.rank; });
     return { score: Math.max(0, total), shortCap: shortCap, jobPoints: jobPoints, matched: keys.length > 0, parts: parts, tips: tips, have: have, missing: missing,
-      stats: { words: n, lines: lineCount, verbs: verbs, numbers: numbers } };
+      stats: { words: n, lines: lineCount, verbs: verbs, numbers: numbers,
+        counted: detail.map(function (l) { var t = l.replace(BUL, ""); return t.length > 50 ? t.slice(0, 50) + "\u2026" : t; }) } };
   }
 
   function emailState(v) { return !v ? "" : /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) ? "ok" : "bad"; }
@@ -259,11 +261,12 @@
   function hasHeading(all, re) { return all.some(function (l) { return l.length < 45 && re.test(l); }); }
   var DEGREE = /\b(BS|BSc|BA|MS|MSc|MPhil|PhD|FSc|FA|ICS|BBA|MBA|MBBS)\b/, DEGREE_WORD = /\b(matric\w*|intermediate|bachelor\w*|master['\u2019]?s|diploma|[ao][- ]levels?|pre-engineering|pre-medical)\b/i;
   var YEAR = /\b(19|20)\d\d\b/, ROLE = /\b(intern(ship)?|assistant|developer|engineer|teacher|tutor|volunteer|officer|analyst|manager|researcher)\b/i;
-  var SECTION = /^(career |professional )?(objective|profile|summary|about( me)?|education|academics?( qualifications?| record)?|qualifications?|(work |professional |research )?experience|employment( history)?|work history|internships?( experience)?|(academic |final year |personal )?projects?|(technical |key |computer )?skills|certifications?|certificates|courses|awards?( and scholarships)?|achievements|languages?|hobbies|interests|personal (details|information|profile)|references?|referees|(co-?curricular |extra-?curricular )?activities|publications)\s*:?$/i;
+  var SECTION = /^(career |professional )?(objective|profile|summary|about( me)?|education|academics?( qualifications?| record)?|qualifications?|(work |professional |research )?experience|employment( history)?|work history|internships?( experience)?|(academic |final year |personal )?projects?|(technical |key |computer )?skills|certifications?|certificates|courses|awards?( and scholarships)?|achievements|languages?|hobbies|interests|personal (details|information|profile)|references?|referees|(co-?curricular |extra-?curricular )?activities|publications|(technical |core )?(proficiencies|competencies)|trainings?( and workshops)?|workshops|volunteer(ing)?( work)?|strengths|declaration|contact( (details|information))?)\s*:?$/i;
   var WORKSEC = /experience|employment|work history|internship|project/i;
   // "Python, OpenCV, Flask, MySQL" is a list of tools, not a sentence about what was done.
   function isTools(l) {
-    var items = l.replace(BUL, "").replace(/^[^:]{0,30}:/, "").split(/[,|]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (isAction(l.replace(BUL, ""))) return false;                  // "Cleaned, tested and documented code" is work
+    var items = l.replace(BUL, "").replace(/^[^:]{0,30}:/, "").split(/[,|\/\u00b7\u2022]|\s+(?:and|&)\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
     return items.length >= 3 && items.every(function (s) { return s.split(/\s+/).length <= 2; });
   }
   // A job or project's name line: it carries the years, or every longer word starts with a capital.
@@ -273,21 +276,27 @@
     var long = words.filter(function (w) { return w.length > 3; });
     return long.length > 0 && long.every(function (w) { return /^[A-Z0-9("]/.test(w); });
   }
+  var DATES = /\b(jan|feb|mar|apr|may|june?|july?|aug|sep|sept|oct|nov|dec|january|february|march|april|august|september|october|november|december|present|current|to|till|date|ongoing)\b/gi;
+  var REFLINE = /furnished|(up)?on (demand|request)/i;
   function described(all) {
-    var out = [], section = "", last = -2;
+    var out = [], bare = [], section = "", open = "", last = -2;
+    function close() { if (open) bare.push(open.length > 50 ? open.slice(0, 50) + "\u2026" : open); open = ""; }
     all.forEach(function (l, i) {
-      if (l.length < 45 && SECTION.test(l.replace(BUL, ""))) { section = l; return; }
+      if (l.length < 45 && SECTION.test(l.replace(BUL, ""))) { close(); section = l; return; }
       if (section && !WORKSEC.test(section)) return;                  // skills, education and personal details are not descriptions
       var body = l.replace(BUL, ""), words = body.split(/\s+/).length;
-      if (isTools(l)) return;
+      if (isTools(l) || REFLINE.test(body)) return;
       if (!BUL.test(l) && /^[a-z]/.test(body) && last === i - 1) { last = i; return; }      // a wrapped line carries on the one above
-      if (words >= 3 && (BUL.test(l) || (section && !isTitle(body)) || isAction(body))) { out.push(l); last = i; }
+      if (words >= 3 && (BUL.test(l) || (section && !isTitle(body)) || isAction(body))) { out.push(l); last = i; open = ""; return; }
+      // a name line with nothing described after it, before the section ends
+      if (section && !open && !BUL.test(l) && isTitle(body) && /[a-z]{3}/i.test(body.replace(DATES, "")) && !/@|https?:|www\.|\.com/i.test(body)) open = body;
     });
-    return out;
+    close();
+    return { detail: out, bare: bare };
   }
   function fromText(text) {
     var all = lines(text);
-    var detail = described(all);
+    var found = described(all), detail = found.detail;
     var mail = (text.match(/[^\s@|,]+@[^\s@|,]+\.[a-z]{2,}/i) || [])[0];
     var edu = hasHeading(all, /education|academic|qualification/i) ? 2 : all.some(function (l) { return DEGREE.test(l) || DEGREE_WORD.test(l) || /college|university|school/i.test(l) && YEAR.test(l); }) ? 1 : 0;
     var exp = hasHeading(all, /experience|employment|projects?|work history|internship/i) ? 2 : all.some(function (l) { return ROLE.test(l) && (YEAR.test(l) || VERBS.indexOf(tokens(l)[0] || "") >= 0); }) || detail.length > 1 ? 1 : 0;
@@ -295,7 +304,7 @@
     return { text: text, hasName: all.length > 0 && /[A-Za-z\u00C0-\u024F]{2,}/.test(all[0]), email: mail ? "ok" : "",
       phone: /(\+?\d[\d ()-]{7,}\d)/.test(text.replace(/\b(19|20)\d\d\s*[-\u2013]\s*(19|20)\d\d\b/g, "")) ? "ok" : "",
       link: /(linkedin\.com|github\.com|orcid\.org|https?:\/\/)/i.test(text) ? "ok" : "",
-      edu: edu, exp: exp, skills: skills, summary: hasHeading(all, /profile|summary|objective|about me/i), detail: detail, theme: null };
+      edu: edu, exp: exp, skills: skills, summary: hasHeading(all, /profile|summary|objective|about me/i), detail: detail, bare: found.bare, theme: null };
   }
 
   /* ------------------------------------------------------------ reading an uploaded file, on this device */
@@ -447,6 +456,7 @@
     if (s.lines) {
       out.push(s.verbs + " of " + s.lines + " description lines start with an action word.");
       out.push(s.numbers + " of " + s.lines + " description lines include a number.");
+    if (s.counted.length) out.push("Lines counted as descriptions: " + s.counted.map(function (t) { return "\u201c" + t + "\u201d"; }).join(", ") + ".");
     } else out.push("No description lines yet under experience or projects.");
     var pages = root.querySelector("[data-pages]"), example = root.querySelector("[data-example-note]");
     if (!uploaded && pages && example && example.hidden) out.push("On the A4 preview your CV " + pages.textContent + ".");

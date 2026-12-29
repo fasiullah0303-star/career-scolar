@@ -236,11 +236,13 @@ html[data-theme="dark"] .cvx, html[data-theme="dark"] .theme-dialog { --bg: #050
 .mini-tip .rec-mark { width: 20px; height: 20px; font-size: .72rem; flex: none; }
 .is-checking .mini-score { animation: cvx-shimmer .7s ease infinite alternate; }
 
-.cvx-facts { list-style: none; margin: 0 0 0 auto; padding: 0; display: grid; gap: 4px; font-size: .9rem; font-weight: 600; }
+.cvx-hero-text { flex: 1 1 auto; min-width: 0; }
+.cvx-facts { flex: none; list-style: none; margin: 0 0 0 auto; padding: 0; display: grid; gap: 4px; font-size: .9rem; font-weight: 600; }
 .cvx-facts li { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .cvx-facts .icon { color: var(--cvx-ok); }
 
 @media (max-width: 1279px) {
+  .cvx-art { display: none; }
   .cvx .cv-shell { grid-template-columns: minmax(0, 270px) minmax(0, 1fr); }
   .cvx .cv-shell.is-editing { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
   .cvx-right { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
