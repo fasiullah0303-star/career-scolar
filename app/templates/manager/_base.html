@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/manager.css') }}">
 <script src="{{ url_for('static', filename='js/manager/theme.js') }}"></script>
 {% block head_extra %}{% endblock %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/black.css') }}">
 </head>
 <body class="sm {% block body_class %}{% endblock %}" data-csrf="{{ csrf_token() }}" data-sm-mode="{{ 'local' if local_mode else 'accounts' }}">
 {% include "_icons.html" %}

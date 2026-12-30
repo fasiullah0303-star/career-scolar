@@ -16,7 +16,7 @@
 
   ready(function () {
     sidebar(); suggest(); liveResults(); viewToggle(); popovers();
-    navToggle(); dropdowns(); themeToggle(); flashes(); heroTabs(); combos(); drawer(); autosubmit(); loadingForms(); saved(); localTimes(); reveal(); articleToc(); toc(); shareButtons(); consent(); focusErrors(); sortableTables();
+    navToggle(); dropdowns(); flashes(); heroTabs(); combos(); drawer(); autosubmit(); loadingForms(); saved(); localTimes(); reveal(); articleToc(); toc(); shareButtons(); consent(); focusErrors(); sortableTables();
   });
 
   /* ---------- navigation */
@@ -58,23 +58,6 @@
       d.addEventListener("focusout", function (e) { if (!d.contains(e.relatedTarget)) { b.setAttribute("aria-expanded", "false"); m.classList.remove("open"); } });
     });
     document.addEventListener("click", function () { closeAll(); });
-  }
-
-  /* ---------- light / dark theme (choice kept on this device) */
-  function themeToggle() {
-    function mark() {
-      var dark = document.documentElement.getAttribute("data-theme") === "dark";
-      $$("[data-theme-toggle][role=switch]").forEach(function (b) { b.setAttribute("aria-checked", String(dark)); });
-    }
-    $$("[data-theme-toggle]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var dark = document.documentElement.getAttribute("data-theme") !== "dark";
-        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-        try { localStorage.setItem("cs_theme", dark ? "dark" : "light"); } catch (e) {}
-        mark();
-      });
-    });
-    mark();
   }
 
   /* ---------- left sidebar: always visible on wide screens, a drawer on smaller ones */

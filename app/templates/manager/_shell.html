@@ -17,9 +17,7 @@
     </nav>
     <div class="sm-side-foot">
       <div class="sm-premium"><b>Premium Tool</b>Manage &bull; Track &bull; Achieve</div>
-      <button class="theme-switch" type="button" data-sm-theme role="switch" aria-checked="false">
-        <span class="ts-label">{{ icon('moon') }}Dark mode</span><span class="ts-track" aria-hidden="true"><span class="ts-knob"></span></span>
-      </button>
+      {% include "_mode_pick.html" %}
       {% if not local_mode %}<form method="post" action="{{ url_for('account.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="sm-side-link" type="submit">{{ icon('logout') }}Log out</button></form>{% endif %}
       <p class="sm-copy">&copy; {{ now_year }} Scholar Career<br>All rights reserved.</p>
     </div>
@@ -51,6 +49,7 @@
 {% if local_mode %}<script src="{{ url_for('static', filename='js/manager/local-store.js') }}"></script>{% endif %}
 <script src="{{ url_for('static', filename='js/back.js') }}"></script>
 <script src="{{ url_for('static', filename='js/manager/core.js') }}"></script>
+<script src="{{ url_for('static', filename='js/modes.js') }}"></script>
 <script src="{{ url_for('static', filename='js/manager/notify.js') }}"></script>
 {% block scripts %}{% endblock %}
 {% endblock %}

@@ -1,0 +1,12 @@
+{# Colour mode picker: one button that opens Blue / Dark (jet black) / Light above it. static/js/modes.js runs it. #}
+<div class="mode" data-mode-root>
+  <div class="mode-pop" id="mode-pop" role="group" aria-label="Choose a colour mode" data-mode-pop hidden>
+    <button type="button" data-mode="dark" aria-pressed="false"><span class="mode-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.3 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.200-.3-.3-.5-.7-.5-1.200 0-1 .8-1.800 1.800-1.800H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.500" cy="11.500" r="1.200"/><circle cx="10" cy="7.500" r="1.200"/><circle cx="14.500" cy="7.500" r="1.200"/><circle cx="17" cy="11" r="1.200"/></svg></span>Blue</button>
+    <button type="button" data-mode="black" aria-pressed="false"><span class="mode-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></span>Dark</button>
+    <button type="button" data-mode="light" aria-pressed="false"><span class="mode-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/></svg></span>Light</button>
+  </div>
+  <button type="button" class="mode-open" data-mode-open aria-expanded="false" aria-controls="mode-pop">
+    <span class="ts-label">{{ icon('moon') }}Dark mode</span>
+    <span class="mode-chip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.3 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.200-.3-.3-.5-.7-.5-1.200 0-1 .8-1.800 1.800-1.800H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.500" cy="11.500" r="1.200"/><circle cx="10" cy="7.500" r="1.200"/><circle cx="14.500" cy="7.500" r="1.200"/><circle cx="17" cy="11" r="1.200"/></svg><svg viewBox="0 0 24 24" class="mode-chev"><path d="M6 15l6-6 6 6"/></svg></span>
+  </button>
+</div>
