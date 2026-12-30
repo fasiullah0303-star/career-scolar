@@ -39,7 +39,9 @@ const tests = {
       assert(has(cv(["Used " + a + " in 2 university projects"]), AD(b), b), a + " should answer " + b);
     });
     assert.strictEqual(skills(AD("AI (Artificial Intelligence), and more AI")).length, 1);
-    assert(has(cv(["Analysed 40 survey results for the lab"]), "We need a candidate to analyze results. Experience: analyze surveys, analyze feedback.", "analyze"));
+    // American and British spelling, and other forms of the same word
+    [["hemodynamic monitoring", "Monitored haemodynamic readings of 12 people"], ["soil reconciliation", "Reconciled 40 soil maps"], ["oxygen administration", "Administered oxygen to 12 people"],
+      ["behavior tracking", "Tracked behaviour in 4 groups"]].forEach(([a, line]) => assert(has(cv([line]), AD(a), a), line + " should answer " + a));
   },
   "the skills that were missed are found"() {
     const want = ["NumPy", "Pytest", "scikit-learn", "NLP", "Kubernetes", "Linux", "Agile"];
@@ -47,7 +49,7 @@ const tests = {
     assert(skills(AD("Google Analytics")).includes("Google Analytics"));
     assert.deepStrictEqual(skills(AD(want.join(", ").toLowerCase())), want.map(x => x.toLowerCase()));
     const all = terms(JUNIOR);
-    want.filter(x => x !== "scikit-learn").concat("Python", "REST APIs", "Django or Flask", "ML", "scikit-learn or TensorFlow", "PostgreSQL", "Docker", "AWS", "CI/CD", "Git", "Jira", "Pandas", "data analysis", "communication skills")
+    want.filter(x => x !== "scikit-learn").concat("Python", "REST APIs", "Django / Flask", "ML", "scikit-learn / TensorFlow", "PostgreSQL", "Docker", "AWS", "CI/CD", "Git", "Jira", "Pandas", "data analysis", "communication skills")
       .forEach(x => assert(all.includes(x), x + " missing from " + all));
   },
   "no keyword under three letters unless it is on the allow list"() {
@@ -88,14 +90,14 @@ const tests = {
     assert(!check(cv(work, "Python"), "").tips.some(t => t.title === "Keyword repeated too often"));
   },
   "one of the choices in an \"or\" list is enough"() {
-    assert.deepStrictEqual(skills(AD("ACCA, CA or ICMA; SAP or Oracle")), ["ACCA, Chartered accountant or ICMA", "SAP or Oracle"]);
+    assert.deepStrictEqual(skills(AD("ACCA, CA or ICMA; SAP or Oracle")), ["ACCA / CA / ICMA", "SAP / Oracle"]);
     const ad = AD("ACCA, CA or ICMA; SAP or Oracle; IFRS"), text = cv(["Prepared 12 IFRS reports in SAP as an ACCA member"]);
     assert.deepStrictEqual(check(text, ad).missing, []); assert.strictEqual(check(text, ad).jobPoints, 25);
     assert.deepStrictEqual(check(cv(["Prepared 12 IFRS reports"]), ad).missing.length, 2);
-    assert.deepStrictEqual(skills(AD("Python, Django or Flask")), ["Python", "Django or Flask"]);                 // Python is not one of the choices
-    assert.deepStrictEqual(skills(AD("AWS, Azure, or Google Cloud")), ["AWS, Azure or Google Cloud"]);
+    assert.deepStrictEqual(skills(AD("Python, Django or Flask")), ["Python", "Django / Flask"]);                 // Python is not one of the choices
+    assert.deepStrictEqual(skills(AD("AWS, Azure, or Google Cloud")), ["AWS / Azure / Google Cloud"]);
     assert.deepStrictEqual(skills(AD("Python or R") + " Strong Python needed."), ["Python"]);
-    assert(skills(AD("Excel and/or Tableau")).includes("Excel or Tableau"));
+    assert(skills(AD("Excel and/or Tableau")).includes("Excel / Tableau"));
     assert.deepStrictEqual(skills(AD("Python, SQL and Excel")), ["Python", "SQL", "Excel"]);
     assert(!skills("Office in San Jose, CA. Experience required.").includes("Chartered accountant"));
   },
