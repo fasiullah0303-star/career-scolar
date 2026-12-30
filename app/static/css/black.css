@@ -960,6 +960,22 @@ html:where([data-black])[data-theme] .dc .dc-landhero a.btn-ghost:hover { backgr
 :where(html[data-black]) .dc-list li:hover, :where(html[data-black]) .dc-list li.active, :where(html[data-black]) .dc-list li.chosen { background: rgba(18, 101, 255, .18); border-color: rgba(255, 255, 255, 0.252); }
 :where(html[data-black]) .dc-mark img { box-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
 :where(html[data-black]) [data-dc-profile] .dc-pick:has(input:checked) { border-color: var(--electric-cyan); background: linear-gradient(135deg, #1265FF, #0A86C9); box-shadow: 0 0 14px rgba(0, 217, 255, .45); }
+html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] { --bg-primary: rgba(8, 8, 8, 1); --surface: rgba(12, 12, 12, 1); --glass: rgba(12, 12, 12, 1); --primary-blue: #006BFF; --electric-cyan: #00C8FF; --border-color: rgba(28, 28, 28, 1); --text-primary: #F8FAFC; --text-secondary: #A8B8D8; --success: #00D6A3; }
+html:where([data-black]):not([data-theme="light"]) body:has(.dc[data-dc-page="compare"]) { background-color: rgba(8, 8, 8, 1); }
+html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] .btn-primary { background: #006BFF; border-color: #006BFF; }
+html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] .btn-primary:hover:not(:disabled) { background: #0A78FF; border-color: #00C8FF; }
+html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] .btn-ghost { background: rgba(12, 12, 12, 1); border-color: rgba(28, 28, 28, 1); }
+html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] .btn-ghost:hover { border-color: #00C8FF; }
+html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] .input { background: rgba(12, 12, 12, 1); border-color: rgba(28, 28, 28, 1); }
+html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] .dc-menu, html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] .dc-lhead, html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] .dc-lfoot, html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] .dc-list .dc-found > li.dc-pcard { background: rgba(12, 12, 12, 1); border-color: rgba(28, 28, 28, 1); }
+html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] .dc-list .dc-found > li.dc-pcard.is-on { border-color: #00C8FF; }
+html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] .dc-pcard .dc-pactions .btn[aria-pressed="true"] { background: #00D6A3; border-color: #00D6A3; }
+html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] .dc-pcard .dc-pill { background: none; border: 1px solid rgba(28, 28, 28, 1); }
+html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] .dc-capdot { background: #006BFF; }
+html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] .dc-pring { background: conic-gradient(#00C8FF calc(var(--p, 0) * 1%), #1D3B70 0); }
+@media (max-width: 520px) {
+html:where([data-black]):not([data-theme="light"]) .dc[data-dc-page="compare"] .dc-pcard .dc-pill { border: 0; }
+}
 :where(html[data-black]) .dc-vshead { border-left: 1px solid var(--border-color); }
 :where(html[data-black]) .dc-bigflag { box-shadow: 0 10px 22px -8px rgba(0, 107, 255, .8); }
 :where(html[data-black]) .dc-orgtag { border: 1px solid var(--border-color); }
@@ -1187,5 +1203,18 @@ html[data-black] .topbar { background: rgba(0, 0, 0, .85); }
 /* the big blue panels go black inside too, like the CV builder banner */
 html[data-black] body .dc-banner, html[data-black] body .sm-hero, html[data-black] body .sm-od-hero { background: linear-gradient(135deg, #18181B, #0A0A0B 70%); }
 html[data-black] body .dc .dc-profile-card { background: #121214; }
+/* page headers, the glow behind the compare, saved and alerts pages, the matcher box on the home page */
+html[data-theme="dark"][data-black] { --fx-grad-hero: linear-gradient(120deg, #0A0A0B 0%, #111112 55%, #1C1C1E 100%); }
+html[data-black] body .page-head, html[data-black] body .list-head { border-bottom-color: rgba(255, 255, 255, .1); }
+html[data-black] body .dc { --grad-hero: linear-gradient(110deg, #0A0A0B, #18181B, #2A2A2E); --grad-profile: linear-gradient(135deg, #121214, #1C1C1F, #2A2A2E); }
+html[data-black] body .dc::before { background-image: radial-gradient(700px 360px at 95% 0%, rgba(255, 255, 255, .06), transparent 70%); background-size: auto; }
+html[data-black] body:has(.dc[data-dc-page="compare"]) { background-color: #000000; }
+html[data-black] body .dc[data-dc-page="compare"] .dc-pring { background: conic-gradient(#00C8FF calc(var(--p, 0) * 1%), #2A2A2E 0); }
+html[data-black] body .dc-table tr.dc-differs td { background: rgba(255, 255, 255, .07); }
+html[data-black] body .mx-home { background: linear-gradient(135deg, #18181B, #0A0A0B 70%); border-color: rgba(255, 255, 255, .12); }
+/* large blue-tinted boxes: notes, chat answers, the next step card. Badges and buttons keep their colour. */
+html[data-black] body .sm-note:not(.amber, .red, .green), html[data-black] body .sm-msg.bot, html[data-black] body .sm-flash, html[data-black] body .ai-context,
+html[data-black] body .ai-msg.user, html[data-black] body .tip-box, html[data-black] body .editor-note { background: #161617; }
+html[data-black] body .sm-next { background: linear-gradient(135deg, #1C1C1F, #0E0E0F 70%); }
 html[data-black] body .dc-globe { background: radial-gradient(circle at 35% 30%, #2A2A2E, #111113 60%, #0A0A0B); box-shadow: none; }
 html[data-black] body .dc, html[data-black] body .dc[data-dc-page] { --shadow-blue: 0 14px 34px -18px rgba(0, 0, 0, .8); --shadow-purple: 0 0 0 transparent; }

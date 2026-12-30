@@ -2,6 +2,9 @@
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("../fonts/inter-latin-var.woff2") format("woff2"); }
 :root { --er-bg: #0B1220; --er-bg2: #10264F; --er-card: rgba(18, 31, 62, .72); --er-line: rgba(130, 170, 255, .2); --er-ink: #fff; --er-muted: #B7C4E3; --er-blue: #1769FF; --er-gold: #FFC247; --er-input: #0A1630; }
 html[data-theme="light"] { --er-bg: #F4F6FA; --er-bg2: #E3ECFF; --er-card: rgba(255, 255, 255, .88); --er-line: #D5E0F5; --er-ink: #0B1220; --er-muted: #4B5B7A; --er-input: #fff; }
+/* jet black mode, as on the rest of the site */
+html[data-black] { --er-bg: #000; --er-bg2: #0A0A0B; --er-card: rgba(16, 16, 17, .92); --er-line: rgba(255, 255, 255, .14); --er-muted: #B4B9C4; --er-input: #0A0A0B; }
+html[data-black] .er { background: radial-gradient(900px 480px at 85% -10%, rgba(255, 255, 255, .07), transparent 62%), #000; }
 *, *::before, *::after { box-sizing: border-box; }
 html { color-scheme: dark light; }
 html[data-theme="light"] { color-scheme: light; }
