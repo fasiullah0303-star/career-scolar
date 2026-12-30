@@ -1,12 +1,12 @@
 /* Scholar Career error pages. Standalone (does not load site.css) so it keeps working when the rest of the site cannot. Navy and white, dark by default. */
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("../fonts/inter-latin-var.woff2") format("woff2"); }
-:root { --er-bg: #0B1220; --er-bg2: #10264F; --er-card: rgba(18, 31, 62, .72); --er-line: rgba(130, 170, 255, .2); --er-ink: #fff; --er-muted: #B7C4E3; --er-blue: #2563EB; --er-gold: #FFC247; --er-input: #0A1630; }
+:root { --er-bg: #0B1220; --er-bg2: #10264F; --er-card: rgba(18, 31, 62, .72); --er-line: rgba(130, 170, 255, .2); --er-ink: #fff; --er-muted: #B7C4E3; --er-blue: #1769FF; --er-gold: #FFC247; --er-input: #0A1630; }
 html[data-theme="light"] { --er-bg: #F4F6FA; --er-bg2: #E3ECFF; --er-card: rgba(255, 255, 255, .88); --er-line: #D5E0F5; --er-ink: #0B1220; --er-muted: #4B5B7A; --er-input: #fff; }
 *, *::before, *::after { box-sizing: border-box; }
 html { color-scheme: dark light; }
 html[data-theme="light"] { color-scheme: light; }
 .er { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: var(--er-ink);
-  background: radial-gradient(900px 480px at 85% -10%, rgba(37, 99, 235, .35), transparent 62%), radial-gradient(700px 420px at -10% 60%, rgba(0, 184, 240, .14), transparent 60%), linear-gradient(180deg, var(--er-bg), var(--er-bg2)); line-height: 1.55; }
+  background: radial-gradient(900px 480px at 85% -10%, rgba(23, 105, 255, .35), transparent 62%), radial-gradient(700px 420px at -10% 60%, rgba(0, 184, 240, .14), transparent 60%), linear-gradient(180deg, var(--er-bg), var(--er-bg2)); line-height: 1.55; }
 .er-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .er-skip { position: absolute; left: -999px; top: 8px; background: #fff; color: #0B1220; padding: 8px 14px; border-radius: 8px; z-index: 9; }
 .er-skip:focus { left: 8px; }
@@ -24,14 +24,14 @@ html[data-theme="light"] .er-brand b { color: #B97900; }
   background: linear-gradient(135deg, #FFE29A, #FFB020); box-shadow: 0 10px 24px -8px rgba(255, 176, 32, .8); animation: er-pop 2.6s ease-in-out infinite; }
 .er-eyebrow { margin: 6px 0 0; font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 800; color: var(--er-gold); }
 html[data-theme="light"] .er-eyebrow { color: #B97900; }
-.er-code { margin: 0; font-size: clamp(3.6rem, 16vw, 6.4rem); line-height: 1; font-weight: 800; letter-spacing: -.04em; background: linear-gradient(135deg, #7DB1FF, #2563EB 55%, #5FD4FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.er-code { margin: 0; font-size: clamp(3.6rem, 16vw, 6.4rem); line-height: 1; font-weight: 800; letter-spacing: -.04em; background: linear-gradient(135deg, #7DB1FF, #1769FF 55%, #5FD4FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .er-card h1 { margin: 8px 0 8px; font-size: clamp(1.35rem, 4.6vw, 1.9rem); line-height: 1.2; letter-spacing: -.01em; }
 .er-msg { margin: 0 auto; max-width: 46ch; color: var(--er-muted); font-size: 1.02rem; }
 .er-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
 .er-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 26px; border-radius: 14px; font: inherit; font-weight: 700; font-size: .98rem; text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; }
 .er-btn:hover { transform: translateY(-2px); }
 .er-btn:disabled { opacity: .7; cursor: progress; }
-.er-primary { color: #fff; background: linear-gradient(135deg, #2563EB, #3B82F6); box-shadow: 0 16px 30px -14px rgba(37, 99, 235, .9); }
+.er-primary { color: #fff; background: linear-gradient(135deg, #1769FF, #0A8BFF); box-shadow: 0 16px 30px -14px rgba(23, 105, 255, .9); }
 .er-primary:hover { filter: brightness(1.08); }
 .er-ghost { color: var(--er-ink); background: transparent; border-color: var(--er-line); }
 .er-ghost:hover { border-color: #5FA0FF; }
@@ -75,7 +75,7 @@ html[data-theme="light"] .cookie-bar a { color: #1450C8; }
 .cb-opt label { display: flex; align-items: center; gap: 8px; font-size: .9375rem; }
 .cb-opt p { margin: 4px 0 0 26px; }
 .cookie-bar .btn { min-height: 44px; padding: 0 18px; border-radius: 12px; font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--er-line); background: transparent; color: var(--er-ink); }
-.cookie-bar .btn-primary { background: linear-gradient(135deg, #2F7BFF, #2563EB); border-color: transparent; color: #fff; }
+.cookie-bar .btn-primary { background: linear-gradient(135deg, #2F7BFF, #1769FF); border-color: transparent; color: #fff; }
 .cookie-bar .btn:focus-visible { outline: 3px solid #6FA8FF; outline-offset: 2px; }
 .er-linklike { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 .er-linklike:focus-visible { outline: 3px solid #6FA8FF; outline-offset: 2px; }
