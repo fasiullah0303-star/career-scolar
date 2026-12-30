@@ -493,6 +493,7 @@ body.cv-builder-in-view .sb, body.cv-builder-in-view .sb-restore { visibility: h
 .ats .rec::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--pri); }
 .ats .rec:hover { box-shadow: 0 14px 28px -22px rgba(2, 8, 30, .9); }
 .ats .rec-mark { width: 32px; height: 32px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--pri) 18%, transparent); }
+html[data-theme="dark"] .ats .rec.p-low .rec-pri { --pri: var(--cvx-bright); }
 html[data-theme="dark"] .ats .rec:is(.p-high, .p-medium) .rec-mark { color: #0b1530; }
 .ats .rec-pri { padding: 4px 12px; color: color-mix(in srgb, var(--pri) 78%, var(--ink)); background: color-mix(in srgb, var(--pri) 10%, transparent); }
 .ats .ats-all { min-height: 50px; margin-top: 14px; border-radius: 14px; }

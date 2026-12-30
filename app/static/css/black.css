@@ -1112,6 +1112,7 @@ html:where([data-black])[data-theme="dark"] .cvx, html:where([data-black])[data-
 :where(html[data-black]) .ats .rec::before { background: var(--pri); }
 :where(html[data-black]) .ats .rec:hover { box-shadow: 0 14px 28px -22px rgba(6, 6, 6, 0.9); }
 :where(html[data-black]) .ats .rec-mark { box-shadow: 0 0 0 5px color-mix(in srgb, var(--pri) 18%, transparent); }
+html:where([data-black])[data-theme="dark"] .ats .rec.p-low .rec-pri { --pri: var(--cvx-bright); }
 :where(html[data-black]) .ats .rec-pri { background: color-mix(in srgb, var(--pri) 10%, transparent); }
 :where(html[data-black]) .ats .ats-tool { box-shadow: var(--cvx-shadow); background: linear-gradient(180deg, var(--surface-2), var(--surface) 70%); }
 :where(html[data-black]) .ats .tool-chev { border: 1px solid var(--line-2); }
