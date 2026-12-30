@@ -941,7 +941,7 @@ def photo_credits():
 
 @bp.route("/cv-builder")
 def cv_builder():
-    from .cv_themes import DEFAULT_THEME, THEMES
+    from .cv_themes import CATEGORIES, DEFAULT_THEME, THEMES
     from . import load_settings
     site = current_app.config["SITE_URL"]
     count = len(THEMES)                                           # the same number the page shows: every theme in the gallery
@@ -951,7 +951,7 @@ def cv_builder():
         SC.webpage(site, "/cv-builder", "Free CV builder", blurb, load_settings()),
         SC.breadcrumb(site, [("Home", "/"), ("CV Builder", "/cv-builder")], "/cv-builder"),
         SC.web_application(site, "/cv-builder", "Scholar Career CV Builder", blurb)]})
-    return render_template("cv_builder.html", ld=ld, themes=THEMES, default_theme=DEFAULT_THEME, meta=page_meta(
+    return render_template("cv_builder.html", ld=ld, themes=THEMES, categories=CATEGORIES, default_theme=DEFAULT_THEME, meta=page_meta(
         f"Free CV builder with {count} professional themes | Scholar Career", blurb))
 
 

@@ -11,30 +11,31 @@
 {% block content %}
 <div class="wrap page-body cvx" data-cvx>
   <header class="cvx-hero">
-    <div class="cvx-hero-text">
+    <div class="cvx-top">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{ url_for('public.home') }}">Home</a></li><li aria-current="page">CV Builder</li></ol></nav>
-      <div class="cvx-title"><h1>CV Builder</h1><span class="cvx-badge">{{ icon('cv', 'icon-sm') }}Professional Resume Builder</span></div>
-      <p>Create your professional CV and see how recruiting software may read it. Choose from {{ themes|length }} professional themes, including the original academic one. Everything stays in your browser on this device; nothing is uploaded.</p>
+      <div class="cvx-topacts">
+        <span class="cvx-save" data-cv-status role="status">Autosaves on this device</span>
+        <button class="btn btn-ghost btn-sm ats-chip" type="button" data-ats-chip>ATS score: &ndash;</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-help aria-haspopup="dialog">{{ icon('bulb', 'icon-sm') }}Help</button>
+        <button class="btn btn-ghost btn-sm cvx-danger" type="button" data-clear>{{ icon('trash', 'icon-sm') }}<span data-clear-text>Clear CV</span></button>
+      </div>
     </div>
+    <h1>Build your professional CV</h1>
+    <p>Create a professional CV for scholarships, internships and jobs.</p>
     <ul class="cvx-facts">
+      <li>{{ icon('tick', 'icon-sm') }}Free, no sign-up</li>
       <li>{{ icon('tick', 'icon-sm') }}{{ themes|length }} professional themes</li>
       <li>{{ icon('tick', 'icon-sm') }}ATS score check</li>
-      <li>{{ icon('tick', 'icon-sm') }}Export as PDF</li>
+      <li>{{ icon('tick', 'icon-sm') }}Save as PDF</li>
+      <li>{{ icon('tick', 'icon-sm') }}Stays in your browser</li>
     </ul>
-    <svg class="cvx-art" viewBox="0 0 160 110" aria-hidden="true" focusable="false">
-      <rect class="art-sheet" x="34" y="6" width="82" height="100" rx="9"/>
-      <rect class="art-line b" x="46" y="20" width="34" height="8" rx="4"/>
-      <rect class="art-line" x="46" y="38" width="56" height="5" rx="2.5"/><rect class="art-line" x="46" y="50" width="48" height="5" rx="2.5"/>
-      <rect class="art-line" x="46" y="62" width="56" height="5" rx="2.5"/><rect class="art-line" x="46" y="74" width="36" height="5" rx="2.5"/>
-      <circle class="art-dot" cx="116" cy="74" r="21"/><path class="art-tick" d="M106 74l7 7 13-14"/>
-    </svg>
   </header>
   <noscript><div class="flash flash-error inline-flash">The CV builder needs JavaScript turned on in your browser.</div></noscript>
 
   <div class="cvx-tabs" role="tablist" aria-label="CV builder sections">
     <button type="button" role="tab" id="tab-build" aria-controls="panel-build" aria-selected="true" data-tab="build">{{ icon('edit') }}<span>Build CV</span></button>
     <button type="button" role="tab" id="tab-ats" aria-controls="panel-ats" aria-selected="false" tabindex="-1" data-tab="ats">{{ icon('shield') }}<span>ATS Checker</span></button>
-    <button type="button" role="tab" id="tab-templates" aria-controls="panel-templates" aria-selected="false" tabindex="-1" data-tab="templates">{{ icon('layers') }}<span>Templates</span></button>
+    <button type="button" role="tab" id="tab-templates" aria-controls="panel-templates" aria-selected="false" tabindex="-1" data-tab="templates">{{ icon('layers') }}<span>Themes</span></button>
   </div>
 
   <div class="cvx-panels">
@@ -131,32 +132,49 @@
   </div>
 
   <div class="cvx-panel" id="panel-templates" role="tabpanel" aria-labelledby="tab-templates" data-panel="templates" data-off>
-    <div class="cvx-tplhead"><div><h2>Templates</h2><p>Current theme: <strong data-theme-name>{{ (themes|selectattr('id', 'equalto', default_theme)|first).name }}</strong>. Your text stays when you change theme.</p></div>
+    <div class="cvx-tplhead"><div><h2>Themes</h2><p>Current theme: <strong data-theme-name>{{ (themes|selectattr('id', 'equalto', default_theme)|first).name }}</strong>. Your text stays when you change theme.</p></div>
       <button class="btn btn-primary" type="button" data-goto-tab="build">See it in the preview</button></div>
     <div data-tpl-slot></div>
   </div>
 
   <div class="cvx-panel" id="panel-build" role="tabpanel" aria-labelledby="tab-build" data-panel="build">
-  <div class="cv-shell" data-cv data-default-theme="{{ default_theme }}">
+  <div class="cv-app" data-cv data-default-theme="{{ default_theme }}">
+    <div class="cvx-progress">
+      <ol class="cvx-stepper" aria-label="Steps">
+        <li><button type="button" class="cvx-step" data-step="personal"><span class="step-n" data-step-n>1</span><span class="step-t">Personal info</span></button></li>
+        <li><button type="button" class="cvx-step" data-step="education"><span class="step-n" data-step-n>2</span><span class="step-t">Education</span></button></li>
+        <li><button type="button" class="cvx-step" data-step="experience"><span class="step-n" data-step-n>3</span><span class="step-t">Experience</span></button></li>
+        <li><button type="button" class="cvx-step" data-step="projects"><span class="step-n" data-step-n>4</span><span class="step-t">Projects</span></button></li>
+        <li><button type="button" class="cvx-step" data-step="skills"><span class="step-n" data-step-n>5</span><span class="step-t">Skills</span></button></li>
+        <li><button type="button" class="cvx-step" data-step="extra"><span class="step-n" data-step-n>6</span><span class="step-t">Additional</span></button></li>
+      </ol>
+      <div class="cvx-bar" role="progressbar" aria-label="Sections completed" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" data-bar><span data-bar-fill></span></div>
+      <span class="cvx-count" data-count></span>
+    </div>
+    <div class="cvx-mtabs" role="group" aria-label="Show">
+      <button type="button" data-view="form" aria-pressed="true">{{ icon('edit', 'icon-sm') }}Form</button>
+      <button type="button" data-view="preview" aria-pressed="false">{{ icon('file', 'icon-sm') }}Preview</button>
+    </div>
+  <div class="cv-shell">
     <div class="cvx-left">
-      <nav class="cvx-card cvx-list" aria-labelledby="cvx-list-title">
-        <div class="cvx-cardhead"><h2 id="cvx-list-title">CV sections</h2><span class="cvx-count" data-count></span></div>
+      <nav class="cvx-list" aria-labelledby="cvx-list-title">
+        <div class="cvx-cardhead"><h2 id="cvx-list-title">Your CV in six steps</h2><button type="button" class="btn btn-primary btn-sm" data-start>Start building {{ icon('arrow', 'icon-sm') }}</button></div>
         <ul>
-            <li><button type="button" class="sec-row" data-row="personal" data-open="personal"><span class="sec-ico">{{ icon('users', 'icon-sm') }}</span><span class="sec-t">Personal information and profile</span><span class="sec-mark" data-mark></span></button></li>
-            <li><button type="button" class="sec-row" data-row="education" data-open="education"><span class="sec-ico">{{ icon('cap', 'icon-sm') }}</span><span class="sec-t">Education</span><span class="sec-mark" data-mark></span></button></li>
-            <li><button type="button" class="sec-row" data-row="experience" data-open="experience"><span class="sec-ico">{{ icon('briefcase', 'icon-sm') }}</span><span class="sec-t">Work experience</span><span class="sec-mark" data-mark></span></button></li>
-            <li><button type="button" class="sec-row" data-row="projects" data-open="projects"><span class="sec-ico">{{ icon('flask', 'icon-sm') }}</span><span class="sec-t">Projects</span><span class="sec-mark" data-mark></span></button></li>
-            <li><button type="button" class="sec-row" data-row="skills" data-open="skills"><span class="sec-ico">{{ icon('star', 'icon-sm') }}</span><span class="sec-t">Skills, certifications, languages</span><span class="sec-mark" data-mark></span></button></li>
-            <li><button type="button" class="sec-row" data-row="extra" data-open="extra"><span class="sec-ico">{{ icon('layers', 'icon-sm') }}</span><span class="sec-t">Publications, awards, referees</span><span class="sec-mark" data-mark></span></button></li>
+          <li><button type="button" class="sec-row" data-row="personal" data-open="personal"><span class="sec-ico">{{ icon('users') }}</span><span class="sec-t">1. Personal information</span><small>Your basic details</small><span class="sec-mark" data-mark></span></button></li>
+          <li><button type="button" class="sec-row" data-row="education" data-open="education"><span class="sec-ico">{{ icon('cap') }}</span><span class="sec-t">2. Education</span><small>Your academic background</small><span class="sec-mark" data-mark></span></button></li>
+          <li><button type="button" class="sec-row" data-row="experience" data-open="experience"><span class="sec-ico">{{ icon('briefcase') }}</span><span class="sec-t">3. Work &amp; research experience</span><small>Jobs, internships, research</small><span class="sec-mark" data-mark></span></button></li>
+          <li><button type="button" class="sec-row" data-row="projects" data-open="projects"><span class="sec-ico">{{ icon('flask') }}</span><span class="sec-t">4. Projects</span><small>Your projects and work</small><span class="sec-mark" data-mark></span></button></li>
+          <li><button type="button" class="sec-row" data-row="skills" data-open="skills"><span class="sec-ico">{{ icon('star') }}</span><span class="sec-t">5. Skills &amp; certifications</span><small>Skills, certificates, languages</small><span class="sec-mark" data-mark></span></button></li>
+          <li><button type="button" class="sec-row" data-row="extra" data-open="extra"><span class="sec-ico">{{ icon('layers') }}</span><span class="sec-t">6. Additional information</span><small>Extra details (optional)</small><span class="sec-mark" data-mark></span></button></li>
         </ul>
       </nav>
-      <button type="button" class="btn btn-ghost cvx-back" data-sec-back>{{ icon('arrow', 'icon-sm flip') }}All sections</button>
+      <button type="button" class="btn btn-ghost btn-sm cvx-back" data-sec-back>{{ icon('arrow', 'icon-sm flip') }}All steps</button>
     <form class="cv-form" autocomplete="on" data-cv-form>
-      <fieldset data-sec="personal"><legend><button type="button" class="sec-toggle" data-sec-toggle aria-expanded="true"><span class="sec-ico">{{ icon('users', 'icon-sm') }}</span><span class="sec-t">Personal information</span><span class="sec-state" data-sec-state></span>{{ icon('chev-down', 'icon-sm sec-chev') }}</button></legend>
-        <p class="sec-help">Name, contact details and a short profile.</p>
+      <fieldset data-sec="personal"><legend><span class="sec-ico">{{ icon('users', 'icon-sm') }}</span><span class="sec-t">Personal information</span><span class="sec-of" data-of></span></legend>
+        <p class="sec-help">Who you are and how to reach you. Only your name and email are essential.</p>
         <div class="two">
-          <div class="field"><label for="cv-name">Full name</label><input class="input" id="cv-name" data-k="name" autocomplete="name"></div>
-          <div class="field"><label for="cv-title">Professional title (optional)</label><input class="input" id="cv-title" data-k="title" placeholder="e.g. Software Engineer" autocomplete="organization-title"></div>
+          <div class="field"><label for="cv-name">Full name <span class="req">Required</span></label><input class="input" id="cv-name" data-k="name" autocomplete="name" placeholder="e.g. Ayesha Khan"></div>
+          <div class="field"><label for="cv-title">Professional title (optional)</label><input class="input" id="cv-title" data-k="title" placeholder="e.g. Computer Science Student" autocomplete="organization-title"></div>
         </div>
         <div class="field cv-photo-field">
           <span class="cv-photo-label" id="cv-photo-label">Profile photo (optional)</span>
@@ -171,65 +189,56 @@
           </div>
         </div>
         <div class="two">
-          <div class="field"><label for="cv-email">Email</label><input class="input" type="email" id="cv-email" data-k="email" autocomplete="email"></div>
+          <div class="field"><label for="cv-email">Email <span class="req">Required</span></label><input class="input" type="email" id="cv-email" data-k="email" autocomplete="email" placeholder="name@example.com"></div>
           <div class="field"><label for="cv-phone">Phone (with country code)</label><input class="input" type="tel" id="cv-phone" data-k="phone" autocomplete="tel" placeholder="+92 300 0000000"></div>
         </div>
         <div class="two">
           <div class="field"><label for="cv-city">City and country</label><input class="input" id="cv-city" data-k="city" placeholder="City, Country"></div>
           <div class="field"><label for="cv-link">Profile link (optional)</label><input class="input" type="url" id="cv-link" data-k="link" placeholder="https://orcid.org/…"></div>
         </div>
-        <div class="field"><label for="cv-summary">Short profile (2 to 3 sentences)</label><textarea class="input" id="cv-summary" data-k="summary" rows="3"></textarea><p class="hint">Say what you study or do, and what you are applying for.</p></div>
+        <div class="field"><label for="cv-summary">Short profile (2 to 3 sentences)</label><textarea class="input" id="cv-summary" data-k="summary" rows="3" placeholder="e.g. Final-year computer science student interested in data, applying for a funded master's programme."></textarea><p class="hint">Write 2–3 sentences about your education, interests and career goals.</p></div>
       </fieldset>
 
       {% for key, ico, title, help, f1, f2, f3, f4 in [
-        ('education', 'cap', 'Education', 'Your degrees, newest first.', 'Degree (e.g. BS Computer Science)', 'Institution', 'Years (e.g. 2022 – 2026)', 'Result, thesis or details'),
-        ('experience', 'briefcase', 'Work and research experience', 'Jobs, internships and research. One achievement per line.', 'Role', 'Organisation', 'Years', 'What you did and achieved'),
-        ('projects', 'flask', 'Projects', 'Optional. Coursework and personal projects count.', 'Project name', 'Your role or organisation', 'Year', 'What it does and what you contributed'),
+        ('education', 'cap', 'Education', 'Your degrees, newest first.', 'Degree / qualification', 'University / institution', 'Study period', 'Result, thesis or details (optional)'),
+        ('experience', 'briefcase', 'Work & research experience', 'Optional. Jobs, internships and research: one achievement per line.', 'Job title / position', 'Organisation', 'Duration', 'What you did and achieved'),
+        ('projects', 'flask', 'Projects', 'Optional. Coursework and personal projects count.', 'Project name', 'Your role or organisation (optional)', 'Year (optional)', 'What it does and what you contributed'),
       ] %}
-      <fieldset data-sec="{{ key }}" data-list="{{ key }}"><legend><button type="button" class="sec-toggle" data-sec-toggle aria-expanded="true"><span class="sec-ico">{{ icon(ico, 'icon-sm') }}</span><span class="sec-t">{{ title }}</span><span class="sec-state" data-sec-state></span>{{ icon('chev-down', 'icon-sm sec-chev') }}</button></legend>
+      {% set ex = {'education': ['e.g. BS Computer Science', 'e.g. University of Example', 'e.g. 2022 – 2026', 'e.g. CGPA 3.4 / 4.0. Final-year project on …'],
+                    'experience': ['e.g. Research Intern', 'e.g. Example Laboratory', 'e.g. Jun 2024 – Aug 2024', 'e.g. Tested 40 samples every week and kept the results database'],
+                    'projects': ['e.g. Student Management System', 'e.g. Team lead', 'e.g. 2025', 'e.g. Developed a web application using Python.']}[key] %}
+      <fieldset data-sec="{{ key }}" data-list="{{ key }}"><legend><span class="sec-ico">{{ icon(ico, 'icon-sm') }}</span><span class="sec-t">{{ title }}</span><span class="sec-of" data-of></span></legend>
         <p class="sec-help">{{ help }}</p>
         <div data-items></div>
         <template data-tpl>
           <div class="cv-entry">
-            <div class="two"><div class="field"><label>{{ f1 }}</label><input class="input" data-f="a"></div><div class="field"><label>{{ f2 }}</label><input class="input" data-f="b"></div></div>
-            <div class="field"><label>{{ f3 }}</label><input class="input" data-f="c"></div>
-            <div class="field"><label>{{ f4 }}</label><textarea class="input" rows="2" data-f="d"></textarea></div>
+            <div class="two"><div class="field"><label>{{ f1 }}</label><input class="input" data-f="a" placeholder="{{ ex[0] }}"></div><div class="field"><label>{{ f2 }}</label><input class="input" data-f="b" placeholder="{{ ex[1] }}"></div></div>
+            <div class="field"><label>{{ f3 }}</label><input class="input" data-f="c" placeholder="{{ ex[2] }}"></div>
+            <div class="field"><label>{{ f4 }}</label><textarea class="input" rows="3" data-f="d" placeholder="{{ ex[3] }}"></textarea></div>
             <button class="linkbtn" type="button" data-remove>Remove</button>
           </div>
         </template>
-        <button class="btn btn-ghost btn-sm" type="button" data-add>{{ icon('plus', 'icon-sm') }}Add {{ {'education': 'education', 'experience': 'experience', 'projects': 'project'}[key] }}</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-add>{{ icon('plus', 'icon-sm') }}Add {{ {'education': 'another education', 'experience': 'experience', 'projects': 'project'}[key] }}</button>
       </fieldset>
       {% endfor %}
 
-      <fieldset data-sec="skills"><legend><button type="button" class="sec-toggle" data-sec-toggle aria-expanded="true"><span class="sec-ico">{{ icon('star', 'icon-sm') }}</span><span class="sec-t">Skills, certifications and languages</span><span class="sec-state" data-sec-state></span>{{ icon('chev-down', 'icon-sm sec-chev') }}</button></legend>
-        <p class="sec-help">Only what you can really use or show.</p>
+      <fieldset data-sec="skills"><legend><span class="sec-ico">{{ icon('star', 'icon-sm') }}</span><span class="sec-t">Skills &amp; certifications</span><span class="sec-of" data-of></span></legend>
+        <p class="sec-help">Only what you can really use or show. Languages go here too.</p>
         <div class="field"><label for="cv-skills">Skills (one per line)</label><textarea class="input" id="cv-skills" data-k="skills" rows="3" aria-describedby="cv-skills-bar" placeholder="Python, SQL&#10;Laboratory safety"></textarea><p class="hint" id="cv-skills-bar">In the Profile themes, a level such as <code>Excel 80%</code> is drawn as a bar.</p><p class="hint">Tip: write <em>Languages: Python, SQL</em> to group skills under a heading. Tech Modern and the other chip themes show each item as a tag.</p></div>
         <div class="field"><label for="cv-certs">Certifications (one per line)</label><textarea class="input" id="cv-certs" data-k="certs" rows="2" placeholder="IELTS Academic 7.5 (2026)"></textarea></div>
         <div class="field"><label for="cv-langs">Languages (one per line)</label><textarea class="input" id="cv-langs" data-k="langs" rows="2" placeholder="English (fluent)&#10;French (basic)"></textarea></div>
       </fieldset>
-      <fieldset data-sec="extra"><legend><button type="button" class="sec-toggle" data-sec-toggle aria-expanded="true"><span class="sec-ico">{{ icon('award', 'icon-sm') }}</span><span class="sec-t">Publications, awards and referees</span><span class="sec-state" data-sec-state></span>{{ icon('chev-down', 'icon-sm sec-chev') }}</button></legend>
-        <p class="sec-help">Optional. Leave out anything that does not apply.</p>
-        <div class="field"><label for="cv-pubs">Publications and presentations (one per line)</label><textarea class="input" id="cv-pubs" data-k="pubs" rows="3"></textarea></div>
-        <div class="field"><label for="cv-awards">Awards and scholarships (one per line)</label><textarea class="input" id="cv-awards" data-k="awards" rows="3"></textarea></div>
-        <div class="field"><label for="cv-refs">Referees</label><textarea class="input" id="cv-refs" data-k="refs" rows="3" placeholder="Name, position, organisation and email, only if the application asks"></textarea></div>
+      <fieldset data-sec="extra"><legend><span class="sec-ico">{{ icon('award', 'icon-sm') }}</span><span class="sec-t">Additional information</span><span class="sec-of" data-of></span></legend>
+        <p class="sec-help">Optional: publications, awards and referees. Leave out anything that does not apply.</p>
+        <div class="field"><label for="cv-pubs">Publications and presentations (one per line)</label><textarea class="input" id="cv-pubs" data-k="pubs" rows="3" placeholder="Research paper title — Journal name — Year"></textarea></div>
+        <div class="field"><label for="cv-awards">Awards and scholarships (one per line)</label><textarea class="input" id="cv-awards" data-k="awards" rows="3" placeholder="Merit Scholarship — Institution — 2026"></textarea></div>
+        <div class="field"><label for="cv-refs">Referees</label><textarea class="input" id="cv-refs" data-k="refs" rows="3" placeholder="Add referee details only when required by the application."></textarea></div>
       </fieldset>
-      <div class="cv-actions">
-        <button class="btn btn-ghost" type="button" data-clear>{{ icon('trash', 'icon-sm') }}<span data-clear-text>Clear everything</span></button>
-        <button class="btn btn-ghost ats-chip" type="button" data-ats-chip>ATS score: &ndash;</button>
-        <span class="hint" data-cv-status role="status"></span>
+      <div class="cvx-nav">
+        <button class="btn btn-ghost" type="button" data-prev>{{ icon('arrow', 'icon-sm flip') }}Back</button>
+        <button class="btn btn-primary" type="button" data-next><span data-next-text>Continue</span> {{ icon('arrow', 'icon-sm') }}</button>
       </div>
     </form>
-      <div class="cvx-card cvx-themes">
-        <div class="cvx-cardhead"><h2>Theme selector</h2><span class="cvx-count alt">{{ themes|length }} themes</span></div>
-        <div class="minis">
-          <button type="button" class="icon-btn" data-theme-step="-1" aria-label="Previous theme">{{ icon('chevron', 'icon-sm flip') }}</button>
-          <button type="button" class="mini-theme" data-mini="-1"></button>
-          <button type="button" class="mini-theme is-current" data-mini="0"></button>
-          <button type="button" class="mini-theme" data-mini="1"></button>
-          <button type="button" class="icon-btn" data-theme-step="1" aria-label="Next theme">{{ icon('chevron', 'icon-sm') }}</button>
-        </div>
-        <button type="button" class="btn btn-ghost cvx-wide" data-open-themes aria-haspopup="dialog">{{ icon('palette', 'icon-sm') }}Change theme</button>
-      </div>
     </div>
 
     <div class="cv-stage cvx-card" id="cv-preview">
@@ -239,41 +248,63 @@
           <div><span class="cv-cur-label">Current theme</span><strong data-theme-name>{{ (themes|selectattr('id', 'equalto', default_theme)|first).name }}</strong></div>
         </div>
         <div class="cv-toolbar-actions">
-          <button class="btn btn-ghost btn-sm" type="button" data-preview-wide aria-pressed="false">{{ icon('search', 'icon-sm') }}<span>Preview</span></button>
-          <button class="btn btn-primary btn-sm" type="button" data-print>{{ icon('printer', 'icon-sm') }}Export PDF</button>
+          <div class="cvx-zoom" role="group" aria-label="Preview zoom">
+            <button type="button" class="icon-btn" data-zoom="-1" aria-label="Zoom out">&minus;</button>
+            <output data-zoom-value>100%</output>
+            <button type="button" class="icon-btn" data-zoom="1" aria-label="Zoom in">+</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" data-open-themes aria-haspopup="dialog">{{ icon('palette', 'icon-sm') }}Change theme</button>
         </div>
       </div>
-      <p class="hint cv-print-hint">In the print window choose <strong>Save as PDF</strong>, not “Microsoft Print to PDF”: that one turns your CV into a picture which recruiting software cannot read.</p>
-      <div class="cv-stage-head"><span>{{ icon('file', 'icon-sm') }} Live preview · A4 · <span data-pages>fits on 1 page</span></span><span>{{ icon('shield', 'icon-sm') }} Saved only on this device</span></div>
+      <div class="cv-stage-head"><span>{{ icon('file', 'icon-sm') }} Live preview · A4 · <span data-pages>fits on 1 page</span></span></div>
       <div class="cv-example-bar"><p data-example-note hidden><b>Example only.</b> Made-up details, to show how this theme looks when filled. Type in the form to see your own.</p>
         <button class="btn btn-ghost btn-sm" type="button" data-example-toggle>See a filled example</button></div>
-      <div class="cv-frame" data-frame>
-        <div class="cv-paper" aria-label="CV preview" data-preview>
-          <p class="muted">Your CV preview will appear here as you type.</p>
+      <div class="cv-scroll">
+        <div class="cv-frame" data-frame>
+          <div class="cv-paper" aria-label="CV preview" data-preview>
+            <p class="muted">Your CV preview will appear here as you type.</p>
+          </div>
+          <div class="cv-break" data-break hidden aria-hidden="true"><span>Page 2 starts about here</span></div>
         </div>
       </div>
     </div>
-
-    <aside class="cvx-right" aria-label="ATS summary">
-      <div class="cvx-card">
-        <div class="cvx-cardhead"><span class="ats-ico">{{ icon('shield') }}</span><h2>ATS compatibility</h2><span class="ats-badge" data-mini-badge>Not started</span></div>
-        <div class="mini-score">
-          <div class="ats-ring" data-mini-ring role="img" aria-label="No ATS score yet"><span><b data-mini-num>&ndash;</b><small>/ 100</small></span></div>
-          <div><h3 data-mini-title>Start your CV to get a score</h3><p data-mini-desc>Add your details and the score appears here.</p></div>
-        </div>
-        <button type="button" class="btn btn-primary cvx-wide" data-mini-recheck>{{ icon('clock', 'icon-sm') }}Recheck CV</button>
-      </div>
-      <div class="cvx-card">
-        <div class="cvx-cardhead"><h2>Top suggestions</h2><button type="button" class="linkbtn" data-mini-all>View all &rarr;</button></div>
-        <ul class="mini-tips" data-mini-tips><li class="hint">Suggestions appear once you start typing.</li></ul>
-      </div>
-      <div class="protip">
-        <span class="ats-ico">{{ icon('bulb') }}</span>
-        <div><h3>Pro tip</h3><p>Tailor your CV to each job description, and keep every line true.</p></div>
-      </div>
-    </aside>
   </div>
 
+  <div class="cvx-finish">
+    <section class="cvx-card cvx-score" aria-label="ATS summary">
+      <div class="cvx-cardhead"><span class="ats-ico">{{ icon('shield') }}</span><h2>ATS Checker</h2><span class="ats-badge" data-mini-badge>Not started</span></div>
+      <div class="mini-score">
+        <div class="ats-ring" data-mini-ring role="img" aria-label="No ATS score yet"><span><b data-mini-num>&ndash;</b><small>/ 100</small></span></div>
+        <div><h3 data-mini-title>Start your CV to get a score</h3><p data-mini-desc>Add your details and the score appears here.</p></div>
+      </div>
+      <ul class="mini-tips" data-mini-tips><li class="hint">Suggestions appear once you start typing.</li></ul>
+      <div class="cvx-row"><button type="button" class="btn btn-primary btn-sm" data-mini-all>View detailed report</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-mini-recheck>{{ icon('clock', 'icon-sm') }}Recheck CV</button></div>
+    </section>
+
+    <section class="cvx-card cvx-done" aria-labelledby="cvx-done-title">
+      <h2 id="cvx-done-title">Save your CV</h2>
+      <p class="hint">Press the blue button, then choose <strong>Save as PDF</strong> as the printer. Do not use “Microsoft Print to PDF”: it turns your CV into a picture that recruiting software cannot read.</p>
+      <button class="btn btn-primary cvx-wide cvx-pdf" type="button" data-print>{{ icon('printer') }}Save as PDF</button>
+      <div class="cvx-row">
+        <button class="btn btn-ghost" type="button" data-preview-wide aria-pressed="false">{{ icon('search', 'icon-sm') }}<span>Preview CV</span></button>
+        <button class="btn btn-ghost" type="button" data-open-themes aria-haspopup="dialog">{{ icon('palette', 'icon-sm') }}Change theme</button>
+      </div>
+      <button class="btn btn-ghost cvx-wide cvx-danger" type="button" data-clear>{{ icon('trash', 'icon-sm') }}<span data-clear-text>Clear CV</span></button>
+      <div class="cvx-themes">
+        <span class="hint">Quick theme switch</span>
+        <div class="minis">
+          <button type="button" class="icon-btn" data-theme-step="-1" aria-label="Previous theme">{{ icon('chevron', 'icon-sm flip') }}</button>
+          <button type="button" class="mini-theme" data-mini="-1"></button>
+          <button type="button" class="mini-theme is-current" data-mini="0"></button>
+          <button type="button" class="mini-theme" data-mini="1"></button>
+          <button type="button" class="icon-btn" data-theme-step="1" aria-label="Next theme">{{ icon('chevron', 'icon-sm') }}</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  </div>
   </div>
   </div>
 
@@ -281,10 +312,10 @@
     <h2 id="cv-about-title">About this CV builder</h2>
     <h3>How it works</h3>
     <ol>
-      <li>Pick a section from the list and fill it in: personal details, education, work and research experience, projects, skills with certifications and languages, and publications, awards and referees. Leave out anything that does not apply.</li>
-      <li>Open <strong>Change theme</strong>, or the <strong>Templates</strong> tab, to choose one of the {{ themes|length }} layouts, including the original academic one. Your text stays when you change theme.</li>
+      <li>Fill in the six steps: personal information, education, work and research experience, projects, skills with certifications and languages, and additional information such as publications, awards and referees. Leave out anything that does not apply.</li>
+      <li>Choose from {{ themes|length }} professional themes, including the original academic one: open <strong>Change theme</strong>, or the <strong>Themes</strong> tab. Your text stays when you change theme.</li>
       <li>Watch the A4 preview. The line above it tells you whether the CV fits on one page.</li>
-      <li>Choose <strong>Export PDF</strong>. Your browser's print window opens; pick "Save as PDF" as the printer and save the file. Only the CV is printed, not this page.</li>
+      <li>Choose <strong>Save as PDF</strong>. Your browser's print window opens; pick "Save as PDF" as the printer and save the file. Only the CV is printed, not this page.</li>
       <li>Open the <strong>ATS Checker</strong> tab to see what recruiting software may miss. Paste a job description to compare keywords, or check a CV you already have. The score is an estimate, not a promise.</li>
     </ol>
     <h3>Which theme to choose</h3>
@@ -298,7 +329,7 @@
       <li><a href="{{ url_for('public.guide', slug='choosing-referees-and-reference-letters') }}">Choosing referees and getting strong reference letters</a></li>
     </ul>
     <h3>Your data stays on your device</h3>
-    <p>What you type, the theme and a resized copy of your photo are kept in your browser's own storage on this device. The page sends none of it to Scholar Career. A CV file you check, and a job description you paste, are read on your device and never uploaded. This also means that clearing your browser data removes the CV, and that on a shared computer you should press <strong>Clear everything</strong> when you finish. The <a href="{{ url_for('public.privacy') }}">privacy policy</a> describes this and the other tools.</p>
+    <p>What you type, the theme and a resized copy of your photo are kept in your browser's own storage on this device. The page sends none of it to Scholar Career. A CV file you check, and a job description you paste, are read on your device and never uploaded. This also means that clearing your browser data removes the CV, and that on a shared computer you should press <strong>Clear CV</strong> when you finish. The <a href="{{ url_for('public.privacy') }}">privacy policy</a> describes this and the other tools.</p>
     {{ faq_block([
       ('Do I need an account, and does it cost anything?', 'No. The CV builder is free and has no sign-up. It works in the browser without logging in.'),
       ('Where is my CV saved?', 'In your browser, on the device you are using. Opening the page on another device or in another browser starts with an empty CV, so save the PDF when you are happy with it.'),
@@ -309,20 +340,56 @@
 
 <dialog class="theme-dialog" data-theme-dialog aria-labelledby="theme-title">
   <div class="td-head">
-    <div><h2 id="theme-title">Select a theme</h2><p>The previews use an example with made-up details. Pick a layout; your own text stays as it is.</p></div>
+    <div><h2 id="theme-title">Select Theme</h2><p>The previews use an example with made-up details. Your own text stays as it is.</p></div>
     <button class="icon-btn" type="button" data-close-themes aria-label="Close theme gallery">{{ icon('x') }}</button>
   </div>
-  <div class="theme-grid">
-    {% for t in themes %}
-    <article class="theme-card" data-theme-card="{{ t.id }}" data-name="{{ t.name }}">
-      <div class="theme-thumb" data-thumb aria-hidden="true"></div>
-      <div class="theme-info">
-        <h3><span class="tn">{{ '%02d' % loop.index }}</span>{{ t.name }}</h3>
-        <p>{{ t.blurb }}</p>
+  <div class="theme-browser" data-theme-browser>
+    <div class="theme-filters">
+      <label class="sr-only" for="theme-search">Search themes</label>
+      <input class="input" type="search" id="theme-search" data-theme-search placeholder="Search themes…" autocomplete="off">
+      <div class="theme-cats" role="group" aria-label="Theme category">
+        <button type="button" data-cat="" aria-pressed="true">All themes ({{ themes|length }})</button>
+        {% for key, label in categories %}<button type="button" data-cat="{{ key }}" aria-pressed="false">{{ label }}</button>
+        {% endfor %}
       </div>
-      <button class="btn btn-ghost btn-sm theme-pick" type="button" data-pick="{{ t.id }}" aria-pressed="false"><span data-pick-text>Select Theme</span></button>
-    </article>
-    {% endfor %}
+      <p class="hint" data-theme-none hidden role="status">No theme matches that search.</p>
+    </div>
+    <div class="theme-grid">
+      {% for t in themes %}
+      <article class="theme-card" data-theme-card="{{ t.id }}" data-name="{{ t.name }}" data-group="{{ t.cat }}">
+        <div class="theme-thumb" data-thumb aria-hidden="true"></div>
+        <div class="theme-info">
+          <h3><span class="tn">{{ '%02d' % loop.index }}</span>{{ t.name }}</h3>
+          <p>{{ t.blurb }}</p>
+        </div>
+        <div class="theme-acts">
+          <button class="btn btn-ghost btn-sm" type="button" data-view-theme="{{ t.id }}" aria-label="Preview {{ t.name }}">Preview</button>
+          <button class="btn btn-ghost btn-sm theme-pick" type="button" data-pick="{{ t.id }}" aria-pressed="false"><span data-pick-text>Apply Theme</span></button>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
   </div>
+</dialog>
+
+<dialog class="theme-dialog theme-view" data-theme-view aria-labelledby="view-title">
+  <div class="td-head">
+    <div><h2 id="view-title" data-view-name></h2><p>Preview</p></div>
+    <button class="icon-btn" type="button" data-view-close aria-label="Close preview">{{ icon('x') }}</button>
+  </div>
+  <div class="view-body"><div class="view-frame" data-view-frame></div></div>
+  <div class="view-acts"><button class="btn btn-ghost" type="button" data-view-close>Back to themes</button><button class="btn btn-primary" type="button" data-view-apply>Apply Theme</button></div>
+</dialog>
+
+<dialog class="theme-dialog help-dialog" data-help-dialog aria-labelledby="help-title">
+  <div class="td-head"><div><h2 id="help-title">How to make your CV</h2></div><button class="icon-btn" type="button" data-help-close aria-label="Close help">{{ icon('x') }}</button></div>
+  <ol class="help-list">
+    <li><b>Fill the steps.</b> Start with personal information. Press Continue to move on; skip anything marked optional.</li>
+    <li><b>Watch the preview.</b> It updates as you type and says whether your CV fits one page.</li>
+    <li><b>Pick a theme.</b> Use Change theme. Your text is not lost.</li>
+    <li><b>Check the score.</b> Open the ATS Checker and paste the job description.</li>
+    <li><b>Save.</b> Press Save as PDF, then choose “Save as PDF” as the printer.</li>
+  </ol>
+  <p class="hint">Your CV is saved automatically, only on this device.</p>
 </dialog>
 {% endblock %}
