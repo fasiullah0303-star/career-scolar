@@ -265,6 +265,7 @@
   var WORKSEC = /experience|employment|work history|internship|project/i;
   // "Python, OpenCV, Flask, MySQL" is a list of tools, not a sentence about what was done.
   function isTools(l) {
+    if (YEAR.test(l) || ROLE.test(l)) return false;                    // "Teaching Assistant, Example University, 2023" names a job
     if (isAction(l.replace(BUL, ""))) return false;                  // "Cleaned, tested and documented code" is work
     var items = l.replace(BUL, "").replace(/^[^:]{0,30}:/, "").split(/[,|\/\u00b7\u2022]|\s+(?:and|&)\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
     return items.length >= 3 && items.every(function (s) { return s.split(/\s+/).length <= 2; });
@@ -288,6 +289,8 @@
       if (isTools(l) || REFLINE.test(body)) return;
       if (!BUL.test(l) && /^[a-z]/.test(body) && last === i - 1) { last = i; return; }      // a wrapped line carries on the one above
       if (words >= 3 && (BUL.test(l) || (section && !isTitle(body)) || isAction(body))) { out.push(l); last = i; open = ""; return; }
+      // Two job titles in a row: the first one has nothing under it.
+      if (open && !BUL.test(l) && ROLE.test(open) && ROLE.test(body) && isTitle(body)) { close(); open = body; return; }
       // a name line with nothing described after it, before the section ends
       if (section && !open && !BUL.test(l) && isTitle(body) && /[a-z]{3}/i.test(body.replace(DATES, "")) && !/@|https?:|www\.|\.com/i.test(body)) open = body;
     });
