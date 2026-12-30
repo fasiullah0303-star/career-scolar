@@ -54,9 +54,71 @@
 
   // Common ways of writing the same skill count as one.
   function canon(text) {
-    return String(text).replace(/natural[\s-]+language[\s-]+processing/gi, "nlp").replace(/\bnode\s?js\b/gi, "node.js").replace(/visualisation/gi, "visualization").replace(/\ba\s*\/\s*b\b/gi, "ab").replace(/\bp\s*&\s*l\b/gi, "profit and loss")
+    return plain(String(text)).replace(/natural[\s-]+language[\s-]+processing/gi, "nlp").replace(/\bnode\s?js\b/gi, "node.js").replace(/visualisation/gi, "visualization").replace(/\ba\s*\/\s*b\b/gi, "ab").replace(/\bp\s*&\s*l\b/gi, "profit and loss")
       .replace(/machine-learning/gi, "machine learning").replace(/(\d\s*)?\bML\b/g, function (m, amount) { return amount ? m : "machine learning"; });   // "5 ML" is millilitres
   }
+  // "Bank PLC" is a kind of company and "SEM 3" a semester: neither is the skill spelled the same way.
+  var PLC_WORK = /ladder|scada|\bhmi\b|siemens|allen.?bradley|mitsubishi|omron|schneider|programm|automat|industrial|control/i;
+  function plain(text) {
+    return text.replace(/[\uFB00-\uFB04]/g, function (c) { return c.normalize("NFKC"); })
+      .split("\n").map(function (l) {
+        if (!PLC_WORK.test(l)) l = l.replace(/\b([A-Z][\w&'.]*[ \t]+)(?:PLC|Plc|plc)(?=\s*(?:$|[,.;:()|\u2013\u2014-]|(?:19|20)\d\d))/g, "$1company");
+        return l.replace(/\bsem\b\.?(?=\s*[-:]?\s*(?:\d|[IVX]+\b))/gi, "semester")
+          .replace(/\b(\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|final|last|this|each|per)([ \t-]+)sem\b/gi, "$1$2semester")
+          .replace(/\b(?:Sem|sem)\b/g, "semester");
+      }).join("\n");
+  }
+  // What a CV says it does not know must not count as knowing it.
+  var DENIED = [
+    /\b(?:no|without|lack(?:s|ing)?(?: of)?)\s+(?:\w+\s+){0,2}?(?:experience|knowledge|exposure|background|training|skills?)\s+(?:in|with|of|using|on)\b(?:(?!\b(?:but|however|though|although)\b)[^.;!?\n])*/gi,
+    /\bnever\s+(?:\w+\s+)?(?:used|worked|learn(?:ed|t)|studied|done|handled|touched)\b(?:(?!\b(?:but|however|though|although)\b)[^.;!?\n])*/gi,
+    /(?:\bnot|n['\u2019]t)\s+(?:yet\s+)?(?:(?:familiar|experienced|proficient|skilled|trained|comfortable)\s+(?:in|with|at|on|using)|used|learn(?:ed|t)|studied|worked\s+with)\b(?:(?!\b(?:but|however|though|although)\b)[^.;!?\n])*/gi,
+    /\bno\s+(?:[\w+#.]+\s+){1,2}(?:experience|knowledge|skills?)\b/gi];
+  function affirmed(text) { return DENIED.reduce(function (t, re) { return t.replace(re, " "); }, String(text || "")); }
+
+  // A real advert uses at least a few of the words adverts are made of.
+  var ADVERT = /^(experience|skills?|work|working|require|required|requirements?|team|jobs?|roles?|responsib\w*|apply|degree|ability|knowledge|candidates?|position|looking|hiring|duties|intern\w*|scholarship)$/;
+  function isAdvert(jd) {
+    var words = tokens(jd);
+    if (/lorem\s+ipsum/i.test(jd)) return false;
+    var hits = words.filter(function (w) { return ADVERT.test(w) || KNOWN.indexOf(w) >= 0; }).length;
+    return hits >= Math.max(1, words.length / 40);
+  }
+  // The share of the CV's five-word runs that are word for word in the advert.
+  function copied(cv, jd) {
+    var a = tokens(cv), b = " " + tokens(jd).join(" ") + " ", n = 0, i;
+    if (a.length < 30) return false;
+    for (i = 0; i + 5 <= a.length; i++) if (b.indexOf(" " + a.slice(i, i + 5).join(" ") + " ") >= 0) n++;
+    return n / (a.length - 4) >= 0.5;
+  }
+  // A line that is mostly skill names with no sentence around them.
+  function keywordLine(line, keys) {
+    var words = tokens(line.replace(BUL, ""));
+    if (words.length < 4) return false;
+    var joining = words.filter(function (w) { return /^(a|an|the|for|to|of|in|by|on|from|with)$/.test(w); }).length;
+    var named_ = words.filter(function (w) { return KNOWN.indexOf(w) >= 0 || PHRASES.some(function (p) { return p.split(" ").indexOf(w) >= 0; }) || keys[stem(w)]; }).length;
+    return joining < 2 && named_ / words.length >= 0.65;
+  }
+  // Dates that cannot be right. kind: "job", "edu" or "" when the line could be either.
+  var MONTH = "(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?,?\\s+)?";
+  var RANGE = new RegExp(MONTH + "\\b((?:18|19|20)\\d\\d)\\s*(?:-|\u2013|\u2014|\\bto\\b)\\s*" + MONTH + "((?:18|19|20)\\d\\d)\\b", "i");
+  var MONTHS = "janfebmaraprmayjunjulaugsepoctnovdec";
+  function badDates(dated) {
+    var now = new Date().getFullYear(), out = [];
+    dated.forEach(function (x) {
+      var years = (x.line.match(/\b(?:18|19|20)\d\d\b/g) || []).map(Number);
+      if (!years.length) return;
+      var r = x.line.match(RANGE), why = "";
+      if (r && (+r[4] < +r[2] || (+r[4] === +r[2] && r[1] && r[3] && MONTHS.indexOf(r[3].toLowerCase()) < MONTHS.indexOf(r[1].toLowerCase())))) why = "ends before it starts";
+      else if (years.some(function (y) { return y < 1950; })) why = "is too long ago";
+      else if (years.some(function (y) { return y > now + 7; }) || (x.kind === "job" && Math.min.apply(null, years) > now)) why = "is in the future";
+      if (why) out.push("\u201c" + x.line.trim().slice(0, 45) + "\u201d " + why);
+    });
+    return out;
+  }
+  // Fancy or spaced-out letters look normal to a person and are nonsense to software.
+  var FANCY = /[\uFF21-\uFF3A\uFF41-\uFF5A]|\uD835[\uDC00-\uDFFF]|[A-Za-z][\u0400-\u04FF]|[\u0400-\u04FF][A-Za-z]|[A-Za-z]{2}[\u0391-\u03C9]|[\u0391-\u03C9][a-z]{2}|(?:\b[A-Za-z] ){4,}[A-Za-z]\b/;
+
   function tokens(text) {
     return (canon(text).toLowerCase().replace(/\u2019/g, "'").match(/[a-z][a-z0-9+#.'-]*[a-z0-9+#]|[a-z]/g) || []).map(function (w) { return w.replace(/\.$/, ""); });
   }
@@ -165,9 +227,15 @@
         priority: priority || ((first && first < 8) || lost >= 8 ? "high" : lost >= 3 ? "medium" : "low") });
     }
 
-    var keys = jd ? keywords(jd) : [], have = [], missing = [], listed = [], reworded = [];
+    var notJob = !!jd && !isAdvert(jd);
+    var keys = jd && !notJob ? keywords(jd) : [], have = [], missing = [], listed = [], reworded = [];
+    var keyWords = {};
+    keys.forEach(function (k) { k.key.split(" ").forEach(function (w) { keyWords[w] = true; }); });
+    var heavy = doc.detail.filter(function (l) { return keywordLine(l, keyWords); });
+    var lists = heavy.concat(doc.listy || []);
+    var proof = String(doc.proof || "").split("\n").filter(function (l) { return lists.indexOf(l.trim()) < 0; }).join("\n");
     if (keys.length) {
-      var cv = stems(doc.text), used = stems(doc.proof);
+      var cv = stems(affirmed(doc.text)), used = stems(affirmed(proof));
       var SHOWN = { nlp: "NLP (natural language processing)", "ab testing": "A/B testing" };
       keys.forEach(function (k) {
         var term = SHOWN[k.term] || k.term;
@@ -183,6 +251,9 @@
       if (missing.length) tip(25 - kw, "Add the missing job keywords to your skills and experience, but only the ones that are true for you.", 0, "Cover the job\u2019s keywords", "skills");
       if (reworded.length) tip(0, "Counted from your own wording: " + reworded.join(", ") + ". Some systems only look for the advert\u2019s word, so write it as well where it is true.", 0, "Use the advert\u2019s words", "skills", "medium");
       if (listed.length) tip(Math.round(12.5 * listed.length / keys.length), "Only in your skills list: " + listed.join(", ") + ". A keyword counts in full when a job, project or course line shows you used it. Add one only if you really did.", 0, "Show your skills in use", "experience", "medium");
+    } else if (notJob) {
+      part("Job keywords", 0, 25, "not checked yet");
+      tip(25, "This does not look like a job description, so no keywords were checked. Paste the advert\u2019s own duties and requirements.", 0, "Paste a real job description", "jd", "medium");
     } else {
       part("Job keywords", 0, 25, "not checked yet");
       tip(25, "Paste a job description under \u201cMatch a job description\u201d to check the last 25 points.", 0, "Match a job description", "jd", "medium");
@@ -200,7 +271,7 @@
     });
     part("Main sections", sec, 25);
 
-    var detail = doc.detail, lineCount = detail.length;
+    var detail = doc.detail.filter(function (l) { return heavy.indexOf(l) < 0; }), lineCount = detail.length;
     var verbs = detail.filter(isAction).length, plain = detail.filter(function (l) { return !isAction(l); })[0];
     var numbers = detail.filter(function (l) { return /\d/.test(l); }).length;
     var v = lineCount ? Math.round(8 * Math.min(1, verbs / Math.max(4, Math.min(lineCount, 6)) / 0.7)) : 0;       // most lines, not every line
@@ -263,6 +334,20 @@
       part("Repeated words", -10, 0);
       tip(20, "The same words are repeated many times. Write real sentences about what you did: stuffing keywords puts recruiters off.", 8, "Remove repeated words", "summary", "high");
     }
+    if (lists.length >= 2 || heavy.length) tip(10, lists.length + " of your job or project lines " + (lists.length === 1 ? "is only a list" : "are only lists") + " of keywords. Say in a sentence what you did with them: a list counts like your skills list.", 8, "Write sentences, not keyword lists", "experience", "high");
+    var wrong = badDates(doc.dated || []);
+    if (wrong.length) {
+      part("Impossible dates", -5, 0);
+      tip(15, "Check these dates: " + wrong.slice(0, 3).join("; ") + ".", 5, "Fix your dates", "experience", "high");
+    }
+    if (doc.undated && doc.undated.length) {
+      part("Missing places or dates", -3 * doc.undated.length, 0);
+      tip(3 * doc.undated.length, "Add " + doc.undated.join(" and ") + ". Employers check where and when.", 0, "Say where and when", "education", "high");
+    }
+    if (FANCY.test(doc.text)) {
+      part("Hard-to-read letters", -8, 0);
+      tip(20, "Some words use fancy, look-alike or spaced-out letters. Software may not read them, so those skills are not counted. Type them again as normal text.", 4, "Use normal letters", "summary", "high");
+    }
     var total = 0, shortCap = 0, jobPoints = keys.length ? parts[0].got : 0;
     parts.forEach(function (p) { total += p.got; });
     var cap = Math.round((40 + n / 150 * 39) * 0.75);                  // a few lines are never a "strong" CV
@@ -277,8 +362,12 @@
       part("Low keyword match limit", 55 - total, 0);
       total = 55;
     }
+    if (keys.length && copied(doc.text, jd)) {
+      tip(40, "Most of this text is the job advert itself. Recruiters notice at once. Write what you have done, in your own words.", 0.5, "Do not copy the advert", "experience", "high");
+      if (total > 35) { part("Copied advert limit", 35 - total, 0); total = 35; }
+    }
     tips.sort(function (x, y) { return ORDER[x.priority] - ORDER[y.priority] || x.rank - y.rank; });
-    return { score: Math.max(0, total), fit: keys.length ? have.length / keys.length : null, shortCap: shortCap, jobPoints: jobPoints, matched: keys.length > 0, parts: parts, tips: tips, have: have, missing: missing,
+    return { score: Math.max(0, total), fit: keys.length ? have.length / keys.length : null, shortCap: shortCap, jobPoints: jobPoints, matched: keys.length > 0, notJob: notJob, parts: parts, tips: tips, have: have, missing: missing,
       stats: { words: n, lines: lineCount, verbs: verbs, numbers: numbers,
         counted: detail.map(function (l) { var t = l.replace(BUL, ""); return t.length > 50 ? t.slice(0, 50) + "\u2026" : t; }) } };
   }
@@ -287,6 +376,7 @@
   function phoneState(v) { return !v ? "" : /^[\d\s()+.-]+$/.test(v) && v.replace(/\D/g, "").length >= 7 ? "ok" : "bad"; }
   function linkState(v) { return !v ? "" : /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(v) ? "ok" : "bad"; }
 
+  function realName(v) { return /[A-Za-z\u00C0-\u024F\u0600-\u06FF]{2,}/.test(v || "") && !/[<>{}=]/.test(v); }
   function fromForm(d, theme) {
     var entries = [].concat(d.experience || [], d.projects || []), detail = [];
     entries.forEach(function (e) { detail = detail.concat(lines(e.d)); });
@@ -294,7 +384,14 @@
     [].concat(d.education || [], entries).forEach(function (e) { text.push(e.a || "", e.b || "", e.c || "", e.d || ""); });
     var proof = ["name", "title", "summary", "certs", "langs", "pubs", "awards"].map(function (k) { return d[k] || ""; });
     [].concat(d.education || [], entries).forEach(function (e) { proof.push(e.a || "", e.b || "", e.c || "", e.d || ""); });
-    return { text: text.join("\n"), proof: proof.join("\n"), hasName: !!d.name, email: emailState(d.email), phone: phoneState(d.phone), link: linkState(d.link),
+    var listy = [], dated = [], undated = [];
+    entries.forEach(function (e) { lines(e.d).forEach(function (l) { if (isTools(l)) listy.push(l); }); });
+    (d.education || []).forEach(function (e) { dated.push({ line: e.c || "", kind: "edu" }); });
+    (d.experience || []).forEach(function (e) { dated.push({ line: e.c || "", kind: "job" }); });
+    (d.projects || []).forEach(function (e) { dated.push({ line: e.c || "", kind: "" }); });
+    if ((d.education || []).some(function (e) { return !e.b || !e.c; })) undated.push("the institution and years to your education");
+    if ((d.experience || []).some(function (e) { return !e.b || !e.c; })) undated.push("the organisation and dates to your jobs");
+    return { listy: listy, dated: dated, undated: undated, text: text.join("\n"), proof: proof.join("\n"), hasName: realName(d.name), email: emailState(d.email), phone: phoneState(d.phone), link: linkState(d.link),
       edu: (d.education || []).length ? 2 : 0, exp: entries.length ? 2 : 0, skills: d.skills ? 2 : 0, summary: (d.summary || "").length >= 40, detail: detail, theme: theme,
       bare: entries.filter(function (e) { return !lines(e.d).length && (e.a || e.b); }).map(function (e) { return e.a || e.b; }) };
   }
@@ -322,13 +419,14 @@
   var DATES = /\b(jan|feb|mar|apr|may|june?|july?|aug|sep|sept|oct|nov|dec|january|february|march|april|august|september|october|november|december|present|current|to|till|date|ongoing)\b/gi;
   var REFLINE = /furnished|(up)?on (demand|request)/i;
   function described(all) {
-    var out = [], bare = [], section = "", open = "", last = -2;
+    var out = [], bare = [], listy = [], section = "", open = "", last = -2;
     function close() { if (open) bare.push(open.length > 50 ? open.slice(0, 50) + "\u2026" : open); open = ""; }
     all.forEach(function (l, i) {
       if (l.length < 45 && SECTION.test(l.replace(BUL, ""))) { close(); section = l; return; }
       if (section && !WORKSEC.test(section)) return;                  // skills, education and personal details are not descriptions
       var body = l.replace(BUL, ""), words = body.split(/\s+/).length;
-      if (isTools(l) || REFLINE.test(body)) return;
+      if (isTools(l)) { if (BUL.test(l) || section) listy.push(l); return; }
+      if (REFLINE.test(body)) return;
       if (!BUL.test(l) && /^[a-z]/.test(body) && last === i - 1) { last = i; return; }      // a wrapped line carries on the one above
       if (words >= 3 && (BUL.test(l) || (section && !isTitle(body)) || isAction(body))) { out.push(l); last = i; open = ""; return; }
       // Two job titles in a row: the first one has nothing under it.
@@ -337,7 +435,7 @@
       if (section && !open && !BUL.test(l) && isTitle(body) && /[a-z]{3}/i.test(body.replace(DATES, "")) && !/@|https?:|www\.|\.com/i.test(body)) open = body;
     });
     close();
-    return { detail: out, bare: bare };
+    return { detail: out, bare: bare, listy: listy };
   }
   function outsideSkills(all) {
     var inside = false;
@@ -353,8 +451,19 @@
     var edu = hasHeading(all, /education|academic|qualification/i) ? 2 : all.some(function (l) { return DEGREE.test(l) || DEGREE_WORD.test(l) || /college|university|school/i.test(l) && YEAR.test(l); }) ? 1 : 0;
     var exp = hasHeading(all, /experience|employment|projects?|work history|internship/i) ? 2 : all.some(function (l) { return ROLE.test(l) && (YEAR.test(l) || VERBS.indexOf(tokens(l)[0] || "") >= 0); }) || detail.length > 1 ? 1 : 0;
     var skills = hasHeading(all, /skills|competenc/i) ? 2 : all.some(function (l) { return l.split(",").length >= 3 && tokens(l).filter(function (w) { return KNOWN.indexOf(w) >= 0; }).length >= 2; }) ? 1 : 0;
-    return { text: text, proof: outsideSkills(all), hasName: all.length > 0 && /[A-Za-z\u00C0-\u024F]{2,}/.test(all[0]), email: mail ? "ok" : "",
-      phone: /(\+?\d[\d ()-]{7,}\d)/.test(text.replace(/\b(19|20)\d\d\s*[-\u2013]\s*(19|20)\d\d\b/g, "")) ? "ok" : "",
+    var section = "", dated = [];
+    all.forEach(function (l) {
+      if (l.length < 45 && SECTION.test(l.replace(BUL, ""))) { section = l; return; }
+      var study = /education|academic|qualification/i.test(section) || DEGREE.test(l) || DEGREE_WORD.test(l);
+      var work = !study && (WORKSEC.test(section) && !/project/i.test(section) || ROLE.test(l));
+      if (study || work || RANGE.test(l)) dated.push({ line: l, kind: study ? "edu" : work && !/expected/i.test(l) ? "job" : "" });
+    });
+    var phone = /(\+?\d[\d ()-]{7,}\d)/.test(text.replace(/\b(19|20)\d\d\s*[-\u2013]\s*(19|20)\d\d\b/g, "")) ? "ok"
+      : /(^|\n|\|)\s*(phone|mobile|cell|tel|whatsapp)(\s*(no\.?|number))?\s*[:\-]\s*\S/i.test(text) ? "bad" : "";
+    var undated = (edu || exp) && !YEAR.test(text) ? ["years to your education", "dates to your jobs"] : [];
+    return { listy: found.listy, dated: dated, undated: undated, text: text, proof: outsideSkills(all), hasName: all.length > 0 && realName(all[0]),
+      email: mail ? "ok" : /\S@|@\S|\be-?mail\s*:\s*\S/i.test(text) ? "bad" : "",
+      phone: phone,
       link: /(linkedin\.com|github\.com|orcid\.org|https?:\/\/)/i.test(text) ? "ok" : "",
       edu: edu, exp: exp, skills: skills, summary: hasHeading(all, /profile|summary|objective|about me/i), detail: detail, bare: found.bare, theme: null };
   }
@@ -572,7 +681,7 @@
     empty.classList.remove("is-warn");
     if (!total) {
       empty.textContent = !jobText ? "Paste a job description to see which of its keywords your CV has."
-        : !r ? "Type your CV in the Build CV tab, or check a file, then analyze." : "Paste the full job description so we can find its keywords.";
+        : !r ? "Type your CV in the Build CV tab, or check a file, then analyze." : r.notJob ? "This does not look like a job description. Paste the advert\u2019s duties and requirements." : "Paste the full job description so we can find its keywords.";
       return;
     }
     var pc = Math.round(100 * found / total);
