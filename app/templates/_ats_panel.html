@@ -16,6 +16,7 @@
             <div class="ats-say">
               <h3 data-ats-label role="status">{{ 'Upload your CV to get a score' if up else 'Start your CV to get a score' }}</h3>
               <p data-ats-desc></p>
+              <div class="ats-meter" data-ats-meter aria-hidden="true" hidden><i></i><i></i></div>
               <div class="ats-split" data-ats-split hidden><span data-ats-splittext></span><button type="button" class="linkbtn" data-ats-jdclear hidden>Remove job description</button></div>
               <div class="ats-row">{% if up %}<button type="button" class="btn btn-primary" data-ats-pick>{{ icon('file', 'icon-sm') }}Choose your CV file</button>{% endif %}<button type="button" class="btn btn-primary" data-ats-recheck>{{ icon('clock', 'icon-sm') }}Recheck CV</button><span class="hint" data-ats-when></span></div>
             </div>

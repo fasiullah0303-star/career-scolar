@@ -56,8 +56,8 @@
   <div class="cvx-panels">
   <div class="cvx-panel" id="panel-ats" role="tabpanel" aria-labelledby="tab-ats" data-panel="ats" data-off>
     <div class="cvx-tabs ats-switch" role="tablist" aria-label="Which CV to check">
-      <button type="button" role="tab" id="sys-builder" aria-controls="ats-builder" aria-selected="true" data-sys="builder">{{ icon('edit') }}<span>Website CV<small>Made in this CV Builder</small></span><b data-sys-score="builder">&ndash;</b></button>
-      <button type="button" role="tab" id="sys-upload" aria-controls="ats-upload" aria-selected="false" tabindex="-1" data-sys="upload">{{ icon('file') }}<span>Uploaded CV<small>A PDF or Word file you have</small></span><b data-sys-score="upload">&ndash;</b></button>
+      <button type="button" role="tab" id="sys-builder" aria-controls="ats-builder" aria-selected="true" data-sys="builder"><i class="sys-ico">{{ icon('edit') }}</i><span><span class="sys-name">Website CV</span><small>Made in this CV Builder</small></span><b data-sys-score="builder">&ndash;</b></button>
+      <button type="button" role="tab" id="sys-upload" aria-controls="ats-upload" aria-selected="false" tabindex="-1" data-sys="upload"><i class="sys-ico">{{ icon('file') }}</i><span><span class="sys-name">Uploaded CV</span><small>PDF or Word file</small></span><b data-sys-score="upload">&ndash;</b></button>
     </div>
     {{ ats_panel('builder', 'Website CV') }}
     {{ ats_panel('upload', 'Uploaded CV') }}

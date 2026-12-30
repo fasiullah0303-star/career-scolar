@@ -577,7 +577,7 @@
     var kwBox = $("[data-ats-kw]"), jd = $("[data-ats-jd]"), source = $("[data-ats-source]");
     var card = $("[data-ats-card]"), badge = $("[data-ats-badge]"), desc = $("[data-ats-desc]"), when = $("[data-ats-when]"), recs = $("[data-ats-recs]");
     var allButton = $("[data-ats-all]"), allBox = $("[data-ats-allbox]"), allList = $("[data-ats-alllist]"), sum = $("[data-ats-sum]"), missingBox = $("[data-ats-missing]"), notes = $("[data-ats-notes]");
-    var split = $("[data-ats-split]"), splitText = $("[data-ats-splittext]"), jdClear = $("[data-ats-jdclear]"), recheckButton = $("[data-ats-recheck]");
+    var split = $("[data-ats-split]"), splitText = $("[data-ats-splittext]"), jdClear = $("[data-ats-jdclear]"), meter = $("[data-ats-meter]"), recheckButton = $("[data-ats-recheck]");
     var tabScore = document.querySelector("[data-sys-score=" + kind + "]"), after = null, timer;
 
     function rec(t) {
@@ -698,6 +698,9 @@
     function points(r, jobText) {
       split.hidden = !r && !jobText;
       jdClear.hidden = !jobText;
+      meter.hidden = !r;                                          // the same two numbers as one bar of 100: 75 for the CV, 25 for the job
+      meter.style.setProperty("--cv", String(r ? r.cvPoints / 75 : 0));
+      meter.style.setProperty("--job", String(r ? r.jobPoints / 25 : 0));
       splitText.textContent = (r ? "CV: " + r.cvPoints + "/75 \u00b7 " : "")
         + (r && r.matched ? "Job match: " + r.jobPoints + "/25" : jobText ? (r ? "Job match: this text is not counted" : "A job description is saved for this check") : "Job match: not checked")
         + (r && r.limited ? " \u00b7 Limited to " + r.score + " by the job match" : "");
