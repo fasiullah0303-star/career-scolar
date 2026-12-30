@@ -691,18 +691,28 @@
     });
     window.addEventListener("afterprint", function () { document.title = oldTitle; if (exampleBefore) { example = true; draw(collect()); } });
 
-    var clears = $$("[data-clear]"), clearTimer;
+    /* Two presses, in the same place. The button beside the status line must not grow or move between them, or the second press of a
+       mouse lands next to it: it keeps its size and only its short label changes. A double click counts as one press. */
+    var clears = $$("[data-clear]"), clearTimer, askedAt = 0;
     function ask(on) {
-      clears.forEach(function (x) { x.classList.toggle("is-confirm", on); $("[data-clear-text]", x).textContent = on ? "Press again to delete everything" : "Clear CV"; });
+      [status].concat(clears).forEach(function (x) { x.style.width = on ? x.getBoundingClientRect().width + "px" : ""; });
+      status.classList.toggle("is-asking", on);
+      status.textContent = on ? "Press again to delete it" : "Autosaves on this device";
+      clears.forEach(function (x) {
+        x.classList.toggle("is-confirm", on);
+        $("[data-clear-text]", x).textContent = !on ? "Clear CV" : x.classList.contains("cvx-wide") ? "Press again to delete everything" : "Delete all?";
+        if (on) x.setAttribute("aria-label", "Delete all? Press again to delete everything"); else x.removeAttribute("aria-label");
+      });
     }
     clears.forEach(function (clear) {
       clear.addEventListener("click", function () {
         if (!clear.classList.contains("is-confirm")) {
           ask(true);
-          status.textContent = "Press the button again to delete your draft from this device.";
-          clearTimer = setTimeout(function () { ask(false); status.textContent = "Autosaves on this device"; }, 6000);
+          askedAt = Date.now();
+          clearTimer = setTimeout(function () { ask(false); }, 10000);
           return;
         }
+        if (Date.now() - askedAt < 400) return;
         clearTimeout(clearTimer);
         store.del(DRAFT_KEY); store.del(THEME_KEY); store.del("cs_cv_jd"); store.del("cs_upload_jd"); location.reload();
       });

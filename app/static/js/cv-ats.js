@@ -172,15 +172,22 @@
     "UI/UX|UX/UI|UI/UX design|UX/UI design; UX|user experience|UX design; UI design|user interface design|user interface|UI; User research|UX research; Wireframing|wireframes; Prototyping; Figma; Adobe XD; Photoshop|Adobe Photoshop; Illustrator|Adobe Illustrator; InDesign|Adobe InDesign; Premiere Pro|Adobe Premiere|Adobe Premiere Pro; After Effects|Adobe After Effects; Canva; Graphic design; Video editing; Blender",
     // engineering and construction
     "CAD|computer-aided design; AutoCAD|Auto CAD; SolidWorks; CATIA; ANSYS; Revit; SketchUp; Civil 3D; ETABS; STAAD.Pro|STAAD; FEA|finite element analysis; CFD|computational fluid dynamics; PLC|PLC programming|programmable logic controllers; SCADA; HMI; LabVIEW; Simulink; PCB design|PCB; 3D printing; 3D modelling; BIM|building information modelling; HVAC; Primavera P6|Primavera; Microsoft Project|MS Project; Construction management; Site supervision; Quantity surveying; Bill of quantities|BOQ; Surveying; ISO 9001",
+    "Welding; Machining|CNC; Electrical wiring; Preventive maintenance; Concrete testing; Cost estimation; Structural analysis; Site inspection; Tendering",
     // laboratory and health
     "HPLC; GC-MS; LC-MS; ICP-MS; PCR|polymerase chain reaction; qPCR; RNA-seq|RNA sequencing; DNA sequencing|next-generation sequencing; Gene editing; ELISA; Western blot; Cell culture; Microscopy; Spectroscopy; NMR; FTIR; XRD; SEM; Flow cytometry; DNA extraction; Gel electrophoresis; Bioinformatics; CRISPR; Laboratory work|lab work; GMP|good manufacturing practice; GLP|good laboratory practice",
     "Medical degree; MBBS; Clinical trials; Clinical research; Clinical experience; Patient care; Nursing; Pharmacology; Phlebotomy; First aid; CPR; ECG; Public health; Epidemiology; Infection control; Electronic health records|EHR|electronic medical records|EMR",
+    "Medication administration|administering medication|administration of medication; Wound care; Vital signs; Cannulation|IV cannulation; BLS|basic life support; ACLS|advanced cardiac life support; ICU|intensive care|intensive care unit; Triage; Patient assessment; Patient safety; Patient education; Emergency care; Vaccination; Radiology; Ultrasound; Physiotherapy; Dispensing",
     // business, finance and marketing
     "SEO|search engine optimization; Digital marketing; Social media|social media marketing|social media management; Content writing|copywriting; Content marketing; Email marketing; Mailchimp; Google Ads|Google AdWords; Facebook Ads|Meta Ads; Market research; CRM|customer relationship management; Salesforce; HubSpot; Customer service|customer support",
-    "Accounting; Auditing; Bookkeeping; Accounts payable; Accounts receivable; Bank reconciliation|account reconciliation; Financial analysis; Financial reporting; Financial modelling; Budgeting; Taxation; Payroll; Profit and loss|P&L; IFRS; GAAP; ACCA; QuickBooks; Xero; ERP|enterprise resource planning; SAP; Risk management; Supply chain|supply chain management; Procurement; Inventory management; Logistics",
+    "Accounting; Auditing; Bookkeeping; Accounts payable; Accounts receivable; Bank reconciliation|account reconciliation; Journal entries|journal vouchers; General ledger; Month-end closing|month-end close|monthly closing|year-end closing|year-end close; Depreciation; Variance analysis; Cash flow|cash flow forecasting|cash flow management; Internal controls; Financial statements; Fixed assets|fixed asset register; Accruals; Invoicing; Credit control; Treasury; Consolidation; Cost accounting; Management accounting|management accounts; Financial analysis; Financial reporting; Financial modelling; Budgeting; Taxation; Income tax; Sales tax|GST|VAT; Withholding tax; Tax returns|tax filing; External audit|statutory audit; Internal audit; Payroll; Profit and loss|P&L; IFRS; GAAP; QuickBooks; Xero; Tally; Peachtree; NetSuite|Oracle NetSuite; ERP|enterprise resource planning; SAP; Risk management; Supply chain|supply chain management; Procurement; Inventory management; Logistics",
+    // professional qualifications
+    "ACCA; Chartered accountant|chartered accountancy|CA; ICMA; CMA; CIMA; CPA; CFA; ICAEW",
+    "B.Ed|Bachelor of Education; M.Ed|Master of Education; PGCE; QTS; CELTA; TESOL; TEFL",
+    "Talent acquisition; Onboarding; Performance management; Employee relations; Labour law; Lead generation; Account management; Cold calling; Merchandising; Point of sale|POS; Food safety|HACCP; Housekeeping; Front desk|front office; Catering; Warehouse management|warehousing; Fleet management; Customs clearance; Vendor management; Purchasing",
+    "Legal research; Legal drafting|contract drafting; Litigation; Contract management; Due diligence; Compliance|regulatory compliance; Office administration|office management; Record keeping; Calendar management; Minute taking; Proposal writing; Needs assessment; Case management; Capacity building; Community mobilisation; Journalism; Proofreading; Photography; Public speaking",
     "Business development; Business analysis; Project management; Product management; Operations management; Change management; Event management; Stakeholder management; Human resources|HR; Recruitment; Microsoft Office|MS Office|Office 365|Microsoft 365; Microsoft Word|MS Word|Word; PowerPoint|Microsoft PowerPoint|MS PowerPoint",
     // education, research and languages
-    "Teaching; Lesson planning|lesson plans; Classroom management; Google Classroom; Curriculum development|curriculum design; Curriculum; Academic writing; Report writing; Technical writing; Grant writing; Research methods|research methodology; Qualitative research|qualitative analysis; Quantitative research|quantitative analysis; Literature review; Fieldwork|field work; Survey design; Monitoring and evaluation|M&E; Translation; IELTS; TOEFL"];
+    "Teaching; Lesson planning|lesson plans|lesson preparation; Classroom management|classroom discipline; Google Classroom; Formative assessment; Summative assessment; Differentiated instruction|differentiated learning|differentiated teaching; Safeguarding|child protection; SEN|SEND|special educational needs|special needs; Inclusive education; IGCSE; O Level; A Level; GeoGebra; Moodle; Kahoot; Interactive whiteboard|smartboard; Behaviour management; Schemes of work; Parent communication|parent-teacher meetings; Exam preparation; Student engagement; Online teaching|e-learning; Extracurricular activities|co-curricular activities; Phonics; Montessori; STEM; Curriculum development|curriculum design; Curriculum; Academic writing; Report writing; Technical writing; Grant writing; Research methods|research methodology; Qualitative research|qualitative analysis; Quantitative research|quantitative analysis; Literature review; Fieldwork|field work; Survey design; Monitoring and evaluation|M&E; Translation; IELTS; TOEFL"];
   // Words nearly every advert uses. They are shown in a group of their own and can never decide the match.
   var GENERAL = ["communication|communication skills|written communication|verbal communication; teamwork|team work|team player|collaboration; leadership; problem solving; critical thinking; time management; stakeholders; business; marketing; sales; research; internship",
     "strategy; strategic; growth; customers; clients; operations; management; planning; reporting; reports; organisation skills|organisational skills; innovation; creativity; adaptability; multitasking; interpersonal skills; presentations|presentation skills; negotiation; flexibility; decision making; analytical skills|analytical; analysis; data; software; technology; technical; digital",
@@ -189,7 +196,7 @@
   var SHORT_OK = /^(ai|ml|bi|r|go|qa|ux)$/i;
   // Names that are also everyday words or units: these need a capital letter, or another skill beside them in a list.
   var EVERYDAY = {}, LONE = { r: true, go: true, julia: true, c: true }, CAPITALS = { ml: true, bi: true, sem: true, rest: true };
-  "excel word react flask node express spring spark swift rust ruby dart hive jest cypress unity blender slack rails ml bi sem rest".split(" ").forEach(function (w) { EVERYDAY[w] = true; });
+  "excel word react flask node express spring spark swift rust ruby dart hive jest cypress unity blender slack rails ml bi sem rest ca".split(" ").forEach(function (w) { EVERYDAY[w] = true; });
 
   // Text cut into words that remember where they stood, so a keyword can be shown exactly as it was written.
   function scan(text) {
@@ -213,6 +220,12 @@
       });
     });
   });
+  // Skills told as a sentence: "plan and deliver engaging lessons" is lesson planning. Verb first, then its object a few words later.
+  var TOLD = [["Lesson planning", "plan|prepar|deliver", "lessons?(?! learn)"], ["Classroom management", "manag", "class(?:es|rooms?)"], ["Bank reconciliation", "reconcil", "bank"],
+    ["Budgeting", "prepar|manag|develop", "budgets?"], ["Financial statements", "prepar", "financial (?:statements|accounts)"], ["Tax returns", "prepar|fil", "tax returns?"], ["Data analysis", "analy[sz]", "data"],
+    ["Patient care", "car(?:e|ed|ing) for|treat", "patients?"], ["Payroll", "process|prepar", "salaries"]].map(function (x) {
+    return { name: x[0], re: new RegExp("\\b(?:" + x[1] + ")(?:e|s|es|d|ed|ing|ned|ning)?\\b[^.,;:\\n]{1,32}?\\b" + x[2] + "\\b", "gi") };
+  });
   function between(s, i) { return s.text.slice(i ? s[i - 1].end : 0, i < s.length ? s[i].at : s.text.length); }      // what stands before word i
   // Is word i in a list with a skill whose name cannot mean anything else?
   function beside(s, i) {
@@ -231,11 +244,14 @@
       }
     });
   }
+  var ROW = [];                                                     // skill number -> its line in the list: skills of one kind share a line
+  SKILLS.forEach(function (row, i) { row.split(";").forEach(function () { ROW.push(i); }); });
   function isSkill(s, i) {
     var t = s[i], w = t.w, prev = i ? s[i - 1].w : "", next = s[i + 1] ? s[i + 1].w : "", big = /^[A-Z]/.test(t.raw);
     if (!EVERYDAY[w] && !LONE[w]) return true;
     if (w === "ml" && /^\d+$/.test(prev) || w === "bi" && /^-/.test(between(s, i + 1))) return false;                // 5 ml, bi-weekly
     if (beside(s, i)) return true;
+    if (w === "ca") return t.raw === "CA" && /^(inter|qualified|finalist|foundation|articleship|icap|icai|icab)$/.test(next);                                         // not "San Jose, CA"
     if (w === "c") return false;
     var alone = (!i || /[\n,;:|\u2022\/(]\s*$/.test(between(s, i))) && (i === s.length - 1 || /^\s*[\n,;|)\/]/.test(between(s, i + 1)));
     if (LONE[w]) return big && (alone || /^(in|with|using|of|know|like|and|or)$/.test(prev) || /^(developer|engineer|language|programming|scripts?|scripting|packages?|shiny)$/.test(next));
@@ -261,13 +277,24 @@
         if (ONE.hasOwnProperty(single(s[i].w)) && isSkill(s, i)) id = ONE[single(s[i].w)];
       }
       if (id !== undefined) {
-        out.push({ id: id, at: i, text: s.text.slice(s[i].at, s[i + len - 1].end).replace(/\s+/g, " ") });
+        out.push({ id: id, at: i, len: len, text: s.text.slice(s[i].at, s[i + len - 1].end).replace(/\s+/g, " ") });
         for (k = 0; k < len; k++) s[i + k].used = NAME[id].general ? "general" : "skill";
       }
       i += len;
     }
+    TOLD.forEach(function (x) {
+      s.text.replace(x.re, function (m, at) {
+        var first = 0, len;
+        while (s[first] && s[first].at < at) first++;
+        for (len = 0; s[first + len] && s[first + len].end <= at + m.length; len++) s[first + len].used = s[first + len].used || "skill";
+        var id = numberOf(x.name);
+        if (!out.some(function (h) { return h.id === id && h.at >= first && h.at < first + len; })) out.push({ id: id, at: first, len: len, told: true, text: m.replace(/\s+/g, " ") });
+        return m;
+      });
+    });
     return out;
   }
+  function numberOf(name) { for (var i = 0; i < NAME.length; i++) if (NAME[i].name === name) return i; }
 
   // Naming the first also shows the second: PostgreSQL is SQL, but SQL is not PostgreSQL. Looked for in the CV only.
   var IMPLIES = {};
@@ -275,7 +302,7 @@
     ["Excel", "spreadsheet"], ["VLOOKUP", "xlookup|lookups"], ["stakeholders", "senior managers|senior management"],
     ["API", "REST API|web services"], ["Git", "GitHub|GitLab"], ["Version control", "Git|GitHub|GitLab"], ["React", "React Native"], ["Spring", "Spring Boot"], [".NET", "ASP.NET"], ["NoSQL", "MongoDB|DynamoDB|Cassandra"], ["Agile", "Scrum|Kanban"],
     ["UX", "UI/UX"], ["UI design", "UI/UX"], ["AI", "Generative AI"], ["Linux", "Ubuntu"],
-    ["Financial reporting", "Profit and loss"], ["CRM", "Salesforce|HubSpot"], ["SEM", "Google Ads|search engine marketing"], ["Google Ads", "SEM"],
+    ["Financial reporting", "Profit and loss|Financial statements"], ["ERP", "SAP|NetSuite|Microsoft Dynamics"], ["Oracle", "NetSuite"], ["Taxation", "Income tax|Sales tax|Withholding tax|Tax returns"], ["Auditing", "External audit|Internal audit"], ["Behaviour management", "Classroom management"], ["Teaching", "taught"], ["CRM", "Salesforce|HubSpot"], ["SEM", "Google Ads|search engine marketing"], ["Google Ads", "SEM"],
     ["CAD", "AutoCAD|SolidWorks|CATIA"], ["Construction management", "Site supervision"], ["Site supervision", "Construction management"], ["Automation", "PLC"],
     // medicine and health, including the words used in Pakistan
     ["Medical degree", "MBBS"], ["MBBS", "Medical degree"], ["internship", "house job|house officer"], ["Clinical experience", "Patient care|house job"],
@@ -288,13 +315,16 @@
     return { ids: ids, words: stems(text) };
   }
   function byName(cv, name) {
-    var i, found = "";
-    for (i = 0; i < NAME.length; i++) if (NAME[i].name === name) return cv.ids[i] ? cv.ids[i][0] : "";
-    if (cv.words.indexOf(stems(name)) >= 0) found = name;
-    return found;
+    var id = numberOf(name);
+    if (id !== undefined) return cv.ids[id] ? cv.ids[id][0] : "";
+    return cv.words.indexOf(stems(name)) >= 0 ? name : "";
   }
   // How the CV names this keyword: "" not at all, null in the advert's own words, otherwise the other words it uses.
   function named(cv, k) {
+    if (k.any) {                                                    // "SAP or Oracle": one of them is enough
+      var each = k.any.map(function (x) { return named(cv, x); });
+      return each.indexOf(null) >= 0 ? null : each.filter(Boolean)[0] || "";
+    }
     var ways = k.id === undefined ? null : cv.ids[k.id];
     if (ways) return ways.some(function (w) { return stems(w).trim() === k.key || w.toLowerCase() === k.term.toLowerCase(); }) ? null : ways[0];
     if (!k.exact && cv.words.indexOf(" " + k.key + " ") >= 0) return null;
@@ -305,19 +335,33 @@
 
   // Capital letters that are not a skill: money, countries, degrees, companies and the like.
   var NOT_SKILL = /^(usa|uae|eur|usd|gbp|pkr|inr|aed|sar|ngo|ingo|ceo|cto|cfo|coo|gpa|cgpa|msc|bsc|bba|phd|llc|llp|ltd|inc|faq|pdf|docx|asap|tba|tbd|dob|cnic|url|eoe|pto|gmt|pst|est|cet|utc|covid.*|jd|id|am|pm|vip|n\/a)$/;
-  /* The advert's keywords, most telling first: { term: as the advert writes it, key, id, n: times named, kind }.
-     kind "skill" is on the list above or an abbreviation, "word" is another term the advert uses, "general" is a word most adverts use. */
+  // Words adverts are padded with. Unlike a skill, nobody can "have" them.
+  var FILLER = {};
+  ("following follow follows followed educational internal external qualified qualification qualifications suitable passionate dedicated enthusiastic motivated dynamic reliable responsible committed organised organized " +
+   "teacher accountant nurse lecturer professor tutor doctor officer clerk supervisor director head staff member members colleague colleagues school schools college hospital firm client-facing organisation-wide " +
+   "secondary primary female male encouraged registered valid licence license fluent english urdu age aged growing leading reputable established successful successfully effective efficient efficiently timely accurate accurately daily weekly monthly " +
+   "regular regularly routine various several multiple assigned assist assisting oversee overseeing coordinate coordinating collaborate collaborating participate participating carry handle handling lead monitor monitoring conduct conducting assess assessing " +
+   "implement implementing improve improving promote promoting engage engaging create creating build building write writing keep keeping take taking give given report policies policy procedures procedure standards standard guidelines rules needs aligned another " +
+   "interested interest commitment willingness willing patience professionalism attitude personality pressure deadlines shift shifts environment culture mission vision package market-competitive competitive attractive email contact visit website office-based " +
+   "field sector similar equivalent plus bonus advantage least minimum maximum age limit gender lahore karachi islamabad rawalpindi peshawar pakistan").split(" ").forEach(function (w) { FILLER[w] = true; });
+  // What may stand between two choices ("SAP or Oracle or another ERP"), and between items of the list before them ("ACCA, CA or ICMA").
+  var CHOICE = /^\s*[,(]?\s*(?:and\s*\/\s*)?or\s+(?:(?:an?|the|another|any|other|similar|equivalent|even|in|with|using)\s+)*$/i, COMMA = /^\s*,\s*$/;
+
+  /* The advert's keywords, most telling first: { term: as the advert writes it, key, id, n: times named, kind, any }.
+     kind "skill" is on the list above or an abbreviation, "word" is another term the advert repeats, "general" is a word most adverts use.
+     any: the advert offers a choice, such as "SAP or Oracle"; these are its keywords and one of them is enough. */
   function keywords(jd) {
     var s = scan(String(jd).split(/(?<=[.!?])\s+|\n+/).filter(function (x) { return !BOILER.test(x); }).join("\n"));
-    var found = {}, list = [], i, j;
-    function add(term, kind, id) {
+    var found = {}, list = [], seen = [], i, j;
+    function add(term, kind, id, at, len) {
       var shown = id !== undefined && term.replace(/[^a-z0-9+#]/gi, "").length < 3 && !SHORT_OK.test(term) && !/[+#&]/.test(term) ? NAME[id].name : term;
       if (/^[A-Z][a-z]+( [a-z]+)*$/.test(shown) && kind !== "skill") shown = shown.toLowerCase();
-      var key = stems(shown).trim(), at = id === undefined ? key : "#" + id;
-      if (found[at]) { found[at].n++; return; }
-      list.push(found[at] = { term: shown, key: key, id: id, n: 1, kind: kind, exact: id !== undefined && (EVERYDAY[term.toLowerCase()] || LONE[term.toLowerCase()] || /^\.net/i.test(term)) });
+      var key = stems(shown).trim(), as = id === undefined ? key : "#" + id;
+      if (found[as]) found[as].n++;
+      else list.push(found[as] = { term: shown, key: key, id: id, n: 1, kind: kind, exact: id !== undefined && (EVERYDAY[term.toLowerCase()] || LONE[term.toLowerCase()] || /^\.net/i.test(term)) });
+      if (kind === "skill") seen.push({ k: found[as], at: at, end: at + len, row: id === undefined ? -1 : ROW[id] });
     }
-    skillsIn(s).forEach(function (h) { add(h.text, NAME[h.id].general ? "general" : "skill", h.id); });
+    skillsIn(s).forEach(function (h) { add(h.told && h.len > 3 ? NAME[h.id].name : h.text, NAME[h.id].general ? "general" : "skill", h.id, h.at, h.len); });
     // Abbreviations not on the list, such as RT-PCR, unless the whole line is in capitals.
     var shouting = {};
     s.text.replace(/[^\n]+/g, function (l, at) { if (l.replace(/[^A-Z]/g, "").length > 0.6 * l.replace(/[^A-Za-z]/g, "").length && l.split(/\s+/).length > 2) shouting[at] = at + l.length; return l; });
@@ -327,11 +371,35 @@
       for (j = i; s[j + 1] && !s[j + 1].used && between(s, j + 1) === "-" && /^[A-Z0-9]+$/.test(s[j + 1].raw); j++);
       var term = s.text.slice(s[i].at, s[j].end);
       if (term.length < 3 || STOP[term.toLowerCase()] || NOT_SKILL.test(term.toLowerCase()) || loud(s[i])) continue;
-      add(term, "skill");
+      add(term, "skill", undefined, i, j - i + 1);
       for (; i <= j; i++) s[i].used = true;
       i--;
     }
-    function ordinary(t) { return t && !t.used && t.w.length > 2 && !STOP[t.w] && !/^\d/.test(t.w) && !NOT_SKILL.test(t.w); }
+
+    // Choices. The two names around "or" always belong together; names before them only when they are the same kind of thing, so
+    // "ACCA, CA or ICMA" is one choice of three, and "Python, Django or Flask" is Python and one of the other two.
+    seen.sort(function (a, b) { return a.at - b.at; });
+    var sets = [], inSet = [];
+    function gap(a, b) { return s.text.slice(s[a.end - 1].end, s[b.at].at); }
+    for (i = 1; i < seen.length; i++) {
+      if (seen[i].at < seen[i - 1].end || !CHOICE.test(gap(seen[i - 1], seen[i]))) continue;
+      for (j = i - 1; j > 0 && inSet.indexOf(j) < 0 && seen[j - 1].end <= seen[j].at && COMMA.test(gap(seen[j - 1], seen[j])) && seen[j - 1].row === seen[j].row; j--);
+      var set = inSet.indexOf(i - 1) >= 0 ? sets[sets.length - 1] : [];
+      if (!set.length) { sets.push(set); for (; j < i; j++) { set.push(j); inSet.push(j); } }
+      set.push(i); inSet.push(i);
+    }
+    sets.forEach(function (set) {
+      var any = set.map(function (x) { return seen[x].k; }).filter(function (k, x, all) { return all.indexOf(k) === x; });
+      // A choice between skills one of which the advert also asks for by itself adds nothing.
+      var alone = any.some(function (k) { return seen.some(function (o, x) { return o.k === k && inSet.indexOf(x) < 0; }); });
+      list = list.filter(function (k) { return any.indexOf(k) < 0 || seen.some(function (o, x) { return o.k === k && inSet.indexOf(x) < 0; }); });
+      if (alone || any.length < 2) { if (any.length === 1 && list.indexOf(any[0]) < 0) list.push(any[0]); return; }
+      var names = any.map(function (k) { return k.term; });
+      var both = { term: names.slice(0, -1).join(", ") + " or " + names[names.length - 1], key: any.map(function (k) { return k.key; }).join(" "), n: any[0].n, kind: "skill", any: any };
+      if (!list.some(function (k) { return k.term === both.term; })) list.push(both);
+    });
+
+    function ordinary(t) { return t && !t.used && t.w.length > 2 && !STOP[t.w] && !FILLER[t.w] && !/^\d|ly$/.test(t.w) && !NOT_SKILL.test(t.w); }
     var pairs = {}, pair;
     for (i = 0; i + 1 < s.length; i++) if (ordinary(s[i]) && ordinary(s[i + 1]) && /^\s+$/.test(between(s, i + 1))) {
       pair = s[i].w + " " + s[i + 1].w;
@@ -345,8 +413,10 @@
 
     var often = function (a, b) { return b.n - a.n; }, of = function (kind) { return list.filter(function (k) { return k.kind === kind; }).sort(often); };
     var skills = of("skill").slice(0, 30), words = of("word"), general = of("general");
-    // With enough real skills to go by, other words only count when they are repeated, and then only a little.
-    if (skills.length >= 5) { words = words.filter(function (k) { return k.n > 1; }); general = general.concat(words).sort(often); words = []; }
+    // A word that is on no list only counts when the advert repeats it, unless there is next to nothing else to go by. With enough real
+    // skills it counts as little as a general word.
+    if (skills.length >= 3) words = words.filter(function (k) { return k.n > 1; });
+    if (skills.length >= 5) { general = general.concat(words).sort(often); words = []; }
     general = general.slice(0, 6);
     general.forEach(function (k) { k.kind = "general"; });
     return skills.concat(words.slice(0, Math.max(0, 18 - skills.length)), general);
@@ -362,6 +432,17 @@
     "raised ran recorded recruited redesigned reduced refactored researched resolved reviewed revised saved scheduled secured served set shipped simplified solved sourced spearheaded standardised " +
     "standardized started streamlined strengthened supervised supported surveyed taught tested tracked trained translated tutored updated upgraded validated volunteered won wrote fixed made held taught began brought drew grew kept sold spoke chose sent transformed queried mined aggregated segmented cleaned interpreted visualised visualized benchmarked profiled computed classified detected architected containerised containerized packaged extended accelerated scaled boosted lowered shortened onboarded reported communicated prototyped experimented simulated calibrated tuned iterated").split(" ");
   function isAction(line) { var w = tokens(line.replace(BUL, ""))[0] || ""; return VERBS.indexOf(w) >= 0 || (w.length > 4 && /ed$/.test(w) && WEAK.indexOf(w) < 0); }
+  // "Manage" is right for a job you still have. The same words are also nouns, so a job title or "Test results" does not count.
+  var NOW = {};
+  VERBS.forEach(function (v) { if (/ed$/.test(v)) [v.slice(0, -1), v.slice(0, -2), v.slice(0, -2).replace(/(.)\1$/, "$1"), v.replace(/ied$/, "y")].forEach(function (x) { NOW[x] = true; }); });
+  "build lead teach write run make hold keep grow draw drive sell speak send oversee win serve set cut begin bring".split(" ").forEach(function (v) { NOW[v] = true; });
+  function startsWell(line) {
+    var w = line.replace(BUL, "").toLowerCase().match(/[a-z]+|\d+/g) || [];
+    if (isAction(line)) return true;
+    if (!NOW[w[0]] || w.length < 4) return false;
+    return !(/^(test|report|design|plan|research|record|survey|review|support|schedule|process|project|program|programme|model|sample|control|balance|experiment|profile|lead|set|cut|run|start|map|track|market|edit|guide|coach|mentor|tutor)$/.test(w[0]) &&
+      /^(of|for|in|at|on|with|is|was|are|and|to|results?|reports?|assistants?|interns?|officers?|managers?|analysts?|engineers?|developers?|teachers?|projects?|experience|skills?|work|plans?|teams?|lab|department|group|papers?|methods?|data)$/.test(w[1]));
+  }
   var WEAK = ["worked", "helped", "tried", "participated", "involved", "used", "based", "related", "required"];
   var BUL = /^\s*[-\u2022\u25aa\u25cf\u2013*]\s*/;
 
@@ -380,7 +461,7 @@
   // A skill written more than four times is counted as if it stood there three times: { names, extra: words to leave out }.
   function repeats(text) {
     var seen = {}, out = { names: [], extra: 0 };
-    skillsIn(scan(text)).forEach(function (h) { if (!NAME[h.id].general) (seen[h.id] = seen[h.id] || []).push(h.text); });
+    skillsIn(scan(text)).forEach(function (h) { if (!NAME[h.id].general && !h.told) (seen[h.id] = seen[h.id] || []).push(h.text); });
     Object.keys(seen).forEach(function (id) {
       if (seen[id].length < 5) return;
       out.names.push("\u201c" + seen[id][0] + "\u201d (" + seen[id].length + " times)");
@@ -452,7 +533,7 @@
     part("Main sections", sec, 25);
 
     var detail = doc.detail.filter(function (l) { return heavy.indexOf(l) < 0; }), lineCount = detail.length;
-    var verbs = detail.filter(isAction).length, plain = detail.filter(function (l) { return !isAction(l); })[0];
+    var verbs = detail.filter(startsWell).length, plain = detail.filter(function (l) { return !startsWell(l); })[0];
     var numbers = detail.filter(function (l) { return /\d/.test(l); }).length;
     var v = lineCount ? Math.round(8 * Math.min(1, verbs / Math.max(4, Math.min(lineCount, 6)) / 0.7)) : 0;       // most lines, not every line
     var m = lineCount ? Math.round(8 * Math.min(1, numbers / Math.max(4, Math.min(lineCount, 6)) / 0.4)) : 0;
@@ -461,7 +542,7 @@
     var bare = (doc.bare || [])[0];
     if (!lineCount) tip(16, (bare ? "Under \u201c" + bare + "\u201d" : "Under each job or project") + ", write two or three short lines about what you did and achieved.", 0, bare ? "Describe \u201c" + bare + "\u201d" : "Describe what you did", "experience");
     else {
-      if (plain && verbs / lineCount < 0.7) tip(8 - v, "Start your lines with action words such as Led, Built, Analysed or Organised. This one does not: \u201c" + (plain.length > 60 ? plain.slice(0, 60) + "\u2026" : plain) + "\u201d", 0, "Start lines with action words", "experience");
+      if (plain && verbs / lineCount < 0.7) tip(8 - v, "Start your lines with action words such as Led, Built, Analysed or Organised (Lead or Manage for a job you still have). This one does not: \u201c" + (plain.length > 60 ? plain.slice(0, 60) + "\u2026" : plain) + "\u201d", 0, "Start lines with action words", "experience");
       if (numbers / lineCount < 0.4) tip(8 - m, "Show results with numbers where you honestly can: how many, how much, how often.", 0, "Add measurable results", "experience");
     }
     if (lineCount && lineCount < 4) tip(16 - v - m, "Add more lines about your work and projects: four or more short ones show what you can do.", 0, "Add a few more lines", "experience");

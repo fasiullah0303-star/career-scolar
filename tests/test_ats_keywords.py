@@ -35,3 +35,13 @@ def test_search_bar_shortcut_is_a_keyboard_badge():
     html = (APP / "templates/base.html").read_text(encoding="utf-8")
     assert re.search(r'<kbd class="gx-kbd" data-gx-kbd>Ctrl K</kbd>', html)
     assert "`" not in re.search(r'<a class="gx-cmdpill".*?</a>', html, re.S).group(0)
+
+
+def test_clear_cv_button_stays_under_the_mouse_between_the_two_presses():
+    js = (APP / "static/js/cv.js").read_text(encoding="utf-8")
+    assert "x.style.width = on ? x.getBoundingClientRect().width" in js                      # it used to grow and move to the next line
+    assert "Date.now() - askedAt < 400" in js                                                # a double click must not delete a CV
+
+
+def test_a_finished_step_shows_its_tick_while_it_is_open():
+    assert 'textContent = done ? "\\u2713"' in (APP / "static/js/cv-ui.js").read_text(encoding="utf-8")

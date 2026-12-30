@@ -141,7 +141,7 @@
       b.classList.toggle("is-done", done);
       b.classList.toggle("is-current", key === current);
       if (key === current) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
-      $("[data-step-n]", b).textContent = done && key !== current ? "\u2713" : String(i + 1);
+      $("[data-step-n]", b).textContent = done ? "\u2713" : String(i + 1);          // as soon as the step is filled in, also while it is open
     });
     $("[data-count]").textContent = n + " of " + rows.length + " complete";
     $("[data-bar-fill]").style.width = Math.round(100 * n / rows.length) + "%";
