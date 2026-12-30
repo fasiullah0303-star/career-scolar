@@ -310,16 +310,5 @@
   }
   if (menu) { menu.addEventListener("click", function () { setMenu(side.getAttribute("data-open") !== "true"); }); scrim.addEventListener("click", function () { setMenu(false); }); }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
-  var tb = document.querySelector("[data-sm-theme]");
-  function themeLabel() { if (tb) tb.setAttribute("aria-checked", String(document.documentElement.getAttribute("data-theme") === "dark")); }
-  if (tb) {
-    themeLabel();
-    tb.addEventListener("click", function () {
-      var dark = document.documentElement.getAttribute("data-theme") !== "dark";
-      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-      try { localStorage.setItem("cs_theme", dark ? "dark" : "light"); } catch (e) { /* ignore */ }
-      themeLabel();
-    });
-  }
   document.addEventListener("click", function (e) { var r = e.target.closest("[data-sm-retry]"); if (r && SM.reload) SM.reload(); });
 })();

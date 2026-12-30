@@ -89,7 +89,7 @@
     }
     openers.forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); open(b); }); });
     var themeLink = $("[data-gx-theme]", dlg);
-    if (themeLink) themeLink.addEventListener("click", function (e) { e.preventDefault(); var t = $("[data-theme-toggle]"); dlg.close(); if (t) t.click(); });
+    if (themeLink) themeLink.addEventListener("click", function (e) { e.preventDefault(); var all = document.querySelectorAll("[data-mode]"), on = -1; for (var i = 0; i < all.length; i++) if (all[i].getAttribute("aria-pressed") === "true") on = i; dlg.close(); if (all.length) all[(on + 1) % all.length].click(); });
     document.addEventListener("keydown", function (e) {
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) { e.preventDefault(); if (dlg.open) dlg.close(); else open(); }
     });

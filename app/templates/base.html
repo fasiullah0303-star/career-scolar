@@ -35,10 +35,12 @@
 {% if theme_js %}<script>{{ theme_js|safe }}</script>{% else %}<script src="{{ url_for('static', filename='js/theme.js') }}"></script>{% endif %}
 {% if ld %}<script type="application/ld+json">{{ ld }}</script>{% endif %}
 <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/modes.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/back.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/palette.js') }}" defer></script>
 {% block buddy_js %}<script src="{{ url_for('static', filename='js/scholar-buddy.js') }}" defer></script>{% endblock %}
 {% block head_scripts %}{% endblock %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/black.css') }}">
 </head>
 {#- Google Tag Manager, Google Analytics and AdSense are NOT in this page. /static/js/site.js loads them only after the visitor allows them in the cookie banner (see consent()); the IDs below are only the switches it reads. -#}
 {% set consent_analytics = gtm_id or settings.ga_measurement_id %}
@@ -94,9 +96,7 @@
   </div>
   {% endif %}
   <div class="sb-foot">
-    <button class="theme-switch" type="button" data-theme-toggle role="switch" aria-checked="false">
-      <span class="ts-label">{{ icon('moon') }}Dark mode</span><span class="ts-track" aria-hidden="true"><span class="ts-knob"></span></span>
-    </button>
+    {% include "_mode_pick.html" %}
     <p class="sb-copy">© {{ now_year }} Scholar Career<br>All rights reserved.</p>
     {% if settings.whatsapp_url or settings.telegram_url or settings.facebook_url %}
     <div class="sb-social">
