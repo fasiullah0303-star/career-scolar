@@ -25,8 +25,7 @@ html[data-theme="dark"] .cvx, html[data-theme="dark"] .theme-dialog { --bg: #050
 .cvx-hero h1 span { display: block; color: var(--cvx-bright); }
 .cvx-hero p { margin: 8px 0 0; color: var(--muted); max-width: 46ch; }
 .cvx-start { margin-top: 14px; }
-.cvx-art { flex: none; width: min(360px, 40%); height: auto; }
-.art-flag path { fill: #0b6b3a; } .art-flag .art-flag-w { fill: #f1f5f9; } .art-flag .art-moon { fill: #fff; }
+.cvx-art { flex: none; width: min(318px, 36%); height: auto; }
 .art-sheet { fill: #fff; stroke: #cbd5e1; } .art-face { fill: #dbeafe; } .art-head { fill: #2563eb; }
 .art-line { fill: #cbd5e1; } .art-line.b { fill: #2563eb; }
 .art-book.a { fill: #1d4ed8; } .art-book.b { fill: #e2e8f0; }
