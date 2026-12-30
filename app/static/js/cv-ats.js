@@ -45,16 +45,16 @@
     "software development", "web development", "quality assurance", "quality control", "public health", "business development", "financial analysis", "supply chain",
     "lesson planning", "classroom management", "academic writing", "report writing", "research methods", "literature review", "field work", "laboratory work",
     "problem solving", "time management", "critical thinking", "microsoft office", "power bi", "version control", "rest api", "cloud computing", "user research",
-    "data visualization", "data cleaning", "pivot table", "ab testing", "stakeholder management", "computer vision", "graphic design", "content writing", "human resources", "risk management", "statistical analysis"];
+    "data visualization", "data cleaning", "medical degree", "clinical experience", "patient care", "construction management", "site supervision", "financial reporting", "data collection", "google ads", "pivot table", "ab testing", "stakeholder management", "computer vision", "graphic design", "content writing", "human resources", "risk management", "statistical analysis"];
   // Sentences about the employer's benefits or equality policy are not about the applicant.
   var BOILER = /equal opportunit|regardless of|welcome applications|pension|annual leave|days of leave|flexible working|employee benefits|we offer|diversity and inclusion/i;
   var KNOWN = ("python java javascript typescript sql r matlab excel word powerpoint tableau spss stata latex git github docker kubernetes linux aws azure react node django flask html css " +
     "autocad solidworks photoshop illustrator figma salesforce sap tensorflow pytorch pandas numpy gis arcgis accounting auditing marketing seo teaching research communication leadership teamwork "
-    + "c++ c# node.js next.js vue angular express golang rust kotlin swift php nlp opencv icp-ms gc-ms hplc pcr qgis revit ansys labview simulink hadoop spark mongodb postgresql jira excel-vba vba ielts toefl stakeholder stakeholders statistics dashboard dashboards vlookup forecasting").split(" ");
+    + "c++ c# node.js next.js vue angular express golang rust kotlin swift php nlp opencv icp-ms gc-ms hplc pcr qgis revit ansys labview simulink hadoop spark mongodb postgresql jira excel-vba vba ielts toefl stakeholder stakeholders statistics dashboard dashboards vlookup forecasting api javascript crm cad automation plc curriculum mbbs internship").split(" ");
 
   // Common ways of writing the same skill count as one.
   function canon(text) {
-    return String(text).replace(/natural[\s-]+language[\s-]+processing/gi, "nlp").replace(/\bnode\s?js\b/gi, "node.js").replace(/visualisation/gi, "visualization").replace(/\ba\s*\/\s*b\b/gi, "ab")
+    return String(text).replace(/natural[\s-]+language[\s-]+processing/gi, "nlp").replace(/\bnode\s?js\b/gi, "node.js").replace(/visualisation/gi, "visualization").replace(/\ba\s*\/\s*b\b/gi, "ab").replace(/\bp\s*&\s*l\b/gi, "profit and loss")
       .replace(/machine-learning/gi, "machine learning").replace(/(\d\s*)?\bML\b/g, function (m, amount) { return amount ? m : "machine learning"; });   // "5 ML" is millilitres
   }
   function tokens(text) {
@@ -71,7 +71,17 @@
   var SAME = [["sql", ["mysql", "postgresql", "postgres", "sqlite", "t-sql"]], ["ab testing", ["split test", "split testing"]],
     ["dashboard", ["looker studio", "data studio"]], ["data visualization", ["looker studio", "data studio", "tableau"]],
     ["statistics", ["statistical", "regression", "probability"]], ["excel", ["spreadsheet"]], ["vlookup", ["xlookup", "lookups"]],
-    ["stakeholder", ["senior managers", "senior management"]]];
+    ["stakeholder", ["senior managers", "senior management"]],
+    // computer science and IT
+    ["javascript", ["js"]], ["api", ["restful", "web services"]], ["version control", ["git", "github", "gitlab"]],
+    // business, finance and marketing
+    ["financial reporting", ["profit and loss"]], ["crm", ["salesforce", "hubspot"]], ["sem", ["google ads"]], ["google ads", ["sem"]],
+    // engineering
+    ["cad", ["autocad", "solidworks"]], ["construction management", ["site supervision"]], ["site supervision", ["construction management"]], ["automation", ["plc"]],
+    // medicine and health, including the words used in Pakistan
+    ["medical degree", ["mbbs"]], ["mbbs", ["medical degree"]], ["internship", ["house job", "house officer"]], ["clinical experience", ["patient care", "house job"]],
+    // education and social sciences
+    ["curriculum", ["lesson planning", "lesson plans"]], ["statistical analysis", ["spss", "stata"]], ["data collection", ["fieldwork", "field work"]]];
   // How the CV names this keyword: "" not at all, null in the advert's own word, otherwise the other word it uses.
   function named(cv, k) {
     if (cv.indexOf(" " + k.key + " ") >= 0) return null;
@@ -658,7 +668,7 @@
   function refuse(why) { uploaded = null; paint(); msg.textContent = why; }
   function check(name, text) {
     if (tokens(text).length < 20) {
-      refuse("We could not read enough text from this. If the PDF is a scan or a picture, recruiting software cannot read it either: save it again from Word or a CV builder. In the print window choose \u201cSave as PDF\u201d, not \u201cMicrosoft Print to PDF\u201d.");
+      refuse(/\.docx$/i.test(name) ? "We could not find enough text in this Word file. Check that it is the right file and that your CV is typed in it, not pasted in as a picture." : "We could not read enough text from this. If the PDF is a scan or a picture, recruiting software cannot read it either: save it again from Word or a CV builder. In the print window choose \u201cSave as PDF\u201d, not \u201cMicrosoft Print to PDF\u201d.");
       return;
     }
     uploaded = { name: name, text: text };
@@ -685,6 +695,7 @@
     fileInput.value = "";
     if (!f) return;
     var kind = /\.pdf$/i.test(f.name) ? "pdf" : /\.docx$/i.test(f.name) ? "docx" : /\.txt$/i.test(f.name) ? "txt" : "";
+    if (/\.doc$/i.test(f.name)) { refuse("This is an older Word file (.doc). Open it in Word, choose Save As, pick Word Document (.docx) or PDF, and check that file."); return; }
     if (!kind) { refuse("Please choose a PDF, a Word file (.docx) or a text file."); return; }
     if (f.size > MAX_FILE) { refuse("That file is larger than 5 MB. A CV is usually much smaller."); return; }
     msg.textContent = "Reading your file\u2026";
