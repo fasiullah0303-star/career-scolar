@@ -79,6 +79,12 @@ html[data-theme="dark"] .cvx, html[data-theme="dark"] .theme-dialog { --bg: #050
 .ats-say h3 { margin: 0 0 4px; font-size: 1.2rem; }
 .ats-say p { margin: 0; color: var(--muted); }
 .ats-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.ats-split { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin-top: 6px; font-weight: 700; font-size: .92rem; }
+/* which CV is being checked; each side shows its own score */
+.ats-switch [role="tab"] { justify-content: flex-start; gap: 12px; padding: 8px 14px; text-align: left; }
+.ats-switch [role="tab"] span { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
+.ats-switch [role="tab"] small { display: block; color: var(--muted); font-weight: 500; font-size: .82rem; }
+.ats-switch [role="tab"] b { flex: none; font-size: 1.02rem; }
 .ats-src { justify-content: space-between; margin-top: 0; }
 .is-checking .ats-ring, .is-checking .recs { animation: cvx-shimmer .7s ease infinite alternate; }
 .ats-sub { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font-size: 1.02rem; }
@@ -159,6 +165,7 @@ html[data-theme="dark"] .cvx, html[data-theme="dark"] .theme-dialog { --bg: #050
 
 /* job description match */
 .show-jd .ats-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-ats="upload"].show-jd .ats-side { align-items: start; }          /* its file tool starts open, so the box beside it must not stretch */
 .show-jd .ats-sidehead, .show-jd .ats-tool[data-tool="jd"] { grid-column: 1 / -1; }
 .ats-tool[data-tool="jd"][open] { border-color: var(--cvx-bright); }
 .jd-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -422,6 +429,8 @@ body.cv-builder-in-view .sb, body.cv-builder-in-view .sb-restore { visibility: h
   .theme-acts { grid-template-columns: 1fr; }
   .mini-score { flex-direction: column; text-align: center; }
   .cvx-tabs [role="tab"] { flex-direction: column; gap: 3px; min-height: 56px; font-size: .8rem; }
+  .ats-switch [role="tab"] { align-items: center; justify-content: center; padding: 8px 6px; text-align: center; }
+  .ats-split { justify-content: center; }
   .ats-card { padding: 14px; }
   .ats-head { flex-direction: column; text-align: center; gap: 12px; }
   .ats-head .ats-row { justify-content: center; }

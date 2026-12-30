@@ -1,0 +1,98 @@
+{# One ATS check. The page has two that share nothing but this markup and the scoring rules in static/js/cv-ats.js:
+   "builder" reads the CV being written on this page, "upload" reads a file or pasted text. #}
+{% from "_macros.html" import icon with context %}
+{% macro ats_panel(kind, name) %}
+{% set up = kind == 'upload' %}
+    <section class="ats" id="ats-{{ kind }}" data-ats="{{ kind }}" role="tabpanel" aria-labelledby="sys-{{ kind }}"{% if up %} data-pdfjs="{{ url_for('static', filename='js/vendor-pdf.min.js') }}" data-pdfjs-worker="{{ url_for('static', filename='js/vendor-pdf.worker.min.js') }}" hidden{% endif %}>
+      <div class="ats-main">
+        <div class="ats-card" data-ats-card>
+          <div class="ats-cardhead">
+            <span class="ats-ico">{{ icon('shield') }}</span>
+            <div><h2>ATS Compatibility</h2><p><b>{{ name }}:</b> how easily recruiting software may read it</p></div>
+            <span class="ats-badge" data-ats-badge>Not started</span>
+          </div>
+          <div class="ats-head">
+            <div class="ats-ring" data-ats-ring role="img" aria-label="No ATS score yet"><span><b data-ats-num>&ndash;</b><small>/ 100</small></span></div>
+            <div class="ats-say">
+              <h3 data-ats-label role="status">{{ 'Upload your CV to get a score' if up else 'Start your CV to get a score' }}</h3>
+              <p data-ats-desc></p>
+              <div class="ats-split" data-ats-split hidden><span data-ats-splittext></span><button type="button" class="linkbtn" data-ats-jdclear hidden>Remove job description</button></div>
+              <div class="ats-row">{% if up %}<button type="button" class="btn btn-primary" data-ats-pick>{{ icon('file', 'icon-sm') }}Choose your CV file</button>{% endif %}<button type="button" class="btn btn-primary" data-ats-recheck>{{ icon('clock', 'icon-sm') }}Recheck CV</button><span class="hint" data-ats-when></span></div>
+            </div>
+          </div>
+          <div class="ats-row ats-src"><span class="hint" data-ats-source></span>{% if up %}<button type="button" class="btn btn-ghost btn-sm" data-ats-back hidden>Remove this CV</button>{% endif %}</div>
+          <div data-ats-recs>
+            <h3 class="ats-sub">{{ icon('bulb') }}Top improvement suggestions</h3>
+            <ul class="recs" data-ats-tips></ul>
+            <button type="button" class="ats-all" data-ats-all aria-expanded="false" aria-controls="ats-allbox-{{ kind }}">View all recommendations {{ icon('chev-down', 'icon-sm') }}</button>
+          </div>
+          <p class="ats-note">This score is our own checklist estimate. Real application systems share no standard score, every company's system is different, and no score guarantees an interview.</p>
+        </div>
+        <div class="ats-card allrecs" id="ats-allbox-{{ kind }}" data-ats-allbox hidden>
+          <div class="ats-cardhead">
+            <span class="ats-ico">{{ icon('list') }}</span>
+            <div><h2 tabindex="-1">All ATS recommendations</h2><p><b>{{ name }}:</b> every suggestion, most important first</p></div>
+            <button type="button" class="icon-btn" data-ats-close aria-label="Close all recommendations">{{ icon('x') }}</button>
+          </div>
+          <div class="allsum" data-ats-sum></div>
+          <div class="allhead"><h3 class="ats-sub">{{ icon('bulb') }}Detailed recommendations</h3><button type="button" class="btn btn-ghost btn-sm" data-ats-compact aria-pressed="false">Collapse all</button></div>
+          <div data-ats-alllist></div>
+          <button type="button" class="ats-all" data-ats-close>Close</button>
+        </div>
+      </div>
+
+      <aside class="ats-side" aria-label="{{ name }}: other ATS tools">
+        <h2 class="ats-sidehead">{{ icon('sliders') }}Other ATS tools</h2>
+        <details class="ats-tool" data-tool="jd">
+          <summary><span class="tool-ico t1">{{ icon('briefcase') }}</span><span><b>Match a job description</b><small>See which of its keywords your {{ 'uploaded CV' if up else 'website CV' }} has.</small></span>{{ icon('chevron', 'icon-sm tool-chev') }}</summary>
+          <div class="tool-body jd-grid">
+            <div class="jd-col">
+              <h3 class="jd-step"><span>1</span>Paste job description</h3>
+              <label class="sr-only" for="ats-jd-{{ kind }}">Job or programme description</label>
+              <textarea class="input" id="ats-jd-{{ kind }}" data-ats-jd rows="8" placeholder="Example: We are looking for a Python developer with experience in Django, machine learning and data analysis…"></textarea>
+              <span class="hint" data-ats-count>0 characters</span>
+              <button type="button" class="btn btn-primary jd-go" data-ats-analyze>{{ icon('search', 'icon-sm') }}Analyze match</button>
+              <p class="hint">Add a keyword only if it is true for you: an interviewer will ask about it.</p>
+            </div>
+            <div class="jd-col jd-result">
+              <h3 class="jd-step"><span>2</span>Matching results</h3>
+              <p class="hint" data-ats-mempty role="status">Paste a job description to see which of its keywords your CV has.</p>
+              <div data-ats-match hidden>
+                <div class="match-head">
+                  <div class="ats-ring match-ring" data-ats-mring role="img"><span><b data-ats-mnum></b><small>keywords</small></span></div>
+                  <div><span class="ats-badge" data-ats-mbadge></span><h4 data-ats-mtitle></h4><p data-ats-mdesc></p></div>
+                </div>
+                <div data-ats-kw></div>
+                <p class="match-tip">{{ icon('bulb', 'icon-sm') }}<span>A keyword match is not a promise of selection. It only shows which of the advert's words are on your CV.</span></p>
+              </div>
+            </div>
+          </div>
+        </details>
+        {% if up %}
+        <details class="ats-tool" data-tool="file" open>
+          <summary><span class="tool-ico t2">{{ icon('file') }}</span><span><b>Check an existing CV</b><small>PDF, Word or text, read on your device.</small></span>{{ icon('chevron', 'icon-sm tool-chev') }}</summary>
+          <div class="tool-body">
+            <p class="hint">PDF, Word (.docx) or text file, up to 5 MB. It is never uploaded. English CVs only for now.</p>
+            <div class="ats-row"><input class="sr-only" type="file" id="ats-file" accept=".pdf,.docx,.txt" data-ats-file><label class="btn btn-primary btn-sm" for="ats-file">Choose your CV file</label></div>
+            <label class="sr-only" for="ats-paste">Or paste the text of your CV</label>
+            <textarea class="input" id="ats-paste" data-ats-paste rows="4" placeholder="Or paste the text of your CV here"></textarea>
+            <div class="ats-row"><button type="button" class="btn btn-ghost btn-sm" data-ats-check>Check this text</button></div>
+            <p class="hint" data-ats-msg role="status"></p>
+          </div>
+        </details>
+        {% endif %}
+        <details class="ats-tool" data-tool="detail">
+          <summary><span class="tool-ico t3">{{ icon('list') }}</span><span><b>Detailed analysis</b><small>Points, missing details and writing checks.</small></span>{{ icon('chevron', 'icon-sm tool-chev') }}</summary>
+          <div class="tool-body">
+            <h3>Score by part</h3><ul class="ats-parts" data-ats-parts aria-label="Score by part"></ul>
+            <div data-ats-missing></div>
+            <h3>Content and layout</h3><ul class="ats-notes" data-ats-notes></ul>
+          </div>
+        </details>
+        <div class="protip">
+          <span class="ats-ico">{{ icon('rocket') }}</span>
+          <div><h3>Pro tip</h3><p>Work on how relevant and clear your CV is, and tailor it to each job description. A higher score does not promise selection.</p></div>
+        </div>
+      </aside>
+    </section>
+{% endmacro %}

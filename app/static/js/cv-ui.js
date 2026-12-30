@@ -9,7 +9,20 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || page).querySelectorAll(s)); };
   var tabs = $$("[data-tab]"), panels = $$("[data-panel]"), slot = $("[data-tpl-slot]");
   var dialog = document.querySelector("[data-theme-dialog]"), grid = dialog && dialog.querySelector("[data-theme-browser]");
-  var HASH = { build: "", ats: "#ats-checker", templates: "#templates" };
+  var HASH = { build: "", ats: "#ats-checker", templates: "#templates" }, UPLOAD = "#ats-upload-cv";
+
+  /* ---- the ATS tab holds two separate checks: the website CV and an uploaded one */
+  var systems = $$("[data-sys]"), system = "builder";
+  function pick(kind, focus) {
+    system = kind;
+    systems.forEach(function (t) {
+      var on = t.getAttribute("data-sys") === kind;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    $$("[data-ats]").forEach(function (p) { p.hidden = p.getAttribute("data-ats") !== kind; });
+  }
 
   function show(name, focusTab) {
     tabs.forEach(function (t) {
@@ -25,18 +38,22 @@
       if (name === "templates") { slot.appendChild(grid); document.dispatchEvent(new CustomEvent("cv:templates")); }
       else if (grid.parentNode !== dialog) dialog.appendChild(grid);
     }
-    if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search + HASH[name]);
+    if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search + (name === "ats" && system === "upload" ? UPLOAD : HASH[name]));
     window.dispatchEvent(new Event("resize"));
   }
-  tabs.forEach(function (t, i) {
-    t.addEventListener("click", function () { show(t.getAttribute("data-tab")); });
-    t.addEventListener("keydown", function (e) {
-      var to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
-      if (to === null) return;
-      e.preventDefault();
-      show(tabs[(to + tabs.length) % tabs.length].getAttribute("data-tab"), true);
+  function wire(list, attr, open) {
+    list.forEach(function (t, i) {
+      t.addEventListener("click", function () { open(t.getAttribute(attr)); });
+      t.addEventListener("keydown", function (e) {
+        var to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? list.length - 1 : null;
+        if (to === null) return;
+        e.preventDefault();
+        open(list[(to + list.length) % list.length].getAttribute(attr), true);
+      });
     });
-  });
+  }
+  wire(tabs, "data-tab", show);
+  wire(systems, "data-sys", function (kind, focus) { pick(kind, focus); show("ats"); });
   $$("[data-goto-tab]").forEach(function (b) {
     b.addEventListener("click", function () { show(b.getAttribute("data-goto-tab")); $(".cvx-tabs").scrollIntoView({ block: "start" }); });
   });
@@ -151,13 +168,15 @@
   /* ---- go to the place a suggestion is about */
   document.addEventListener("cv:goto", function (e) {
     var to = e.detail.target;
-    if (to === "ats") { show("ats"); $(".cvx-tabs").scrollIntoView({ block: "start" }); return; }
+    if (to === "ats") { pick(e.detail.kind); show("ats"); $(".cvx-tabs").scrollIntoView({ block: "start" }); return; }
     if (to === "theme") { show("templates"); $(".cvx-tabs").scrollIntoView({ block: "start" }); return; }
     if (to === "jd") {
-      var tool = $("[data-tool=jd]");
+      pick(e.detail.kind);
+      show("ats");                                                 // the link is also shown beside the preview, on the Build CV tab
+      var tool = $("[data-ats=" + e.detail.kind + "] [data-tool=jd]");
       tool.open = true;
       tool.scrollIntoView({ block: "center" });
-      $("#ats-jd").focus({ preventScroll: true });
+      $("[data-ats-jd]", tool).focus({ preventScroll: true });
       return;
     }
     var field = TARGET[to] && $(TARGET[to]);
@@ -174,10 +193,11 @@
   });
 
   // A link such as /cv-builder#ats-checker followed while the page is already open.
-  window.addEventListener("hashchange", function () {
-    if (location.hash === HASH.ats) show("ats");
+  function follow() {
+    if (location.hash === HASH.ats) { pick("builder"); show("ats"); }
+    else if (location.hash === UPLOAD) { pick("upload"); show("ats"); }
     else if (location.hash === HASH.templates) show("templates");
-  });
-  var wanted = location.hash === HASH.ats ? "ats" : location.hash === HASH.templates ? "templates" : "";
-  if (wanted) show(wanted);
+  }
+  window.addEventListener("hashchange", follow);
+  follow();
 })();
