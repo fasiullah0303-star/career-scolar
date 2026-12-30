@@ -38,22 +38,23 @@
    "support supports supported supporting closely based role about holding hold what you'll discipline attention detail details essential desirable findings present presenting " +
    "meeting meetings record records maintain maintaining perform performing prepare preparing project projects funded funding background backgrounds welcome generous flexible " +
    "annual leave pension pensions deliver delivering manage managing develop developing contribute contributing figure figures key area areas high level range wide variety " +
+   "junior senior entry trainee fresher " +
    "degree bachelor bachelors master masters phd university student students graduate graduates minimum least current currently highly closely strongly effectively").split(" ").forEach(function (w) { STOP[w] = true; });
   // Two or three word skills are only recognised as one keyword when they are on this list, or repeat in the advert.
   var PHRASES = ["machine learning", "deep learning", "data analysis", "data science", "project management", "customer service", "digital marketing", "social media",
     "software development", "web development", "quality assurance", "quality control", "public health", "business development", "financial analysis", "supply chain",
     "lesson planning", "classroom management", "academic writing", "report writing", "research methods", "literature review", "field work", "laboratory work",
     "problem solving", "time management", "critical thinking", "microsoft office", "power bi", "version control", "rest api", "cloud computing", "user research",
-    "data visualization", "computer vision", "graphic design", "content writing", "human resources", "risk management", "statistical analysis"];
+    "data visualization", "data cleaning", "pivot table", "ab testing", "stakeholder management", "computer vision", "graphic design", "content writing", "human resources", "risk management", "statistical analysis"];
   // Sentences about the employer's benefits or equality policy are not about the applicant.
   var BOILER = /equal opportunit|regardless of|welcome applications|pension|annual leave|days of leave|flexible working|employee benefits|we offer|diversity and inclusion/i;
   var KNOWN = ("python java javascript typescript sql r matlab excel word powerpoint tableau spss stata latex git github docker kubernetes linux aws azure react node django flask html css " +
     "autocad solidworks photoshop illustrator figma salesforce sap tensorflow pytorch pandas numpy gis arcgis accounting auditing marketing seo teaching research communication leadership teamwork "
-    + "c++ c# node.js next.js vue angular express golang rust kotlin swift php nlp opencv icp-ms gc-ms hplc pcr qgis revit ansys labview simulink hadoop spark mongodb postgresql jira excel-vba vba ielts toefl").split(" ");
+    + "c++ c# node.js next.js vue angular express golang rust kotlin swift php nlp opencv icp-ms gc-ms hplc pcr qgis revit ansys labview simulink hadoop spark mongodb postgresql jira excel-vba vba ielts toefl stakeholder stakeholders statistics dashboard dashboards vlookup forecasting").split(" ");
 
   // Common ways of writing the same skill count as one.
   function canon(text) {
-    return String(text).replace(/natural[\s-]+language[\s-]+processing/gi, "nlp").replace(/\bnode\s?js\b/gi, "node.js").replace(/visualisation/gi, "visualization")
+    return String(text).replace(/natural[\s-]+language[\s-]+processing/gi, "nlp").replace(/\bnode\s?js\b/gi, "node.js").replace(/visualisation/gi, "visualization").replace(/\ba\s*\/\s*b\b/gi, "ab")
       .replace(/machine-learning/gi, "machine learning").replace(/(\d\s*)?\bML\b/g, function (m, amount) { return amount ? m : "machine learning"; });   // "5 ML" is millilitres
   }
   function tokens(text) {
@@ -139,14 +140,21 @@
         priority: priority || ((first && first < 8) || lost >= 8 ? "high" : lost >= 3 ? "medium" : "low") });
     }
 
-    var keys = jd ? keywords(jd) : [], have = [], missing = [];
+    var keys = jd ? keywords(jd) : [], have = [], missing = [], listed = [];
     if (keys.length) {
-      var cv = stems(doc.text);
-      keys.forEach(function (k) { (cv.indexOf(" " + k.key + " ") >= 0 ? have : missing).push(k.term === "nlp" ? "NLP (natural language processing)" : k.term); });
-      var kw = Math.round(25 * have.length / keys.length);
+      var cv = stems(doc.text), used = stems(doc.proof);
+      var SHOWN = { nlp: "NLP (natural language processing)", "ab testing": "A/B testing" };
+      keys.forEach(function (k) {
+        var term = SHOWN[k.term] || k.term;
+        if (cv.indexOf(" " + k.key + " ") < 0) { missing.push(term); return; }
+        have.push(term);
+        if (used.indexOf(" " + k.key + " ") < 0) listed.push(term);
+      });
+      var kw = Math.round(25 * (have.length - listed.length / 2) / keys.length);
       if (repeated) kw = Math.round(kw / 2);
       part("Job keywords", kw, 25);
       if (missing.length) tip(25 - kw, "Add the missing job keywords to your skills and experience, but only the ones that are true for you.", 0, "Cover the job\u2019s keywords", "skills");
+      if (listed.length) tip(Math.round(12.5 * listed.length / keys.length), "Only in your skills list: " + listed.slice(0, 6).join(", ") + ". A keyword counts in full when a job, project or course line shows you used it. Add one only if you really did.", 0, "Show your skills in use", "experience", "medium");
     } else {
       part("Job keywords", 0, 25, "not checked yet");
       tip(25, "Paste a job description under \u201cMatch a job description\u201d to check the last 25 points.", 0, "Match a job description", "jd", "medium");
@@ -238,7 +246,7 @@
     }
     var ORDER = { high: 0, medium: 1, low: 2 };
     tips.sort(function (x, y) { return ORDER[x.priority] - ORDER[y.priority] || x.rank - y.rank; });
-    return { score: Math.max(0, total), shortCap: shortCap, jobPoints: jobPoints, matched: keys.length > 0, parts: parts, tips: tips, have: have, missing: missing,
+    return { score: Math.max(0, total), fit: keys.length ? have.length / keys.length : null, shortCap: shortCap, jobPoints: jobPoints, matched: keys.length > 0, parts: parts, tips: tips, have: have, missing: missing,
       stats: { words: n, lines: lineCount, verbs: verbs, numbers: numbers,
         counted: detail.map(function (l) { var t = l.replace(BUL, ""); return t.length > 50 ? t.slice(0, 50) + "\u2026" : t; }) } };
   }
@@ -252,7 +260,9 @@
     entries.forEach(function (e) { detail = detail.concat(lines(e.d)); });
     var text = ["name", "title", "summary", "skills", "certs", "langs", "pubs", "awards", "refs"].map(function (k) { return d[k] || ""; });
     [].concat(d.education || [], entries).forEach(function (e) { text.push(e.a || "", e.b || "", e.c || "", e.d || ""); });
-    return { text: text.join("\n"), hasName: !!d.name, email: emailState(d.email), phone: phoneState(d.phone), link: linkState(d.link),
+    var proof = ["name", "title", "summary", "certs", "langs", "pubs", "awards"].map(function (k) { return d[k] || ""; });
+    [].concat(d.education || [], entries).forEach(function (e) { proof.push(e.a || "", e.b || "", e.c || "", e.d || ""); });
+    return { text: text.join("\n"), proof: proof.join("\n"), hasName: !!d.name, email: emailState(d.email), phone: phoneState(d.phone), link: linkState(d.link),
       edu: (d.education || []).length ? 2 : 0, exp: entries.length ? 2 : 0, skills: d.skills ? 2 : 0, summary: (d.summary || "").length >= 40, detail: detail, theme: theme,
       bare: entries.filter(function (e) { return !lines(e.d).length && (e.a || e.b); }).map(function (e) { return e.a || e.b; }) };
   }
@@ -297,6 +307,13 @@
     close();
     return { detail: out, bare: bare };
   }
+  function outsideSkills(all) {
+    var inside = false;
+    return all.filter(function (l) {
+      if (l.length < 45 && SECTION.test(l.replace(BUL, ""))) inside = /skills|competenc|proficienc/i.test(l);
+      return !inside && !/^\W*(technical |key )?skills\s*[:\-\u2013]/i.test(l);
+    }).join("\n");
+  }
   function fromText(text) {
     var all = lines(text);
     var found = described(all), detail = found.detail;
@@ -304,7 +321,7 @@
     var edu = hasHeading(all, /education|academic|qualification/i) ? 2 : all.some(function (l) { return DEGREE.test(l) || DEGREE_WORD.test(l) || /college|university|school/i.test(l) && YEAR.test(l); }) ? 1 : 0;
     var exp = hasHeading(all, /experience|employment|projects?|work history|internship/i) ? 2 : all.some(function (l) { return ROLE.test(l) && (YEAR.test(l) || VERBS.indexOf(tokens(l)[0] || "") >= 0); }) || detail.length > 1 ? 1 : 0;
     var skills = hasHeading(all, /skills|competenc/i) ? 2 : all.some(function (l) { return l.split(",").length >= 3 && tokens(l).filter(function (w) { return KNOWN.indexOf(w) >= 0; }).length >= 2; }) ? 1 : 0;
-    return { text: text, hasName: all.length > 0 && /[A-Za-z\u00C0-\u024F]{2,}/.test(all[0]), email: mail ? "ok" : "",
+    return { text: text, proof: outsideSkills(all), hasName: all.length > 0 && /[A-Za-z\u00C0-\u024F]{2,}/.test(all[0]), email: mail ? "ok" : "",
       phone: /(\+?\d[\d ()-]{7,}\d)/.test(text.replace(/\b(19|20)\d\d\s*[-\u2013]\s*(19|20)\d\d\b/g, "")) ? "ok" : "",
       link: /(linkedin\.com|github\.com|orcid\.org|https?:\/\/)/i.test(text) ? "ok" : "",
       edu: edu, exp: exp, skills: skills, summary: hasHeading(all, /profile|summary|objective|about me/i), detail: detail, bare: found.bare, theme: null };
@@ -388,6 +405,9 @@
   function band(n) {
     return n >= 80 ? ["high", "Strong", "Your CV is strong"] : n >= 60 ? ["good", "Good", "Your CV is in good shape"]
       : n >= 40 ? ["mid", "Fair", "Your CV is fair, with room to improve"] : ["low", "Needs improvement", "Your CV needs improvement"];
+  }
+  function verdict(r) {
+    return r.fit !== null && r.fit < 0.4 ? ["low", "Low fit for this job", "Your CV does not match this job yet"] : band(r.score);
   }
   function go(target) { document.dispatchEvent(new CustomEvent("cv:goto", { detail: { target: target } })); }
   var PRIORITY = { high: "High priority", medium: "Medium", low: "Low" };
@@ -543,7 +563,7 @@
   function paintMini(mine) {
     var ring2 = side("[data-mini-ring]"), badge2 = side("[data-mini-badge]"), list = side("[data-mini-tips]");
     if (!ring2) return;
-    var say = mine ? band(mine.score) : null;
+    var say = mine ? verdict(mine) : null;
     side("[data-mini-num]").textContent = mine ? String(mine.score) : "\u2013";
     ring2.style.setProperty("--p", String(mine ? mine.score : 0));
     ring2.setAttribute("data-band", mine ? say[0] : "");
@@ -576,7 +596,7 @@
     source.textContent = uploaded ? "Checking: " + uploaded.name : "Checking: the CV you are writing";
     back.hidden = !uploaded;
     flag("cv-email", emailState(d.email)); flag("cv-phone", phoneState(d.phone)); flag("cv-link", linkState(d.link));
-    var say = band(empty ? 0 : r.score);
+    var say = empty ? band(0) : verdict(r);
     num.textContent = empty ? "\u2013" : String(r.score);
     ring.style.setProperty("--p", String(empty ? 0 : r.score));
     ring.setAttribute("data-band", empty ? "" : say[0]);
