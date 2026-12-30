@@ -15,8 +15,8 @@
 @media (prefers-reduced-motion: reduce) { .calc-key { transition: none; } }
 
 /* light mode */
-html[data-theme="light"] .calc { background: linear-gradient(160deg, #FFFFFF, #E6EEFF); border: 1px solid rgba(18, 101, 255, .2); box-shadow: 0 30px 60px -34px rgba(18, 60, 160, .4); }
-html[data-theme="light"] .calc-screen { background: #F4F7FF; border: 1px solid rgba(18, 101, 255, .16); }
+html[data-theme="light"] .calc { background: linear-gradient(160deg, #FFFFFF, #E6EEFF); border: 1px solid rgba(37, 99, 235, .2); box-shadow: 0 30px 60px -34px rgba(18, 60, 160, .4); }
+html[data-theme="light"] .calc-screen { background: #F4F7FF; border: 1px solid rgba(37, 99, 235, .16); }
 html[data-theme="light"] .calc-sum { color: #51607F; }
 html[data-theme="light"] .calc-out { color: #0B1220; }
 html[data-theme="light"] .calc-key { color: #0B1220; background: linear-gradient(180deg, #FFFFFF, #E3EBFB); box-shadow: 0 5px 0 #B9C8EA; }
