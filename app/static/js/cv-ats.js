@@ -67,6 +67,21 @@
   }
   function stems(text) { return " " + tokens(text).map(stem).join(" ") + " "; }
 
+  // Other ways a CV can name what an advert asks for. Looked for in the CV only, so the advert's requirements do not change.
+  var SAME = [["sql", ["mysql", "postgresql", "postgres", "sqlite", "t-sql"]], ["ab testing", ["split test", "split testing"]],
+    ["dashboard", ["looker studio", "data studio"]], ["data visualization", ["looker studio", "data studio", "tableau"]],
+    ["statistics", ["statistical", "regression", "probability"]], ["excel", ["spreadsheet"]], ["vlookup", ["xlookup", "lookups"]],
+    ["stakeholder", ["senior managers", "senior management"]]];
+  // How the CV names this keyword: "" not at all, null in the advert's own word, otherwise the other word it uses.
+  function named(cv, k) {
+    if (cv.indexOf(" " + k.key + " ") >= 0) return null;
+    for (var i = 0; i < SAME.length; i++) {
+      if (stems(SAME[i][0]).trim() !== k.key) continue;
+      for (var n = 0; n < SAME[i][1].length; n++) if (cv.indexOf(stems(SAME[i][1][n])) >= 0) return SAME[i][1][n];
+    }
+    return "";
+  }
+
   function keywords(jd) {
     jd = String(jd).split(/(?<=[.!?])\s+|\n+/).filter(function (s) { return !BOILER.test(s); }).join("\n");
     // Short capitalised terms such as ICP-MS or CFD are tools and methods worth listing even if named once.
@@ -140,20 +155,23 @@
         priority: priority || ((first && first < 8) || lost >= 8 ? "high" : lost >= 3 ? "medium" : "low") });
     }
 
-    var keys = jd ? keywords(jd) : [], have = [], missing = [], listed = [];
+    var keys = jd ? keywords(jd) : [], have = [], missing = [], listed = [], reworded = [];
     if (keys.length) {
       var cv = stems(doc.text), used = stems(doc.proof);
       var SHOWN = { nlp: "NLP (natural language processing)", "ab testing": "A/B testing" };
       keys.forEach(function (k) {
         var term = SHOWN[k.term] || k.term;
-        if (cv.indexOf(" " + k.key + " ") < 0) { missing.push(term); return; }
+        var as = named(cv, k);
+        if (as === "") { missing.push(term); return; }
         have.push(term);
-        if (used.indexOf(" " + k.key + " ") < 0) listed.push(term);
+        if (as) reworded.push(term + " (you wrote \u201c" + as + "\u201d)");
+        if (named(used, k) === "") listed.push(term);
       });
       var kw = Math.round(25 * (have.length - listed.length / 2) / keys.length);
       if (repeated) kw = Math.round(kw / 2);
       part("Job keywords", kw, 25);
       if (missing.length) tip(25 - kw, "Add the missing job keywords to your skills and experience, but only the ones that are true for you.", 0, "Cover the job\u2019s keywords", "skills");
+      if (reworded.length) tip(0, "Counted from your own wording: " + reworded.join(", ") + ". Some systems only look for the advert\u2019s word, so write it as well where it is true.", 0, "Use the advert\u2019s words", "skills", "medium");
       if (listed.length) tip(Math.round(12.5 * listed.length / keys.length), "Only in your skills list: " + listed.join(", ") + ". A keyword counts in full when a job, project or course line shows you used it. Add one only if you really did.", 0, "Show your skills in use", "experience", "medium");
     } else {
       part("Job keywords", 0, 25, "not checked yet");
@@ -246,7 +264,7 @@
     }
     var ORDER = { high: 0, medium: 1, low: 2 };
     if (keys.length && have.length / keys.length < 0.4 && total > 55) {      // the number agrees with the "Low fit" label
-      part("Low job fit limit", 55 - total, 0);
+      part("Low keyword match limit", 55 - total, 0);
       total = 55;
     }
     tips.sort(function (x, y) { return ORDER[x.priority] - ORDER[y.priority] || x.rank - y.rank; });
@@ -411,7 +429,7 @@
       : n >= 40 ? ["mid", "Fair", "Your CV is fair, with room to improve"] : ["low", "Needs improvement", "Your CV needs improvement"];
   }
   function verdict(r) {
-    return r.fit !== null && r.fit < 0.4 ? ["low", "Low fit for this job", "Your CV does not match this job yet"] : band(r.score);
+    return r.fit !== null && r.fit < 0.4 ? ["low", "Low keyword match", "Your CV uses few of this job\u2019s words"] : band(r.score);
   }
   function go(target) { document.dispatchEvent(new CustomEvent("cv:goto", { detail: { target: target } })); }
   var PRIORITY = { high: "High priority", medium: "Medium", low: "Low" };
@@ -609,7 +627,7 @@
     badge.setAttribute("data-band", empty ? "" : say[0]);
     label.textContent = empty ? "Start your CV to get a score" : say[2];
     desc.textContent = empty ? "Type in the Build CV tab, or check a CV you already have." : "It scores " + r.score + " out of 100 in our estimate. "
-      + (r.matched ? "The job description you pasted adds " + r.jobPoints + " of a possible 25 points." : "The last 25 points are only checked once you match a job description.");
+      + (r.matched ? "The job description you pasted adds " + r.jobPoints + " of a possible 25 points." + (r.fit < 0.4 ? " If your experience does fit, use the advert\u2019s wording where it is true." : "") : "The last 25 points are only checked once you match a job description.");
     when.textContent = empty ? "" : "Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     if (chip) chip.textContent = "ATS score: " + (mine ? mine.score + "/100" : "\u2013");          // always the CV being written
     tipList.textContent = "";
