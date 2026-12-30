@@ -228,8 +228,10 @@ html[data-theme="dark"] .cvx, html[data-theme="dark"] .theme-dialog { --bg: #050
 .cvx-zoom { display: inline-flex; align-items: center; gap: 4px; }
 .cvx-zoom .icon-btn { width: 32px; height: 32px; min-width: 0; font-size: 1.1rem; font-weight: 700; }
 .cvx-zoom output { min-width: 44px; text-align: center; font-size: .8rem; font-weight: 700; }
-.cv-scroll { flex: 1 1 auto; min-height: 240px; overflow: auto; border-radius: 8px; border: 1px solid var(--line-2); }
+/* the scrollbar's room is kept even when it is not shown: otherwise the CV shrinks, the bar leaves, the CV grows, and it shakes */
+.cv-scroll { flex: 1 1 auto; min-height: 240px; overflow: auto; scrollbar-gutter: stable; border-radius: 8px; border: 1px solid var(--line-2); }
 @media print { .cvx .cv-scroll { border: 0 !important; } }
+.cv-scroll .cv-frame { margin-inline: auto; }
 .cv-break { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--cvx-bad); pointer-events: none; }
 .cv-break span { position: absolute; right: 4px; top: 2px; padding: 0 6px; border-radius: 4px; background: var(--cvx-bad); color: #fff; font-size: .68rem; font-weight: 700; }
 .cv-break[hidden] { display: none; }

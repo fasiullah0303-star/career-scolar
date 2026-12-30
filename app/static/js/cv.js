@@ -420,7 +420,7 @@
     var zoom = 1, pageBreak = $("[data-break]", root), scroller = frame.parentNode;
     function fit(sheet, box) {
       var s = Math.min(1, scroller.clientWidth / PAPER_W) * zoom;
-      box.style.width = zoom > 1 ? Math.ceil(PAPER_W * s) + "px" : "";
+      box.style.width = zoom !== 1 ? Math.ceil(PAPER_W * s) + "px" : "";
       sheet.style.transform = s !== 1 ? "scale(" + s + ")" : "none";
       box.style.height = Math.ceil(sheet.offsetHeight * s) + "px";
       return s;
@@ -659,7 +659,10 @@
     $$("[data-help-close]", help).forEach(function (b) { b.addEventListener("click", function () { if (help.close) help.close(); else help.removeAttribute("open"); }); });
     window.addEventListener("resize", function () { refit(); if (thumbsBuilt) fitThumbs(); drawMinis(); if (view.open) fitView(); });
     document.addEventListener("cv:templates", function () { noteThemes(); if (!thumbsBuilt) buildThumbs(); fitThumbs(); });
-    if (window.ResizeObserver) new ResizeObserver(function () { refit(); }).observe(scroller);
+    if (window.ResizeObserver) {
+      var seenWidth = 0;                                     // only a change of width changes the scale
+      new ResizeObserver(function () { if (scroller.clientWidth !== seenWidth) { seenWidth = scroller.clientWidth; refit(); } }).observe(scroller);
+    }
 
     /* ---- save as PDF (the browser's own print, so the text stays selectable) */
     var oldTitle = document.title;
