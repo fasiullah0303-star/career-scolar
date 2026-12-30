@@ -56,6 +56,7 @@
   function edit(sec, field) {
     current = sec;
     view("form");
+    page.classList.add("cvx-editing");
     shell.classList.add("is-editing");
     sections.forEach(function (fs) {
       var on = fs.getAttribute("data-sec") === sec;
@@ -70,6 +71,7 @@
   }
   function list() {
     current = "";
+    page.classList.remove("cvx-editing");
     shell.classList.remove("is-editing");
     states();
     window.dispatchEvent(new Event("resize"));
@@ -92,7 +94,7 @@
   $("[data-next]").addEventListener("click", function () {
     var i = ORDER.indexOf(current);
     if (i < ORDER.length - 1) { edit(ORDER[i + 1]); intoView($(".cvx-progress")); }
-    else { list(); intoView($(".cvx-finish")); $(".cvx-pdf").focus({ preventScroll: true }); }
+    else { list(); document.dispatchEvent(new CustomEvent("cv:finish")); }
   });
 
   function filled(sel) { return $$(sel).some(function (f) { return f.value.trim(); }); }
@@ -117,14 +119,14 @@
       row.classList.toggle("is-current", key === current);
       row.setAttribute("aria-label", $(".sec-t", row).textContent + ": " + mark.textContent);
     });
-    steps.forEach(function (b, i) {
-      var key = b.getAttribute("data-step"), done = !!DONE[key]();
+    steps.forEach(function (b) {
+      var key = b.getAttribute("data-step"), done = !!DONE[key](), i = ORDER.indexOf(key);
       b.classList.toggle("is-done", done);
       b.classList.toggle("is-current", key === current);
       if (key === current) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
       $("[data-step-n]", b).textContent = done && key !== current ? "\u2713" : String(i + 1);
     });
-    $("[data-count]").textContent = n + "/" + rows.length + " complete";
+    $("[data-count]").textContent = n + " of " + rows.length + " complete";
     $("[data-bar-fill]").style.width = Math.round(100 * n / rows.length) + "%";
     $("[data-bar]").setAttribute("aria-valuenow", String(n));
   }

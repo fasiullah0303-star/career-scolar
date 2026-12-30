@@ -596,6 +596,15 @@
     var ring2 = side("[data-mini-ring]"), badge2 = side("[data-mini-badge]"), list = side("[data-mini-tips]");
     if (!ring2) return;
     var say = mine ? verdict(mine) : null;
+    var good = side("[data-mini-good]"), GOOD = { "Main sections": "All the main sections are there", "Contact details": "Contact details are complete",
+      "Writing": "Your lines are well written", "ATS-friendly theme": "Theme is safe for recruiting software", "Length": "Length is about right" };
+    if (good) {
+      good.textContent = "";
+      if (mine) {
+        mine.parts.forEach(function (p) { if (GOOD[p.name] && p.max && p.got >= p.max) good.appendChild(el("li", "", GOOD[p.name])); });
+        if (mine.matched && mine.fit >= 0.75) good.appendChild(el("li", "", "Good keyword match with the job"));
+      }
+    }
     side("[data-mini-num]").textContent = mine ? String(mine.score) : "\u2013";
     ring2.style.setProperty("--p", String(mine ? mine.score : 0));
     ring2.setAttribute("data-band", mine ? say[0] : "");
@@ -613,7 +622,10 @@
       var mark = el("span", "rec-mark", "!");
       mark.setAttribute("aria-hidden", "true");
       b.appendChild(mark);
-      b.appendChild(el("span", "", t.title));
+      var words = el("span", "mini-words");
+      words.appendChild(el("strong", "", t.title));
+      words.appendChild(el("small", "", t.text));
+      b.appendChild(words);
       b.addEventListener("click", function () { go(t.target || "ats"); });
       li.appendChild(b);
       list.appendChild(li);

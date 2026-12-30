@@ -20,14 +20,30 @@
         <button class="btn btn-ghost btn-sm cvx-danger" type="button" data-clear>{{ icon('trash', 'icon-sm') }}<span data-clear-text>Clear CV</span></button>
       </div>
     </div>
-    <h1>Build your professional CV</h1>
-    <p>Create a professional CV for scholarships, internships and jobs.</p>
+    <div class="cvx-banner">
+      <div class="cvx-banner-text">
+        <h1>Build your <span>Professional CV</span></h1>
+        <p>Create a professional CV for scholarships, internships and jobs.</p>
+        <button type="button" class="btn btn-primary cvx-start" data-start>Start building your CV {{ icon('arrow', 'icon-sm') }}</button>
+      </div>
+      <svg class="cvx-art" viewBox="0 0 360 210" aria-hidden="true" focusable="false">
+        <g class="art-flag"><path d="M196 34c36-16 62 14 98 0 24-9 42-8 56-2v96c-16-6-34-6-56 2-36 14-62-16-98 0z"/><path class="art-flag-w" d="M196 34c10-4 19-5 27-4v96c-8-1-17 0-27 4z"/>
+          <path class="art-moon" d="M282 60a28 28 0 1 0 26 38 23 23 0 0 1-26-38z"/><path class="art-moon" d="M310 58l4 11 12 0-10 7 4 12-10-7-10 7 4-12-10-7 12 0z"/></g>
+        <g class="art-float">
+          <rect class="art-sheet" x="44" y="26" width="120" height="160" rx="10"/>
+          <circle class="art-face" cx="76" cy="62" r="17"/><circle class="art-head" cx="76" cy="57" r="6"/><path class="art-head" d="M65 73c2-12 20-12 22 0z"/>
+          <rect class="art-line b" x="104" y="50" width="46" height="8" rx="4"/><rect class="art-line" x="104" y="66" width="34" height="5" rx="2.5"/>
+          <rect class="art-line b" x="60" y="96" width="34" height="6" rx="3"/><rect class="art-line" x="60" y="110" width="88" height="5" rx="2.5"/><rect class="art-line" x="60" y="122" width="74" height="5" rx="2.5"/>
+          <rect class="art-line b" x="60" y="142" width="42" height="6" rx="3"/><rect class="art-line" x="60" y="156" width="88" height="5" rx="2.5"/><rect class="art-line" x="60" y="168" width="60" height="5" rx="2.5"/>
+        </g>
+        <g><rect class="art-book a" x="176" y="164" width="132" height="22" rx="5"/><rect class="art-book b" x="186" y="142" width="116" height="22" rx="5"/><rect class="art-book a" x="180" y="120" width="112" height="22" rx="5"/>
+          <path class="art-cap" d="M184 96l52-24 52 24-52 24z"/><path class="art-cap" d="M208 110v16c14 10 42 10 56 0v-16l-28 13z"/><path class="art-tassel" d="M280 100v28"/><circle class="art-knot" cx="280" cy="132" r="5"/></g>
+      </svg>
+    </div>
     <ul class="cvx-facts">
-      <li>{{ icon('tick', 'icon-sm') }}Free, no sign-up</li>
-      <li>{{ icon('tick', 'icon-sm') }}{{ themes|length }} professional themes</li>
-      <li>{{ icon('tick', 'icon-sm') }}ATS score check</li>
-      <li>{{ icon('tick', 'icon-sm') }}Save as PDF</li>
-      <li>{{ icon('tick', 'icon-sm') }}Stays in your browser</li>
+      {% for ico, a, b in [('rocket', 'Easy to use', 'No sign-up'), ('palette', themes|length ~ ' themes', 'Professional layouts'), ('shield', 'ATS check', 'Score and tips'), ('printer', 'Download PDF', 'Stays on your device')] %}
+      <li><span class="fact-ico">{{ icon(ico) }}</span><span><b>{{ a }}</b><small>{{ b }}</small></span></li>
+      {% endfor %}
     </ul>
   </header>
   <noscript><div class="flash flash-error inline-flash">The CV builder needs JavaScript turned on in your browser.</div></noscript>
@@ -140,6 +156,8 @@
   <div class="cvx-panel" id="panel-build" role="tabpanel" aria-labelledby="tab-build" data-panel="build">
   <div class="cv-app" data-cv data-default-theme="{{ default_theme }}">
     <div class="cvx-progress">
+      <div class="cvx-prog-head"><div><h2>Your CV dashboard</h2><p>Follow the six steps. Skip anything marked optional.</p></div><span class="cvx-count" data-count></span></div>
+      <div class="cvx-bar" role="progressbar" aria-label="Sections completed" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" data-bar><span data-bar-fill></span></div>
       <ol class="cvx-stepper" aria-label="Steps">
         <li><button type="button" class="cvx-step" data-step="personal"><span class="step-n" data-step-n>1</span><span class="step-t">Personal info</span></button></li>
         <li><button type="button" class="cvx-step" data-step="education"><span class="step-n" data-step-n>2</span><span class="step-t">Education</span></button></li>
@@ -148,17 +166,25 @@
         <li><button type="button" class="cvx-step" data-step="skills"><span class="step-n" data-step-n>5</span><span class="step-t">Skills</span></button></li>
         <li><button type="button" class="cvx-step" data-step="extra"><span class="step-n" data-step-n>6</span><span class="step-t">Additional</span></button></li>
       </ol>
-      <div class="cvx-bar" role="progressbar" aria-label="Sections completed" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" data-bar><span data-bar-fill></span></div>
-      <span class="cvx-count" data-count></span>
     </div>
     <div class="cvx-mtabs" role="group" aria-label="Show">
       <button type="button" data-view="form" aria-pressed="true">{{ icon('edit', 'icon-sm') }}Form</button>
       <button type="button" data-view="preview" aria-pressed="false">{{ icon('file', 'icon-sm') }}Preview</button>
     </div>
   <div class="cv-shell">
+    <nav class="cvx-rail cvx-card" aria-label="CV steps">
+      <ol class="cvx-rail-list" aria-label="Go to step">
+        <li><button type="button" class="cvx-step rail" data-step="personal"><span class="step-n" data-step-n>1</span><span class="step-t">Personal info</span></button></li>
+        <li><button type="button" class="cvx-step rail" data-step="education"><span class="step-n" data-step-n>2</span><span class="step-t">Education</span></button></li>
+        <li><button type="button" class="cvx-step rail" data-step="experience"><span class="step-n" data-step-n>3</span><span class="step-t">Experience</span></button></li>
+        <li><button type="button" class="cvx-step rail" data-step="projects"><span class="step-n" data-step-n>4</span><span class="step-t">Projects</span></button></li>
+        <li><button type="button" class="cvx-step rail" data-step="skills"><span class="step-n" data-step-n>5</span><span class="step-t">Skills</span></button></li>
+        <li><button type="button" class="cvx-step rail" data-step="extra"><span class="step-n" data-step-n>6</span><span class="step-t">Additional</span></button></li>
+      </ol>
+    </nav>
     <div class="cvx-left">
       <nav class="cvx-list" aria-labelledby="cvx-list-title">
-        <div class="cvx-cardhead"><h2 id="cvx-list-title">Your CV in six steps</h2><button type="button" class="btn btn-primary btn-sm" data-start>Start building {{ icon('arrow', 'icon-sm') }}</button></div>
+        <h2 id="cvx-list-title" class="sr-only">Sections</h2>
         <ul>
           <li><button type="button" class="sec-row" data-row="personal" data-open="personal"><span class="sec-ico">{{ icon('users') }}</span><span class="sec-t">1. Personal information</span><small>Your basic details</small><span class="sec-mark" data-mark></span></button></li>
           <li><button type="button" class="sec-row" data-row="education" data-open="education"><span class="sec-ico">{{ icon('cap') }}</span><span class="sec-t">2. Education</span><small>Your academic background</small><span class="sec-mark" data-mark></span></button></li>
@@ -256,7 +282,7 @@
           <button class="btn btn-ghost btn-sm" type="button" data-open-themes aria-haspopup="dialog">{{ icon('palette', 'icon-sm') }}Change theme</button>
         </div>
       </div>
-      <div class="cv-stage-head"><span>{{ icon('file', 'icon-sm') }} Live preview · A4 · <span data-pages>fits on 1 page</span></span></div>
+      <div class="cv-stage-head"><span>{{ icon('file', 'icon-sm') }} Live preview · A4 · <span data-pages>fits on 1 page</span></span><span class="cvx-live">Live</span></div>
       <div class="cv-example-bar"><p data-example-note hidden><b>Example only.</b> Made-up details, to show how this theme looks when filled. Type in the form to see your own.</p>
         <button class="btn btn-ghost btn-sm" type="button" data-example-toggle>See a filled example</button></div>
       <div class="cv-scroll">
@@ -268,24 +294,26 @@
         </div>
       </div>
     </div>
-  </div>
 
   <div class="cvx-finish">
     <section class="cvx-card cvx-score" aria-label="ATS summary">
-      <div class="cvx-cardhead"><span class="ats-ico">{{ icon('shield') }}</span><h2>ATS Checker</h2><span class="ats-badge" data-mini-badge>Not started</span></div>
+      <div class="cvx-cardhead"><span class="ats-ico">{{ icon('shield') }}</span><h2>ATS compatibility</h2><span class="ats-badge" data-mini-badge>Not started</span></div>
+      <p class="hint cvx-explain">ATS means the software many employers use to read CVs. This is our own estimate of how well it can read yours.</p>
       <div class="mini-score">
         <div class="ats-ring" data-mini-ring role="img" aria-label="No ATS score yet"><span><b data-mini-num>&ndash;</b><small>/ 100</small></span></div>
         <div><h3 data-mini-title>Start your CV to get a score</h3><p data-mini-desc>Add your details and the score appears here.</p></div>
       </div>
+      <ul class="mini-good" data-mini-good aria-label="What is already good"></ul>
+      <h3 class="cvx-sub">{{ icon('bulb', 'icon-sm') }}What to improve next</h3>
       <ul class="mini-tips" data-mini-tips><li class="hint">Suggestions appear once you start typing.</li></ul>
-      <div class="cvx-row"><button type="button" class="btn btn-primary btn-sm" data-mini-all>View detailed report</button>
+      <div class="cvx-row"><button type="button" class="btn btn-primary btn-sm" data-mini-all>View detailed report {{ icon('arrow', 'icon-sm') }}</button>
         <button type="button" class="btn btn-ghost btn-sm" data-mini-recheck>{{ icon('clock', 'icon-sm') }}Recheck CV</button></div>
     </section>
 
     <section class="cvx-card cvx-done" aria-labelledby="cvx-done-title">
-      <h2 id="cvx-done-title">Save your CV</h2>
-      <p class="hint">Press the blue button, then choose <strong>Save as PDF</strong> as the printer. Do not use “Microsoft Print to PDF”: it turns your CV into a picture that recruiting software cannot read.</p>
-      <button class="btn btn-primary cvx-wide cvx-pdf" type="button" data-print>{{ icon('printer') }}Save as PDF</button>
+      <h2 id="cvx-done-title">Download your CV</h2>
+      <p class="hint">In the window that opens, choose <strong>Save as PDF</strong> as the printer, not “Microsoft Print to PDF”: that one makes a picture which recruiting software cannot read.</p>
+      <button class="btn btn-primary cvx-wide cvx-pdf" type="button" data-print>{{ icon('printer') }}Download PDF</button>
       <div class="cvx-row">
         <button class="btn btn-ghost" type="button" data-preview-wide aria-pressed="false">{{ icon('search', 'icon-sm') }}<span>Preview CV</span></button>
         <button class="btn btn-ghost" type="button" data-open-themes aria-haspopup="dialog">{{ icon('palette', 'icon-sm') }}Change theme</button>
@@ -303,6 +331,7 @@
       </div>
     </section>
   </div>
+  </div>
 
   </div>
   </div>
@@ -315,7 +344,7 @@
       <li>Fill in the six steps: personal information, education, work and research experience, projects, skills with certifications and languages, and additional information such as publications, awards and referees. Leave out anything that does not apply.</li>
       <li>Choose from {{ themes|length }} professional themes, including the original academic one: open <strong>Change theme</strong>, or the <strong>Themes</strong> tab. Your text stays when you change theme.</li>
       <li>Watch the A4 preview. The line above it tells you whether the CV fits on one page.</li>
-      <li>Choose <strong>Save as PDF</strong>. Your browser's print window opens; pick "Save as PDF" as the printer and save the file. Only the CV is printed, not this page.</li>
+      <li>Choose <strong>Download PDF</strong>. Your browser's print window opens; pick "Save as PDF" as the printer and save the file. Only the CV is printed, not this page.</li>
       <li>Open the <strong>ATS Checker</strong> tab to see what recruiting software may miss. Paste a job description to compare keywords, or check a CV you already have. The score is an estimate, not a promise.</li>
     </ol>
     <h3>Which theme to choose</h3>
@@ -381,6 +410,23 @@
   <div class="view-acts"><button class="btn btn-ghost" type="button" data-view-close>Back to themes</button><button class="btn btn-primary" type="button" data-view-apply>Apply Theme</button></div>
 </dialog>
 
+<dialog class="theme-dialog ready-dialog" data-ready-dialog aria-labelledby="ready-title">
+  <div class="ready-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <button class="icon-btn ready-x" type="button" data-ready-close aria-label="Close">{{ icon('x') }}</button>
+  <div class="ready-body">
+    <span class="ready-tick">{{ icon('tick') }}</span>
+    <h2 id="ready-title" data-ready-title>Your CV is ready</h2>
+    <p data-ready-text>Download it as a PDF, and read it once more before you send it.</p>
+    <button class="btn btn-primary cvx-pdf" type="button" data-print>{{ icon('printer') }}Download PDF</button>
+    <p class="hint">In the print window choose “Save as PDF”.</p>
+    <div class="cvx-row ready-row">
+      <button class="btn btn-ghost btn-sm" type="button" data-ready-preview>{{ icon('search', 'icon-sm') }}Preview CV</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-ready-theme>{{ icon('palette', 'icon-sm') }}Change theme</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-ready-close>{{ icon('edit', 'icon-sm') }}Keep editing</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog class="theme-dialog help-dialog" data-help-dialog aria-labelledby="help-title">
   <div class="td-head"><div><h2 id="help-title">How to make your CV</h2></div><button class="icon-btn" type="button" data-help-close aria-label="Close help">{{ icon('x') }}</button></div>
   <ol class="help-list">
@@ -388,7 +434,7 @@
     <li><b>Watch the preview.</b> It updates as you type and says whether your CV fits one page.</li>
     <li><b>Pick a theme.</b> Use Change theme. Your text is not lost.</li>
     <li><b>Check the score.</b> Open the ATS Checker and paste the job description.</li>
-    <li><b>Save.</b> Press Save as PDF, then choose “Save as PDF” as the printer.</li>
+    <li><b>Download.</b> Press Download PDF, then choose “Save as PDF” as the printer.</li>
   </ol>
   <p class="hint">Your CV is saved automatically, only on this device.</p>
 </dialog>

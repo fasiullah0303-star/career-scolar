@@ -473,7 +473,7 @@
       saveFailed = !store.set(DRAFT_KEY, d);
       if (status) status.classList.toggle("is-bad", saveFailed);
       draw(d);
-      if (status) status.textContent = saveFailed ? "Could not save on this device (storage is full or blocked). Your CV is still shown here." : "Saved on this device.";
+      if (status) status.textContent = saveFailed ? "Could not save on this device (storage is full or blocked). Your CV is still shown here." : "Autosaved just now";
     }
     var timer;
     form.addEventListener("input", function (e) {
@@ -654,6 +654,19 @@
         filterThemes();
       });
     });
+    var ready = $("[data-ready-dialog]");
+    function closeReady() { if (ready.close) ready.close(); else ready.removeAttribute("open"); }
+    document.addEventListener("cv:finish", function () {
+      var d = collect(), missing = [!d.name && "your name", !d.email && "your email"].filter(Boolean);
+      ready.classList.toggle("is-missing", !!missing.length);
+      $("[data-ready-title]", ready).textContent = missing.length ? "Almost ready" : "Your CV is ready";
+      $("[data-ready-text]", ready).textContent = missing.length ? "Add " + missing.join(" and ") + " before you send it. You can still download it now."
+        : "Download it as a PDF, and read it once more before you send it.";
+      if (ready.showModal) ready.showModal(); else ready.setAttribute("open", "");
+    });
+    $$("[data-ready-close]", ready).forEach(function (b) { b.addEventListener("click", closeReady); });
+    $("[data-ready-theme]", ready).addEventListener("click", function () { closeReady(); openDialog(); });
+    $("[data-ready-preview]", ready).addEventListener("click", function () { closeReady(); $("[data-preview-wide]").click(); });
     var help = $("[data-help-dialog]");
     $$("[data-help]").forEach(function (b) { b.addEventListener("click", function () { if (help.showModal) help.showModal(); else help.setAttribute("open", ""); }); });
     $$("[data-help-close]", help).forEach(function (b) { b.addEventListener("click", function () { if (help.close) help.close(); else help.removeAttribute("open"); }); });
@@ -666,7 +679,7 @@
 
     /* ---- save as PDF (the browser's own print, so the text stays selectable) */
     var oldTitle = document.title;
-    $$("[data-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
+    $$("[data-print]").forEach(function (b) { b.addEventListener("click", function () { closeReady(); window.print(); }); });
     if (exBtn) exBtn.addEventListener("click", function () { example = !example; draw(collect()); });
     var exampleBefore = false;
     window.addEventListener("beforeprint", function () {
