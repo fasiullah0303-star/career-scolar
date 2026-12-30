@@ -45,3 +45,26 @@ def test_clear_cv_button_stays_under_the_mouse_between_the_two_presses():
 
 def test_a_finished_step_shows_its_tick_while_it_is_open():
     assert 'textContent = done ? "\\u2713"' in (APP / "static/js/cv-ui.js").read_text(encoding="utf-8")
+
+
+def test_adverts_from_many_professions():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    run = subprocess.run([node, str(HERE / "ats_professions.js")], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stdout + run.stderr
+
+
+def test_no_name_is_declared_twice_in_the_checker():
+    # The scoring part is tested by itself, where a second "root" further down the page's script would go unnoticed.
+    js = (APP / "static/js/cv-ats.js").read_text(encoding="utf-8")
+    names = re.findall(r"^  function (\w+)", js, re.M)
+    for line in re.findall(r"^  var (.+)", js, re.M):
+        names += re.findall(r"(?:^|, )(\w+)(?= = |,|;|$)", line)
+    assert sorted(n for n in set(names) if names.count(n) > 1) == []
+
+
+def test_optional_keywords_have_their_own_group():
+    js = (APP / "static/js/cv-ats.js").read_text(encoding="utf-8")
+    assert 'chips("Nice to have (optional)", r.nice, "")' in js
+    assert '!(p.name === "Writing" && mine.stats.weak)' in js                                # not "well written" beside weak lines
