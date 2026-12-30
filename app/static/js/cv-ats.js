@@ -38,7 +38,7 @@
    "support supports supported supporting closely based role about holding hold what you'll discipline attention detail details essential desirable findings present presenting " +
    "meeting meetings record records maintain maintaining perform performing prepare preparing project projects funded funding background backgrounds welcome generous flexible " +
    "annual leave pension pensions deliver delivering manage managing develop developing contribute contributing figure figures key area areas high level range wide variety " +
-   "junior senior entry trainee fresher " +
+   "junior senior entry trainee fresher analyst engineer developer manager specialist consultant designer coordinator executive intern scientist " +
    "degree bachelor bachelors master masters phd university student students graduate graduates minimum least current currently highly closely strongly effectively").split(" ").forEach(function (w) { STOP[w] = true; });
   // Two or three word skills are only recognised as one keyword when they are on this list, or repeat in the advert.
   var PHRASES = ["machine learning", "deep learning", "data analysis", "data science", "project management", "customer service", "digital marketing", "social media",
@@ -154,7 +154,7 @@
       if (repeated) kw = Math.round(kw / 2);
       part("Job keywords", kw, 25);
       if (missing.length) tip(25 - kw, "Add the missing job keywords to your skills and experience, but only the ones that are true for you.", 0, "Cover the job\u2019s keywords", "skills");
-      if (listed.length) tip(Math.round(12.5 * listed.length / keys.length), "Only in your skills list: " + listed.slice(0, 6).join(", ") + ". A keyword counts in full when a job, project or course line shows you used it. Add one only if you really did.", 0, "Show your skills in use", "experience", "medium");
+      if (listed.length) tip(Math.round(12.5 * listed.length / keys.length), "Only in your skills list: " + listed.join(", ") + ". A keyword counts in full when a job, project or course line shows you used it. Add one only if you really did.", 0, "Show your skills in use", "experience", "medium");
     } else {
       part("Job keywords", 0, 25, "not checked yet");
       tip(25, "Paste a job description under \u201cMatch a job description\u201d to check the last 25 points.", 0, "Match a job description", "jd", "medium");
@@ -245,6 +245,10 @@
       total -= over;
     }
     var ORDER = { high: 0, medium: 1, low: 2 };
+    if (keys.length && have.length / keys.length < 0.4 && total > 55) {      // the number agrees with the "Low fit" label
+      part("Low job fit limit", 55 - total, 0);
+      total = 55;
+    }
     tips.sort(function (x, y) { return ORDER[x.priority] - ORDER[y.priority] || x.rank - y.rank; });
     return { score: Math.max(0, total), fit: keys.length ? have.length / keys.length : null, shortCap: shortCap, jobPoints: jobPoints, matched: keys.length > 0, parts: parts, tips: tips, have: have, missing: missing,
       stats: { words: n, lines: lineCount, verbs: verbs, numbers: numbers,
