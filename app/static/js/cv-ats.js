@@ -2,14 +2,18 @@
    are read on the device and never sent anywhere. The score is our own estimate of how easily recruiting software can
    read a CV and how well it matches a job description; every company's system is different, and the page says so.
 
+   There are two checks and they never share a CV, a score or a job description:
+     - "builder": the CV being written on this page, taken from cv.js, job description kept under cs_cv_jd
+     - "upload":  a file or pasted text, held in memory only, job description kept under cs_upload_jd
+   Both use the same scoring rules, score() below, so the same CV and the same job give the same number in either.
+
    Loaded before cv.js, which announces each redraw with a "cv:draw" event carrying what the student has typed. */
 (function () {
   "use strict";
 
-  var root = document.querySelector("[data-cv]"), box = document.querySelector("[data-ats]");
-  if (!root || !box) return;
-  var $ = function (sel) { return box.querySelector(sel); };
-  var JD_KEY = "cs_cv_jd", MAX_FILE = 5 * 1024 * 1024;
+  var root = document.querySelector("[data-cv]"), builderBox = document.querySelector("[data-ats=builder]"), uploadBox = document.querySelector("[data-ats=upload]");
+  if (!root || !builderBox || !uploadBox) return;
+  var MAX_FILE = 5 * 1024 * 1024;
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -357,6 +361,7 @@
       shortCap = cap;
       total -= over;
     }
+    var cvPoints = Math.max(0, total - jobPoints), fullTotal = Math.max(0, total);
     var ORDER = { high: 0, medium: 1, low: 2 };
     if (keys.length && have.length / keys.length < 0.4 && total > 55) {      // the number agrees with the "Low fit" label
       part("Low keyword match limit", 55 - total, 0);
@@ -367,7 +372,7 @@
       if (total > 35) { part("Copied advert limit", 35 - total, 0); total = 35; }
     }
     tips.sort(function (x, y) { return ORDER[x.priority] - ORDER[y.priority] || x.rank - y.rank; });
-    return { score: Math.max(0, total), fit: keys.length ? have.length / keys.length : null, shortCap: shortCap, jobPoints: jobPoints, matched: keys.length > 0, notJob: notJob, parts: parts, tips: tips, have: have, missing: missing,
+    return { score: Math.max(0, total), fit: keys.length ? have.length / keys.length : null, shortCap: shortCap, jobPoints: jobPoints, cvPoints: cvPoints, limited: total < fullTotal, matched: keys.length > 0, notJob: notJob, parts: parts, tips: tips, have: have, missing: missing,
       stats: { words: n, lines: lineCount, verbs: verbs, numbers: numbers,
         counted: detail.map(function (l) { var t = l.replace(BUL, ""); return t.length > 50 ? t.slice(0, 50) + "\u2026" : t; }) } };
   }
@@ -513,8 +518,8 @@
     });
   }
   function pdfText(buf) {
-    return import(box.getAttribute("data-pdfjs")).then(function (pdfjs) {
-      pdfjs.GlobalWorkerOptions.workerSrc = box.getAttribute("data-pdfjs-worker");
+    return import(uploadBox.getAttribute("data-pdfjs")).then(function (pdfjs) {
+      pdfjs.GlobalWorkerOptions.workerSrc = uploadBox.getAttribute("data-pdfjs-worker");
       return pdfjs.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
     }).then(function (pdf) {
       var pages = [], i;
@@ -533,15 +538,6 @@
     });
   }
 
-  /* ------------------------------------------------------------ the panel */
-
-  var num = $("[data-ats-num]"), ring = $("[data-ats-ring]"), label = $("[data-ats-label]"), tipList = $("[data-ats-tips]"), partList = $("[data-ats-parts]");
-  var kwBox = $("[data-ats-kw]"), jd = $("[data-ats-jd]"), chip = document.querySelector("[data-ats-chip]");
-  var fileInput = $("[data-ats-file]"), paste = $("[data-ats-paste]"), source = $("[data-ats-source]"), back = $("[data-ats-back]"), msg = $("[data-ats-msg]");
-  var card = $("[data-ats-card]"), badge = $("[data-ats-badge]"), desc = $("[data-ats-desc]"), when = $("[data-ats-when]"), recs = $("[data-ats-recs]");
-  var allButton = $("[data-ats-all]"), allBox = $("[data-ats-allbox]"), allList = $("[data-ats-alllist]"), sum = $("[data-ats-sum]"), missingBox = $("[data-ats-missing]"), notes = $("[data-ats-notes]");
-  var typed = { d: {}, theme: null }, uploaded = null;          // uploaded: {name, text} while an existing CV is being checked
-
   // Where the colour and wording change, out of 100.
   function band(n) {
     return n >= 80 ? ["high", "Strong", "Your CV is strong"] : n >= 60 ? ["good", "Good", "Your CV is in good shape"]
@@ -550,28 +546,8 @@
   function verdict(r) {
     return r.fit !== null && r.fit < 0.4 ? ["low", "Low keyword match", "Your CV uses few of this job\u2019s words"] : band(r.score);
   }
-  function go(target) { document.dispatchEvent(new CustomEvent("cv:goto", { detail: { target: target } })); }
+  function go(target, kind) { document.dispatchEvent(new CustomEvent("cv:goto", { detail: { target: target, kind: kind || "builder" } })); }
   var PRIORITY = { high: "High priority", medium: "Medium", low: "Low" };
-  function rec(t, editable) {
-    var li = el("li", "rec p-" + t.priority), text = el("div", "rec-text");
-    var mark = el("span", "rec-mark", "!");
-    mark.setAttribute("aria-hidden", "true");
-    li.appendChild(mark);
-    text.appendChild(el("b", "", t.title));
-    text.appendChild(el("span", "", t.text));
-    li.appendChild(text);
-    li.appendChild(el("span", "rec-pri", PRIORITY[t.priority]));
-    // The builder's fields belong to the CV being written, not to an uploaded one.
-    if (t.target && (editable || t.target === "jd")) {
-      var b = el("button", "btn btn-ghost btn-sm rec-go", t.target === "jd" ? "Open tool \u2192" : t.target === "theme" ? "See templates \u2192" : "Go to section \u2192");
-      b.type = "button";
-      b.setAttribute("aria-label", b.textContent.replace(" \u2192", "") + ": " + t.title);
-      b.addEventListener("click", function () { go(t.target); });
-      li.appendChild(b);
-    }
-    return li;
-  }
-
   function chips(title, list, cls) {
     var wrap = el("div", "ats-kwgroup");
     wrap.appendChild(el("p", "ats-kwtitle", title + " (" + list.length + ")"));
@@ -580,6 +556,251 @@
     wrap.appendChild(ul);
     return wrap;
   }
+  var MISSING = [["name", "Full name"], ["email", "Email"], ["phone", "Phone"], ["city", "City and country"], ["summary", "Short profile"],
+    ["education", "Education"], ["experience", "Work or research experience"], ["skills", "Skills"], ["title", "Professional title", 1], ["link", "Profile link", 1],
+    ["projects", "Projects", 1], ["certs", "Certifications", 1], ["langs", "Languages", 1], ["pubs", "Publications", 1], ["awards", "Awards", 1]];
+  function summaryBox(cls, count, title, sub) {
+    var d = el("div", "sum " + cls);
+    d.appendChild(el("span", "sum-n", String(count)));
+    d.appendChild(el("b", "", title));
+    d.appendChild(el("small", "", sub));
+    return d;
+  }
+
+  /* ------------------------------------------------------------ one check: its own CV, job description and score */
+
+  // current() gives the CV this check is about, or null: { doc, name, extra }. fields() gives the form's values, which only the website CV
+  // has. Nothing else gets in from outside.
+  function check(box, kind, jdKey, current, fields) {
+    var $ = function (sel) { return box.querySelector(sel); };
+    var num = $("[data-ats-num]"), ring = $("[data-ats-ring]"), label = $("[data-ats-label]"), tipList = $("[data-ats-tips]"), partList = $("[data-ats-parts]");
+    var kwBox = $("[data-ats-kw]"), jd = $("[data-ats-jd]"), source = $("[data-ats-source]");
+    var card = $("[data-ats-card]"), badge = $("[data-ats-badge]"), desc = $("[data-ats-desc]"), when = $("[data-ats-when]"), recs = $("[data-ats-recs]");
+    var allButton = $("[data-ats-all]"), allBox = $("[data-ats-allbox]"), allList = $("[data-ats-alllist]"), sum = $("[data-ats-sum]"), missingBox = $("[data-ats-missing]"), notes = $("[data-ats-notes]");
+    var split = $("[data-ats-split]"), splitText = $("[data-ats-splittext]"), jdClear = $("[data-ats-jdclear]"), meter = $("[data-ats-meter]"), recheckButton = $("[data-ats-recheck]");
+    var tabScore = document.querySelector("[data-sys-score=" + kind + "]"), after = null, timer;
+
+    function rec(t) {
+      var li = el("li", "rec p-" + t.priority), text = el("div", "rec-text");
+      var mark = el("span", "rec-mark", "!");
+      mark.setAttribute("aria-hidden", "true");
+      li.appendChild(mark);
+      text.appendChild(el("b", "", t.title));
+      text.appendChild(el("span", "", t.text));
+      li.appendChild(text);
+      li.appendChild(el("span", "rec-pri", PRIORITY[t.priority]));
+      // The builder's fields belong to the website CV, so an uploaded one only gets the link to its own job tool.
+      if (t.target && (kind === "builder" || t.target === "jd")) {
+        var b = el("button", "btn btn-ghost btn-sm rec-go", t.target === "jd" ? "Open tool \u2192" : t.target === "theme" ? "See templates \u2192" : "Go to section \u2192");
+        b.type = "button";
+        b.setAttribute("aria-label", b.textContent.replace(" \u2192", "") + ": " + t.title);
+        b.addEventListener("click", function () { go(t.target, kind); });
+        li.appendChild(b);
+      }
+      return li;
+    }
+
+    function missingDetails(d) {
+      missingBox.textContent = "";
+      if (!d) return;                                     // only the builder knows which fields are empty
+      var gone = MISSING.filter(function (m) { var v = d[m[0]]; return !v || !v.length; });
+      missingBox.appendChild(el("h3", "", "Missing information"));
+      if (!gone.length) { missingBox.appendChild(el("p", "hint", "Every section has something in it.")); return; }
+      var ul = el("ul", "ats-missing");
+      gone.forEach(function (m) {
+        var li = el("li"), b = el("button", "linkbtn", m[1]);
+        b.type = "button";
+        b.addEventListener("click", function () { go(m[0]); });
+        li.appendChild(b);
+        if (m[2]) li.appendChild(el("small", "", " optional"));
+        ul.appendChild(li);
+      });
+      missingBox.appendChild(ul);
+    }
+    function observations(r, extra) {
+      var s = r.stats, out = [s.words + " words. Around 200 to 900 is usual."];
+      if (r.shortCap) out.push("Short CVs (under 150 words) can\u2019t score above " + r.shortCap + " without a job match.");
+      if (s.lines) {
+        out.push(s.verbs + " of " + s.lines + " description lines start with an action word.");
+        out.push(s.numbers + " of " + s.lines + " description lines include a number.");
+      if (s.counted.length) out.push("Lines counted as descriptions: " + s.counted.map(function (t) { return "\u201c" + t + "\u201d"; }).join(", ") + ".");
+      } else out.push("No description lines yet under experience or projects.");
+      if (extra) out.push(extra);
+      notes.textContent = "";
+      out.forEach(function (o) { notes.appendChild(el("li", "", o)); });
+    }
+    function allRecommendations(r, say) {
+      allList.textContent = "";
+      sum.textContent = "";
+      var done = r.parts.filter(function (p) { return p.max && !p.note && p.got === p.max; });
+      var score = el("div", "sum-score"), words = el("div");
+      var mini = el("div", "ats-ring"), inner = el("span");
+      inner.appendChild(el("b", "", String(r.score)));
+      inner.appendChild(el("small", "", "/ 100"));
+      mini.appendChild(inner);
+      mini.setAttribute("data-band", say[0]);
+      mini.setAttribute("role", "img");
+      mini.setAttribute("aria-label", "ATS score " + r.score + " out of 100");
+      mini.style.setProperty("--p", String(r.score));
+      var tag = el("span", "ats-badge", say[1]);
+      tag.setAttribute("data-band", say[0]);
+      words.appendChild(tag);
+      words.appendChild(el("b", "", say[2]));
+      score.appendChild(mini);
+      score.appendChild(words);
+      sum.appendChild(score);
+      var groups = [["high", "High priority", "Fix these first"], ["medium", "Medium priority", "Recommended"], ["low", "Low priority", "Nice to have"]];
+      groups.forEach(function (g) {
+        var list = r.tips.filter(function (t) { return t.priority === g[0]; });
+        sum.appendChild(summaryBox("s-" + g[0], list.length, g[1], g[2]));
+        if (!list.length) return;
+        var ul = el("ul", "recs");
+        list.forEach(function (t) { ul.appendChild(rec(t)); });
+        allList.appendChild(ul);
+      });
+      sum.appendChild(summaryBox("s-done", done.length, "Completed", "Full marks"));
+      if (done.length) {
+        allList.appendChild(el("h4", "", "Completed"));
+        var ok = el("ul", "ats-done");
+        done.forEach(function (p) { ok.appendChild(el("li", "", p.name + " (" + p.got + "/" + p.max + ")")); });
+        allList.appendChild(ok);
+      }
+    }
+    // The share of the advert's keywords that are on the CV.
+    function match(r, jobText) {
+      var found = r ? r.have.length : 0, total = r ? found + r.missing.length : 0;
+      $("[data-ats-count]").textContent = jd.value.length + " characters";
+      $("[data-ats-match]").hidden = !total;
+      var empty = $("[data-ats-mempty]");
+      empty.hidden = !!total;
+      empty.classList.remove("is-warn");
+      if (!total) {
+        empty.textContent = !jobText ? "Paste a job description to see which of its keywords your CV has."
+          : !r ? (kind === "upload" ? "Upload your CV first, then analyze." : "Type your CV in the Build CV tab, then analyze.") : r.notJob ? "This does not look like a job description. Paste the advert\u2019s duties and requirements." : "Paste the full job description so we can find its keywords.";
+        return;
+      }
+      var pc = Math.round(100 * found / total);
+      var say = pc >= 75 ? ["high", "Strong keyword match", "Your CV has most of the keywords"]
+        : pc >= 45 ? ["mid", "Partial match", "Some keywords are missing"] : ["low", "Low match", "Most keywords are missing"];
+      var mring = $("[data-ats-mring]"), mbadge = $("[data-ats-mbadge]");
+      $("[data-ats-mnum]").textContent = pc + "%";
+      mring.style.setProperty("--p", String(pc));
+      mring.setAttribute("data-band", say[0]);
+      mring.setAttribute("aria-label", pc + "% of the job's keywords are on your CV");
+      mbadge.textContent = say[1];
+      mbadge.setAttribute("data-band", say[0]);
+      $("[data-ats-mtitle]").textContent = say[2];
+      $("[data-ats-mdesc]").textContent = found + " of " + total + " keywords from the advert are on your CV.";
+      if (r.missing.length) kwBox.appendChild(chips("Missing from your CV", r.missing, "ats-miss"));
+      if (r.have.length) kwBox.appendChild(chips("Already in your CV", r.have, "ats-have"));
+    }
+    // Where the points come from, so the same CV with and without a job description is never a puzzle.
+    function points(r, jobText) {
+      split.hidden = !r && !jobText;
+      jdClear.hidden = !jobText;
+      meter.hidden = !r;                                          // the same two numbers as one bar of 100: 75 for the CV, 25 for the job
+      meter.style.setProperty("--cv", String(r ? r.cvPoints / 75 : 0));
+      meter.style.setProperty("--job", String(r ? r.jobPoints / 25 : 0));
+      splitText.textContent = (r ? "CV: " + r.cvPoints + "/75 \u00b7 " : "")
+        + (r && r.matched ? "Job match: " + r.jobPoints + "/25" : jobText ? (r ? "Job match: this text is not counted" : "A job description is saved for this check") : "Job match: not checked")
+        + (r && r.limited ? " \u00b7 Limited to " + r.score + " by the job match" : "");
+    }
+    function paint() {
+      var cv = current(), jobText = jd.value.trim();
+      var r = cv ? score(cv.doc, jobText) : null, say = r ? verdict(r) : band(0);
+      source.textContent = cv ? "Checking: " + cv.name : "";
+      num.textContent = r ? String(r.score) : "\u2013";
+      tabScore.textContent = r ? r.score + "/100" : "\u2013";
+      ring.style.setProperty("--p", String(r ? r.score : 0));
+      ring.setAttribute("data-band", r ? say[0] : "");
+      ring.setAttribute("aria-label", r ? "ATS score " + r.score + " out of 100: " + say[1] : "No ATS score yet");
+      badge.textContent = r ? say[1] : "Not started";
+      badge.setAttribute("data-band", r ? say[0] : "");
+      label.textContent = r ? say[2] : kind === "upload" ? "Upload your CV to get a score" : "Start your CV to get a score";
+      desc.textContent = !r ? (kind === "upload" ? "Choose a PDF, Word or text file, or paste the text of your CV." : "Type in the Build CV tab. To check a CV file you already have, choose Uploaded CV above.")
+        : "It scores " + r.score + " out of 100 in our estimate. "
+        + (r.matched ? "The job description you pasted adds " + r.jobPoints + " of a possible 25 points." + (r.fit < 0.4 ? " If your experience does fit, use the advert\u2019s wording where it is true." : "") : "The last 25 points are only checked once you match a job description.");
+      points(r, jobText);
+      when.textContent = r ? "Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+      tipList.textContent = "";
+      partList.textContent = "";
+      kwBox.textContent = "";
+      notes.textContent = "";
+      recs.hidden = !r;
+      if (!r) showAll(false);
+      missingDetails(fields ? fields() : null);
+      match(r, jobText);
+      if (after) after(r);
+      if (!r) return;
+      if (!r.tips.length) tipList.appendChild(el("li", "rec-none", "Nothing big is missing. Read it once more for spelling, and tailor it to each job."));
+      r.tips.slice(0, 3).forEach(function (t) { tipList.appendChild(rec(t)); });
+      allRecommendations(r, say);
+      r.parts.forEach(function (p) {
+        var li = el("li");
+        li.appendChild(el("span", "", p.name));
+        li.appendChild(el("b", "", p.note ? p.note + (p.max ? " (" + p.max + ")" : "") : p.max ? p.got + "/" + p.max : "\u2212" + Math.abs(p.got)));
+        partList.appendChild(li);
+      });
+      observations(r, cv.extra);
+    }
+    function later() { clearTimeout(timer); timer = setTimeout(paint, 80); }
+    function showAll(open) {
+      allBox.hidden = !open;
+      card.hidden = open;
+      box.classList.toggle("show-all", open);
+      allButton.setAttribute("aria-expanded", String(open));
+    }
+    allButton.addEventListener("click", function () {
+      showAll(true);
+      var title = allBox.querySelector("h2");
+      title.focus({ preventScroll: true });
+      allBox.scrollIntoView({ block: "start" });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("[data-ats-close]"), function (b) {
+      b.addEventListener("click", function () { showAll(false); allButton.focus(); });
+    });
+    $("[data-ats-compact]").addEventListener("click", function () {
+      var on = !allList.classList.contains("is-compact");
+      allList.classList.toggle("is-compact", on);
+      this.textContent = on ? "Expand all" : "Collapse all";
+      this.setAttribute("aria-pressed", String(on));
+    });
+    // The job tool takes the full width while it is open.
+    var jobTool = $("[data-tool=jd]");
+    jobTool.addEventListener("toggle", function () {
+      box.classList.toggle("show-jd", jobTool.open);
+      if (jobTool.open) jobTool.scrollIntoView({ block: "nearest" });
+    });
+    $("[data-ats-analyze]").addEventListener("click", function () {
+      paint();
+      if (!jd.value.trim()) {
+        var why = $("[data-ats-mempty]");
+        why.textContent = "Paste a job description first.";
+        why.classList.add("is-warn");
+        jd.focus();
+      }
+      else $(".jd-result").scrollIntoView({ block: "nearest" });
+    });
+    // The score updates by itself; this re-reads it on demand and shows that it did.
+    function recheck(at) {
+      at.classList.add("is-checking");
+      setTimeout(function () { paint(); at.classList.remove("is-checking"); }, 350);
+    }
+    recheckButton.addEventListener("click", function () { recheck(card); });
+    jd.value = load(jdKey);
+    jd.addEventListener("input", function () { keep(jdKey, jd.value); later(); });
+    jdClear.addEventListener("click", function () {
+      jd.value = "";
+      keep(jdKey, "");
+      paint();
+      (recheckButton.hidden ? jobTool.querySelector("summary") : recheckButton).focus();          // the button just pressed is gone
+    });
+    return { box: box, card: card, paint: paint, later: later, recheck: recheck, showAll: showAll, onPaint: function (f) { after = f; } };
+  }
+
+  /* ------------------------------------------------------------ 1. the website CV, written on this page */
+
+  var typed = { d: {}, theme: null }, chip = document.querySelector("[data-ats-chip]");
   function formEmpty(d) {
     return !["name", "email", "phone", "summary", "skills"].some(function (k) { return d[k]; }) && !(d.education || []).length && !(d.experience || []).length && !(d.projects || []).length;
   }
@@ -594,111 +815,11 @@
     if (!f) return;
     if (state === "bad") f.setAttribute("aria-invalid", "true"); else f.removeAttribute("aria-invalid");
   }
-  var MISSING = [["name", "Full name"], ["email", "Email"], ["phone", "Phone"], ["city", "City and country"], ["summary", "Short profile"],
-    ["education", "Education"], ["experience", "Work or research experience"], ["skills", "Skills"], ["title", "Professional title", 1], ["link", "Profile link", 1],
-    ["projects", "Projects", 1], ["certs", "Certifications", 1], ["langs", "Languages", 1], ["pubs", "Publications", 1], ["awards", "Awards", 1]];
-  function missingDetails(d) {
-    missingBox.textContent = "";
-    if (uploaded) return;
-    var gone = MISSING.filter(function (m) { var v = d[m[0]]; return !v || !v.length; });
-    missingBox.appendChild(el("h3", "", "Missing information"));
-    if (!gone.length) { missingBox.appendChild(el("p", "hint", "Every section has something in it.")); return; }
-    var ul = el("ul", "ats-missing");
-    gone.forEach(function (m) {
-      var li = el("li"), b = el("button", "linkbtn", m[1]);
-      b.type = "button";
-      b.addEventListener("click", function () { go(m[0]); });
-      li.appendChild(b);
-      if (m[2]) li.appendChild(el("small", "", " optional"));
-      ul.appendChild(li);
-    });
-    missingBox.appendChild(ul);
-  }
-  function observations(r) {
-    var s = r.stats, out = [s.words + " words. Around 200 to 900 is usual."];
-    if (r.shortCap) out.push("Short CVs (under 150 words) can\u2019t score above " + r.shortCap + " without a job match.");
-    if (s.lines) {
-      out.push(s.verbs + " of " + s.lines + " description lines start with an action word.");
-      out.push(s.numbers + " of " + s.lines + " description lines include a number.");
-    if (s.counted.length) out.push("Lines counted as descriptions: " + s.counted.map(function (t) { return "\u201c" + t + "\u201d"; }).join(", ") + ".");
-    } else out.push("No description lines yet under experience or projects.");
+  var builder = check(builderBox, "builder", "cs_cv_jd", function () {
+    if (formEmpty(typed.d)) return null;
     var pages = root.querySelector("[data-pages]"), example = root.querySelector("[data-example-note]");
-    if (!uploaded && pages && example && example.hidden) out.push("On the A4 preview your CV " + pages.textContent + ".");
-    notes.textContent = "";
-    out.forEach(function (o) { notes.appendChild(el("li", "", o)); });
-  }
-  function summaryBox(cls, count, title, sub) {
-    var d = el("div", "sum " + cls);
-    d.appendChild(el("span", "sum-n", String(count)));
-    d.appendChild(el("b", "", title));
-    d.appendChild(el("small", "", sub));
-    return d;
-  }
-  function allRecommendations(r, editable, say) {
-    allList.textContent = "";
-    sum.textContent = "";
-    var done = r.parts.filter(function (p) { return p.max && !p.note && p.got === p.max; });
-    var score = el("div", "sum-score"), words = el("div");
-    var mini = el("div", "ats-ring"), inner = el("span");
-    inner.appendChild(el("b", "", String(r.score)));
-    inner.appendChild(el("small", "", "/ 100"));
-    mini.appendChild(inner);
-    mini.setAttribute("data-band", say[0]);
-    mini.setAttribute("role", "img");
-    mini.setAttribute("aria-label", "ATS score " + r.score + " out of 100");
-    mini.style.setProperty("--p", String(r.score));
-    var tag = el("span", "ats-badge", say[1]);
-    tag.setAttribute("data-band", say[0]);
-    words.appendChild(tag);
-    words.appendChild(el("b", "", say[2]));
-    score.appendChild(mini);
-    score.appendChild(words);
-    sum.appendChild(score);
-    var groups = [["high", "High priority", "Fix these first"], ["medium", "Medium priority", "Recommended"], ["low", "Low priority", "Nice to have"]];
-    groups.forEach(function (g) {
-      var list = r.tips.filter(function (t) { return t.priority === g[0]; });
-      sum.appendChild(summaryBox("s-" + g[0], list.length, g[1], g[2]));
-      if (!list.length) return;
-      var ul = el("ul", "recs");
-      list.forEach(function (t) { ul.appendChild(rec(t, editable)); });
-      allList.appendChild(ul);
-    });
-    sum.appendChild(summaryBox("s-done", done.length, "Completed", "Full marks"));
-    if (done.length) {
-      allList.appendChild(el("h4", "", "Completed"));
-      var ok = el("ul", "ats-done");
-      done.forEach(function (p) { ok.appendChild(el("li", "", p.name + " (" + p.got + "/" + p.max + ")")); });
-      allList.appendChild(ok);
-    }
-  }
-  // The share of the advert's keywords that are on the CV.
-  function match(r, jobText) {
-    var found = r ? r.have.length : 0, total = r ? found + r.missing.length : 0;
-    $("[data-ats-count]").textContent = jd.value.length + " characters";
-    $("[data-ats-match]").hidden = !total;
-    var empty = $("[data-ats-mempty]");
-    empty.hidden = !!total;
-    empty.classList.remove("is-warn");
-    if (!total) {
-      empty.textContent = !jobText ? "Paste a job description to see which of its keywords your CV has."
-        : !r ? "Type your CV in the Build CV tab, or check a file, then analyze." : r.notJob ? "This does not look like a job description. Paste the advert\u2019s duties and requirements." : "Paste the full job description so we can find its keywords.";
-      return;
-    }
-    var pc = Math.round(100 * found / total);
-    var say = pc >= 75 ? ["high", "Strong keyword match", "Your CV has most of the keywords"]
-      : pc >= 45 ? ["mid", "Partial match", "Some keywords are missing"] : ["low", "Low match", "Most keywords are missing"];
-    var mring = $("[data-ats-mring]"), mbadge = $("[data-ats-mbadge]");
-    $("[data-ats-mnum]").textContent = pc + "%";
-    mring.style.setProperty("--p", String(pc));
-    mring.setAttribute("data-band", say[0]);
-    mring.setAttribute("aria-label", pc + "% of the job's keywords are on your CV");
-    mbadge.textContent = say[1];
-    mbadge.setAttribute("data-band", say[0]);
-    $("[data-ats-mtitle]").textContent = say[2];
-    $("[data-ats-mdesc]").textContent = found + " of " + total + " keywords from the advert are on your CV.";
-    if (r.missing.length) kwBox.appendChild(chips("Missing from your CV", r.missing, "ats-miss"));
-    if (r.have.length) kwBox.appendChild(chips("Already in your CV", r.have, "ats-have"));
-  }
+    return { doc: formDoc(), name: "the CV you are writing", extra: pages && example && example.hidden ? "On the A4 preview your CV " + pages.textContent + "." : "" };
+  }, function () { return typed.d; });
   // The small summary beside the preview always describes the CV being written.
   var side = function (sel) { return root.querySelector(sel); };
   function paintMini(mine) {
@@ -740,142 +861,80 @@
       list.appendChild(li);
     });
   }
-  function paint() {
-    var d = typed.d, blank = formEmpty(d), jobText = jd.value.trim();
-    var mine = blank ? null : score(formDoc(), jobText);
-    var empty = !uploaded && blank;
-    var r = uploaded ? score(fromText(uploaded.text), jobText) : mine;
-    paintMini(mine);
-    source.textContent = uploaded ? "Checking: " + uploaded.name : "Checking: the CV you are writing";
-    back.hidden = !uploaded;
+  builder.onPaint(function (r) {
+    var d = typed.d;
+    paintMini(r);
+    if (chip) chip.textContent = "Website CV score: " + (r ? r.score + "/100" : "\u2013");
     flag("cv-email", emailState(d.email)); flag("cv-phone", phoneState(d.phone)); flag("cv-link", linkState(d.link));
-    var say = empty ? band(0) : verdict(r);
-    num.textContent = empty ? "\u2013" : String(r.score);
-    ring.style.setProperty("--p", String(empty ? 0 : r.score));
-    ring.setAttribute("data-band", empty ? "" : say[0]);
-    ring.setAttribute("aria-label", empty ? "No ATS score yet" : "ATS score " + r.score + " out of 100: " + say[1]);
-    badge.textContent = empty ? "Not started" : say[1];
-    badge.setAttribute("data-band", empty ? "" : say[0]);
-    label.textContent = empty ? "Start your CV to get a score" : say[2];
-    desc.textContent = empty ? "Type in the Build CV tab, or check a CV you already have." : "It scores " + r.score + " out of 100 in our estimate. "
-      + (r.matched ? "The job description you pasted adds " + r.jobPoints + " of a possible 25 points." + (r.fit < 0.4 ? " If your experience does fit, use the advert\u2019s wording where it is true." : "") : "The last 25 points are only checked once you match a job description.");
-    when.textContent = empty ? "" : "Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    if (chip) chip.textContent = "ATS score: " + (mine ? mine.score + "/100" : "\u2013");          // always the CV being written
-    tipList.textContent = "";
-    partList.textContent = "";
-    kwBox.textContent = "";
-    notes.textContent = "";
-    recs.hidden = empty;
-    if (empty) showAll(false);
-    missingDetails(d);
-    match(r, jobText);
-    if (empty) return;
-    var editable = !uploaded;
-    if (!r.tips.length) tipList.appendChild(el("li", "rec-none", "Nothing big is missing. Read it once more for spelling, and tailor it to each job."));
-    r.tips.slice(0, 3).forEach(function (t) { tipList.appendChild(rec(t, editable)); });
-    allRecommendations(r, editable, say);
-    r.parts.forEach(function (p) {
-      var li = el("li");
-      li.appendChild(el("span", "", p.name));
-      li.appendChild(el("b", "", p.note ? p.note + (p.max ? " (" + p.max + ")" : "") : p.max ? p.got + "/" + p.max : "\u2212" + Math.abs(p.got)));
-      partList.appendChild(li);
-    });
-    observations(r);
-  }
-  var timer;
-  function later() { clearTimeout(timer); timer = setTimeout(paint, 80); }
-
-  // A file that cannot be read must not leave an earlier file's score on screen.
-  function refuse(why) { uploaded = null; paint(); msg.textContent = why; }
-  function check(name, text) {
-    if (tokens(text).length < 20) {
-      refuse(/\.docx$/i.test(name) ? "We could not find enough text in this Word file. Check that it is the right file and that your CV is typed in it, not pasted in as a picture." : "We could not read enough text from this. If the PDF is a scan or a picture, recruiting software cannot read it either: save it again from Word or a CV builder. In the print window choose \u201cSave as PDF\u201d, not \u201cMicrosoft Print to PDF\u201d.");
-      return;
-    }
-    uploaded = { name: name, text: text };
-    msg.textContent = "Done. The score above is for " + (name === "the text you pasted" ? name : "this file") + ". It was read on your device and not uploaded.";
-    paint();
-    box.querySelector(".ats-head").scrollIntoView({ block: "start" });
-  }
-
+  });
   [["cv-email", emailState], ["cv-phone", phoneState], ["cv-link", linkState]].forEach(function (x) {
     var field = document.getElementById(x[0]);
     if (field) field.addEventListener("input", function () { if (x[1](field.value.trim()) !== "bad") flag(x[0], ""); });
   });
-  root.addEventListener("cv:draw", function (e) { typed = { d: e.detail.data, theme: e.detail.theme }; later(); });
-  jd.value = load(JD_KEY);
+  root.addEventListener("cv:draw", function (e) { typed = { d: e.detail.data, theme: e.detail.theme }; builder.later(); });
   // Say so while the new score is being worked out.
   var form = root.querySelector("[data-cv-form]");
-  if (form) form.addEventListener("input", function () { if (chip) chip.textContent = "ATS score: updating\u2026"; });
+  if (form) form.addEventListener("input", function () { if (chip) chip.textContent = "Website CV score: updating\u2026"; });
   // The floating helper steps aside while the builder is on screen, so it never covers a field.
   if (window.IntersectionObserver) new IntersectionObserver(function (seen) { document.body.classList.toggle("cv-builder-in-view", seen[0].isIntersecting); })
     .observe(document.querySelector(".cvx-panels") || root);
-  jd.addEventListener("input", function () { keep(JD_KEY, jd.value); later(); });
+  if (chip) chip.addEventListener("click", function () { go("ats"); });
+  var miniRecheck = side("[data-mini-recheck]");
+  if (miniRecheck) miniRecheck.addEventListener("click", function () { builder.recheck(miniRecheck.parentNode); });
+  var miniAll = side("[data-mini-all]");
+  if (miniAll) miniAll.addEventListener("click", function () { go("ats"); if (!formEmpty(typed.d)) builder.showAll(true); });
+
+  /* ------------------------------------------------------------ 2. an uploaded CV: a file or pasted text, never saved */
+
+  var file = null, turn = 0, PASTED = "the text you pasted";      // file: { name, text }
+  var up = function (sel) { return uploadBox.querySelector(sel); };
+  var fileInput = up("[data-ats-file]"), paste = up("[data-ats-paste]"), back = up("[data-ats-back]"), msg = up("[data-ats-msg]"), pick = up("[data-ats-pick]");
+  var upload = check(uploadBox, "upload", "cs_upload_jd", function () { return file ? { doc: fromText(file.text), name: file.name } : null; });
+  upload.onPaint(function (r) {
+    back.hidden = !r;
+    pick.hidden = !!r;
+    up("[data-ats-recheck]").hidden = !r;
+  });
+  // A file that cannot be read must not leave an earlier file's score on screen.
+  function refuse(why) { file = null; upload.paint(); msg.textContent = why; }
+  function take(name, text) {
+    if (tokens(text).length < 20) {
+      refuse(/\.docx$/i.test(name) ? "We could not find enough text in this Word file. Check that it is the right file and that your CV is typed in it, not pasted in as a picture." : "We could not read enough text from this. If the PDF is a scan or a picture, recruiting software cannot read it either: save it again from Word or a CV builder. In the print window choose \u201cSave as PDF\u201d, not \u201cMicrosoft Print to PDF\u201d.");
+      return;
+    }
+    file = { name: name, text: text };
+    msg.textContent = "Done. The score above is for " + (name === PASTED ? name : "this file") + ". It was read on your device and not uploaded.";
+    upload.paint();
+    up(".ats-head").scrollIntoView({ block: "start" });
+  }
   fileInput.addEventListener("change", function () {
-    var f = fileInput.files && fileInput.files[0];
+    var f = fileInput.files && fileInput.files[0], mine;
     fileInput.value = "";
     if (!f) return;
+    mine = ++turn;                                                // a slow file must not replace one chosen after it
     var kind = /\.pdf$/i.test(f.name) ? "pdf" : /\.docx$/i.test(f.name) ? "docx" : /\.txt$/i.test(f.name) ? "txt" : "";
     if (/\.doc$/i.test(f.name)) { refuse("This is an older Word file (.doc). Open it in Word, choose Save As, pick Word Document (.docx) or PDF, and check that file."); return; }
     if (!kind) { refuse("Please choose a PDF, a Word file (.docx) or a text file."); return; }
     if (f.size > MAX_FILE) { refuse("That file is larger than 5 MB. A CV is usually much smaller."); return; }
     msg.textContent = "Reading your file\u2026";
     var read = kind === "txt" ? f.text() : f.arrayBuffer().then(kind === "pdf" ? pdfText : docxText);
-    read.then(function (text) { check(f.name, text); }).catch(function () {
-      refuse("We could not open this file. It may be damaged or password protected. You can paste the text of your CV instead.");
+    read.then(function (text) { if (mine === turn) take(f.name, text); }).catch(function () {
+      if (mine === turn) refuse("We could not open this file. It may be damaged or password protected. You can paste the text of your CV instead.");
     });
   });
-  $("[data-ats-check]").addEventListener("click", function () {
+  pick.addEventListener("click", function () { fileInput.click(); });
+  up("[data-ats-check]").addEventListener("click", function () {
     if (!paste.value.trim()) { msg.textContent = "Paste the text of your CV first."; return; }
-    check("the text you pasted", paste.value);
+    turn++;
+    take(PASTED, paste.value);
   });
-  back.addEventListener("click", function () { uploaded = null; msg.textContent = ""; paint(); });
-  if (chip) chip.addEventListener("click", function () { go("ats"); });
-  function showAll(open) {
-    allBox.hidden = !open;
-    card.hidden = open;
-    box.classList.toggle("show-all", open);
-    allButton.setAttribute("aria-expanded", String(open));
-  }
-  allButton.addEventListener("click", function () {
-    showAll(true);
-    var title = allBox.querySelector("h2");
-    title.focus({ preventScroll: true });
-    allBox.scrollIntoView({ block: "start" });
+  back.addEventListener("click", function () {
+    if (file && file.name === PASTED) paste.value = "";
+    turn++;
+    file = null;
+    msg.textContent = "";
+    upload.paint();
+    pick.focus();
   });
-  Array.prototype.forEach.call(box.querySelectorAll("[data-ats-close]"), function (b) {
-    b.addEventListener("click", function () { showAll(false); allButton.focus(); });
-  });
-  $("[data-ats-compact]").addEventListener("click", function () {
-    var on = !allList.classList.contains("is-compact");
-    allList.classList.toggle("is-compact", on);
-    this.textContent = on ? "Expand all" : "Collapse all";
-    this.setAttribute("aria-pressed", String(on));
-  });
-  // The job tool takes the full width while it is open.
-  var jobTool = $("[data-tool=jd]");
-  jobTool.addEventListener("toggle", function () {
-    box.classList.toggle("show-jd", jobTool.open);
-    if (jobTool.open) jobTool.scrollIntoView({ block: "nearest" });
-  });
-  $("[data-ats-analyze]").addEventListener("click", function () {
-    paint();
-    if (!jd.value.trim()) {
-      var why = $("[data-ats-mempty]");
-      why.textContent = "Paste a job description first.";
-      why.classList.add("is-warn");
-      jd.focus();
-    }
-    else $(".jd-result").scrollIntoView({ block: "nearest" });
-  });
-  // The score updates by itself; this re-reads it on demand and shows that it did.
-  function recheck(at) {
-    at.classList.add("is-checking");
-    setTimeout(function () { paint(); at.classList.remove("is-checking"); }, 350);
-  }
-  $("[data-ats-recheck]").addEventListener("click", function () { recheck(card); });
-  var miniRecheck = side("[data-mini-recheck]");
-  if (miniRecheck) miniRecheck.addEventListener("click", function () { recheck(miniRecheck.parentNode); });
-  var miniAll = side("[data-mini-all]");
-  if (miniAll) miniAll.addEventListener("click", function () { go("ats"); if (!recs.hidden) showAll(true); });
+  upload.paint();
 })();

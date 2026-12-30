@@ -191,3 +191,26 @@ def test_cv_builder_has_the_ats_check_and_keeps_files_on_the_device(client):
     js = client.get("/static/js/cv-ats.js").get_data(as_text=True)
     for sends in ("fetch(", "XMLHttpRequest", "sendBeacon", "innerHTML"):
         assert sends not in js
+
+
+def test_website_and_uploaded_cv_checks_share_nothing(client):
+    html = client.get("/cv-builder").get_data(as_text=True)
+    start, middle = html.index('data-ats="builder"'), html.index('data-ats="upload"')
+    end = html.index('id="panel-templates"')
+    builder, upload = html[start:middle], html[middle:end]
+    for panel in (builder, upload):                       # each has its own score, job description and way to remove it
+        for hook in ("data-ats-num", "data-ats-jd", "data-ats-jdclear", "data-ats-splittext", "data-ats-parts", "data-ats-kw"):
+            assert len(re.findall(rf"{hook}[ >]", panel)) == 1, hook
+    for hook in ("data-ats-file", "data-ats-paste", "data-ats-check", "data-pdfjs"):
+        assert hook in upload and hook not in builder, hook
+    assert "Website CV" in builder and "Uploaded CV" in upload
+    ids = re.findall(r'\sid="([^"]+)"', html)
+    assert len(ids) == len(set(ids)), "an id is used twice"
+
+    js = client.get("/static/js/cv-ats.js").get_data(as_text=True)
+    assert js.count('"cs_cv_jd"') == 1 and js.count('"cs_upload_jd"') == 1, "one storage key per check"
+    own = js[js.index("1. the website CV"):js.index("2. an uploaded CV")]
+    other = js[js.index("2. an uploaded CV"):]
+    assert "cs_cv_jd" in own and "fromText" not in own and "uploadBox" not in own
+    assert "cs_upload_jd" in other and not re.search(r"typed\.|formDoc|formEmpty|builder\.\w", other)
+    assert "cs_upload_jd" in client.get("/cookies").get_data(as_text=True)

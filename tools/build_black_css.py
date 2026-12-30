@@ -106,7 +106,7 @@ def convert(css):
             if inner:
                 out.append("%s {\n%s\n}" % (prelude, inner))
             continue
-        if prelude.startswith("@") or 'data-theme="light"' in prelude:
+        if prelude.startswith("@") or 'data-theme="light"' in prelude.replace(':not([data-theme="light"])', ""):
             continue
         decls = []
         for decl in split_top(body, ";"):
@@ -131,6 +131,19 @@ html[data-black] .topbar { background: rgba(0, 0, 0, .85); }
 /* the big blue panels go black inside too, like the CV builder banner */
 html[data-black] body .dc-banner, html[data-black] body .sm-hero, html[data-black] body .sm-od-hero { background: linear-gradient(135deg, #18181B, #0A0A0B 70%); }
 html[data-black] body .dc .dc-profile-card { background: #121214; }
+/* page headers, the glow behind the compare, saved and alerts pages, the matcher box on the home page */
+html[data-theme="dark"][data-black] { --fx-grad-hero: linear-gradient(120deg, #0A0A0B 0%, #111112 55%, #1C1C1E 100%); }
+html[data-black] body .page-head, html[data-black] body .list-head { border-bottom-color: rgba(255, 255, 255, .1); }
+html[data-black] body .dc { --grad-hero: linear-gradient(110deg, #0A0A0B, #18181B, #2A2A2E); --grad-profile: linear-gradient(135deg, #121214, #1C1C1F, #2A2A2E); }
+html[data-black] body .dc::before { background-image: radial-gradient(700px 360px at 95% 0%, rgba(255, 255, 255, .06), transparent 70%); background-size: auto; }
+html[data-black] body:has(.dc[data-dc-page="compare"]) { background-color: #000000; }
+html[data-black] body .dc[data-dc-page="compare"] .dc-pring { background: conic-gradient(#00C8FF calc(var(--p, 0) * 1%), #2A2A2E 0); }
+html[data-black] body .dc-table tr.dc-differs td { background: rgba(255, 255, 255, .07); }
+html[data-black] body .mx-home { background: linear-gradient(135deg, #18181B, #0A0A0B 70%); border-color: rgba(255, 255, 255, .12); }
+/* large blue-tinted boxes: notes, chat answers, the next step card. Badges and buttons keep their colour. */
+html[data-black] body .sm-note:not(.amber, .red, .green), html[data-black] body .sm-msg.bot, html[data-black] body .sm-flash, html[data-black] body .ai-context,
+html[data-black] body .ai-msg.user, html[data-black] body .tip-box, html[data-black] body .editor-note { background: #161617; }
+html[data-black] body .sm-next { background: linear-gradient(135deg, #1C1C1F, #0E0E0F 70%); }
 html[data-black] body .dc-globe { background: radial-gradient(circle at 35% 30%, #2A2A2E, #111113 60%, #0A0A0B); box-shadow: none; }
 html[data-black] body .dc, html[data-black] body .dc[data-dc-page] { --shadow-blue: 0 14px 34px -18px rgba(0, 0, 0, .8); --shadow-purple: 0 0 0 transparent; }""")
     return "\n".join(parts) + "\n"

@@ -704,7 +704,7 @@
           return;
         }
         clearTimeout(clearTimer);
-        store.del(DRAFT_KEY); store.del(THEME_KEY); store.del("cs_cv_jd"); location.reload();
+        store.del(DRAFT_KEY); store.del(THEME_KEY); store.del("cs_cv_jd"); store.del("cs_upload_jd"); location.reload();
       });
     });
 
