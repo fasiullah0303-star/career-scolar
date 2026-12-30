@@ -8,7 +8,7 @@
   var $ = function (s, r) { return (r || page).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || page).querySelectorAll(s)); };
   var tabs = $$("[data-tab]"), panels = $$("[data-panel]"), slot = $("[data-tpl-slot]");
-  var dialog = document.querySelector("[data-theme-dialog]"), grid = dialog && dialog.querySelector(".theme-grid");
+  var dialog = document.querySelector("[data-theme-dialog]"), grid = dialog && dialog.querySelector("[data-theme-browser]");
   var HASH = { build: "", ats: "#ats-checker", templates: "#templates" };
 
   function show(name, focusTab) {
@@ -41,69 +41,107 @@
     b.addEventListener("click", function () { show(b.getAttribute("data-goto-tab")); $(".cvx-tabs").scrollIntoView({ block: "start" }); });
   });
 
-  /* ---- the section list: one section is edited at a time, the list says what is filled in */
-  var sections = $$("[data-sec]"), shell = $("[data-cv]"), rows = $$("[data-row]");
+  /* ---- six steps: the cards give the overview, one step is filled in at a time beside the preview */
+  var sections = $$("[data-sec]"), shell = $("[data-cv]"), rows = $$("[data-row]"), steps = $$("[data-step]");
+  var ORDER = sections.map(function (s) { return s.getAttribute("data-sec"); }), current = "";
   var TARGET = { name: "#cv-name", title: "#cv-title", email: "#cv-email", phone: "#cv-phone", city: "#cv-city", link: "#cv-link", summary: "#cv-summary",
     education: "[data-list=education] input", experience: "[data-list=experience] textarea", projects: "[data-list=projects] input",
     skills: "#cv-skills", certs: "#cv-certs", langs: "#cv-langs", pubs: "#cv-pubs", awards: "#cv-awards", refs: "#cv-refs" };
+  function view(name) {                                   // phones show the form or the preview, not both
+    shell.classList.toggle("show-preview", name === "preview");
+    $$("[data-view]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === name)); });
+    window.dispatchEvent(new Event("resize"));
+  }
+  $$("[data-view]").forEach(function (b) { b.addEventListener("click", function () { view(b.getAttribute("data-view")); }); });
   function edit(sec, field) {
+    current = sec;
+    view("form");
     shell.classList.add("is-editing");
     sections.forEach(function (fs) {
       var on = fs.getAttribute("data-sec") === sec;
       fs.classList.toggle("is-current", on);
-      $("[data-sec-toggle]", fs).setAttribute("aria-expanded", String(on));
+      $("[data-of]", fs).textContent = on ? "Step " + (ORDER.indexOf(sec) + 1) + " of " + ORDER.length : "";
     });
+    $("[data-next-text]").textContent = ORDER.indexOf(sec) === ORDER.length - 1 ? "Finish" : "Continue";
+    states();
     var target = field || $('[data-sec="' + sec + '"] .input');
     if (target) target.focus({ preventScroll: true });
-    window.dispatchEvent(new Event("resize"));            // the preview column changes width
-  }
-  function list() {
-    shell.classList.remove("is-editing");
     window.dispatchEvent(new Event("resize"));
   }
-  rows.forEach(function (row) {
-    row.addEventListener("click", function () {
-      var field = row.getAttribute("data-field");
-      edit(row.getAttribute("data-open"), field ? $(field) : null);
-    });
+  function list() {
+    current = "";
+    shell.classList.remove("is-editing");
+    states();
+    window.dispatchEvent(new Event("resize"));
+  }
+  function intoView(el) { el.scrollIntoView({ block: "start" }); }
+  rows.concat(steps).forEach(function (row) {
+    row.addEventListener("click", function () { edit(row.getAttribute("data-open") || row.getAttribute("data-step")); intoView($(".cvx-progress")); });
+  });
+  $("[data-start]").addEventListener("click", function () {
+    var next = ORDER.filter(function (k) { return !DONE[k](); })[0] || ORDER[0];
+    edit(next);
+    intoView($(".cvx-progress"));
   });
   $("[data-sec-back]").addEventListener("click", list);
-  sections.forEach(function (fs) { $("[data-sec-toggle]", fs).addEventListener("click", list); });
+  $("[data-prev]").addEventListener("click", function () {
+    var i = ORDER.indexOf(current);
+    if (i > 0) edit(ORDER[i - 1]); else list();
+    intoView($(".cvx-progress"));
+  });
+  $("[data-next]").addEventListener("click", function () {
+    var i = ORDER.indexOf(current);
+    if (i < ORDER.length - 1) { edit(ORDER[i + 1]); intoView($(".cvx-progress")); }
+    else { list(); intoView($(".cvx-finish")); $(".cvx-pdf").focus({ preventScroll: true }); }
+  });
 
   function filled(sel) { return $$(sel).some(function (f) { return f.value.trim(); }); }
   var DONE = {
     personal: function () { return $("#cv-name").value.trim() && $("#cv-email").value.trim(); },
     education: function () { return filled("[data-list=education] .cv-entry input"); },
     experience: function () { return filled("[data-list=experience] .cv-entry input"); },
-    skills: function () { return filled("#cv-skills"); },
     projects: function () { return filled("[data-list=projects] .cv-entry input"); },
+    skills: function () { return filled("#cv-skills"); },
     extra: function () { return filled("#cv-pubs, #cv-awards, #cv-refs"); }
   };
-  var OPTIONAL = { projects: 1, extra: 1 };
+  var OPTIONAL = { experience: 1, projects: 1, extra: 1 };
+  function started(key) { return filled('[data-sec="' + key + '"] .input'); }
   function states() {
     var n = 0;
     rows.forEach(function (row) {
-      var key = row.getAttribute("data-row"), mark = $("[data-mark]", row), s = DONE[key]() ? "done" : OPTIONAL[key] ? "optional" : "todo";
-      if (s === "done") n++;
-      mark.textContent = s === "done" ? "\u2713" : s === "todo" ? "!" : "+";
+      var key = row.getAttribute("data-row"), mark = $("[data-mark]", row), done = !!DONE[key]();
+      var s = key === current ? "current" : done ? "done" : started(key) ? "todo" : OPTIONAL[key] ? "optional" : "new";
+      if (done) n++;
+      mark.textContent = { current: "Current", done: "Completed", todo: "In progress", optional: "Optional", "new": "Not started" }[s];
       mark.setAttribute("data-s", s);
-      mark.title = s === "done" ? "Done" : s === "todo" ? "Needs details" : "Optional";
-      row.setAttribute("aria-label", $(".sec-t", row).textContent + ": " + mark.title);
+      row.classList.toggle("is-current", key === current);
+      row.setAttribute("aria-label", $(".sec-t", row).textContent + ": " + mark.textContent);
+    });
+    steps.forEach(function (b, i) {
+      var key = b.getAttribute("data-step"), done = !!DONE[key]();
+      b.classList.toggle("is-done", done);
+      b.classList.toggle("is-current", key === current);
+      if (key === current) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      $("[data-step-n]", b).textContent = done && key !== current ? "\u2713" : String(i + 1);
     });
     $("[data-count]").textContent = n + "/" + rows.length + " complete";
+    $("[data-bar-fill]").style.width = Math.round(100 * n / rows.length) + "%";
+    $("[data-bar]").setAttribute("aria-valuenow", String(n));
   }
   var form = $("[data-cv-form]");
   form.addEventListener("input", states);
-  form.addEventListener("click", function () { setTimeout(states, 0); });          // "Remove" takes an entry away
+  form.addEventListener("click", function (e) { if (e.target.closest("[data-remove], [data-add]")) setTimeout(states, 0); });
+  form.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault(); });
   states();
 
   /* ---- a full-width look at the CV */
   var wide = $("[data-preview-wide]");
   wide.addEventListener("click", function () {
     var on = !shell.classList.contains("is-wide");
+    view("form");
     shell.classList.toggle("is-wide", on);
     wide.setAttribute("aria-pressed", String(on));
-    wide.querySelector("span").textContent = on ? "Close preview" : "Preview";
+    wide.querySelector("span").textContent = on ? "Close preview" : "Preview CV";
     window.dispatchEvent(new Event("resize"));
     $("#cv-preview").scrollIntoView({ block: "start" });
   });

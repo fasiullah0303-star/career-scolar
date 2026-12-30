@@ -355,8 +355,8 @@
     var root = $("[data-cv]");
     if (!root) return;
     var form = $("[data-cv-form]", root), paper = $("[data-preview]", root), frame = $("[data-frame]", root);
-    var status = $("[data-cv-status]", root), pagesLabel = $("[data-pages]", root);
-    var dialog = $("[data-theme-dialog]"), nameLabels = $$("[data-theme-name]");
+    var status = $("[data-cv-status]"), pagesLabel = $("[data-pages]", root);
+    var dialog = $("[data-theme-dialog]"), browser = $("[data-theme-browser]"), nameLabels = $$("[data-theme-name]");
     var defaultTheme = root.getAttribute("data-default-theme") || "corporate";
     var theme = store.get(THEME_KEY, defaultTheme);
     if (!THEMES[theme]) theme = defaultTheme;
@@ -417,9 +417,11 @@
     }
 
     /* scaling: the sheet is always a real A4 width and is scaled to fit its column */
+    var zoom = 1, pageBreak = $("[data-break]", root), scroller = frame.parentNode;
     function fit(sheet, box) {
-      var s = Math.min(1, box.clientWidth / PAPER_W);
-      sheet.style.transform = s < 1 ? "scale(" + s + ")" : "none";
+      var s = Math.min(1, scroller.clientWidth / PAPER_W) * zoom;
+      box.style.width = zoom > 1 ? Math.ceil(PAPER_W * s) + "px" : "";
+      sheet.style.transform = s !== 1 ? "scale(" + s + ")" : "none";
       box.style.height = Math.ceil(sheet.offsetHeight * s) + "px";
       return s;
     }
@@ -427,12 +429,24 @@
       /* The sheet is at least one page tall, so measure the real content: header + columns + their padding. */
       var cols = $(".cv-cols", paper), grid = $(".cv-grid", paper), head = $(".cv-head", paper);
       if (!pagesLabel) return;
-      if (!cols || !grid) { pagesLabel.textContent = "1 page"; return; }
+      if (!cols || !grid) { pagesLabel.textContent = "1 page"; if (pageBreak) pageBreak.hidden = true; return; }
       var cs = getComputedStyle(cols);
       var h = (head ? head.offsetHeight : 0) + grid.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
       pagesLabel.textContent = h <= PAGE_H - 6 ? "fits on 1 page" : "continues on page 2 or more";
+      if (pageBreak) {
+        pageBreak.hidden = h <= PAGE_H - 6;
+        pageBreak.style.top = Math.round(PAGE_H * Math.min(1, scroller.clientWidth / PAPER_W) * zoom) + "px";
+      }
     }
     function refit() { fit(paper, frame); updatePages(); }
+    var zoomValue = $("[data-zoom-value]", root);
+    $$("[data-zoom]", root).forEach(function (b) {
+      b.addEventListener("click", function () {
+        zoom = Math.min(2, Math.max(0.5, zoom + 0.25 * +b.getAttribute("data-zoom")));
+        zoomValue.textContent = Math.round(zoom * 100) + "%";
+        refit();
+      });
+    });
 
     /* While there is no name yet, the preview shows the filled example, clearly labelled; typing switches to the user's own CV. */
     var example = !(data.name || "").trim();
@@ -457,6 +471,7 @@
     function save() {
       var d = collect();
       saveFailed = !store.set(DRAFT_KEY, d);
+      if (status) status.classList.toggle("is-bad", saveFailed);
       draw(d);
       if (status) status.textContent = saveFailed ? "Could not save on this device (storage is full or blocked). Your CV is still shown here." : "Saved on this device.";
     }
@@ -509,7 +524,7 @@
       var f = photoInput.files && photoInput.files[0];
       if (!f) return;
       shrink(f).then(function (url) { example = false; photo = url; photoUI(); save(); })
-        .catch(function (err) { status.textContent = err.message; })
+        .catch(function (err) { status.textContent = err.message; photoHint.textContent = err.message; })
         .then(function () { photoInput.value = ""; });
     });
     photoRemove.addEventListener("click", function () { photo = ""; photoUI(); save(); });
@@ -523,7 +538,7 @@
         c.classList.toggle("is-selected", on);
         var b = $("[data-pick]", c);
         b.setAttribute("aria-pressed", String(on));
-        $("[data-pick-text]", b).textContent = on ? "Selected" : "Select Theme";
+        $("[data-pick-text]", b).textContent = on ? "Selected" : "Apply Theme";
         b.classList.toggle("btn-primary", on); b.classList.toggle("btn-ghost", !on);
       });
       nameLabels.forEach(function (l) { l.textContent = themeName(theme); });
@@ -592,18 +607,63 @@
     $$("[data-open-themes]").forEach(function (b) { b.addEventListener("click", openDialog); });
     $$("[data-close-themes]", dialog).forEach(function (b) { b.addEventListener("click", closeDialog); });
     dialog.addEventListener("click", function (e) { if (e.target === dialog) closeDialog(); });   /* click on the backdrop */
+    var view = $("[data-theme-view]"), viewFrame = $("[data-view-frame]", view), viewing = "";
+    function fitView() {
+      var sheet = $(".cv-paper", viewFrame);
+      if (!sheet || !viewFrame.clientWidth) return;
+      var s = Math.min(1, viewFrame.clientWidth / PAPER_W);
+      sheet.style.transform = "scale(" + s + ")";
+      viewFrame.style.height = Math.ceil(sheet.offsetHeight * s) + "px";
+    }
+    function openView(id) {
+      var mine = collect();
+      viewing = id;
+      $("[data-view-name]", view).textContent = themeName(id);
+      viewFrame.textContent = "";
+      var sheet = el("div", null, "cv-paper mini");
+      sheet.appendChild(build(hasContent(mine) && mine.name ? mine : SAMPLE, id));
+      viewFrame.appendChild(sheet);
+      if (view.showModal) view.showModal(); else view.setAttribute("open", "");
+      fitView();
+    }
+    function closeView() { if (view.close) view.close(); else view.removeAttribute("open"); }
+    $$("[data-view-close]", view).forEach(function (b) { b.addEventListener("click", closeView); });
+    $("[data-view-apply]", view).addEventListener("click", function () { setTheme(viewing); closeView(); closeDialog(); });
     cards.forEach(function (c) {
       var id = c.getAttribute("data-theme-card");
       $("[data-pick]", c).addEventListener("click", function () { setTheme(id); closeDialog(); });
-      $("[data-thumb]", c).addEventListener("click", function () { setTheme(id); closeDialog(); });
+      $("[data-view-theme]", c).addEventListener("click", function () { openView(id); });
+      $("[data-thumb]", c).addEventListener("click", function () { openView(id); });
     });
-    window.addEventListener("resize", function () { refit(); if (thumbsBuilt) fitThumbs(); drawMinis(); });
+    var search = $("[data-theme-search]", browser), cats = $$("[data-cat]", browser), group = "";
+    function filterThemes() {
+      var q = search.value.trim().toLowerCase(), shown = 0;
+      cards.forEach(function (c) {
+        var on = (!group || c.getAttribute("data-group") === group) && (!q || $(".theme-info", c).textContent.toLowerCase().indexOf(q) >= 0);
+        c.hidden = !on;
+        if (on) shown++;
+      });
+      $("[data-theme-none]", browser).hidden = shown > 0;
+      fitThumbs();
+    }
+    search.addEventListener("input", filterThemes);
+    cats.forEach(function (b) {
+      b.addEventListener("click", function () {
+        group = b.getAttribute("data-cat");
+        cats.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        filterThemes();
+      });
+    });
+    var help = $("[data-help-dialog]");
+    $$("[data-help]").forEach(function (b) { b.addEventListener("click", function () { if (help.showModal) help.showModal(); else help.setAttribute("open", ""); }); });
+    $$("[data-help-close]", help).forEach(function (b) { b.addEventListener("click", function () { if (help.close) help.close(); else help.removeAttribute("open"); }); });
+    window.addEventListener("resize", function () { refit(); if (thumbsBuilt) fitThumbs(); drawMinis(); if (view.open) fitView(); });
     document.addEventListener("cv:templates", function () { noteThemes(); if (!thumbsBuilt) buildThumbs(); fitThumbs(); });
-    if (window.ResizeObserver) new ResizeObserver(function () { refit(); }).observe(frame);
+    if (window.ResizeObserver) new ResizeObserver(function () { refit(); }).observe(scroller);
 
     /* ---- save as PDF (the browser's own print, so the text stays selectable) */
     var oldTitle = document.title;
-    $$("[data-print]", root).forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
+    $$("[data-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
     if (exBtn) exBtn.addEventListener("click", function () { example = !example; draw(collect()); });
     var exampleBefore = false;
     window.addEventListener("beforeprint", function () {
@@ -615,17 +675,21 @@
     });
     window.addEventListener("afterprint", function () { document.title = oldTitle; if (exampleBefore) { example = true; draw(collect()); } });
 
-    var clear = $("[data-clear]", root), clearText = $("[data-clear-text]", clear), clearTimer;
-    clear.addEventListener("click", function () {
-      if (!clear.classList.contains("is-confirm")) {
-        clear.classList.add("is-confirm");
-        clearText.textContent = "Press again to delete everything";
-        status.textContent = "Press 'Clear everything' again to delete your draft from this device.";
-        clearTimer = setTimeout(function () { clear.classList.remove("is-confirm"); clearText.textContent = "Clear everything"; status.textContent = ""; }, 6000);
-        return;
-      }
-      clearTimeout(clearTimer);
-      store.del(DRAFT_KEY); store.del(THEME_KEY); store.del("cs_cv_jd"); location.reload();
+    var clears = $$("[data-clear]"), clearTimer;
+    function ask(on) {
+      clears.forEach(function (x) { x.classList.toggle("is-confirm", on); $("[data-clear-text]", x).textContent = on ? "Press again to delete everything" : "Clear CV"; });
+    }
+    clears.forEach(function (clear) {
+      clear.addEventListener("click", function () {
+        if (!clear.classList.contains("is-confirm")) {
+          ask(true);
+          status.textContent = "Press the button again to delete your draft from this device.";
+          clearTimer = setTimeout(function () { ask(false); status.textContent = "Autosaves on this device"; }, 6000);
+          return;
+        }
+        clearTimeout(clearTimer);
+        store.del(DRAFT_KEY); store.del(THEME_KEY); store.del("cs_cv_jd"); location.reload();
+      });
     });
 
     document.documentElement.setAttribute("data-cv-theme", theme);

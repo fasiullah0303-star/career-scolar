@@ -427,7 +427,7 @@
   /* ------------------------------------------------------------ the panel */
 
   var num = $("[data-ats-num]"), ring = $("[data-ats-ring]"), label = $("[data-ats-label]"), tipList = $("[data-ats-tips]"), partList = $("[data-ats-parts]");
-  var kwBox = $("[data-ats-kw]"), jd = $("[data-ats-jd]"), chip = root.querySelector("[data-ats-chip]");
+  var kwBox = $("[data-ats-kw]"), jd = $("[data-ats-jd]"), chip = document.querySelector("[data-ats-chip]");
   var fileInput = $("[data-ats-file]"), paste = $("[data-ats-paste]"), source = $("[data-ats-source]"), back = $("[data-ats-back]"), msg = $("[data-ats-msg]");
   var card = $("[data-ats-card]"), badge = $("[data-ats-badge]"), desc = $("[data-ats-desc]"), when = $("[data-ats-when]"), recs = $("[data-ats-recs]");
   var allButton = $("[data-ats-all]"), allBox = $("[data-ats-allbox]"), allList = $("[data-ats-alllist]"), sum = $("[data-ats-sum]"), missingBox = $("[data-ats-missing]"), notes = $("[data-ats-notes]");
