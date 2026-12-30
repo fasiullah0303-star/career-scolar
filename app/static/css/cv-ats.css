@@ -39,6 +39,8 @@ html[data-theme="dark"] .cvx, html[data-theme="dark"] .theme-dialog { --bg: #050
 .fact-ico { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(37, 99, 235, .16); color: var(--cvx-bright); }
 .cvx-editing .cvx-banner, .cvx-editing .cvx-facts { display: none; }
 .cvx-danger { color: var(--cvx-bad); }
+.cvx-save.is-asking { white-space: nowrap; }
+.cvx-topacts [data-clear].is-confirm { padding-inline: 0; } .cvx-topacts [data-clear].is-confirm .icon { display: none; }          /* its new label fits in the same width */
 .cvx [data-clear].is-confirm { border-color: var(--cvx-bad); background: var(--cvx-bad); color: #fff; font-weight: 700; }
 
 /* ---- tabs */

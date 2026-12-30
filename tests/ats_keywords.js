@@ -47,7 +47,7 @@ const tests = {
     assert(skills(AD("Google Analytics")).includes("Google Analytics"));
     assert.deepStrictEqual(skills(AD(want.join(", ").toLowerCase())), want.map(x => x.toLowerCase()));
     const all = terms(JUNIOR);
-    want.concat("Python", "REST APIs", "Django", "Flask", "ML", "TensorFlow", "PostgreSQL", "Docker", "AWS", "CI/CD", "Git", "Jira", "Pandas", "data analysis", "communication skills")
+    want.filter(x => x !== "scikit-learn").concat("Python", "REST APIs", "Django or Flask", "ML", "scikit-learn or TensorFlow", "PostgreSQL", "Docker", "AWS", "CI/CD", "Git", "Jira", "Pandas", "data analysis", "communication skills")
       .forEach(x => assert(all.includes(x), x + " missing from " + all));
   },
   "no keyword under three letters unless it is on the allow list"() {
@@ -86,6 +86,39 @@ const tests = {
     const six = check(cv(work, "Python, Python tools, Django, Python scripts, Python tests"), "");
     assert(six.tips.some(t => t.title === "Keyword repeated too often" || t.title === "Remove repeated words"));
     assert(!check(cv(work, "Python"), "").tips.some(t => t.title === "Keyword repeated too often"));
+  },
+  "one of the choices in an \"or\" list is enough"() {
+    assert.deepStrictEqual(skills(AD("ACCA, CA or ICMA; SAP or Oracle")), ["ACCA, Chartered accountant or ICMA", "SAP or Oracle"]);
+    const ad = AD("ACCA, CA or ICMA; SAP or Oracle; IFRS"), text = cv(["Prepared 12 IFRS reports in SAP as an ACCA member"]);
+    assert.deepStrictEqual(check(text, ad).missing, []); assert.strictEqual(check(text, ad).jobPoints, 25);
+    assert.deepStrictEqual(check(cv(["Prepared 12 IFRS reports"]), ad).missing.length, 2);
+    assert.deepStrictEqual(skills(AD("Python, Django or Flask")), ["Python", "Django or Flask"]);                 // Python is not one of the choices
+    assert.deepStrictEqual(skills(AD("AWS, Azure, or Google Cloud")), ["AWS, Azure or Google Cloud"]);
+    assert.deepStrictEqual(skills(AD("Python or R") + " Strong Python needed."), ["Python"]);
+    assert(skills(AD("Excel and/or Tableau")).includes("Excel or Tableau"));
+    assert.deepStrictEqual(skills(AD("Python, SQL and Excel")), ["Python", "SQL", "Excel"]);
+    assert(!skills("Office in San Jose, CA. Experience required.").includes("Chartered accountant"));
+  },
+  "teaching and accounting adverts give their real skills"() {
+    const t = skills("Mathematics teacher. Plan and deliver engaging lessons, formative assessment, safeguarding, classroom management, GeoGebra, SEN support. B.Ed required, 3 years of teaching experience, following school policy.");
+    ["formative assessment", "safeguarding", "classroom management", "GeoGebra", "SEN", "B.Ed", "teaching"].forEach(x => assert(t.includes(x), x + " not in " + t));
+    assert(t.some(x => /lesson/i.test(x)), "lesson planning not in " + t);
+    const a = skills("Senior Accountant. Journal entries, month-end closing, depreciation, variance analysis, internal controls, income tax, IFRS. ACCA qualified.");
+    assert.deepStrictEqual(a, ["Journal entries", "month-end closing", "depreciation", "variance analysis", "internal controls", "income tax", "IFRS", "ACCA"]);
+    assert(has(cv(["Planned and delivered 18 mathematics lessons each week"]), AD("lesson planning"), "lesson planning"));
+    ["Wrote the lessons learned report for 3 projects", "Managed a world-class team of 5", "Prepared 3 posters for postgraduate classes"].forEach(w =>
+      ["lesson planning", "classroom management"].forEach(k => assert(!has(cv([w]), AD(k), k), w + " counted as " + k)));
+  },
+  "padding words are never keywords"() {
+    ["We need a qualified and dedicated candidate following educational and internal policies. Experience required. Following internal rules, educational standards, qualified staff.",
+      "Mathematics teacher required. Following school policy. Educational, internal and qualified. Lesson planning, classroom management and safeguarding experience."].forEach(ad =>
+      terms(ad).forEach(t => assert(!/^(following|educational|internal|qualified|dedicated|policies|policy|school|teacher)$/i.test(t), t)));
+  },
+  "present tense counts as an action word, a job title does not"() {
+    const now = ["Manage 3 classes of 30 pupils every week", "Prepare 12 reports for parents each term", "Teach mathematics to 90 pupils", "Lead a team of 4 new teachers"];
+    assert.strictEqual(check(cv(now), "").stats.verbs, 4);
+    assert(!check(cv(now), "").tips.some(t => /action words/.test(t.title)));
+    assert.strictEqual(check(cv(["Research assistant for 2 professors", "Test results of 40 pupils sent home", "Report of 12 school visits", "Duties: 3 classes of mathematics"]), "").stats.verbs, 0);
   },
   "PostgreSQL shows SQL, but SQL does not show PostgreSQL"() {
     assert(has(cv(["Queried a PostgreSQL database of 900 rows"]), AD("SQL"), "SQL"));
