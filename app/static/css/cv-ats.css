@@ -165,7 +165,7 @@ html[data-theme="dark"] .cvx, html[data-theme="dark"] .theme-dialog { --bg: #050
 
 /* job description match */
 .show-jd .ats-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-[data-ats="upload"].show-jd .ats-side { align-items: start; }          /* its file tool starts open, so the box beside it must not stretch */
+[data-ats="upload"].show-jd .ats-side { grid-template-columns: minmax(0, 1fr); }          /* its file tool stays at full width when the job tool opens */
 .show-jd .ats-sidehead, .show-jd .ats-tool[data-tool="jd"] { grid-column: 1 / -1; }
 .ats-tool[data-tool="jd"][open] { border-color: var(--cvx-bright); }
 .jd-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
